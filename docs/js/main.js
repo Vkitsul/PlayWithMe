@@ -390,7 +390,10 @@ function mancalaIcon(c) {
 }
 
 function showMenu() {
-  if (scene) scene.onFinish = null
+  if (scene) {
+    scene.onFinish = null
+    scene.dispose()
+  }
   scene = null
   overlay.hidden = true
   $('#game').hidden = true
@@ -412,7 +415,10 @@ function startGame(game) {
   $('#game').hidden = false
   overlay.hidden = true
   paused = false
-  if (scene) scene.onFinish = null
+  if (scene) {
+    scene.onFinish = null
+    scene.dispose()
+  }
   scene = new game.Scene()
   scene.start(innerWidth, innerHeight, insets(), devicePixelRatio || 1)
   scene.onFinish = winner => {

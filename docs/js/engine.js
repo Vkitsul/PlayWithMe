@@ -5,6 +5,7 @@
 // and `sp` mirrors it for Red. Canvas coordinates are y-down.
 
 import { World } from './physics.js'
+import { disposeScene } from './three-kit.js'
 import { C, PLAYER_COLOR, box, label, wrapLines } from './draw.js'
 
 export const BLUE = 0, RED = 1, PLAYERS = [BLUE, RED]
@@ -68,6 +69,10 @@ export class Scene {
 
   // Hooks for games.
   build() {}
+  /** Frees 3D resources when the game is left. */
+  dispose() {
+    if (this.v3) disposeScene(this.v3.scene)
+  }
   drawStatic(ctx) {}
   draw(ctx) {}
   begin() {}

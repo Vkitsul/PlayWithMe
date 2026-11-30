@@ -3,6 +3,7 @@
 
 import { Scene, buzz } from '../engine.js'
 import { C, PLAYER_COLOR, box, disc, label, circle } from '../draw.js'
+import { View3D, Pieces, ball } from '../three-kit.js'
 import { initial, legal, sow, store } from '../rules/mancala.js'
 
 const SEED_COLORS = ['#FF8F3A', '#16A085', '#FFC93D', '#A86BF0', '#3FB8C9', '#FF9EB8']
@@ -63,15 +64,22 @@ export class Mancala extends Scene {
 
   draw(ctx) {
     const b = this.shown(), turn = this.state.turn
+    this.v3 ??= new View3D(this, { floor: false })
+    this.seeds3 ??= new Pieces(this.v3, c => ball(SEED_COLORS[c], 4.4))
+    this.seeds3.begin()
     for (let i = 0; i < 14; i++) {
       const p = this.at(i), n = b[i], isStore = i === 6 || i === 13
-      // Seeds in a little spiral so every count looks different.
+      // Seeds in a little spiral so every count looks different; crowded pits pile up a bit.
       for (let k = 0; k < Math.min(n, isStore ? 40 : 14); k++) {
         const a = k * 2.4, r = Math.sqrt(k) * (isStore ? 5 : 5.5)
         const sx = p.x + Math.cos(a) * Math.min(r, isStore ? this.storeW / 2 - 12 : this.pitR - 7)
         const sy = p.y + Math.sin(a) * Math.min(r * (isStore ? 2.2 : 1), isStore ? this.rowGap - 18 : this.pitR - 7)
-        disc(ctx, sx, sy, 4.2, SEED_COLORS[(k + i) % SEED_COLORS.length], 1.5, false)
+        this.seeds3.put((k + i) % SEED_COLORS.length, { x: sx, y: sy }, k > 9 ? 5 : 0)
       }
+    }
+    this.v3.draw(ctx)
+    for (let i = 0; i < 14; i++) {
+      const p = this.at(i), n = b[i], isStore = i === 6 || i === 13
       // Counts face the owner of the pit, on the outside of the board.
       const owner = i <= 6 ? 0 : 1
       const off = isStore ? 0 : (owner === 0 ? 1 : -1) * (this.pitR + 16)

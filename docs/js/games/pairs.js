@@ -2,6 +2,7 @@
 
 import { Scene, other, buzz } from '../engine.js'
 import { C, PLAYER_COLOR, box, disc } from '../draw.js'
+import { View3D, Pieces, card3, paintTexture } from '../three-kit.js'
 
 const COLS = 4, ROWS = 5
 const ICON_COLORS = ['#FF8F3A', '#16A085', '#37B26C', '#FFC93D', '#FF5A6B', '#3FB8C9', '#A86BF0', '#3E8BFF', '#FF9EB8', '#F2A93B']
@@ -73,26 +74,37 @@ export class Pairs extends Scene {
     ctx.fillRect(0, 0, this.w, this.h)
   }
 
+  /** Card art: the back (blob face) and the face (icon on cream, bordered in the owner's color). */
+  paintBack(c, s) {
+    box(c, 0, 0, s, s, C.ink, { r: 12 })
+    box(c, 5, 5, s - 10, s - 10, null, { stroke: C.cream, line: 2, r: 8 })
+    disc(c, s / 2, s / 2, s * 0.18, C.yellow, 2.5, false)
+    for (const side of [-1, 1]) disc(c, s / 2 + side * s * 0.06, s / 2 - s * 0.03, s * 0.03, C.ink, 0, false)
+  }
+
+  paintFace(c, s, k, owner) {
+    box(c, 2, 2, s - 4, s - 4, C.cream, { stroke: owner >= 0 ? PLAYER_COLOR[owner] : C.ink, line: owner >= 0 ? 6 : 3, r: 12 })
+    c.save()
+    c.translate(s / 2, s / 2)
+    icon(c, k, s * 0.26)
+    c.restore()
+  }
+
   draw(ctx) {
     const s = this.cw * 0.86
-    this.cards.forEach((card, i) => {
-      const c = this.center(i)
-      ctx.save()
-      ctx.translate(c.x, c.y)
-      ctx.scale(Math.abs(Math.cos(card.up * Math.PI)) || 0.04, 1)
-      const face = card.up > 0.5
-      box(ctx, -s / 2 + 1.5, -s / 2 + 3, s, s, 'rgba(36,33,59,0.35)', { r: 12 })
-      if (face) {
-        box(ctx, -s / 2, -s / 2, s, s, C.cream, { stroke: card.owner >= 0 ? PLAYER_COLOR[card.owner] : C.ink, line: card.owner >= 0 ? 5 : 3, r: 12 })
-        icon(ctx, card.k, s * 0.26)
-      } else {
-        box(ctx, -s / 2, -s / 2, s, s, C.ink, { stroke: C.ink, line: 3, r: 12 })
-        box(ctx, -s / 2 + 5, -s / 2 + 5, s - 10, s - 10, null, { stroke: C.cream, line: 2, r: 8 })
-        disc(ctx, 0, 0, s * 0.18, C.yellow, 2.5, false)
-        for (const side of [-1, 1]) disc(ctx, side * s * 0.06, -s * 0.03, s * 0.03, C.ink, 0, false)
-      }
-      ctx.restore()
+    this.v3 ??= new View3D(this, { floor: false })
+    this.backTex ??= paintTexture(s, s, c => this.paintBack(c, s))
+    this.cards3 ??= new Pieces(this.v3, key => {
+      const [k, owner] = key.split(':').map(Number)
+      return card3(s, s, this.backTex, paintTexture(s, s, c => this.paintFace(c, s, k, owner)), 4)
     })
+    this.cards3.begin()
+    this.cards.forEach((card, i) => {
+      // Back up on top; turning over around the card's long axis shows the face underneath.
+      const m = this.cards3.put(`${card.k}:${card.owner}`, this.center(i), Math.sin(card.up * Math.PI) * 26)
+      m.rotation.z = card.up * Math.PI
+    })
+    this.v3.draw(ctx)
     this.drawTurnBar(ctx, this.turn)
     const infoY = (this.H - (this.cw * ROWS) / 2) / 2
     this.drawTurnText(ctx, this.turn, infoY + 18)

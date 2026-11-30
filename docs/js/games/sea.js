@@ -4,6 +4,7 @@
 
 import { Scene, PLAYERS, other, buzz } from '../engine.js'
 import { C, PLAYER_COLOR, box, seg, label, circle, disc } from '../draw.js'
+import { View3D, Pieces, ball, puck, block } from '../three-kit.js'
 import { SIZE, FLEET, randomFleet, fire, sunk, defeated } from '../rules/sea.js'
 
 const WATER = '#4FA9DE'
@@ -58,42 +59,45 @@ export class SeaBattle extends Scene {
   }
 
   /** A ship as a rounded hull over its cells, drawn in the grid of player `pl`. */
-  drawShip(ctx, pl, ship, fill, alpha = 1) {
-    const a = this.sp(this.cellAt(ship.cells[0]).x, this.cellAt(ship.cells[0]).y, pl)
-    const b = this.sp(this.cellAt(ship.cells.at(-1)).x, this.cellAt(ship.cells.at(-1)).y, pl)
-    const pad = this.cell * 0.4
-    ctx.globalAlpha = alpha
-    box(ctx, Math.min(a.x, b.x) - pad, Math.min(a.y, b.y) - pad, Math.abs(b.x - a.x) + pad * 2, Math.abs(b.y - a.y) + pad * 2,
-      fill, { stroke: C.ink, line: 2.5, r: pad })
-    ctx.globalAlpha = 1
+  /** Kinds: 'hit', 'miss', or 'ship<size><fill>' for a hull lying along x. */
+  makePiece(kind) {
+    const r = this.cell * 0.3
+    if (kind === 'hit') return ball(C.orange, r)
+    if (kind === 'miss') return puck(C.white, r * 0.5, 4)
+    const size = +kind[4], fill = kind.slice(5)
+    return block(fill, size * this.cell - this.cell * 0.25, 10, this.cell * 0.72)
+  }
+
+  drawShip(ctx, pl, ship, fill) {
+    const a = this.toScene(ship.cells[0], pl), b = this.toScene(ship.cells.at(-1), pl)
+    const m = this.pieces3.put(`ship${ship.size}${fill}`, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
+    m.rotation.y = a.x === b.x ? Math.PI / 2 : 0
   }
 
   drawMark(ctx, p, kind) {
-    const r = this.cell * 0.3
-    if (kind === 'miss') {
-      disc(ctx, p.x, p.y, r * 0.45, C.white, 0, false)
-      circle(ctx, p.x, p.y, r * 0.85)
-      ctx.strokeStyle = 'rgba(255,255,255,0.5)'
-      ctx.lineWidth = 1.5
-      ctx.stroke()
-    } else {
-      disc(ctx, p.x, p.y, r, C.orange, 2, false)
-      disc(ctx, p.x, p.y, r * 0.45, C.yellow, 0, false)
-    }
+    this.pieces3.put(kind, p, kind === 'hit' ? 10 : 0)
   }
 
   draw(ctx) {
+    this.v3 ??= new View3D(this, { floor: false })
+    this.pieces3 ??= new Pieces(this.v3, k => this.makePiece(k))
+    this.pieces3.begin()
+    // Pieces are queued in this loop; the 3D layer is drawn right after it, before the texts.
     for (const pl of PLAYERS) {
-      const enemy = other(pl), angle = this.angle(pl)
-      const peeking = this.peek[pl] !== null
-      if (peeking) {
-        // Own fleet, with the enemy's shots on it.
+      const enemy = other(pl)
+      if (this.peek[pl] !== null) {
         for (const ship of this.fleets[pl]) this.drawShip(ctx, pl, ship, sunk(ship) ? '#5A607A' : '#B8BFD3')
         for (const [i, kind] of this.shots[enemy]) this.drawMark(ctx, this.toScene(i, pl), kind)
       } else {
-        // Where this player has fired: sunk enemy ships are revealed.
-        for (const ship of this.fleets[enemy]) if (sunk(ship)) this.drawShip(ctx, pl, ship, '#2E4A6B', 0.85)
+        for (const ship of this.fleets[enemy]) if (sunk(ship)) this.drawShip(ctx, pl, ship, '#2E4A6B')
         for (const [i, kind] of this.shots[pl]) this.drawMark(ctx, this.toScene(i, pl), kind)
+      }
+    }
+    this.v3.draw(ctx)
+    for (const pl of PLAYERS) {
+      const enemy = other(pl), angle = this.angle(pl)
+      const peeking = this.peek[pl] !== null
+      if (!peeking) {
         if (this.phase === 'setup') {
           const c = this.sp(this.W / 2, this.gy + this.G / 2, pl)
           label(ctx, this.ready[pl] ? 'Ready!' : 'Hold here to see your fleet', c.x, c.y, this.ready[pl] ? 34 : 18, { angle })

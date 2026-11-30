@@ -4,6 +4,7 @@
 
 import { Scene, PLAYERS, other, buzz } from '../engine.js'
 import { C, PLAYER_COLOR, box, label, circle, disc } from '../draw.js'
+import { View3D, Pieces, card3, paintTexture } from '../three-kit.js'
 import { deck, shuffle, canPlay, effect, WILD } from '../rules/cards.js'
 
 const CARD_COLORS = [C.red, C.yellow, C.green, C.blue]
@@ -129,26 +130,56 @@ export class ColorRush extends Scene {
   raceAt() { return { x: this.W / 2, y: 236 } }
   colorAt(k) { return { x: this.W / 2 + (k - 1.5) * 58, y: 186 } }
 
+  /** Pool key for how a card looks: its face (and whether it is dimmed), or its back. */
+  look(card, faceUp, dim) {
+    return faceUp ? `${card.color}${card.kind}${card.n ?? ''}${dim ? 'd' : ''}` : 'back'
+  }
+
+  /** 3D cards over the 2D table. Each look is painted once with the 2D card art and reused. */
+  cardsPool() {
+    if (!this.cards3) {
+      this.v3 = new View3D(this, { floor: false })
+      this.looks = new Map()
+      this.cards3 = new Pieces(this.v3, key => {
+        const [card, faceUp, dim] = this.looks.get(key)
+        return card3(CW, CH, paintTexture(CW, CH, c => this.drawCard(c, card, CW / 2, CH / 2 - 1.5, 0, faceUp, dim)))
+      })
+    }
+    return this.cards3
+  }
+
+  /** Queues a 3D card at a scene point, `lift` above the table, turned by the 2D `angle`. */
+  card3D(card, p, angle, faceUp, dim = false, lift = 0) {
+    const key = this.look(card, faceUp, dim)
+    this.looks.set(key, [card, faceUp, dim])
+    this.cardsPool().put(key, p, lift).rotation.y = -angle
+  }
+
   draw(ctx) {
     const t = this.time
+    this.cardsPool().begin()
     // Draw pile and discard pile, with a ring in the color in play.
     const pa = this.pileAt(), da = this.discardAt()
-    for (let k = 2; k >= 0; k--) this.drawCard(ctx, null, pa.x - k * 1.5, pa.y - k * 1.5, 0, false)
+    for (let k = 2; k >= 0; k--) this.card3D(null, pa, 0, false, false, (2 - k) * 3)
     label(ctx, String(this.pile.length), pa.x, pa.y + CH / 2 + 14, 13, { outline: null, fill: 'rgba(255,255,255,0.7)' })
     label(ctx, String(this.pile.length), pa.x, pa.y - CH / 2 - 14, 13, { outline: null, fill: 'rgba(255,255,255,0.7)', angle: Math.PI })
     box(ctx, da.x - CW / 2 - 9, da.y - CH / 2 - 9, CW + 18, CH + 18, null,
       { stroke: CARD_COLORS[this.color] ?? C.white, line: 5 + Math.sin(t * 4), r: 13 })
     const shown = this.discard.filter(c => !(c.arrive > t)).slice(-3)
-    for (const c of shown) this.drawCard(ctx, c, da.x, da.y, c.angle, true)
+    shown.forEach((c, k) => this.card3D(c, da, c.angle, true, false, k * 3))
 
     for (const pl of PLAYERS) {
       const mine = pl === this.turn && !this.over
-      for (const s of this.slots(pl)) {
-        if (s.card.arrive > t) continue
-        const p = this.sp(s.x, s.y, pl)
-        const faceUp = mine || this.over
-        this.drawCard(ctx, s.card, p.x, p.y, this.angle(pl), faceUp, mine && !this.playable(s.card) && !this.choosing)
-      }
+      this.slots(pl).forEach((s, k) => {
+        if (s.card.arrive > t) return
+        // Later cards sit a hair higher so overlapping cards never flicker; playable ones rise up.
+        const lift = k * 0.5 + (s.y > 70 ? 8 : 0)
+        this.card3D(s.card, this.sp(s.x, s.y, pl), this.angle(pl), mine || this.over, mine && !this.playable(s.card) && !this.choosing, lift)
+      })
+    }
+    this.v3.draw(ctx)
+    for (const pl of PLAYERS) {
+      const mine = pl === this.turn && !this.over
       this.local(ctx, pl, () => {
         ctx.globalAlpha = mine ? 0.75 + 0.25 * Math.sin(t * 5) : 0.15
         box(ctx, this.W * 0.25, -this.field.y + 6, this.W * 0.5, 8, PLAYER_COLOR[pl], { r: 4 })

@@ -55,7 +55,11 @@ Rules check for the web version:
 node Tools/rules.test.mjs
 ```
 
-3D: Bowling is drawn with [Three.js](https://threejs.org) (MIT, vendored in `docs/vendor/three/`, no build step) through `docs/js/three-kit.js`. Its logic and physics stay 2D; only the drawing is 3D.
+3D: every game is drawn in a cartoon 3D style with [Three.js](https://threejs.org) (MIT, vendored in
+`docs/vendor/three/`, no build step) through `docs/js/three-kit.js`: toon shading, ink outlines, toy-like models
+(balls, pucks, blobs with faces, cards, dice). Logic and physics stay 2D; only the drawing is 3D.
+`View3D` uses the game's 2D background as the floor with a top-down camera placed so floor points stay exactly where
+they were in 2D (touches and 2D text still line up). Bowling instead shows each lane from behind its bowler.
 
 Code map: `docs/js/engine.js` (split field, touch routing, countdown, effects), `docs/js/physics.js`
 (circles and walls), `docs/js/draw.js` (colors and shapes), `docs/js/games/*.js` (one file per game;

@@ -3,6 +3,7 @@
 
 import { Scene, PLAYERS, other, leader, buzz } from '../engine.js'
 import { C, PLAYER_COLOR, box, label, circle } from '../draw.js'
+import { THREE, View3D, Pieces, puck, toon, outline, paintTexture } from '../three-kit.js'
 import * as dice from '../rules/dice.js'
 
 const DIE = 48, GAP = 12, ROLL_TIME = 0.5
@@ -63,17 +64,47 @@ export class FiveDice extends Scene {
     ctx.restore()
   }
 
+  /** One cube per die. Faces: +x 2, -x 5, +y 1, -y 6, +z 3, -z 4 (opposite faces add up to 7). */
+  build3D() {
+    const v = new View3D(this, { floor: false }), S = DIE * 0.82
+    const face = n => toon('#FFFFFF', { map: paintTexture(DIE, DIE, c => this.drawDie(c, DIE / 2, DIE / 2 - 1.5, n, 0, false, 0)) })
+    const mats = [2, 5, 1, 6, 3, 4].map(face)
+    this.dice3 = this.values.map(() => {
+      const cube = outline(new THREE.Mesh(new THREE.BoxGeometry(S, S, S), mats), [1.07, 1.07, 1.07])
+      cube.castShadow = true
+      const g = new THREE.Group()
+      g.add(cube)
+      g.cube = cube
+      return v.add(g)
+    })
+    this.pads3 = new Pieces(v, pl => puck(PLAYER_COLOR[pl], DIE * 0.6, 6))
+    // Rotations that bring each value to the top.
+    const e = (x, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, 0, z))
+    this.up3 = { 1: e(0, 0), 6: e(Math.PI, 0), 2: e(0, Math.PI / 2), 5: e(0, -Math.PI / 2), 3: e(-Math.PI / 2, 0), 4: e(Math.PI / 2, 0) }
+    return v
+  }
+
   draw(ctx) {
     const rolling = this.rolling > 0
-    this.values.forEach((v, k) => {
-      const p = this.dieAt(k)
+    const v = (this.v3 ??= this.build3D()), S = DIE * 0.82
+    this.pads3.begin()
+    this.values.forEach((value, k) => {
+      const p = this.dieAt(k), die = this.dice3[k]
       const tumbling = rolling && !this.held[k]
-      const face = tumbling ? 1 + Math.floor(Math.random() * 6) : v
-      const angle = tumbling ? Math.sin(this.time * 30 + k) * 0.4 : this.spin[k]
-      ctx.globalAlpha = this.rolls === 0 ? 0.45 : 1
-      this.drawDie(ctx, p.x, p.y, face, angle, this.held[k], this.turn)
-      ctx.globalAlpha = 1
+      if (this.held[k]) this.pads3.put(this.turn, p)
+      const yaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -this.spin[k])
+      if (tumbling) {
+        // Spinning in the air: a quick wobble on every axis and a little hop.
+        const t = this.time * 14 + k * 1.7
+        die.cube.quaternion.setFromEuler(new THREE.Euler(t, t * 1.3, t * 0.7))
+        v.at(die, p, S / 2 + Math.abs(Math.sin(t * 0.8)) * 30)
+      } else {
+        die.cube.quaternion.copy(yaw).multiply(this.up3[value])
+        v.at(die, p, S / 2 + (this.held[k] ? 8 : 0))
+      }
+      die.cube.position.y = 0
     })
+    v.draw(ctx)
     for (const pl of PLAYERS) this.drawCard(ctx, pl)
   }
 

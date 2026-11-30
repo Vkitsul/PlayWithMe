@@ -42,6 +42,17 @@ export function outline(mesh, grow = [1.08, 1.08, 1.08]) {
   return mesh
 }
 
+/** Frees the GPU memory of everything in a 3D scene. Shared geometries are simply uploaded again if reused. */
+export function disposeScene(scene) {
+  scene.traverse(o => {
+    o.geometry?.dispose()
+    for (const m of [].concat(o.material ?? [])) {
+      m.map?.dispose()
+      m.dispose()
+    }
+  })
+}
+
 /** A texture painted with the 2D canvas API. */
 export function canvasTexture(w, h, paint, tweak = null) {
   const canvas = document.createElement('canvas')
@@ -324,4 +335,25 @@ export function topSticker(fill, text, textColor = '#FFFFFF', font = '900 150px 
     tex.center.set(0.5, 0.5)
     tex.rotation = Math.PI / 2
   }))
+}
+
+/** A thin card lying flat: `top` faces up, `bottom` faces the table (seen after turning it over around z). */
+export function card3(w, h, top, bottom = top, thick = 3) {
+  const edge = memo('cardEdge', () => toon('#FFFFFF'))
+  const face = map => toon('#FFFFFF', { map })
+  const mesh = outline(new THREE.Mesh(new THREE.BoxGeometry(w, thick, h), [edge, edge, face(top), face(bottom), edge, edge]), [1 + 4 / w, 1.6, 1 + 4 / h])
+  mesh.castShadow = true
+  mesh.position.y = thick / 2
+  const g = new THREE.Group()
+  g.add(mesh)
+  g.body = mesh
+  return g
+}
+
+/** A texture painted with 2D drawing code made for scene pixels, at `k` times the resolution. */
+export function paintTexture(w, h, paint, k = 3) {
+  return canvasTexture(Math.round(w * k), Math.round(h * k), c => {
+    c.scale(k, k)
+    paint(c)
+  })
 }

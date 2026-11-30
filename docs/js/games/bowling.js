@@ -5,7 +5,7 @@ import { Scene, PLAYERS, Flick, leader, buzz } from '../engine.js'
 import { C, PLAYER_COLOR, box, label } from '../draw.js'
 import { speed } from '../physics.js'
 import { BowlingRules } from '../rules.js'
-import { THREE, getRenderer, canvasTexture, renderHalves, pickFloor, toon, outline } from '../three-kit.js'
+import { THREE, getRenderer, canvasTexture, renderHalves, pickFloor, toon, outline, disposeScene } from '../three-kit.js'
 
 const WALL = 1, BALL = 2, PIN = 4
 const BALL_R = 15, PIN_R = 8.5, GUTTER = 16, SPAWN_Y = 46
@@ -47,6 +47,8 @@ export class Bowling extends Scene {
     this.world.seg(this.field.x, this.midY, this.field.x + W, this.midY, WALL)
     this.build3D()
   }
+
+  dispose() { disposeScene(this.scene3) }
 
   /** Scene pixels to 3D. */
   to3(p, y = 0) { return new THREE.Vector3(p.x - this.w / 2, y, p.y - this.h / 2) }
