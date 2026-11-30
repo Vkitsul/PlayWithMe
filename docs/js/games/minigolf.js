@@ -3,7 +3,8 @@
 
 import { Scene, PLAYERS, leader, buzz } from '../engine.js'
 import { World, speed } from '../physics.js'
-import { C, PLAYER_COLOR, disc, shine, box, seg, label, circle } from '../draw.js'
+import { C, PLAYER_COLOR, disc, box, seg, label, circle } from '../draw.js'
+import { THREE, View3D, ball, puck, block, toon, outline } from '../three-kit.js'
 
 const WALL = 1, BALL = 2
 const BALL_R = 7, CUP_R = 11, MAX_STROKES = 8, MAX_PULL = 140
@@ -84,32 +85,51 @@ export class MiniGolf extends Scene {
     seg(ctx, 0, this.midY, this.w, this.midY, '#8A5A3B', 8)
   }
 
+  /** Walls, bumpers and flags for the current hole. */
+  buildCourse3D(v) {
+    if (this.course3) v.scene.remove(this.course3)
+    const course = this.course3 = new THREE.Group(), d = this.def, { W, H } = this
+    v.scene.add(course)
+    const add = obj => course.add(obj)
+    for (const pl of PLAYERS) {
+      for (const [x1, y1, x2, y2] of d.walls || []) {
+        const wall = v.wall('#C98A55', this.sp(x1 * W, y1 * H, pl), this.sp(x2 * W, y2 * H, pl), 8, 14)
+        add(wall)
+      }
+      for (const [u, vv, r] of d.bumpers || []) add(v.at(puck(C.pink, r * W, 16), this.sp(u * W, vv * H, pl)))
+      // Flag: a pole standing in the cup, with a pennant in the player's color.
+      const cup = this.sp(this.at(d.cup).x, this.at(d.cup).y, pl)
+      const flag = v.at(new THREE.Group(), cup)
+      const pole = outline(new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 70, 8), toon('#FFFFFF')), [1.8, 1.01, 1.8])
+      pole.position.y = 35
+      pole.castShadow = true
+      flag.add(pole)
+      // Seen from above a hanging pennant is only a line, so this one flies flat at the top of the pole.
+      const cloth = block(PLAYER_COLOR[pl], 28, 3, 18)
+      cloth.position.set(14, 68, 0)
+      flag.add(cloth)
+      flag.rotation.y = pl === 0 ? 0.6 : 0.6 + Math.PI
+      add(flag)
+    }
+    this.course3Hole = this.hole
+  }
+
   draw(ctx) {
     const d = this.def
+    const v = (this.v3 ??= new View3D(this))
+    if (this.course3Hole !== this.hole) {
+      v.refresh()
+      this.buildCourse3D(v)
+    }
+    this.balls3 ??= this.players.map(() => v.add(ball(C.white, BALL_R)))
+    this.players.forEach((s, i) => {
+      v.at(this.balls3[i], s.ball)
+      this.balls3[i].scale.setScalar(s.scale)
+      this.balls3[i].visible = s.scale > 0.05
+    })
+    v.draw(ctx)
     for (const s of this.players) {
       const pl = s.pl, angle = this.angle(pl), b = s.ball
-      // Flag on the cup, in the player's color, pointing at them.
-      const cup = this.at(d.cup), base = this.sp(cup.x, cup.y, pl), tip = this.sp(cup.x, cup.y - 28, pl)
-      seg(ctx, base.x, base.y, tip.x, tip.y, C.ink, 3)
-      const f1 = this.sp(cup.x + 18, cup.y - 22, pl), f2 = this.sp(cup.x, cup.y - 16, pl)
-      ctx.beginPath()
-      ctx.moveTo(tip.x, tip.y)
-      ctx.lineTo(f1.x, f1.y)
-      ctx.lineTo(f2.x, f2.y)
-      ctx.closePath()
-      ctx.fillStyle = PLAYER_COLOR[pl]
-      ctx.fill()
-      ctx.strokeStyle = C.ink
-      ctx.lineWidth = 2
-      ctx.stroke()
-      if (s.scale > 0.05) {
-        ctx.save()
-        ctx.translate(b.x, b.y)
-        ctx.scale(s.scale, s.scale)
-        disc(ctx, 0, 0, BALL_R, C.white, 2.5)
-        shine(ctx, 0, 0, BALL_R)
-        ctx.restore()
-      }
       if (s.aim && s.power > 0) {
         const len = 24 + s.power * 90
         ctx.save()

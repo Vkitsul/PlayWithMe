@@ -5,7 +5,8 @@
 // 60 seconds; shots from behind your own 3-point line score 3.
 
 import { Scene, PLAYERS, other, leader, buzz } from '../engine.js'
-import { C, PLAYER_COLOR, disc, box, seg, label, circle } from '../draw.js'
+import { C, PLAYER_COLOR, box, seg, label, circle } from '../draw.js'
+import { THREE, View3D, ball, block, toon, outline, rolling, canvasTexture } from '../three-kit.js'
 
 const DURATION = 60, SHOT_CLOCK = 8
 const BALL_R = 11, RING_R = 24, HOOP_Y = 64, Z_HOOP = 60, BOARD_HALF = 36, GRAV = 900
@@ -61,71 +62,53 @@ export class Basketball extends Scene {
         ctx.setLineDash([12, 9])
         seg(ctx, 0, H * 0.5, W, H * 0.5, chalk, 3)
         ctx.restore()
-        // Backboard and the base of the hoop.
-        box(ctx, W / 2 - BOARD_HALF, HOOP_Y - RING_R - 14, BOARD_HALF * 2, 8, C.white, { stroke: C.ink, line: 3, r: 3 })
-        box(ctx, W / 2 - 4, HOOP_Y - RING_R - 6, 8, 8, '#8E95A8', { stroke: C.ink, line: 2 })
       })
       const t = this.sp(26, this.H * 0.5 - 14, pl)
       label(ctx, '3 PT', t.x, t.y, 12, { angle: this.angle(pl), outline: null, fill: 'rgba(255,255,255,0.8)' })
     }
   }
 
-  drawBall(ctx) {
-    const b = this.ball, s = (1 + b.z / 110) * b.scale
-    ctx.save()
-    ctx.globalAlpha = Math.max(0.12, 0.35 - b.z / 400)
-    circle(ctx, b.x, b.y, BALL_R * b.scale * (1 - Math.min(0.4, b.z / 300)))
-    ctx.fillStyle = C.ink
-    ctx.fill()
-    ctx.restore()
-    ctx.save()
-    ctx.translate(b.x, b.y)
-    ctx.scale(s, s)
-    ctx.rotate(b.x * 0.05)
-    disc(ctx, 0, 0, BALL_R, C.orange, 2.5, false)
-    ctx.beginPath()
-    ctx.moveTo(-BALL_R, 0)
-    ctx.lineTo(BALL_R, 0)
-    ctx.moveTo(0, -BALL_R)
-    ctx.lineTo(0, BALL_R)
-    for (const k of [-1, 1]) {
-      ctx.moveTo(k * BALL_R * 0.55, -BALL_R * 0.83)
-      ctx.quadraticCurveTo(k * BALL_R * 0.05, 0, k * BALL_R * 0.55, BALL_R * 0.83)
-    }
-    ctx.strokeStyle = C.ink
-    ctx.lineWidth = 1.8
-    ctx.stroke()
-    ctx.restore()
-  }
-
-  drawRings(ctx) {
+  build3D() {
+    const v = new View3D(this)
+    const seams = canvasTexture(256, 128, (c, w, h) => {
+      c.fillStyle = C.orange
+      c.fillRect(0, 0, w, h)
+      c.strokeStyle = C.ink
+      c.lineWidth = 5
+      c.beginPath()
+      c.moveTo(0, h / 2); c.lineTo(w, h / 2)
+      for (const x of [0.25, 0.75]) { c.moveTo(w * x, 0); c.lineTo(w * x, h) }
+      for (const x of [0, 0.5]) { c.moveTo(w * x + w * 0.12, 0); c.quadraticCurveTo(w * x + w * 0.25, h / 2, w * x + w * 0.12, h) }
+      c.stroke()
+    })
+    this.ball3 = v.add(ball(C.orange, BALL_R, seams))
+    this.roll3 = rolling(this.ball3, BALL_R)
+    const net = new THREE.MeshBasicMaterial({ color: '#FFFFFF', wireframe: true })
     for (const pl of PLAYERS) {
       const h = this.hoop(pl)
-      // Net, then the ring in the defending player's color.
-      circle(ctx, h.x, h.y, RING_R * 0.7)
-      ctx.strokeStyle = 'rgba(255,255,255,0.8)'
-      ctx.lineWidth = 2
-      ctx.stroke()
-      for (let k = 0; k < 8; k++) {
-        const a = (k * Math.PI) / 4
-        seg(ctx, h.x + Math.cos(a) * RING_R * 0.7, h.y + Math.sin(a) * RING_R * 0.7, h.x + Math.cos(a) * RING_R, h.y + Math.sin(a) * RING_R, 'rgba(255,255,255,0.7)', 1.5)
-      }
-      circle(ctx, h.x, h.y, RING_R)
-      ctx.strokeStyle = C.ink
-      ctx.lineWidth = 7
-      ctx.stroke()
-      ctx.strokeStyle = C.orange
-      ctx.lineWidth = 4
-      ctx.stroke()
+      const ring = outline(new THREE.Mesh(new THREE.TorusGeometry(RING_R, 3, 10, 40), toon(C.orange)), [1.04, 1.04, 1.6])
+      ring.rotation.x = Math.PI / 2
+      ring.castShadow = true
+      v.add(v.at(ring, h, Z_HOOP))
+      const netMesh = new THREE.Mesh(new THREE.CylinderGeometry(RING_R, RING_R * 0.6, 26, 12, 2, true), net)
+      v.add(v.at(netMesh, h, Z_HOOP - 13))
+      // Backboard and its pole, behind the ring.
+      const back = this.sp(this.W / 2, HOOP_Y - RING_R - 10, pl)
+      const board = block('#FFFFFF', BOARD_HALF * 2, 54, 6)
+      v.add(v.at(board, back, Z_HOOP - 12))
+      const square = block(PLAYER_COLOR[pl], 30, 22, 7)
+      v.add(v.at(square, back, Z_HOOP - 2))
+      v.add(v.at(block('#8E95A8', 8, Z_HOOP - 12, 8), this.sp(this.W / 2, HOOP_Y - RING_R - 16, pl)))
     }
+    return v
   }
 
   draw(ctx) {
-    const b = this.ball
-    // Below rim height the ball is under the ring; above it, over.
-    if (b.z < Z_HOOP) this.drawBall(ctx)
-    this.drawRings(ctx)
-    if (b.z >= Z_HOOP) this.drawBall(ctx)
+    const v = (this.v3 ??= this.build3D()), b = this.ball
+    v.at(this.ball3, b, b.z)
+    this.ball3.scale.setScalar(b.scale)
+    this.roll3(b)
+    v.draw(ctx)
     if (b.held?.pull) this.drawAim(ctx)
     for (const pl of PLAYERS) {
       const angle = this.angle(pl)

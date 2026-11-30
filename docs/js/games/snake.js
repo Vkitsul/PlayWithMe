@@ -3,6 +3,7 @@
 
 import { Scene, PLAYERS, other, buzz } from '../engine.js'
 import { C, PLAYER_COLOR, box, disc, label } from '../draw.js'
+import { THREE, View3D, blob, toon } from '../three-kit.js'
 
 const WIN = 3, CELL = 12
 
@@ -49,23 +50,39 @@ export class SnakeDuel extends Scene {
     }
   }
 
+  build3D() {
+    const v = new View3D(this)
+    // Every trail cell is one instance of a small block, colored by its owner.
+    const geo = new THREE.BoxGeometry(CELL - 2, 8, CELL - 2)
+    this.trail3 = new THREE.InstancedMesh(geo, toon('#FFFFFF'), this.cols * this.rows)
+    this.trail3.castShadow = true
+    v.add(this.trail3)
+    this.heads3 = PLAYERS.map(pl => v.add(blob(PLAYER_COLOR[pl], CELL * 0.8)))
+    this.colors3 = PLAYERS.map(pl => new THREE.Color(PLAYER_COLOR[pl]))
+    return v
+  }
+
   draw(ctx) {
-    const pad = 1.5
+    const v = (this.v3 ??= this.build3D()), m = new THREE.Matrix4()
+    let n = 0
     for (let i = 0; i < this.grid.length; i++) {
       const pl = this.grid[i]
       if (pl < 0) continue
-      box(ctx, this.gx + (i % this.cols) * CELL + pad, this.gy + Math.floor(i / this.cols) * CELL + pad, CELL - pad * 2, CELL - pad * 2, PLAYER_COLOR[pl], { r: 3 })
+      m.setPosition(this.gx + ((i % this.cols) + 0.5) * CELL - this.w / 2, 4, this.gy + (Math.floor(i / this.cols) + 0.5) * CELL - this.h / 2)
+      this.trail3.setMatrixAt(n, m)
+      this.trail3.setColorAt(n++, this.colors3[pl])
     }
+    this.trail3.count = n
+    this.trail3.instanceMatrix.needsUpdate = true
+    if (this.trail3.instanceColor) this.trail3.instanceColor.needsUpdate = true
     this.snakes.forEach((s, pl) => {
-      const x = this.gx + (s.x + 0.5) * CELL, y = this.gy + (s.y + 0.5) * CELL
-      disc(ctx, x, y, CELL * 0.75, PLAYER_COLOR[pl], 2.5, false)
-      // Eyes look where the snake is going.
-      for (const side of [-1, 1]) {
-        const ex = x + s.dx * 3 - s.dy * side * 4, ey = y + s.dy * 3 + s.dx * side * 4
-        disc(ctx, ex, ey, 2.8, C.white, 0, false)
-        disc(ctx, ex + s.dx * 1.2, ey + s.dy * 1.2, 1.4, C.ink, 0, false)
-      }
+      const head = this.heads3[pl]
+      v.at(head, { x: this.gx + (s.x + 0.5) * CELL, y: this.gy + (s.y + 0.5) * CELL }, 2)
+      // The face looks the way the snake is going.
+      head.face.rotation.y = Math.atan2(-s.dx, -s.dy)
+      head.look(s.dx, s.dy)
     })
+    v.draw(ctx)
     this.drawScore(ctx, this.score, this.H - 26, 24)
   }
 

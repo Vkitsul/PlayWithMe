@@ -134,6 +134,14 @@ export class View3D {
     return obj
   }
 
+  /** A raised wall from scene point `a` to `b`. */
+  wall(color, a, b, thick, height) {
+    const len = Math.hypot(b.x - a.x, b.y - a.y)
+    const g = this.at(block(color, len + thick, height, thick), { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
+    g.rotation.y = -Math.atan2(b.y - a.y, b.x - a.x)
+    return this.add(g)
+  }
+
   /** Draws the 3D view into the game's 2D canvas, covering the background. */
   draw(ctx) {
     const { w, h } = this.game

@@ -2,7 +2,8 @@
 // The shooter drags back anywhere in their own half and lets go, like a slingshot.
 
 import { Scene, BLUE, RED, PLAYERS, other, buzz } from '../engine.js'
-import { C, PLAYER_COLOR, disc, shine, box, seg, label, circle } from '../draw.js'
+import { C, PLAYER_COLOR, disc, box, seg, label, circle } from '../draw.js'
+import { THREE, View3D, ball, toon, outline, rolling, canvasTexture } from '../three-kit.js'
 import { speed } from '../physics.js'
 import { PoolRules } from '../rules.js'
 
@@ -38,6 +39,7 @@ export class Pool extends Scene {
       [right, t.y + g, right, midY - s], [right, midY + s, right, bottom - g],
     ]
     for (const c of cushions) this.world.seg(...c, WALL)
+    this.cushions = cushions
     for (const c of [[f.x, f.y, f.x + f.w, f.y], [f.x + f.w, f.y, f.x + f.w, f.y + f.h],
       [f.x + f.w, f.y + f.h, f.x, f.y + f.h], [f.x, f.y + f.h, f.x, f.y]]) this.world.seg(...c, WALL)
 
@@ -85,6 +87,7 @@ export class Pool extends Scene {
   }
 
   draw(ctx) {
+    this.draw3D(ctx)
     const { W, r } = this
     // Whose turn: a pulsing bar on the shooter's rail, and remaining balls in each player's margin.
     for (const pl of PLAYERS) {
@@ -101,31 +104,71 @@ export class Pool extends Scene {
         ctx.globalAlpha = 1
       })
     }
-    for (const b of this.balls) {
-      let x = b.x, y = b.y, scale = 1, alpha = 1
-      if (!b.onTable) {
-        if (b.potAt === undefined) continue
-        const k = Math.min(1, (this.time - b.potAt) / 0.2)
-        if (k >= 1) continue
-        x += (b.pocket.x - x) * k
-        y += (b.pocket.y - y) * k
-        scale = 1 - 0.6 * k
-        alpha = 1 - k
-      }
-      ctx.save()
-      ctx.globalAlpha = alpha
-      ctx.translate(x, y)
-      ctx.scale(scale, scale)
-      const fill = b.kind === 'cue' ? '#FFFBF0' : b.kind === 'eight' ? '#2A2840' : PLAYER_COLOR[b.kind]
-      disc(ctx, 0, 0, r, fill, 2.5)
-      if (b.kind === 'eight') {
-        disc(ctx, 0, 0, r * 0.5, C.white, 0, false)
-        label(ctx, '8', 0, 0.5, r * 0.8, { fill: C.ink, outline: null })
-      }
-      shine(ctx, 0, 0, r)
-      ctx.restore()
-    }
     if (this.aim && this.power > 0) this.drawAim(ctx)
+  }
+
+  build3D() {
+    const v = new View3D(this), r = this.r
+    // Cushions stand up along the table's edges, with gaps at the pockets.
+    const t = this.table
+    for (const [ax, ay, bx, by] of this.cushions) {
+      const nx = ax === bx ? (ax === t.x ? -1 : 1) : 0, ny = ay === by ? (ay === t.y ? -1 : 1) : 0
+      v.wall('#2E9C63', { x: ax + nx * 6, y: ay + ny * 6 }, { x: bx + nx * 6, y: by + ny * 6 }, 12, 12)
+    }
+    const eight = canvasTexture(256, 128, (c, w, h) => {
+      c.fillStyle = '#2A2840'
+      c.fillRect(0, 0, w, h)
+      for (const cx of [w * 0.25, w * 0.75]) {
+        c.fillStyle = '#FFFFFF'
+        c.beginPath()
+        c.ellipse(cx, h / 2, 26, 30, 0, 0, Math.PI * 2)
+        c.fill()
+        c.fillStyle = C.ink
+        c.font = '900 40px ui-rounded, system-ui, sans-serif'
+        c.textAlign = 'center'
+        c.textBaseline = 'middle'
+        c.fillText('8', cx, h / 2 + 2)
+      }
+    })
+    for (const b of this.balls) {
+      const fill = b.kind === 'cue' ? '#FFFBF0' : b.kind === 'eight' ? '#FFFFFF' : PLAYER_COLOR[b.kind]
+      b.mesh = v.add(ball(fill, r, b.kind === 'eight' ? eight : null))
+      b.roll = rolling(b.mesh, r)
+    }
+    // Cue stick: tip at the group's origin, the rest stretching back along -x.
+    this.stick3 = new THREE.Group()
+    const shaft = outline(new THREE.Mesh(new THREE.CylinderGeometry(2.6, 4.6, 230, 12), toon('#EDC27E')), [1.4, 1.01, 1.4])
+    shaft.rotation.z = Math.PI / 2
+    shaft.position.x = -115
+    shaft.castShadow = true
+    this.stick3.add(shaft)
+    v.add(this.stick3)
+    return v
+  }
+
+  draw3D(ctx) {
+    const v = (this.v3 ??= this.build3D())
+    for (const b of this.balls) {
+      let p = b, scale = 1, sink = 0
+      if (!b.onTable) {
+        const k = b.potAt === undefined ? 1 : Math.min(1, (this.time - b.potAt) / 0.25)
+        p = { x: b.x + (b.pocket.x - b.x) * k, y: b.y + (b.pocket.y - b.y) * k }
+        scale = 1 - 0.5 * k
+        sink = k * this.r * 2.5
+      }
+      b.mesh.visible = b.onTable || (b.potAt !== undefined && this.time - b.potAt < 0.25)
+      v.at(b.mesh, p, -sink)
+      b.mesh.scale.setScalar(scale)
+      b.roll(p)
+    }
+    const aiming = this.aim && this.power > 0
+    this.stick3.visible = !!aiming
+    if (aiming) {
+      const gap = this.r + 4 + this.power * 50
+      v.at(this.stick3, { x: this.cue.x - this.dir.x * gap, y: this.cue.y - this.dir.y * gap }, this.r + 4)
+      this.stick3.rotation.set(0, -Math.atan2(this.dir.y, this.dir.x), 0.12)
+    }
+    v.draw(ctx)
   }
 
   drawAim(ctx) {
@@ -139,15 +182,6 @@ export class Pool extends Scene {
     ctx.strokeStyle = 'rgba(255,255,255,0.8)'
     ctx.lineWidth = 2
     ctx.stroke()
-    // Cue stick behind the ball, pulled back with the power.
-    const gap = r + 4 + power * 50
-    ctx.save()
-    ctx.translate(cue.x, cue.y)
-    ctx.rotate(Math.atan2(dir.y, dir.x))
-    box(ctx, -gap - 230, -3.5, 230, 7, '#EDC27E', { stroke: C.ink, line: 2, r: 3.5 })
-    box(ctx, -gap - 230, -4.5, 70, 9, '#5B3A29', { stroke: C.ink, line: 2, r: 4 })
-    box(ctx, -gap - 8, -3.5, 8, 7, '#7FB2FF', { stroke: C.ink, line: 2, r: 2 })
-    ctx.restore()
   }
 
   /** How far the cue ball travels along `d` before touching a ball or a cushion. */
