@@ -1,7 +1,14 @@
 # Play With Me
 
-A two-player party game for iPhone. Lay the phone flat between you: Blue plays from the bottom half,
-Red from the top half (everything on Red's side is drawn upside down so it faces them).
+A two-player party game for one phone. Lay the phone flat between you: Blue plays from the bottom half,
+Red from the top half (everything on Red's side is drawn upside down so it faces them). Both players
+touch the screen at the same time; every finger is tracked on its own.
+
+There are two versions of the same four games:
+
+- **Web app** (`docs/`), the main one: plain JavaScript and canvas, no build step, served by GitHub Pages.
+  On iPhone open it in Safari and use *Share → Add to Home Screen* to play full screen and offline.
+- **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit.
 
 ## Games
 
@@ -12,7 +19,26 @@ Red from the top half (everything on Red's side is drawn upside down so it faces
 | Bowling | Both bowl at once on their own lane. Touch to place the ball, flick towards the pins | Best total after 5 frames (strike +10, spare +5) |
 | Pool | Simplified 8-ball, taking turns on one table. Pull back anywhere in your half and let go | Pot your 7 balls, then the black |
 
-## Build
+## Web app
+
+Serve the `docs/` folder with any static server and open it, for example:
+
+```sh
+npx serve docs
+```
+
+Rules check for the web version:
+
+```sh
+node Tools/rules.test.mjs
+```
+
+Code map: `docs/js/engine.js` (split field, touch routing, countdown, effects), `docs/js/physics.js`
+(circles and walls), `docs/js/draw.js` (colors and shapes), `docs/js/games/*.js` (one file per game),
+`docs/js/rules.js` (pool turns, bowling scoring). `window.playWithMe.step(n)` advances a game by
+`n` frames from the console, for testing without a visible window.
+
+## iOS app
 
 Open `PlayWithMe.xcodeproj` in Xcode and run on an iPhone, or build without a simulator:
 
@@ -26,7 +52,7 @@ Rules check (pool turns, bowling scoring), no Xcode needed:
 Tools/check.sh
 ```
 
-## Code map
+### iOS code map
 
 - `Sources/App` – SwiftUI: menu, game host with pause and result screens, blob mascot.
 - `Sources/Kit/GameScene.swift` – base SpriteKit scene: split field, touch routing per half, countdown, pop-up text, confetti.
