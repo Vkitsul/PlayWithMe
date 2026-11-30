@@ -39,8 +39,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
-  padding: calc(env(safe-area-inset-top) + 14px) 22px calc(env(safe-area-inset-bottom) + 14px);
+  gap: 12px;
+  padding: calc(env(safe-area-inset-top) + 10px) 22px calc(env(safe-area-inset-bottom) + 14px);
   background-color: var(--cream);
   background-image:
     radial-gradient(rgba(62, 139, 255, .22) 5px, transparent 6px),
@@ -50,15 +50,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background-position: 0 0, 37px 48px, 20px 30px;
 }
 
-.mascots { display: flex; align-items: center; gap: 18px; height: 84px; }
-.mascot { display: block; width: 72px; }
+.mascots { display: flex; align-items: center; gap: 18px; height: 70px; }
+.mascot { display: block; width: 62px; }
 .mascot svg { display: block; width: 100%; }
 .bob { animation: bob .9s ease-in-out infinite alternate; }
 .bob.late { animation-delay: -.9s; }
 @keyframes bob { from { transform: translateY(-6px); } to { transform: translateY(4px); } }
 
 .vs { font-size: 28px; font-weight: 900; color: var(--yellow); text-shadow: 0 3px 0 var(--ink); -webkit-text-stroke: 1.5px var(--ink); }
-h1 { font-size: 38px; font-weight: 900; letter-spacing: .5px; text-align: center; line-height: 1; }
+h1 { font-size: 34px; font-weight: 900; letter-spacing: .5px; text-align: center; line-height: 1; }
 .sub { margin-top: -10px; font-size: 16px; font-weight: 700; opacity: .6; }
 
 .tally { display: flex; align-items: center; gap: 10px; }
@@ -72,7 +72,7 @@ h1 { font-size: 38px; font-weight: 900; letter-spacing: .5px; text-align: center
 
 .grid { width: 100%; max-width: 460px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 12px; margin-top: 4px; }
 .tile {
-  height: clamp(118px, 15.5vh, 160px);
+  height: clamp(104px, 13.2vh, 150px);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   background: var(--tint);
   border: 3px solid var(--ink); border-radius: 22px;
@@ -83,7 +83,7 @@ h1 { font-size: 38px; font-weight: 900; letter-spacing: .5px; text-align: center
 }
 .tile:active { transform: rotate(var(--tilt)) translateY(4px) scale(.95); box-shadow: 0 2px 0 var(--ink); }
 .tile canvas { width: 52px; height: 52px; margin-bottom: 2px; }
-.tile b { font-size: 16px; font-weight: 900; text-shadow: 0 2px 0 var(--ink); white-space: nowrap; }
+.tile b { font-size: 15px; font-weight: 900; text-shadow: 0 2px 0 var(--ink); white-space: nowrap; }
 .tile small { font-size: 11px; font-weight: 700; opacity: .92; white-space: nowrap; }
 .foot { margin-top: auto; font-size: 14px; font-weight: 700; opacity: .5; }
 

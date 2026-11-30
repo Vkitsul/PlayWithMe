@@ -94,6 +94,44 @@ assert.equal(dice.upperBonus(card), 35, 'upper bonus at 63')
 
 console.log('All new rules checks passed')
 
+// Four in a Row.
+import * as four from '../docs/js/rules/four.js'
+let b4 = four.empty()
+for (const col of [0, 1, 2]) four.drop(b4, col, 0)
+assert.equal(four.line(b4, four.drop(b4, 3, 0)).length, 4, 'four across')
+b4 = four.empty()
+for (let k = 0; k < 3; k++) four.drop(b4, 5, 1)
+assert.equal(four.line(b4, four.drop(b4, 5, 1)).length, 4, 'four up a column')
+b4 = four.empty()
+// Staircase for a diagonal: column c gets c red discs under a blue one.
+for (let c = 0; c < 4; c++) { for (let k = 0; k < c; k++) four.drop(b4, c, 1); four.drop(b4, c, 0) }
+assert.equal(four.line(b4, 3 * four.ROWS + 3).length, 4, 'four on a diagonal')
+assert.equal(four.line(b4, 2 * four.ROWS + 1), null, 'red has no line')
+b4 = four.empty()
+for (let k = 0; k < four.ROWS; k++) four.drop(b4, 0, k % 2)
+assert.equal(four.drop(b4, 0, 0), -1, 'full column refuses a disc')
+
+// Sea Battle.
+import * as sea from '../docs/js/rules/sea.js'
+for (let k = 0; k < 200; k++) {
+  const fleet = sea.randomFleet()
+  const cells = fleet.flatMap(s => s.cells)
+  assert.equal(cells.length, 17, 'fleet size')
+  assert.equal(new Set(cells).size, 17, 'ships never overlap')
+  for (const s of fleet) {
+    const rows = new Set(s.cells.map(i => Math.floor(i / sea.SIZE))), cols = new Set(s.cells.map(i => i % sea.SIZE))
+    assert.ok((rows.size === 1 && cols.size === s.size) || (cols.size === 1 && rows.size === s.size), 'ships are straight and inside the grid')
+  }
+}
+const fleet = sea.randomFleet()
+assert.equal(sea.fire(fleet, [...Array(100).keys()].find(i => !fleet.some(s => s.cells.includes(i)))).result, 'miss', 'miss')
+const destroyer = fleet.find(s => s.size === 2)
+assert.equal(sea.fire(fleet, destroyer.cells[0]).result, 'hit', 'hit')
+assert.equal(sea.fire(fleet, destroyer.cells[1]).result, 'sunk', 'sunk')
+for (const s of fleet) for (const c of s.cells) sea.fire(fleet, c)
+assert.ok(sea.defeated(fleet), 'whole fleet sunk')
+console.log('Four in a Row and Sea Battle checks passed')
+
 // Every script must be in the service worker's offline list, or the installed app breaks offline.
 import { readFileSync, readdirSync } from 'node:fs'
 const sw = readFileSync(new URL('../docs/sw.js', import.meta.url), 'utf8')

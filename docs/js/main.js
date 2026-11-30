@@ -12,6 +12,8 @@ import { ColorRush } from './games/colorrush.js'
 import { FiveDice } from './games/fivedice.js'
 import { Checkers } from './games/checkers.js'
 import { Chess } from './games/chess.js'
+import { FourInARow } from './games/four.js'
+import { SeaBattle } from './games/sea.js'
 
 const GAMES = [
   { title: 'Soccer', blurb: 'First to 5', tint: C.green, Scene: Soccer, icon: soccerIcon },
@@ -23,6 +25,8 @@ const GAMES = [
   { title: 'Five Dice', blurb: '13 rounds', tint: '#3FB8C9', Scene: FiveDice, icon: diceIcon },
   { title: 'Checkers', blurb: 'Italian rules', tint: '#D96C3B', Scene: Checkers, icon: checkersIcon },
   { title: 'Chess', blurb: 'Full rules', tint: '#5B5F97', Scene: Chess, icon: chessIcon },
+  { title: 'Four in a Row', blurb: 'Line up four', tint: '#F2A93B', Scene: FourInARow, icon: fourIcon },
+  { title: 'Sea Battle', blurb: 'Sink the fleet', tint: '#2F6FB5', Scene: SeaBattle, icon: seaIcon },
 ]
 
 const $ = s => document.querySelector(s)
@@ -212,6 +216,34 @@ function chessIcon(c) {
   c.strokeText('♞\uFE0E', 0, 1)
   c.fillStyle = C.white
   c.fillText('♞\uFE0E', 0, 1)
+}
+
+function fourIcon(c) {
+  box(c, -27, -27, 54, 54, '#5B5F97', { stroke: C.ink, line: 3, r: 9 })
+  const colors = [[C.red, C.blue, null], [C.blue, C.red, C.blue], [C.red, C.red, C.blue]]
+  colors.forEach((row, r) => row.forEach((fill, k) => {
+    disc(c, (k - 1) * 16, (r - 1) * 16, 6.5, fill || '#2B2D4F', fill ? 2 : 0, false)
+  }))
+}
+
+function seaIcon(c) {
+  disc(c, 0, 0, 28, '#4FA9DE', 3.5)
+  // A little ship: hull, deck house and a hit marker.
+  c.beginPath()
+  c.moveTo(-20, 2)
+  c.lineTo(20, 2)
+  c.lineTo(13, 12)
+  c.lineTo(-13, 12)
+  c.closePath()
+  c.fillStyle = '#B8BFD3'
+  c.fill()
+  c.strokeStyle = C.ink
+  c.lineWidth = 2.5
+  c.lineJoin = 'round'
+  c.stroke()
+  box(c, -7, -8, 14, 10, '#B8BFD3', { stroke: C.ink, line: 2.5, r: 2 })
+  disc(c, 12, -10, 6, C.orange, 2, false)
+  disc(c, 12, -10, 2.5, C.yellow, 0, false)
 }
 
 function showMenu() {

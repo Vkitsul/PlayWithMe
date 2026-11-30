@@ -125,17 +125,6 @@ export class ColorRush extends Scene {
     ctx.restore()
   }
 
-  button(ctx, text, local, pl, fill, w = 150) {
-    const p = this.sp(local.x, local.y, pl)
-    ctx.save()
-    ctx.translate(p.x, p.y)
-    ctx.rotate(this.angle(pl))
-    box(ctx, -w / 2, -20, w, 40, C.ink, { r: 20 })
-    box(ctx, -w / 2, -23, w, 40, fill, { stroke: C.ink, line: 3, r: 20 })
-    label(ctx, text, 0, -3, 19, { fill: C.ink, outline: null })
-    ctx.restore()
-  }
-
   passAt() { return { x: this.W / 2, y: 182 } }
   raceAt() { return { x: this.W / 2, y: 236 } }
   colorAt(k) { return { x: this.W / 2 + (k - 1.5) * 58, y: 186 } }

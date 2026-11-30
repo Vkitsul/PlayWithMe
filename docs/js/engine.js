@@ -213,6 +213,18 @@ export class Scene {
     if (pl !== undefined && this.live) this.touchUp(id, x, y, pl, t)
   }
 
+  /** A chunky pill button centered on a local point, facing the player. */
+  button(ctx, text, local, pl, fill, w = 150) {
+    const p = this.sp(local.x, local.y, pl)
+    ctx.save()
+    ctx.translate(p.x, p.y)
+    ctx.rotate(this.angle(pl))
+    box(ctx, -w / 2, -20, w, 40, C.ink, { r: 20 })
+    box(ctx, -w / 2, -23, w, 40, fill, { stroke: C.ink, line: 3, r: 20 })
+    label(ctx, text, 0, -3, 19, { fill: C.ink, outline: null })
+    ctx.restore()
+  }
+
   // MARK: Effects
 
   /** Big text that pops in, in the middle of each listed half (both by default). `at` is local. */

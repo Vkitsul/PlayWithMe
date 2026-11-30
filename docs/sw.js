@@ -1,9 +1,10 @@
 /* Offline support: network first so updates show up at once, cache as the fallback. */
-const VERSION = 'pwm-v2'
+const VERSION = 'pwm-v3'
 const SHELL = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'js/main.js', 'js/engine.js', 'js/physics.js',
   'js/draw.js', 'js/rules.js', 'js/games/soccer.js', 'js/games/basketball.js', 'js/games/bowling.js', 'js/games/pool.js',
   'js/games/board.js', 'js/games/chess.js', 'js/games/checkers.js', 'js/games/colorrush.js', 'js/games/fivedice.js', 'js/games/minigolf.js',
-  'js/rules/chess.js', 'js/rules/checkers.js', 'js/rules/cards.js', 'js/rules/dice.js',
+  'js/games/four.js', 'js/games/sea.js',
+  'js/rules/chess.js', 'js/rules/checkers.js', 'js/rules/cards.js', 'js/rules/dice.js', 'js/rules/four.js', 'js/rules/sea.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png']
 
 self.addEventListener('install', event => {
