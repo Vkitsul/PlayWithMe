@@ -1,7 +1,8 @@
 // Quick Draw: wait for the signal, then tap first. Tapping too soon gives the point away. First to 3.
 
 import { Scene, PLAYERS, other, buzz } from '../engine.js'
-import { C, PLAYER_COLOR, blob, label } from '../draw.js'
+import { C, PLAYER_COLOR, label } from '../draw.js'
+import { View3D, blob } from '../three-kit.js'
 
 const WIN = 3
 
@@ -32,13 +33,20 @@ export class QuickDraw extends Scene {
       ctx.fillStyle = `rgba(255,255,255,${this.flash})`
       ctx.fillRect(0, 0, this.w, this.h)
     }
+    const v = (this.v3 ??= new View3D(this, { floor: false }))
+    this.blobs3 ??= PLAYERS.map(pl => v.add(blob(PLAYER_COLOR[pl], 38, this.angle(pl))))
+    for (const pl of PLAYERS) {
+      const m = this.blobs3[pl]
+      v.at(m, this.sp(this.W / 2, this.H * 0.3, pl), this.hop[pl] * 60)
+      m.look(0, pl === 0 ? -1 : 1)
+      m.sad(this.state === 'result' && this.loser === pl)
+    }
+    v.draw(ctx)
     for (const pl of PLAYERS) {
       const angle = this.angle(pl)
       const t = this.sp(this.W / 2, this.H * 0.62, pl)
       if (this.state === 'wait') label(ctx, 'Wait for it…', t.x, t.y, 34, { angle, fill: 'rgba(255,255,255,0.8)' })
       if (go) label(ctx, 'TAP!', t.x, t.y, 90, { angle, fill: C.yellow })
-      const b = this.sp(this.W / 2, this.H * 0.3 + this.hop[pl] * 30, pl)
-      blob(ctx, b.x, b.y, 38, PLAYER_COLOR[pl], { angle, mood: this.state === 'result' && this.loser === pl ? 'sad' : 'happy', look: this.sp(this.W / 2, this.H * 2, pl) })
     }
     this.drawScore(ctx, this.score, this.H - 30, 26)
   }

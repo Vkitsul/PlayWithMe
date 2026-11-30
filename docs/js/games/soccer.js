@@ -1,7 +1,8 @@
 // Air-hockey style soccer: drag your blob around your half and knock the ball into the far goal.
 
 import { Scene, BLUE, RED, PLAYERS, other, buzz } from '../engine.js'
-import { C, PLAYER_COLOR, disc, box, seg, label, blob, blinking, circle } from '../draw.js'
+import { C, PLAYER_COLOR, disc, box, seg, label, circle } from '../draw.js'
+import { View3D, ball, blob, puck, rolling, spots } from '../three-kit.js'
 import { clampSpeed } from '../physics.js'
 
 const WALL = 1, BALL = 2, STRIKER = 4, FENCE = 8
@@ -64,29 +65,30 @@ export class Soccer extends Scene {
     })
   }
 
+  build3D() {
+    const v = new View3D(this)
+    this.ball3 = v.add(ball('#FFFFFF', BALL_R, spots('#FFFFFF', '#24213B', 10, 0.07)))
+    this.roll3 = rolling(this.ball3, BALL_R)
+    this.strikers3 = PLAYERS.map(pl => v.add(blob(PLAYER_COLOR[pl], STRIKER_R, this.angle(pl))))
+    for (const pl of PLAYERS) for (const k of [-1, 1]) v.add(v.at(puck(PLAYER_COLOR[pl], 6, 22), this.sp(this.W / 2 + k * this.goalHalf, 0, pl)))
+    return v
+  }
+
   draw(ctx) {
+    const v = (this.v3 ??= this.build3D()), b = this.ball
+    v.at(this.ball3, b)
+    this.ball3.scale.setScalar(this.ballScale)
+    this.roll3(b)
+    for (const pl of PLAYERS) {
+      const s = this.strikers[pl], m = this.strikers3[pl]
+      v.at(m, s)
+      m.look(b.x - s.x, b.y - s.y)
+    }
+    v.draw(ctx)
     for (const pl of PLAYERS) {
       const p = this.sp(this.W - 34, this.H - 44, pl)
       label(ctx, String(this.score[pl]), p.x, p.y, 56,
         { fill: 'rgba(255,255,255,0.9)', angle: this.angle(pl), scale: this.scoreFx[pl].scale })
-    }
-    const b = this.ball
-    ctx.save()
-    ctx.translate(b.x, b.y)
-    ctx.scale(this.ballScale, this.ballScale)
-    disc(ctx, 0, 0, BALL_R, C.white, 3)
-    ctx.fillStyle = C.ink
-    circle(ctx, 0, 0, BALL_R * 0.38)
-    ctx.fill()
-    for (let i = 0; i < 5; i++) {
-      const a = (i * 2 * Math.PI) / 5 - Math.PI / 2
-      circle(ctx, Math.cos(a) * BALL_R * 0.78, Math.sin(a) * BALL_R * 0.78, BALL_R * 0.16)
-      ctx.fill()
-    }
-    ctx.restore()
-    for (const pl of PLAYERS) {
-      const s = this.strikers[pl]
-      blob(ctx, s.x, s.y, STRIKER_R, PLAYER_COLOR[pl], { angle: this.angle(pl), look: b, blink: blinking(this.time, pl * 1.3) })
     }
   }
 

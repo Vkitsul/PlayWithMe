@@ -2,7 +2,8 @@
 // Use as many fingers as you like. First to 2 rounds.
 
 import { Scene, PLAYERS, other, buzz } from '../engine.js'
-import { C, PLAYER_COLOR, box, seg, blob, blinking, circle } from '../draw.js'
+import { C, PLAYER_COLOR, box, seg, circle } from '../draw.js'
+import { THREE, View3D, blob, block, toon, outline } from '../three-kit.js'
 
 const WIN = 2, PULL = 0.032
 
@@ -41,30 +42,34 @@ export class TugOfWar extends Scene {
     }
   }
 
+  build3D() {
+    const v = new View3D(this)
+    const length = this.field.h + 40
+    this.rope3 = new THREE.Group()
+    const rope = outline(new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.5, length, 12), toon('#E2B873')), [1.4, 1, 1.4])
+    rope.rotation.x = Math.PI / 2
+    rope.position.y = 10
+    rope.castShadow = true
+    this.rope3.add(rope)
+    const ribbon = block(C.red, 32, 12, 14)
+    ribbon.position.y = 6
+    this.rope3.add(ribbon)
+    v.add(this.rope3)
+    this.teams3 = PLAYERS.map(pl => [0, 1, 2].map(() => v.add(blob(PLAYER_COLOR[pl], 20, this.angle(pl)))))
+    return v
+  }
+
   draw(ctx) {
-    const x = this.field.x + this.W / 2, ky = this.knotY
-    // Rope from end to end, moved by the pull.
-    const top = this.field.y - 20 - this.pos * this.reach, bottom = this.field.y + this.field.h + 20 - this.pos * this.reach
-    seg(ctx, x, top, x, bottom, C.ink, 13)
-    seg(ctx, x, top, x, bottom, '#E2B873', 8)
-    ctx.strokeStyle = 'rgba(138,90,59,0.6)'
-    ctx.lineWidth = 2
-    for (let y = top; y < bottom; y += 12) {
-      ctx.beginPath()
-      ctx.moveTo(x - 4, y)
-      ctx.lineTo(x + 4, y + 6)
-      ctx.stroke()
-    }
-    box(ctx, x - 16, ky - 7, 32, 14, C.red, { stroke: C.ink, line: 3, r: 5 })
-    // Three blobs on each team, holding the rope near their end and leaning back.
+    const v = (this.v3 ??= this.build3D()), shift = -this.pos * this.reach
+    v.at(this.rope3, { x: this.field.x + this.W / 2, y: this.midY + shift })
     for (const pl of PLAYERS) {
-      for (let k = 0; k < 3; k++) {
-        const ly = 40 + k * 46 + this.lean[pl] * 6
-        const p = this.sp(this.W / 2 + (k % 2 ? 26 : -26), ly, pl)
-        const shift = -this.pos * this.reach
-        blob(ctx, p.x, p.y + shift, 20, PLAYER_COLOR[pl], { angle: this.angle(pl), blink: blinking(this.time, k + pl) })
-      }
+      this.teams3[pl].forEach((m, k) => {
+        const p = this.sp(this.W / 2 + (k % 2 ? 26 : -26), 40 + k * 46 + this.lean[pl] * 6, pl)
+        v.at(m, { x: p.x, y: p.y + shift })
+        m.look(0, pl === 0 ? -1 : 1)
+      })
     }
+    v.draw(ctx)
     this.drawScore(ctx, this.score, this.H - 70, 26)
   }
 

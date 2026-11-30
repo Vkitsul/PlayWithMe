@@ -2,7 +2,8 @@
 // First to 3 rounds.
 
 import { Scene, PLAYERS, other, buzz } from '../engine.js'
-import { C, PLAYER_COLOR, blob, blinking, circle, seg } from '../draw.js'
+import { C, PLAYER_COLOR, circle, seg } from '../draw.js'
+import { THREE, View3D, blob, toon, outline } from '../three-kit.js'
 import { clampSpeed } from '../physics.js'
 
 const WIN = 3, R = 30, ACCEL = 1500, MAX_V = 520, STICK = 60
@@ -50,7 +51,25 @@ export class Sumo extends Scene {
     }
   }
 
+  build3D() {
+    const v = new View3D(this)
+    const ring = outline(new THREE.Mesh(new THREE.TorusGeometry(this.ringR + 7, 7, 10, 80), toon('#C9A15B')), [1.01, 1.01, 1.25])
+    ring.rotation.x = Math.PI / 2
+    v.at(ring, this.center, 5)
+    ring.castShadow = true
+    v.add(ring)
+    this.blobs3 = PLAYERS.map(pl => v.add(blob(PLAYER_COLOR[pl], R, this.angle(pl))))
+    return v
+  }
+
   draw(ctx) {
+    const v = (this.v3 ??= this.build3D())
+    for (const pl of PLAYERS) {
+      const b = this.blobs[pl], o = this.blobs[other(pl)], m = this.blobs3[pl]
+      v.at(m, b)
+      m.look(o.x - b.x, o.y - b.y)
+    }
+    v.draw(ctx)
     for (const pl of PLAYERS) {
       const s = this.sticks[pl]
       if (s) {
@@ -67,10 +86,6 @@ export class Sumo extends Scene {
         ctx.fill()
         ctx.globalAlpha = 1
       }
-    }
-    for (const pl of PLAYERS) {
-      const b = this.blobs[pl]
-      blob(ctx, b.x, b.y, R, PLAYER_COLOR[pl], { angle: this.angle(pl), look: this.blobs[other(pl)], blink: blinking(this.time, pl) })
     }
     this.drawScore(ctx, this.score, 34, 28)
   }

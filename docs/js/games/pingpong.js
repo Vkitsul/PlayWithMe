@@ -2,7 +2,8 @@
 // Where the ball meets the paddle sets its angle, and every hit makes it a little faster.
 
 import { Scene, PLAYERS, other, buzz } from '../engine.js'
-import { C, PLAYER_COLOR, disc, box, seg, label, shine } from '../draw.js'
+import { C, PLAYER_COLOR, box, seg, label } from '../draw.js'
+import { View3D, ball, block } from '../three-kit.js'
 
 const WIN = 7, PAD_W = 92, PAD_H = 14, PAD_Y = 46, BALL_R = 8, SERVE = 380, MAX = 1100
 
@@ -38,18 +39,28 @@ export class PingPong extends Scene {
     for (let x = f.x + 6; x < f.x + f.w; x += 12) seg(ctx, x, this.midY - 3, x, this.midY + 3, 'rgba(36,33,59,0.35)', 1.5)
   }
 
+  build3D() {
+    const v = new View3D(this)
+    v.add(v.at(block('#FFFFFF', this.W + 12, 16, 6), { x: this.field.x + this.W / 2, y: this.midY }))
+    this.paddles3 = PLAYERS.map(pl => v.add(block(PLAYER_COLOR[pl], PAD_W, 14, PAD_H)))
+    this.ball3 = v.add(ball('#FFF6E0', BALL_R))
+    return v
+  }
+
   draw(ctx) {
+    const v = (this.v3 ??= this.build3D()), b = this.ball
+    PLAYERS.forEach(pl => {
+      const p = this.paddles[pl], m = this.paddles3[pl]
+      v.at(m, this.sp(p.x, PAD_Y, pl))
+      m.scale.set(2 - p.squash, 1, p.squash)
+    })
+    // The ball hops a little as it crosses the table.
+    v.at(this.ball3, b, Math.abs(Math.sin((b.y - this.midY) / 70)) * 14)
+    v.draw(ctx)
     for (const pl of PLAYERS) {
       const s = this.sp(this.W - 36, this.H - 50, pl)
       label(ctx, String(this.score[pl]), s.x, s.y, 52, { fill: 'rgba(255,255,255,0.85)', angle: this.angle(pl) })
-      const p = this.paddles[pl], c = this.sp(p.x, PAD_Y, pl)
-      const w = PAD_W * (2 - p.squash), h = PAD_H * p.squash
-      box(ctx, c.x - w / 2 + 1.5, c.y - h / 2 + 3, w, h, 'rgba(36,33,59,0.3)', { r: h / 2 })
-      box(ctx, c.x - w / 2, c.y - h / 2, w, h, PLAYER_COLOR[pl], { stroke: C.ink, line: 3, r: h / 2 })
     }
-    const b = this.ball
-    disc(ctx, b.x, b.y, BALL_R, '#FFF6E0', 2.5)
-    shine(ctx, b.x, b.y, BALL_R)
   }
 
   touchDown(id, x, y, pl) {
