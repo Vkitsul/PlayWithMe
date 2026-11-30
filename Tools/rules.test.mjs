@@ -18,3 +18,85 @@ assert.equal(b.frameScore(3, 4), 7, 'open frame')
 assert.equal(b.mark(0, 10), '/', 'ten on the second ball is a spare')
 
 console.log('All rules checks passed')
+
+// Chess: perft node counts from well-known test positions (they exercise castling, en passant, promotion, pins).
+import * as chess from '../docs/js/rules/chess.js'
+const perft = (fen, depth, expected, name) => assert.equal(chess.perft(chess.fromFEN(fen), depth), expected, `perft ${name} depth ${depth}`)
+perft(chess.START, 3, 8902, 'start')
+perft(chess.START, 4, 197281, 'start')
+perft('r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1', 3, 97862, 'kiwipete')
+perft('8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1', 4, 43238, 'position 3')
+perft('r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1', 3, 9467, 'position 4')
+perft('rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8', 3, 62379, 'position 5')
+// Fool's mate, stalemate, repetition, bare kings.
+let g = chess.fromFEN(chess.START)
+for (const [from, to] of [[13, 21], [52, 36], [14, 30], [59, 31]]) g = chess.play(g, chess.legal(g).find(m => m.from === from && m.to === to))
+assert.equal(chess.status(g).winner, 1, "fool's mate")
+assert.equal(chess.status(chess.fromFEN('7k/5Q2/6K1/8/8/8/8/8 b - - 0 1')).draw, 'Stalemate', 'stalemate')
+assert.equal(chess.status(chess.fromFEN('8/8/4k3/8/8/3K4/8/8 w - - 0 1')).draw, 'No mating material', 'bare kings')
+g = chess.fromFEN(chess.START)
+for (let i = 0; i < 2; i++) for (const [from, to] of [[6, 21], [62, 45], [21, 6], [45, 62]]) g = chess.play(g, chess.legal(g).find(m => m.from === from && m.to === to))
+assert.equal(chess.status(g).draw, 'Repetition', 'threefold repetition')
+
+// Checkers, Italian rules.
+import * as dama from '../docs/js/rules/checkers.js'
+const board = cells => { const b = Array(64).fill(''); for (const [i, p] of Object.entries(cells)) b[i] = p; return b }
+assert.equal(dama.moves(dama.initial()).length, 7, 'opening moves')
+// A man may not capture a king, so this is a plain move.
+assert.ok(dama.moves({ board: board({ 1: 'b', 10: 'R' }), turn: 0, quiet: 0 }).every(m => !m.captured.length), 'man cannot take king')
+// A king can.
+assert.equal(dama.moves({ board: board({ 1: 'B', 10: 'r' }), turn: 0, quiet: 0 })[0].captured.length, 1, 'king takes man')
+// Capturing is compulsory and the longest capture wins: man at 1 can take 10 then 26; man at 5 can take one.
+let ms = dama.moves({ board: board({ 1: 'b', 10: 'r', 26: 'r', 5: 'b', 14: 'r', 60: 'r' }), turn: 0, quiet: 0 })
+assert.ok(ms.length === 1 && ms[0].from === 1 && ms[0].captured.length === 2, 'must take the most pieces')
+// Equal captures: the king must be the one capturing.
+ms = dama.moves({ board: board({ 1: 'b', 10: 'r', 5: 'B', 14: 'r', 60: 'r' }), turn: 0, quiet: 0 })
+assert.ok(ms.every(m => m.king), 'king captures first when counts are equal')
+// Crowning ends the move: the man stops on the last row even if another capture would follow.
+ms = dama.moves({ board: board({ 42: 'b', 51: 'r', 53: 'r' }), turn: 0, quiet: 0 })
+assert.ok(ms.every(m => m.captured.length === 1 && m.to >> 3 === 7), 'crowning ends the capture')
+assert.equal(dama.apply({ board: board({ 51: 'b' }), turn: 0, quiet: 0 }, { from: 51, to: 60, captured: [] }).board[60], 'B', 'crowned')
+assert.equal(dama.status({ board: board({ 1: 'b' }), turn: 1, quiet: 0 }).winner, 0, 'no pieces left loses')
+
+// Color Rush cards.
+import * as cards from '../docs/js/rules/cards.js'
+const d = cards.deck()
+assert.equal(d.length, 108, 'deck size')
+assert.equal(d.filter(c => c.kind === 'n' && c.n === 0).length, 4, 'one zero per color')
+assert.equal(d.filter(c => c.kind === 'w4').length, 4, 'four wild draw fours')
+const c = (color, kind, n) => ({ color, kind, n })
+assert.ok(cards.canPlay(c(0, 'n', 5), c(1, 'n', 5), 1, []), 'same number')
+assert.ok(!cards.canPlay(c(0, 'n', 5), c(1, 'n', 6), 1, []), 'nothing matches')
+assert.ok(cards.canPlay(c(0, 'skip'), c(1, 'skip'), 1, []), 'same symbol')
+assert.ok(cards.canPlay(c(2, 'n', 1), c(4, 'wild'), 2, []), 'color chosen after a wild')
+const w4 = c(4, 'w4')
+assert.ok(!cards.canPlay(w4, c(1, 'n', 3), 1, [w4, c(1, 'n', 9)]), 'wild +4 needs no card of the color')
+assert.ok(cards.canPlay(w4, c(1, 'n', 3), 1, [w4, c(2, 'n', 3)]), 'wild +4 with only other colors')
+assert.deepEqual(cards.effect(c(0, 'rev')), { draw: 0, skip: true }, 'reverse skips with two players')
+assert.deepEqual(cards.effect(c(4, 'w4')), { draw: 4, skip: true }, 'wild +4')
+
+// Five Dice.
+import * as dice from '../docs/js/rules/dice.js'
+assert.equal(dice.raw('full', [2, 2, 3, 3, 3]), 25, 'full house')
+assert.equal(dice.raw('full', [4, 4, 4, 4, 4]), 0, 'five of a kind is not a full house without the joker')
+assert.equal(dice.raw('small', [1, 3, 4, 2, 6]), 30, 'small straight')
+assert.equal(dice.raw('large', [2, 3, 4, 5, 6]), 40, 'large straight')
+assert.equal(dice.raw('three', [5, 5, 5, 1, 2]), 18, 'three of a kind')
+assert.equal(dice.raw('fours', [4, 4, 1, 4, 2]), 12, 'upper box')
+let card = { five: 50 }
+assert.deepEqual(Object.keys(dice.options(card, [3, 3, 3, 3, 3])), ['threes'], 'joker: own upper box first')
+card = { five: 50, threes: 9 }
+assert.equal(dice.options(card, [3, 3, 3, 3, 3]).large, 40, 'joker: straights at full value')
+dice.score(card, 'full', [3, 3, 3, 3, 3])
+assert.ok(card.full === 25 && card.extra === 100, 'extra five-of-a-kind bonus')
+card = { ones: 3, twos: 6, threes: 9, fours: 12, fives: 15, sixes: 18 }
+assert.equal(dice.upperBonus(card), 35, 'upper bonus at 63')
+
+console.log('All new rules checks passed')
+
+// Every script must be in the service worker's offline list, or the installed app breaks offline.
+import { readFileSync, readdirSync } from 'node:fs'
+const sw = readFileSync(new URL('../docs/sw.js', import.meta.url), 'utf8')
+const scripts = readdirSync(new URL('../docs/js', import.meta.url), { recursive: true }).filter(f => f.endsWith('.js'))
+for (const f of scripts) assert.ok(sw.includes(`'js/${f}'`), `sw.js SHELL is missing js/${f}`)
+console.log(`Offline list covers all ${scripts.length} scripts`)

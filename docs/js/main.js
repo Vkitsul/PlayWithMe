@@ -1,18 +1,28 @@
 // Menu, game host, pause and result screens. Overlays are drawn twice: once for Blue,
 // and once upside down for Red across the table.
 
-import { C, PLAYER_COLOR, disc, shine, circle } from './draw.js'
+import { C, PLAYER_COLOR, disc, shine, circle, box, seg } from './draw.js'
 import { BLUE, RED, other } from './engine.js'
 import { Soccer } from './games/soccer.js'
 import { Basketball } from './games/basketball.js'
 import { Bowling } from './games/bowling.js'
 import { Pool } from './games/pool.js'
+import { MiniGolf } from './games/minigolf.js'
+import { ColorRush } from './games/colorrush.js'
+import { FiveDice } from './games/fivedice.js'
+import { Checkers } from './games/checkers.js'
+import { Chess } from './games/chess.js'
 
 const GAMES = [
-  { title: 'Soccer', blurb: 'First to 5 goals', tint: C.green, Scene: Soccer, icon: soccerIcon },
-  { title: 'Basketball', blurb: '45 second shootout', tint: C.orange, Scene: Basketball, icon: basketballIcon },
-  { title: 'Bowling', blurb: '5 frames, same time', tint: C.purple, Scene: Bowling, icon: bowlingIcon },
-  { title: 'Pool', blurb: '8-ball, take turns', tint: C.teal, Scene: Pool, icon: poolIcon },
+  { title: 'Soccer', blurb: 'First to 5', tint: C.green, Scene: Soccer, icon: soccerIcon },
+  { title: 'Basketball', blurb: '45 s shootout', tint: C.orange, Scene: Basketball, icon: basketballIcon },
+  { title: 'Bowling', blurb: '5 frames', tint: C.purple, Scene: Bowling, icon: bowlingIcon },
+  { title: 'Pool', blurb: '8-ball', tint: C.teal, Scene: Pool, icon: poolIcon },
+  { title: 'Mini Golf', blurb: '5 holes', tint: '#7CC242', Scene: MiniGolf, icon: golfIcon },
+  { title: 'Color Rush', blurb: 'Match colors', tint: '#FF6F91', Scene: ColorRush, icon: cardsIcon },
+  { title: 'Five Dice', blurb: '13 rounds', tint: '#3FB8C9', Scene: FiveDice, icon: diceIcon },
+  { title: 'Checkers', blurb: 'Italian rules', tint: '#D96C3B', Scene: Checkers, icon: checkersIcon },
+  { title: 'Chess', blurb: 'Full rules', tint: '#5B5F97', Scene: Chess, icon: chessIcon },
 ]
 
 const $ = s => document.querySelector(s)
@@ -54,9 +64,9 @@ function buildMenu() {
     tile.style.setProperty('--tilt', i % 2 ? '2deg' : '-2deg')
     const icon = document.createElement('canvas')
     const dpr = devicePixelRatio || 1
-    icon.width = icon.height = 72 * dpr
+    icon.width = icon.height = 64 * dpr
     const ictx = icon.getContext('2d')
-    ictx.scale(dpr, dpr)
+    ictx.scale(dpr * 64 / 72, dpr * 64 / 72)
     ictx.translate(36, 36)
     g.icon(ictx)
     tile.append(icon)
@@ -121,6 +131,87 @@ function poolIcon(c) {
   c.fillStyle = C.ink
   c.fillText('8', 0, 1)
   shine(c, 0, 0, 28)
+}
+
+function golfIcon(c) {
+  disc(c, 0, 8, 26, '#3E9E5E', 0, false)
+  disc(c, -4, 14, 9, C.ink, 0, false)
+  seg(c, -4, 14, -4, -26, C.ink, 3.5)
+  c.beginPath()
+  c.moveTo(-4, -26)
+  c.lineTo(20, -18)
+  c.lineTo(-4, -10)
+  c.closePath()
+  c.fillStyle = C.red
+  c.fill()
+  c.strokeStyle = C.ink
+  c.lineWidth = 3
+  c.lineJoin = 'round'
+  c.stroke()
+  disc(c, 14, 18, 7, C.white, 2.5)
+}
+
+function cardsIcon(c) {
+  for (const [angle, fill, dx] of [[-0.3, C.blue, -9], [0.25, C.yellow, 9]]) {
+    c.save()
+    c.translate(dx, 2)
+    c.rotate(angle)
+    box(c, -15, -22, 30, 44, fill, { stroke: C.ink, line: 3, r: 6 })
+    box(c, -11, -18, 22, 36, null, { stroke: 'rgba(255,255,255,0.85)', line: 2, r: 4 })
+    c.restore()
+  }
+  c.font = '900 22px ui-rounded, system-ui, sans-serif'
+  c.textAlign = 'center'
+  c.textBaseline = 'middle'
+  c.save()
+  c.translate(9, 2)
+  c.rotate(0.25)
+  c.lineWidth = 4
+  c.strokeStyle = C.ink
+  c.strokeText('7', 0, 1)
+  c.fillStyle = C.white
+  c.fillText('7', 0, 1)
+  c.restore()
+}
+
+function diceIcon(c) {
+  const die = (x, y, a, pips) => {
+    c.save()
+    c.translate(x, y)
+    c.rotate(a)
+    box(c, -15, -15, 30, 30, C.white, { stroke: C.ink, line: 3, r: 7 })
+    c.fillStyle = C.ink
+    for (const [px, py] of pips) {
+      circle(c, px * 7.5, py * 7.5, 3)
+      c.fill()
+    }
+    c.restore()
+  }
+  die(-11, 8, -0.25, [[-1, -1], [0, 0], [1, 1]])
+  die(12, -8, 0.2, [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 0]])
+}
+
+function checkersIcon(c) {
+  for (const [dy, fill] of [[10, C.red], [-4, C.blue]]) {
+    disc(c, 0, dy, 22, fill, 3)
+    circle(c, 0, dy, 13)
+    c.strokeStyle = 'rgba(36,33,59,0.35)'
+    c.lineWidth = 2
+    c.stroke()
+  }
+}
+
+function chessIcon(c) {
+  disc(c, 0, 0, 27, C.blue, 3.5)
+  c.font = '900 34px "Apple Symbols", "Segoe UI Symbol", system-ui, sans-serif'
+  c.textAlign = 'center'
+  c.textBaseline = 'middle'
+  c.lineWidth = 5
+  c.lineJoin = 'round'
+  c.strokeStyle = C.ink
+  c.strokeText('♞\uFE0E', 0, 1)
+  c.fillStyle = C.white
+  c.fillText('♞\uFE0E', 0, 1)
 }
 
 function showMenu() {

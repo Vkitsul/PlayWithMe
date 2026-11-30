@@ -19,6 +19,8 @@ const clamp01 = k => Math.max(0, Math.min(1, k))
 
 export class Scene {
   get hint() { return '' }
+  /** Turn-based games start at once instead of counting down. */
+  get countdown() { return true }
 
   /** Lays out the field and builds the game. Called once by the host. */
   start(w, h, insets, dpr) {
@@ -40,16 +42,28 @@ export class Scene {
     this.owner = new Map()
     this.hintAlpha = 1
     this.onFinish = null
+    this.dpr = dpr
     this.build()
+    this.paintBackground()
+    if (this.countdown) this.runCountdown()
+    else {
+      this.live = true
+      this.begin()
+      this.after(2.8, () => this.tween(this, 'hintAlpha', 0, 0.4))
+    }
+  }
+
+  /** Renders `drawStatic` once into an offscreen canvas; call again when the scenery changes. */
+  paintBackground() {
+    const { w, h, dpr } = this
     this.bg = document.createElement('canvas')
     this.bg.width = Math.round(w * dpr)
     this.bg.height = Math.round(h * dpr)
-    const bctx = this.bg.getContext('2d')
-    bctx.scale(dpr, dpr)
-    bctx.fillStyle = C.ink
-    bctx.fillRect(0, 0, w, h)
-    this.drawStatic(bctx)
-    this.countdown()
+    const ctx = this.bg.getContext('2d')
+    ctx.scale(dpr, dpr)
+    ctx.fillStyle = C.ink
+    ctx.fillRect(0, 0, w, h)
+    this.drawStatic(ctx)
   }
 
   // Hooks for games.
@@ -148,7 +162,7 @@ export class Scene {
     this.after(1.2, () => this.onFinish?.(winner))
   }
 
-  countdown() {
+  runCountdown() {
     ;['3', '2', '1'].forEach((word, i) => this.after(0.3 + i * 0.7, () => {
       this.pop(word, { size: 64, hold: 0.35 })
       buzz(10)

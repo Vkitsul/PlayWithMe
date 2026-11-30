@@ -1,0 +1,117 @@
+// Shared base for 8x8 board games. The board sits in the middle; each player's info area is
+// between their edge and the board. Square index = row * 8 + col, row 0 nearest Blue.
+// Taps anywhere on the board count for whoever's turn it is.
+
+import { Scene, PLAYERS } from '../engine.js'
+import { C, PLAYER_COLOR, box, circle, label } from '../draw.js'
+
+export class BoardScene extends Scene {
+  get countdown() { return false }
+
+  build() {
+    this.size = Math.min(this.W, this.field.h * 0.6)
+    this.cell = this.size / 8
+    this.bx = this.field.x + (this.W - this.size) / 2
+    this.by = this.midY - this.size / 2
+    /** Local y of the middle of each player's info area. */
+    this.infoY = (this.H - this.size / 2) / 2
+    this.turn = 0
+    this.moves = []
+    this.selected = -1
+    this.targets = []
+    this.last = null
+    this.anim = null
+  }
+
+  center(i) {
+    return { x: this.bx + ((i % 8) + 0.5) * this.cell, y: this.by + (7 - (i >> 3) + 0.5) * this.cell }
+  }
+
+  cellAt(x, y) {
+    const c = Math.floor((x - this.bx) / this.cell), r = 7 - Math.floor((y - this.by) / this.cell)
+    return c >= 0 && c < 8 && r >= 0 && r < 8 ? r * 8 + c : -1
+  }
+
+  drawBoard(ctx, light, dark) {
+    const pad = 8
+    box(ctx, this.bx - pad, this.by - pad, this.size + pad * 2, this.size + pad * 2, '#8A5A3B', { stroke: C.ink, line: 4, r: 12 })
+    for (let i = 0; i < 64; i++) {
+      const c = this.center(i)
+      ctx.fillStyle = ((i >> 3) + (i % 8)) % 2 ? light : dark
+      ctx.fillRect(c.x - this.cell / 2, c.y - this.cell / 2, this.cell, this.cell)
+    }
+    ctx.strokeStyle = C.ink
+    ctx.lineWidth = 2
+    ctx.strokeRect(this.bx, this.by, this.size, this.size)
+  }
+
+  /** Last move, selection, and dots on the squares the selected piece can reach. */
+  drawMarks(ctx) {
+    const cell = this.cell
+    if (this.last) for (const i of [this.last.from, this.last.to]) {
+      const c = this.center(i)
+      ctx.fillStyle = 'rgba(255,201,61,0.35)'
+      ctx.fillRect(c.x - cell / 2, c.y - cell / 2, cell, cell)
+    }
+    if (this.selected >= 0) {
+      const c = this.center(this.selected)
+      box(ctx, c.x - cell / 2 + 2, c.y - cell / 2 + 2, cell - 4, cell - 4, null, { stroke: C.yellow, line: 4, r: 4 })
+    }
+    for (const m of this.targets) {
+      const c = this.center(m.to)
+      circle(ctx, c.x, c.y, cell * 0.16)
+      ctx.fillStyle = 'rgba(36,33,59,0.45)'
+      ctx.fill()
+    }
+  }
+
+  /** Pulsing bar on the side of the player to move, plus a text line in each info area. */
+  drawTurn(ctx, text) {
+    for (const pl of PLAYERS) {
+      const mine = pl === this.turn && !this.over
+      this.local(ctx, pl, () => {
+        ctx.globalAlpha = mine ? 0.75 + 0.25 * Math.sin(this.time * 5) : 0.15
+        box(ctx, this.W * 0.25, 4, this.W * 0.5, 10, PLAYER_COLOR[pl], { stroke: C.ink, line: 2, r: 5 })
+        ctx.globalAlpha = 1
+      })
+      const t = text(pl)
+      if (!t) continue
+      const p = this.sp(this.W / 2, this.infoY + 22, pl)
+      label(ctx, t, p.x, p.y, 24, { fill: mine ? C.white : 'rgba(255,255,255,0.45)', angle: this.angle(pl), outline: mine ? C.ink : null })
+    }
+  }
+
+  /** Where a sliding piece is drawn while it moves along `path` (square indices). */
+  animated(i) {
+    const a = this.anim
+    if (!a || a.to !== i) return this.center(i)
+    const steps = a.path.length - 1, k = Math.min(1, (this.time - a.t0) / (0.14 * steps))
+    if (k >= 1) {
+      this.anim = null
+      return this.center(i)
+    }
+    const s = Math.min(steps - 1, Math.floor(k * steps)), f = k * steps - s
+    const p = this.center(a.path[s]), q = this.center(a.path[s + 1])
+    return { x: p.x + (q.x - p.x) * f, y: p.y + (q.y - p.y) * f }
+  }
+
+  select(i) {
+    this.selected = i
+    this.targets = i >= 0 ? this.moves.filter(m => m.from === i) : []
+  }
+
+  touchDown(id, x, y, pl) {
+    if (this.over || this.anim) return
+    if (this.tapExtra(x, y, pl)) return
+    const i = this.cellAt(x, y)
+    const chosen = this.targets.filter(m => m.to === i)
+    if (chosen.length) {
+      this.select(-1)
+      this.commit(chosen)
+    } else this.select(this.moves.some(m => m.from === i) ? i : -1)
+  }
+
+  /** Hooks: extra buttons outside the board, and playing one of the moves to the tapped square. */
+  tapExtra() { return false }
+  commit(moves) {}
+}

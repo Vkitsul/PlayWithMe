@@ -74,14 +74,14 @@ export function seg(ctx, ax, ay, bx, by, color, width) {
 }
 
 /** Chunky rounded text with an ink outline, rotated to face its reader. */
-export function label(ctx, str, x, y, size, { fill = C.white, outline = C.ink, angle = 0, alpha = 1, scale = 1 } = {}) {
+export function label(ctx, str, x, y, size, { fill = C.white, outline = C.ink, angle = 0, alpha = 1, scale = 1, align = 'center' } = {}) {
   ctx.save()
   ctx.globalAlpha *= alpha
   ctx.translate(x, y)
   ctx.rotate(angle)
   ctx.scale(scale, scale)
   ctx.font = `900 ${size}px ${FONT}`
-  ctx.textAlign = 'center'
+  ctx.textAlign = align
   ctx.textBaseline = 'middle'
   if (outline) {
     ctx.lineWidth = size * 0.16

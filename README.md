@@ -6,11 +6,12 @@ touch the screen at the same time; every finger is tracked on its own.
 
 **Play it:** https://vkitsul.github.io/PlayWithMe/
 
-There are two versions of the same four games:
+There are two versions:
 
-- **Web app** (`docs/`), the main one: plain JavaScript and canvas, no build step, served by GitHub Pages.
-  On iPhone open it in Safari and use *Share → Add to Home Screen* to play full screen and offline.
-- **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit.
+- **Web app** (`docs/`), the main one, with all nine games: plain JavaScript and canvas, no build step,
+  served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
+  screen and offline.
+- **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
 
 ## Games
 
@@ -20,6 +21,13 @@ There are two versions of the same four games:
 | Basketball | Side view, gravity pulls towards your edge. Flick up to shoot; the hoop moves after each basket. Last 10 s are worth double | Most points in 45 s |
 | Bowling | Both bowl at once on their own lane. Touch to place the ball, flick towards the pins | Best total after 5 frames (strike +10, spare +5) |
 | Pool | Simplified 8-ball, taking turns on one table. Pull back anywhere in your half and let go | Pot your 7 balls, then the black |
+| Mini Golf | Both putt the same hole at once, each in their half. Walls, bumpers, sand and water | Fewest strokes over 5 holes |
+| Color Rush | The classic color-matching card game, full two-player rules (108 cards, Skip, Reverse, +2, Wild, Wild +4). With one card left, tap *Last card!* before your opponent taps *Catch!* | First to empty their hand |
+| Five Dice | The classic 13-box dice game: three rolls a turn, keep any dice, upper bonus, extra five-of-a-kind bonus and joker rule | Highest total |
+| Checkers | Italian rules: men can't take kings, captures are compulsory with the Italian priority rules | Opponent has no moves |
+| Chess | Full rules: castling, en passant, promotion, mate, stalemate, 50-move rule, repetition, insufficient material | Checkmate |
+
+The card and dice games use the rules of well-known games under their own names and artwork.
 
 ## Web app
 
@@ -36,8 +44,10 @@ node Tools/rules.test.mjs
 ```
 
 Code map: `docs/js/engine.js` (split field, touch routing, countdown, effects), `docs/js/physics.js`
-(circles and walls), `docs/js/draw.js` (colors and shapes), `docs/js/games/*.js` (one file per game),
-`docs/js/rules.js` (pool turns, bowling scoring). `window.playWithMe.step(n)` advances a game by
+(circles and walls), `docs/js/draw.js` (colors and shapes), `docs/js/games/*.js` (one file per game;
+`board.js` is the shared base for chess and checkers), `docs/js/rules.js` and `docs/js/rules/*.js`
+(rules with no UI: pool, bowling, chess, checkers, cards, dice). The rules test also runs chess perft
+counts against known positions, and checks that every script is in `sw.js`'s offline list. `window.playWithMe.step(n)` advances a game by
 `n` frames from the console, for testing without a visible window.
 
 ## iOS app
