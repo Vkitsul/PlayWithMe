@@ -2,6 +2,7 @@
 
 import { Scene, buzz } from '../engine.js'
 import { C, PLAYER_COLOR, box, seg, disc } from '../draw.js'
+import { View3D, Pieces, puck, block, blob } from '../three-kit.js'
 import { create, drawEdge, finished, score } from '../rules/dots.js'
 
 const D = 6
@@ -40,16 +41,26 @@ export class DotsAndBoxes extends Scene {
     box(ctx, this.ox - 24, this.oy - 24, span + 48, span + 48, C.white, { stroke: C.ink, line: 4, r: 20 })
   }
 
+  /** Kinds: 'dot', 'h0'/'v0' and 'h1'/'v1' for lines, 'b0'/'b1' for the blobs living in claimed boxes. */
+  makePiece(kind) {
+    const gap = this.gap
+    if (kind === 'dot') return puck(C.ink, 6, 8)
+    const pl = +kind[1]
+    if (kind[0] === 'b') return blob(PLAYER_COLOR[pl], gap * 0.3, pl === 0 ? 0 : Math.PI)
+    return kind[0] === 'h' ? block(PLAYER_COLOR[pl], gap - 8, 7, 7) : block(PLAYER_COLOR[pl], 7, 7, gap - 8)
+  }
+
   draw(ctx) {
     const { state: s, gap } = this
+    this.v3 ??= new View3D(this, { floor: false })
+    const pool = (this.pool3 ??= new Pieces(this.v3, k => this.makePiece(k)))
+    pool.begin()
+    const H = D * (D - 1)
     s.boxes.forEach((pl, b) => {
       if (pl === -1) return
       const r = Math.floor(b / (D - 1)), c = b % (D - 1), p = this.dot(r, c)
       const k = this.grow[`b${b}`] ?? 1
-      const inset = 5 + (1 - k) * gap * 0.4
-      box(ctx, p.x + inset, p.y + inset, gap - inset * 2, gap - inset * 2, PLAYER_COLOR[pl], { r: 8 })
-      // A tiny face, so claimed boxes look like little blobs.
-      for (const side of [-1, 1]) disc(ctx, p.x + gap / 2 + side * gap * 0.12, p.y + gap / 2 - 2, gap * 0.06 * k, C.white, 0, false)
+      pool.put(`b${pl}`, { x: p.x + gap / 2, y: p.y + gap / 2 }, (1 - k) * 50, Math.max(0.01, k))
     })
     s.edges.forEach((pl, e) => {
       const [a, b] = this.ends(e)
@@ -58,15 +69,11 @@ export class DotsAndBoxes extends Scene {
         return
       }
       const k = this.grow[`e${e}`] ?? 1
-      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2
-      const ax = mx + (a.x - mx) * k, ay = my + (a.y - my) * k, bx = mx + (b.x - mx) * k, by = my + (b.y - my) * k
-      seg(ctx, ax, ay, bx, by, C.ink, 10)
-      seg(ctx, ax, ay, bx, by, PLAYER_COLOR[pl], 6)
+      const m = pool.put(`${e < H ? 'h' : 'v'}${pl}`, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
+      m.scale.set(e < H ? k : 1, 1, e < H ? 1 : k)
     })
-    for (let r = 0; r < D; r++) for (let c = 0; c < D; c++) {
-      const p = this.dot(r, c)
-      disc(ctx, p.x, p.y, 6, C.ink, 0, false)
-    }
+    for (let r = 0; r < D; r++) for (let c = 0; c < D; c++) pool.put('dot', this.dot(r, c))
+    this.v3.draw(ctx)
     this.drawTurnBar(ctx, s.turn)
     const infoY = (this.H - (gap * (D - 1)) / 2 - 24) / 2
     this.drawTurnText(ctx, s.turn, infoY + 18)

@@ -3,6 +3,7 @@
 
 import { Scene, PLAYERS, other, buzz } from '../engine.js'
 import { C, PLAYER_COLOR, disc, box, shine, circle, label } from '../draw.js'
+import { View3D, Pieces, puck } from '../three-kit.js'
 import { COLS, ROWS, empty, drop, line, full } from '../rules/four.js'
 
 export class FourInARow extends Scene {
@@ -50,17 +51,19 @@ export class FourInARow extends Scene {
 
   draw(ctx) {
     const { cell, bx, by, bw, bh } = this
-    // Discs first, then the board with holes on top, so a falling disc slides behind the frame.
+    this.v3 ??= new View3D(this, { floor: false })
+    const pool = (this.pool3 ??= new Pieces(this.v3, pl => puck(PLAYER_COLOR[pl], cell * 0.38, 10)))
+    pool.begin()
+    // The board is drawn flat; the discs sit in its holes in 3D. Winning discs bounce.
     this.board.forEach((pl, i) => {
       if (pl === -1 || this.falling?.i === i) return
-      const c = this.center(i)
-      this.drawDisc(ctx, pl, c.x, c.y, this.win?.includes(i))
+      const won = this.win?.includes(i)
+      pool.put(pl, this.center(i), won ? Math.abs(Math.sin(this.time * 6)) * 14 : 0)
     })
     if (this.falling) {
       const f = this.falling, k = Math.min(1, (this.time - f.t0) / f.dur)
       const c = this.center(f.i), startX = bx + bw + cell * 0.6
-      const x = startX + (c.x - startX) * k * k
-      this.drawDisc(ctx, f.pl, x, c.y)
+      pool.put(f.pl, { x: startX + (c.x - startX) * k * k, y: c.y }, (1 - k) * 20)
     }
     ctx.save()
     ctx.beginPath()
@@ -81,11 +84,12 @@ export class FourInARow extends Scene {
       const y = by + (col + 0.5) * cell
       label(ctx, '◀\uFE0E', bx + bw + 22, y, 14, { fill: 'rgba(255,255,255,0.35)', outline: null })
     }
+    // Info discs are queued in the loop below, so the 3D layer is drawn after it.
     for (const pl of PLAYERS) {
       const mine = pl === this.turn && !this.over
       const infoY = (this.H - bh / 2) / 2 + 10
       const dot = this.sp(this.W / 2 - 92, infoY, pl), text = this.sp(this.W / 2 + 14, infoY, pl)
-      this.drawDisc(ctx, pl, dot.x, dot.y)
+      pool.put(pl, dot)
       if (!this.over) label(ctx, mine ? 'Your turn' : 'Waiting…', text.x, text.y, 24,
         { angle: this.angle(pl), fill: mine ? C.white : 'rgba(255,255,255,0.45)', outline: mine ? C.ink : null })
       this.local(ctx, pl, () => {
@@ -94,6 +98,7 @@ export class FourInARow extends Scene {
         ctx.globalAlpha = 1
       })
     }
+    this.v3.draw(ctx)
   }
 
   tick() {

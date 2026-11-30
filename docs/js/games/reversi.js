@@ -1,7 +1,8 @@
 // Reversi with the standard rules. Blue moves first; legal moves are shown as dots.
 
 import { other, buzz } from '../engine.js'
-import { C, PLAYER_COLOR, disc, shine, circle } from '../draw.js'
+import { C, PLAYER_COLOR, circle } from '../draw.js'
+import { puck } from '../three-kit.js'
 import { BoardScene } from './board.js'
 import * as rules from '../rules/reversi.js'
 
@@ -23,20 +24,17 @@ export class Reversi extends BoardScene {
   }
 
   draw(ctx) {
-    const r = this.cell * 0.4
+    const pool = this.pieces3D(pl => puck(PLAYER_COLOR[pl], this.cell * 0.4, 9))
+    pool.begin()
     this.state.board.forEach((pl, i) => {
       if (pl === -1) return
       const c = this.center(i)
-      // A flipping disc squashes to an edge and comes back in the new color.
+      // A flipping disc jumps up, turns over, and lands in the new color.
       const f = this.flip.get(i)
-      const k = f ? Math.max(0, Math.min(1, (this.time - f.t0) / 0.3)) : 1
+      const k = f ? Math.max(0, Math.min(1, (this.time - f.t0) / 0.35)) : 1
       const shown = k < 0.5 ? other(pl) : pl
-      ctx.save()
-      ctx.translate(c.x, c.y)
-      ctx.scale(Math.abs(Math.cos(k * Math.PI)) || 0.05, 1)
-      disc(ctx, 0, 0, r, PLAYER_COLOR[shown], 2.5)
-      shine(ctx, 0, 0, r)
-      ctx.restore()
+      const m = pool.put(shown, c, Math.sin(k * Math.PI) * 26)
+      m.rotation.x = k < 0.5 ? k * Math.PI : (k - 1) * Math.PI
       if (f && k >= 1) this.flip.delete(i)
     })
     if (!this.over) for (const i of this.legal) {
@@ -45,6 +43,7 @@ export class Reversi extends BoardScene {
       ctx.fillStyle = 'rgba(36,33,59,0.4)'
       ctx.fill()
     }
+    this.v3.draw(ctx)
     const counts = [0, 1].map(pl => rules.count(this.state.board, pl))
     this.drawScore(ctx, counts, this.infoY - 22, 28)
     this.drawTurn(ctx, pl => (this.over ? null : pl === this.turn ? 'Your move' : 'Waiting…'))

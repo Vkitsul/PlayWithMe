@@ -43,7 +43,7 @@ export function outline(mesh, grow = [1.08, 1.08, 1.08]) {
 }
 
 /** A texture painted with the 2D canvas API. */
-export function canvasTexture(w, h, paint) {
+export function canvasTexture(w, h, paint, tweak = null) {
   const canvas = document.createElement('canvas')
   canvas.width = w
   canvas.height = h
@@ -51,6 +51,7 @@ export function canvasTexture(w, h, paint) {
   const tex = new THREE.CanvasTexture(canvas)
   tex.colorSpace = THREE.SRGBColorSpace
   tex.anisotropy = 4
+  tweak?.(tex)
   return tex
 }
 
@@ -265,5 +266,62 @@ export function spots(base, spot, n = 12, size = 0.09) {
       c.arc(x, y, w * size, 0, Math.PI * 2)
       c.fill()
     }
+  }))
+}
+
+/**
+ * Reusable meshes for games whose pieces come and go (board games, seeds, marks). Each frame:
+ * `begin()`, then `put(kind, point)` for every piece to show; meshes not put again are hidden.
+ */
+export class Pieces {
+  constructor(view, make) {
+    this.view = view
+    this.make = make
+    this.free = new Map()
+    this.used = []
+  }
+
+  begin() {
+    for (const [kind, mesh] of this.used) {
+      mesh.visible = false
+      if (!this.free.has(kind)) this.free.set(kind, [])
+      this.free.get(kind).push(mesh)
+    }
+    this.used = []
+  }
+
+  put(kind, p, y = 0, scale = 1) {
+    const mesh = this.free.get(kind)?.pop() ?? this.view.add(this.make(kind))
+    mesh.visible = true
+    mesh.scale.setScalar(scale)
+    mesh.rotation.set(0, mesh.userData.yaw ?? 0, 0)
+    this.view.at(mesh, p, y)
+    this.used.push([kind, mesh])
+    return mesh
+  }
+}
+
+/** A round sticker for the top of a puck: a symbol on a colored disc. */
+export function topSticker(fill, text, textColor = '#FFFFFF', font = '900 150px ui-rounded, system-ui, sans-serif') {
+  return memo(`sticker${fill}${text}${textColor}`, () => canvasTexture(256, 256, (c, w, h) => {
+    c.fillStyle = fill
+    c.fillRect(0, 0, w, h)
+    c.fillStyle = 'rgba(255,255,255,0.18)'
+    c.beginPath()
+    c.arc(w / 2, h / 2, w * 0.36, 0, Math.PI * 2)
+    c.fill()
+    c.font = font
+    c.textAlign = 'center'
+    c.textBaseline = 'middle'
+    c.lineWidth = 16
+    c.lineJoin = 'round'
+    c.strokeStyle = '#24213B'
+    c.strokeText(text, w / 2, h / 2 + 8)
+    c.fillStyle = textColor
+    c.fillText(text, w / 2, h / 2 + 8)
+  }, tex => {
+    // A cylinder's top cap is mapped a quarter turn off from the screen; turn the sticker back.
+    tex.center.set(0.5, 0.5)
+    tex.rotation = Math.PI / 2
   }))
 }

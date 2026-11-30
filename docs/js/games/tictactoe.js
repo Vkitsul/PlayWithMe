@@ -2,6 +2,7 @@
 
 import { Scene, other, buzz } from '../engine.js'
 import { C, PLAYER_COLOR, box, seg, circle } from '../draw.js'
+import { THREE, View3D, Pieces, block, toon, outline } from '../three-kit.js'
 import { winLine, full } from '../rules/tictactoe.js'
 
 const WIN = 3
@@ -39,26 +40,31 @@ export class TicTacToe extends Scene {
     }
   }
 
-  drawMark(ctx, pl, c, s) {
-    const r = this.cell * 0.3 * s
+  /** Blue's X is two crossed bars, Red's O is a ring: chunky 3D toys. */
+  makeMark(pl) {
+    const r = this.cell * 0.3, g = new THREE.Group()
     if (pl === 0) {
-      for (const [w, col] of [[16, C.ink], [10, PLAYER_COLOR[0]]]) {
-        seg(ctx, c.x - r, c.y - r, c.x + r, c.y + r, col, w)
-        seg(ctx, c.x + r, c.y - r, c.x - r, c.y + r, col, w)
+      for (const a of [Math.PI / 4, -Math.PI / 4]) {
+        const bar = block(PLAYER_COLOR[0], r * 2.6, 14, r * 0.55)
+        bar.rotation.y = a
+        g.add(bar)
       }
     } else {
-      circle(ctx, c.x, c.y, r)
-      ctx.strokeStyle = C.ink
-      ctx.lineWidth = 16
-      ctx.stroke()
-      ctx.strokeStyle = PLAYER_COLOR[1]
-      ctx.lineWidth = 10
-      ctx.stroke()
+      const ring = outline(new THREE.Mesh(new THREE.TorusGeometry(r, r * 0.3, 14, 40), toon(PLAYER_COLOR[1])), [1.06, 1.06, 1.3])
+      ring.rotation.x = Math.PI / 2
+      ring.position.y = r * 0.3
+      ring.castShadow = true
+      g.add(ring)
     }
+    return g
   }
 
   draw(ctx) {
-    this.board.forEach((pl, i) => { if (pl !== -1) this.drawMark(ctx, pl, this.center(i), this.grow[i]) })
+    this.v3 ??= new View3D(this, { floor: false })
+    const pool = (this.pool3 ??= new Pieces(this.v3, pl => this.makeMark(pl)))
+    pool.begin()
+    this.board.forEach((pl, i) => { if (pl !== -1) pool.put(pl, this.center(i), (1 - this.grow[i]) * 40, this.grow[i]) })
+    this.v3.draw(ctx)
     if (this.line) {
       const a = this.center(this.line[0]), b = this.center(this.line[2])
       seg(ctx, a.x, a.y, b.x, b.y, `rgba(255,201,61,${0.7 + 0.3 * Math.sin(this.time * 8)})`, 12)

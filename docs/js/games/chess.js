@@ -1,7 +1,8 @@
 // Chess with full rules. Blue plays the bottom (moves first), Red the top. Pieces face their owner.
 
 import { PLAYERS, buzz } from '../engine.js'
-import { C, PLAYER_COLOR, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR } from '../draw.js'
+import { puck, topSticker } from '../three-kit.js'
 import { BoardScene } from './board.js'
 import * as rules from '../rules/chess.js'
 
@@ -33,14 +34,22 @@ export class Chess extends BoardScene {
     this.drawBoard(ctx, '#F4DDB4', '#B98A5E')
   }
 
+  makePiece(p) {
+    const pl = rules.colorOf(p), color = PLAYER_COLOR[pl]
+    const glyph = GLYPH[rules.typeOf(p)] + '\uFE0E'
+    // Taller pieces for the important ones, so the board reads at a glance.
+    const height = { k: 22, q: 20, r: 16, b: 16, n: 16, p: 12 }[rules.typeOf(p)]
+    const m = puck(color, this.cell * 0.4, height, topSticker(color, glyph, '#FFFFFF', '900 170px "Apple Symbols", "Segoe UI Symbol", serif'))
+    m.userData.yaw = this.angle(pl)
+    return m
+  }
+
   drawPiece(ctx, p, x, y, scale = 1) {
-    const pl = rules.colorOf(p)
-    const r = this.cell * 0.41 * scale
-    disc(ctx, x, y, r, PLAYER_COLOR[pl], 2.5)
-    label(ctx, GLYPH[rules.typeOf(p)] + '︎', x, y + r * 0.06, r * 1.35, { angle: this.angle(pl) })
+    this.pieces3D(k => this.makePiece(k)).put(p, { x, y }, 0, scale)
   }
 
   draw(ctx) {
+    this.pieces3D(k => this.makePiece(k)).begin()
     this.drawMarks(ctx)
     if (this.check && !this.over) {
       const k = this.center(rules.kingOf(this.state.board, this.turn))
@@ -65,6 +74,7 @@ export class Chess extends BoardScene {
         this.drawPiece(ctx, this.turn === 0 ? t.toUpperCase() : t, c.x, c.y, 1.15)
       })
     }
+    this.v3.draw(ctx)
     this.drawTurn(ctx, pl => {
       if (this.over) return null
       if (pl !== this.turn) return 'Waiting…'

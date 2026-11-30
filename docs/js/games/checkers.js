@@ -1,7 +1,8 @@
 // Checkers with Italian rules (dama italiana). Blue starts from the bottom.
 
 import { buzz } from '../engine.js'
-import { C, PLAYER_COLOR, disc, circle } from '../draw.js'
+import { C, PLAYER_COLOR, circle } from '../draw.js'
+import { puck, topSticker } from '../three-kit.js'
 import { BoardScene } from './board.js'
 import * as rules from '../rules/checkers.js'
 
@@ -30,40 +31,19 @@ export class Checkers extends BoardScene {
     this.drawBoard(ctx, '#4F9E7A', '#FBE6C2')
   }
 
+  makePiece(p) {
+    const pl = rules.owner(p), color = PLAYER_COLOR[pl], king = rules.isKing(p)
+    const m = puck(color, this.cell * 0.4, king ? 20 : 11, topSticker(color, king ? '♛\uFE0E' : '', C.yellow, '900 150px "Apple Symbols", "Segoe UI Symbol", serif'))
+    m.userData.yaw = this.angle(pl)
+    return m
+  }
+
   drawPiece(ctx, p, x, y, alpha = 1) {
-    const pl = rules.owner(p), r = this.cell * 0.4
-    ctx.save()
-    ctx.globalAlpha = alpha
-    disc(ctx, x, y, r, PLAYER_COLOR[pl], 2.5)
-    circle(ctx, x, y, r * 0.62)
-    ctx.strokeStyle = 'rgba(36,33,59,0.35)'
-    ctx.lineWidth = 2
-    ctx.stroke()
-    if (rules.isKing(p)) {
-      // A little crown, facing the piece's owner.
-      ctx.translate(x, y)
-      ctx.rotate(this.angle(pl))
-      const s = r * 0.5
-      ctx.beginPath()
-      ctx.moveTo(-s, s * 0.5)
-      ctx.lineTo(-s, -s * 0.5)
-      ctx.lineTo(-s * 0.5, 0)
-      ctx.lineTo(0, -s * 0.7)
-      ctx.lineTo(s * 0.5, 0)
-      ctx.lineTo(s, -s * 0.5)
-      ctx.lineTo(s, s * 0.5)
-      ctx.closePath()
-      ctx.fillStyle = C.yellow
-      ctx.fill()
-      ctx.strokeStyle = C.ink
-      ctx.lineWidth = 2
-      ctx.lineJoin = 'round'
-      ctx.stroke()
-    }
-    ctx.restore()
+    this.pieces3D(k => this.makePiece(k)).put(p, { x, y }, 0, Math.max(0.01, alpha))
   }
 
   draw(ctx) {
+    this.pieces3D(k => this.makePiece(k)).begin()
     this.drawMarks(ctx)
     // When a capture is compulsory, ring the pieces that can make it.
     if (this.mustCapture && !this.over) {
@@ -85,6 +65,7 @@ export class Checkers extends BoardScene {
       const c = this.animated(i)
       this.drawPiece(ctx, p, c.x, c.y)
     })
+    this.v3.draw(ctx)
     this.drawTurn(ctx, pl => {
       if (this.over) return null
       if (pl !== this.turn) return 'Waiting…'

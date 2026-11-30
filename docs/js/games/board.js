@@ -4,6 +4,7 @@
 
 import { Scene, PLAYERS } from '../engine.js'
 import { C, PLAYER_COLOR, box, circle, label } from '../draw.js'
+import { View3D, Pieces } from '../three-kit.js'
 
 export class BoardScene extends Scene {
   get countdown() { return false }
@@ -21,6 +22,13 @@ export class BoardScene extends Scene {
     this.targets = []
     this.last = null
     this.anim = null
+  }
+
+  /** 3D pieces drawn over the 2D board (which keeps its highlights and move dots). Call `begin()` each frame. */
+  pieces3D(make) {
+    this.v3 ??= new View3D(this, { floor: false })
+    this.pool3 ??= new Pieces(this.v3, make)
+    return this.pool3
   }
 
   center(i) {
