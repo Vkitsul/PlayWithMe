@@ -19,7 +19,7 @@ There are two versions:
 |---|---|---|
 | Soccer | Air-hockey style: drag your blob around your half, knock the ball into the far goal | First to 5 goals |
 | Basketball | One court seen from above, one ball, a hoop in each half. You can pick the ball up only in your half and only when it's on the floor; pull back and let go to shoot an arc at the hoop in the other half. Rim, backboard and 3-pointers; an 8-second shot clock | Most points in 60 s |
-| Bowling | Both bowl at once on their own lane. Touch to place the ball, flick towards the pins | Best total after 5 frames (strike +10, spare +5) |
+| Bowling | In 3D: each lane seen from behind its bowler. Both bowl at once on their own lane. Touch to place the ball, flick towards the pins | Best total after 5 frames (strike +10, spare +5) |
 | Pool | Simplified 8-ball, taking turns on one table. Pull back anywhere in your half and let go | Pot your 7 balls, then the black |
 | Mini Golf | Both putt the same hole at once, each in their half. Walls, bumpers, sand and water | Fewest strokes over 5 holes |
 | Color Rush | The classic color-matching card game, full two-player rules (108 cards, Skip, Reverse, +2, Wild, Wild +4). With one card left, tap *Last card!* before your opponent taps *Catch!* | First to empty their hand |
@@ -54,6 +54,8 @@ Rules check for the web version:
 ```sh
 node Tools/rules.test.mjs
 ```
+
+3D: Bowling is drawn with [Three.js](https://threejs.org) (MIT, vendored in `docs/vendor/three/`, no build step) through `docs/js/three-kit.js`. Its logic and physics stay 2D; only the drawing is 3D.
 
 Code map: `docs/js/engine.js` (split field, touch routing, countdown, effects), `docs/js/physics.js`
 (circles and walls), `docs/js/draw.js` (colors and shapes), `docs/js/games/*.js` (one file per game;
