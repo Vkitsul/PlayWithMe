@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Play With Me</title>
+<meta name="description" content="Two-player party games for one phone: soccer, basketball, bowling and pool on a split screen.">
+<meta name="theme-color" content="#FFF3DE">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Play With Me">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<main id="menu">
+  <header class="mascots">
+    <span class="mascot bob" id="mascotBlue"></span>
+    <b class="vs">VS</b>
+    <span class="mascot bob late" id="mascotRed"></span>
+  </header>
+  <h1>PLAY WITH ME</h1>
+  <p class="sub">Two players · one phone</p>
+  <div class="tally">
+    <span class="chip" style="background: var(--blue)" id="winsBlue">0</span>
+    <svg class="crown" viewBox="0 0 24 20" aria-label="wins"><path d="M2 17h20l1.5-12-6 5L12 2 6.5 10l-6-5z"/></svg>
+    <span class="chip" style="background: var(--red)" id="winsRed">0</span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="foot">Lay the phone flat between you</p>
+</main>
+
+<section id="game" hidden>
+  <canvas id="canvas"></canvas>
+  <button class="pause" aria-label="Pause"><svg viewBox="0 0 10 12" width="11" height="13" fill="#fff"><rect width="3.5" height="12" rx="1"/><rect x="6.5" width="3.5" height="12" rx="1"/></svg></button>
+  <button class="pause red" aria-label="Pause"><svg viewBox="0 0 10 12" width="11" height="13" fill="#fff"><rect width="3.5" height="12" rx="1"/><rect x="6.5" width="3.5" height="12" rx="1"/></svg></button>
+  <div id="overlay" hidden>
+    <div class="half top"></div>
+    <div class="divider"></div>
+    <div class="half bottom"></div>
+  </div>
+</section>
+
+<div id="probe"></div>
+</body>
+</html>

@@ -1,0 +1,154 @@
+// Shared colors and drawing helpers: flat toy colors, one dark ink for every outline.
+
+export const C = {
+  ink: '#24213B',
+  cream: '#FFF3DE',
+  blue: '#3E8BFF',
+  red: '#FF5A6B',
+  yellow: '#FFC93D',
+  orange: '#FF8F3A',
+  green: '#37B26C',
+  teal: '#16A085',
+  purple: '#A86BF0',
+  pink: '#FF9EB8',
+  wood: '#F2C88E',
+  white: '#FFFFFF',
+}
+
+export const PLAYER_COLOR = [C.blue, C.red]
+export const FONT = 'ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif'
+const SHADOW = 'rgba(36,33,59,0.3)'
+
+export function circle(ctx, x, y, r) {
+  ctx.beginPath()
+  ctx.arc(x, y, r, 0, Math.PI * 2)
+}
+
+/** Flat disc with an ink outline and a hard drop shadow. */
+export function disc(ctx, x, y, r, fill, line = 3, shadow = true) {
+  if (shadow) {
+    ctx.fillStyle = SHADOW
+    circle(ctx, x + 1.5, y + 3, r)
+    ctx.fill()
+  }
+  ctx.fillStyle = fill
+  circle(ctx, x, y, r)
+  ctx.fill()
+  if (line) {
+    ctx.lineWidth = line
+    ctx.strokeStyle = C.ink
+    ctx.stroke()
+  }
+}
+
+/** White highlight in the top-left so flat discs read as shiny balls. */
+export function shine(ctx, x, y, r) {
+  ctx.fillStyle = 'rgba(255,255,255,0.55)'
+  ctx.beginPath()
+  ctx.ellipse(x - r * 0.32, y - r * 0.4, r * 0.35, r * 0.21, -0.5, 0, Math.PI * 2)
+  ctx.fill()
+}
+
+export function box(ctx, x, y, w, h, fill, { stroke = null, line = 0, r = 0 } = {}) {
+  ctx.beginPath()
+  ctx.roundRect(x, y, w, h, r)
+  if (fill) {
+    ctx.fillStyle = fill
+    ctx.fill()
+  }
+  if (stroke && line) {
+    ctx.strokeStyle = stroke
+    ctx.lineWidth = line
+    ctx.stroke()
+  }
+}
+
+export function seg(ctx, ax, ay, bx, by, color, width) {
+  ctx.beginPath()
+  ctx.moveTo(ax, ay)
+  ctx.lineTo(bx, by)
+  ctx.strokeStyle = color
+  ctx.lineWidth = width
+  ctx.lineCap = 'round'
+  ctx.stroke()
+}
+
+/** Chunky rounded text with an ink outline, rotated to face its reader. */
+export function label(ctx, str, x, y, size, { fill = C.white, outline = C.ink, angle = 0, alpha = 1, scale = 1 } = {}) {
+  ctx.save()
+  ctx.globalAlpha *= alpha
+  ctx.translate(x, y)
+  ctx.rotate(angle)
+  ctx.scale(scale, scale)
+  ctx.font = `900 ${size}px ${FONT}`
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  if (outline) {
+    ctx.lineWidth = size * 0.16
+    ctx.lineJoin = 'round'
+    ctx.strokeStyle = outline
+    ctx.strokeText(str, 0, 0)
+  }
+  ctx.fillStyle = fill
+  ctx.fillText(str, 0, 0)
+  ctx.restore()
+}
+
+export function wrapLines(ctx, str, size, maxWidth) {
+  ctx.font = `900 ${size}px ${FONT}`
+  const lines = []
+  let line = ''
+  for (const word of str.split(' ')) {
+    const next = line ? `${line} ${word}` : word
+    if (line && ctx.measureText(next).width > maxWidth) {
+      lines.push(line)
+      line = word
+    } else line = next
+  }
+  if (line) lines.push(line)
+  return lines
+}
+
+/** Eyes closed for a moment every few seconds; `seed` keeps two blobs out of sync. */
+export const blinking = (time, seed = 0) => (time + seed) % 3.7 > 3.58
+
+/**
+ * The round mascot. `angle` turns the face towards its player; `look` is a point the pupils follow.
+ * The shine and shadow stay in screen space so light always comes from the same side.
+ */
+export function blob(ctx, x, y, r, color, { angle = 0, look = null, blink = false, mood = 'happy' } = {}) {
+  disc(ctx, x, y, r, color, Math.max(3, r * 0.11))
+  shine(ctx, x, y, r)
+  let px = 0, py = 0
+  if (look) {
+    const dx = look.x - x, dy = look.y - y
+    const c = Math.cos(-angle), s = Math.sin(-angle)
+    const fx = dx * c - dy * s, fy = dx * s + dy * c
+    const l = Math.hypot(fx, fy) || 1
+    px = (fx / l) * r * 0.11
+    py = (fy / l) * r * 0.11
+  }
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.rotate(angle)
+  for (const side of [-1, 1]) {
+    ctx.fillStyle = 'rgba(255,158,184,0.85)'
+    ctx.beginPath()
+    ctx.ellipse(side * r * 0.6, r * 0.2, r * 0.16, r * 0.09, 0, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.save()
+    ctx.translate(side * r * 0.34, -r * 0.14)
+    if (blink) ctx.scale(1, 0.12)
+    disc(ctx, 0, 0, r * 0.27, C.white, Math.max(2, r * 0.08), false)
+    disc(ctx, px, py + (mood === 'sad' ? r * 0.04 : 0), r * 0.13, C.ink, 0, false)
+    ctx.restore()
+  }
+  ctx.beginPath()
+  if (mood === 'happy') ctx.arc(0, r * 0.1, r * 0.2, Math.PI * 0.2, Math.PI * 0.8)
+  else ctx.arc(0, r * 0.38, r * 0.2, Math.PI * 1.2, Math.PI * 1.8)
+  ctx.strokeStyle = C.ink
+  ctx.lineWidth = Math.max(2, r * 0.08)
+  ctx.lineCap = 'round'
+  ctx.stroke()
+  ctx.restore()
+}

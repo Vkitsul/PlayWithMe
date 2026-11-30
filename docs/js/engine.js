@@ -1,0 +1,264 @@
+// Base for every mini-game. The screen is split at the middle: Blue owns the bottom half, Red the top.
+//
+// Each half has *local* coordinates as seen by its owner: x from their left, y from their end of the
+// field towards the middle (y grows towards the center line). Games describe one half in local terms
+// and `sp` mirrors it for Red. Canvas coordinates are y-down.
+
+import { World } from './physics.js'
+import { C, box, label, wrapLines } from './draw.js'
+
+export const BLUE = 0, RED = 1, PLAYERS = [BLUE, RED]
+export const other = pl => 1 - pl
+export const leader = s => (s[0] === s[1] ? null : s[0] > s[1] ? BLUE : RED)
+
+/** Vibration where the browser has it (not iOS Safari). */
+export const buzz = (ms = 15) => navigator.vibrate?.(ms)
+
+const easeOut = k => 1 - (1 - k) * (1 - k)
+const clamp01 = k => Math.max(0, Math.min(1, k))
+
+export class Scene {
+  get hint() { return '' }
+
+  /** Lays out the field and builds the game. Called once by the host. */
+  start(w, h, insets, dpr) {
+    this.w = w
+    this.h = h
+    const edge = Math.max(insets.top, insets.bottom, 24) + 8
+    // Symmetric field so neither player gets a bigger half.
+    this.field = { x: 12, y: edge, w: w - 24, h: h - 2 * edge }
+    this.W = this.field.w
+    this.H = this.field.h / 2
+    this.midY = edge + this.H
+    this.world = new World()
+    this.time = 0
+    this.live = false
+    this.over = false
+    this.timers = []
+    this.tweens = []
+    this.fx = []
+    this.owner = new Map()
+    this.hintAlpha = 1
+    this.onFinish = null
+    this.build()
+    this.bg = document.createElement('canvas')
+    this.bg.width = Math.round(w * dpr)
+    this.bg.height = Math.round(h * dpr)
+    const bctx = this.bg.getContext('2d')
+    bctx.scale(dpr, dpr)
+    bctx.fillStyle = C.ink
+    bctx.fillRect(0, 0, w, h)
+    this.drawStatic(bctx)
+    this.countdown()
+  }
+
+  // Hooks for games.
+  build() {}
+  drawStatic(ctx) {}
+  draw(ctx) {}
+  begin() {}
+  tick(dt) {}
+  touchDown(id, x, y, pl, t) {}
+  touchMove(id, x, y, pl, t) {}
+  touchUp(id, x, y, pl, t) {}
+
+  // MARK: Halves
+
+  sp(lx, ly, pl) {
+    const f = this.field
+    return pl === BLUE ? { x: f.x + lx, y: f.y + f.h - ly } : { x: f.x + f.w - lx, y: f.y + ly }
+  }
+
+  lp(x, y, pl) {
+    const f = this.field
+    return pl === BLUE ? { x: x - f.x, y: f.y + f.h - y } : { x: f.x + f.w - x, y: y - f.y }
+  }
+
+  sv(vx, vy, pl) {
+    return pl === BLUE ? { x: vx, y: -vy } : { x: -vx, y: vy }
+  }
+
+  angle(pl) { return pl === BLUE ? 0 : Math.PI }
+
+  /** Runs `paint` with the context mapped to the player's local coordinates. Mirrored: shapes only, no text. */
+  local(ctx, pl, paint) {
+    const f = this.field
+    ctx.save()
+    if (pl === BLUE) {
+      ctx.translate(f.x, f.y + f.h)
+      ctx.scale(1, -1)
+    } else {
+      ctx.translate(f.x + f.w, f.y)
+      ctx.scale(-1, 1)
+    }
+    paint()
+    ctx.restore()
+  }
+
+  /** Static wall between two local points. */
+  wall(ax, ay, bx, by, pl, cat) {
+    const a = this.sp(ax, ay, pl), b = this.sp(bx, by, pl)
+    return this.world.seg(a.x, a.y, b.x, b.y, cat)
+  }
+
+  // MARK: Time
+
+  after(seconds, fn) { this.timers.push({ at: this.time + seconds, fn }) }
+
+  tween(obj, key, to, dur, ease = easeOut) {
+    this.tweens = this.tweens.filter(t => !(t.obj === obj && t.key === key))
+    this.tweens.push({ obj, key, from: obj[key], to, t0: this.time, dur, ease })
+  }
+
+  /** Quick grow-and-settle, e.g. a score that just changed. */
+  bump(obj, key = 'scale', peak = 1.4) {
+    obj[key] = peak
+    this.tween(obj, key, 1, 0.25)
+  }
+
+  frame(dt) {
+    this.time += dt
+    const due = this.timers.filter(t => t.at <= this.time)
+    this.timers = this.timers.filter(t => t.at > this.time)
+    due.forEach(t => t.fn())
+    this.tweens = this.tweens.filter(t => {
+      const k = clamp01((this.time - t.t0) / t.dur)
+      t.obj[t.key] = t.from + (t.to - t.from) * t.ease(k)
+      return k < 1
+    })
+    this.world.step(dt)
+    if (this.live) this.tick(dt)
+  }
+
+  render(ctx) {
+    ctx.drawImage(this.bg, 0, 0, this.w, this.h)
+    this.draw(ctx)
+    this.fx = this.fx.filter(f => this.time - f.t0 < f.dur)
+    for (const f of this.fx) f.draw(ctx, this.time - f.t0)
+    if (this.hintAlpha > 0 && this.hint) this.drawHints(ctx)
+  }
+
+  // MARK: Flow
+
+  finish(winner) {
+    if (this.over) return
+    this.over = true
+    this.live = false
+    buzz(60)
+    this.after(1.2, () => this.onFinish?.(winner))
+  }
+
+  countdown() {
+    ;['3', '2', '1'].forEach((word, i) => this.after(0.3 + i * 0.7, () => {
+      this.pop(word, { size: 64, hold: 0.35 })
+      buzz(10)
+    }))
+    this.after(2.4, () => {
+      this.pop('GO!', { size: 72, color: C.yellow, hold: 0.3 })
+      buzz(30)
+      this.tween(this, 'hintAlpha', 0, 0.3)
+      this.live = true
+      this.begin()
+    })
+  }
+
+  drawHints(ctx) {
+    const size = 19
+    const lines = wrapLines(ctx, this.hint, size, this.W - 70)
+    const lh = size * 1.25
+    const width = Math.max(...lines.map(l => ctx.measureText(l).width)) + 34
+    const height = lines.length * lh + 20
+    for (const pl of PLAYERS) {
+      const c = this.sp(this.W / 2, this.H * 0.22, pl)
+      ctx.save()
+      ctx.globalAlpha = this.hintAlpha
+      ctx.translate(c.x, c.y)
+      ctx.rotate(this.angle(pl))
+      box(ctx, -width / 2, -height / 2, width, height, 'rgba(36,33,59,0.75)', { r: 16 })
+      lines.forEach((l, i) => label(ctx, l, 0, (i - (lines.length - 1) / 2) * lh, size))
+      ctx.restore()
+    }
+  }
+
+  // MARK: Touches, routed to whoever's half the finger landed in
+
+  pointerDown(id, x, y, t) {
+    const pl = y > this.midY ? BLUE : RED
+    this.owner.set(id, pl)
+    if (this.live) this.touchDown(id, x, y, pl, t)
+  }
+
+  pointerMove(id, x, y, t) {
+    const pl = this.owner.get(id)
+    if (pl !== undefined && this.live) this.touchMove(id, x, y, pl, t)
+  }
+
+  pointerUp(id, x, y, t) {
+    const pl = this.owner.get(id)
+    this.owner.delete(id)
+    if (pl !== undefined && this.live) this.touchUp(id, x, y, pl, t)
+  }
+
+  // MARK: Effects
+
+  /** Big text that pops in, in the middle of each listed half (both by default). `at` is local. */
+  pop(str, { players = PLAYERS, at = null, size = 46, color = C.white, hold = 0.6 } = {}) {
+    for (const pl of players) {
+      const p = at ? this.sp(at.x, at.y, pl) : this.sp(this.W / 2, this.H / 2, pl)
+      const angle = this.angle(pl)
+      const dur = 0.24 + hold + 0.25
+      this.fx.push({
+        t0: this.time,
+        dur,
+        draw: (ctx, t) => {
+          let scale = 1, alpha = 1
+          if (t < 0.14) scale = 0.3 + 0.85 * easeOut(t / 0.14)
+          else if (t < 0.24) scale = 1.15 - 0.15 * ((t - 0.14) / 0.1)
+          else if (t > 0.24 + hold) {
+            const k = (t - 0.24 - hold) / 0.25
+            scale = 1 + 0.3 * k
+            alpha = 1 - k
+          }
+          label(ctx, str, p.x, p.y, size, { fill: color, angle, alpha, scale })
+        },
+      })
+    }
+  }
+
+  confetti(x, y, colors, count = 26) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2, dist = 40 + Math.random() * 100
+      const spin = (Math.random() - 0.5) * 16, rot0 = Math.random() * Math.PI
+      const color = colors[i % colors.length]
+      this.fx.push({
+        t0: this.time,
+        dur: 0.7,
+        draw: (ctx, t) => {
+          const k = easeOut(t / 0.7)
+          ctx.save()
+          ctx.globalAlpha = t < 0.4 ? 1 : 1 - (t - 0.4) / 0.3
+          ctx.translate(x + Math.cos(a) * dist * k, y + Math.sin(a) * dist * k)
+          ctx.rotate(rot0 + spin * t)
+          ctx.fillStyle = color
+          ctx.fillRect(-4, -2.5, 8, 5)
+          ctx.restore()
+        },
+      })
+    }
+  }
+}
+
+/** Finger speed over the last tenth of a second, for flick controls. Times in seconds. */
+export class Flick {
+  constructor() { this.samples = [] }
+  reset() { this.samples = [] }
+  add(p, t) {
+    this.samples.push({ p, t })
+    this.samples = this.samples.filter(s => t - s.t <= 0.1)
+  }
+  get velocity() {
+    const a = this.samples[0], b = this.samples[this.samples.length - 1]
+    if (!a || b.t <= a.t) return { x: 0, y: 0 }
+    return { x: (b.p.x - a.p.x) / (b.t - a.t), y: (b.p.y - a.p.y) / (b.t - a.t) }
+  }
+}
