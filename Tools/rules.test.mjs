@@ -132,6 +132,57 @@ for (const s of fleet) for (const c of s.cells) sea.fire(fleet, c)
 assert.ok(sea.defeated(fleet), 'whole fleet sunk')
 console.log('Four in a Row and Sea Battle checks passed')
 
+// Reversi.
+import * as rev from '../docs/js/rules/reversi.js'
+let rs = rev.initial()
+assert.deepEqual(rev.moves(rs.board, 0).sort((a, b) => a - b), [19, 26, 37, 44], 'four opening moves')
+rs = rev.play(rs, 19)
+assert.ok(rs.flipped.length === 1 && rev.count(rs.board, 0) === 4 && rev.count(rs.board, 1) === 1, 'opening flip')
+// Random full games always end with every disc accounted for, and passes keep the same player.
+for (let g = 0; g < 50; g++) {
+  let st = rev.initial(), plies = 0
+  for (;;) {
+    const ms = rev.moves(st.board, st.turn)
+    assert.ok(ms.length, 'player to move always has a move')
+    st = rev.play(st, ms[Math.floor(Math.random() * ms.length)])
+    plies++
+    if (st.over) break
+  }
+  assert.ok(plies <= 60 && rev.count(st.board, 0) + rev.count(st.board, 1) <= 64, 'reversi ends')
+}
+
+// Dots and Boxes.
+import * as dots from '../docs/js/rules/dots.js'
+let ds = dots.create(3)
+const [top, bottom, left, right] = dots.boxEdges(3, 0, 0)
+for (const e of [top, bottom, left]) dots.drawEdge(ds, e)
+assert.equal(ds.turn, 1, 'no box: turn passes each time')
+assert.equal(dots.drawEdge(ds, right), 1, 'fourth side closes the box')
+assert.ok(ds.turn === 1 && dots.score(ds, 1) === 1, 'closer keeps the turn and the box')
+assert.equal(dots.drawEdge(ds, right), -1, 'drawn edge refused')
+ds = dots.create(6)
+while (!dots.finished(ds)) dots.drawEdge(ds, ds.edges.findIndex(x => x === -1))
+assert.equal(dots.score(ds, 0) + dots.score(ds, 1), 25, 'every box claimed')
+
+// Mancala.
+import * as mc from '../docs/js/rules/mancala.js'
+let mm = mc.sow(mc.initial(), 2)
+assert.ok(mm.turn === 0 && mm.board[6] === 1, 'ending in your store: go again')
+// Pit 3 holds one seed and lands in empty pit 4, facing pit 8 with 5 seeds.
+mm = mc.sow({ board: [1, 0, 0, 1, 0, 0, 0, 3, 5, 0, 0, 0, 0, 0], turn: 0 }, 3)
+assert.ok(mm.capture && mm.capture.count === 6 && mm.board[6] === 6 && mm.turn === 1, 'capture own landing seed and the opposite pit')
+mm = mc.sow({ board: [0, 0, 0, 0, 0, 13, 0, 1, 1, 1, 1, 1, 1, 0], turn: 0 }, 5)
+assert.ok(!mm.path.includes(13) && mm.path.length === 13, "never sows into the opponent's store")
+mm = mc.sow({ board: [0, 0, 0, 0, 0, 1, 10, 2, 0, 0, 0, 0, 0, 5], turn: 0 }, 5)
+assert.ok(mm.over && mm.board[13] === 7 && mm.board[6] === 11, 'empty side ends the game and sweeps the rest')
+
+// Tic-tac-toe.
+import * as ttt from '../docs/js/rules/tictactoe.js'
+assert.deepEqual(ttt.winLine([0, 0, 0, -1, 1, 1, -1, -1, -1]), [0, 1, 2], 'row')
+assert.deepEqual(ttt.winLine([1, 0, 0, -1, 1, 0, -1, -1, 1]), [0, 4, 8], 'diagonal')
+assert.equal(ttt.winLine([0, 1, 0, 0, 1, 1, 1, 0, 0]), null, 'no line')
+console.log('Reversi, Dots, Mancala and Tic-tac-toe checks passed')
+
 // Every script must be in the service worker's offline list, or the installed app breaks offline.
 import { readFileSync, readdirSync } from 'node:fs'
 const sw = readFileSync(new URL('../docs/sw.js', import.meta.url), 'utf8')

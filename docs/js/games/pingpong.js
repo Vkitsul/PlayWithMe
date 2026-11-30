@@ -1,0 +1,108 @@
+// Ping Pong: slide your paddle along your edge and send the ball past the other one. First to 7.
+// Where the ball meets the paddle sets its angle, and every hit makes it a little faster.
+
+import { Scene, PLAYERS, other, buzz } from '../engine.js'
+import { C, PLAYER_COLOR, disc, box, seg, label, shine } from '../draw.js'
+
+const WIN = 7, PAD_W = 92, PAD_H = 14, PAD_Y = 46, BALL_R = 8, SERVE = 380, MAX = 1100
+
+export class PingPong extends Scene {
+  get hint() { return `Slide your paddle · first to ${WIN}` }
+
+  build() {
+    this.paddles = PLAYERS.map(() => ({ x: this.W / 2, id: null, squash: 1 }))
+    this.score = [0, 0]
+    this.ball = { ...this.sp(this.W / 2, this.H, 0), vx: 0, vy: 0, live: false }
+  }
+
+  begin() { this.serve(Math.random() < 0.5 ? 0 : 1) }
+
+  /** The ball starts in the middle and heads for `pl`. */
+  serve(pl) {
+    const b = this.ball, a = (Math.random() - 0.5) * 0.9
+    Object.assign(b, this.sp(this.W / 2, this.H, 0))
+    const v = this.sv(Math.sin(a) * SERVE, -Math.cos(a) * SERVE, pl)
+    b.vx = v.x
+    b.vy = v.y
+    b.live = true
+  }
+
+  drawStatic(ctx) {
+    const f = this.field
+    ctx.fillStyle = '#1F5F8B'
+    ctx.fillRect(0, 0, this.w, this.h)
+    box(ctx, f.x, f.y, f.w, f.h, '#2F7FC0', { stroke: C.white, line: 4, r: 6 })
+    seg(ctx, f.x + f.w / 2, f.y, f.x + f.w / 2, f.y + f.h, 'rgba(255,255,255,0.6)', 2)
+    // The net across the middle.
+    box(ctx, f.x - 6, this.midY - 4, f.w + 12, 8, C.white, { stroke: C.ink, line: 2.5, r: 3 })
+    for (let x = f.x + 6; x < f.x + f.w; x += 12) seg(ctx, x, this.midY - 3, x, this.midY + 3, 'rgba(36,33,59,0.35)', 1.5)
+  }
+
+  draw(ctx) {
+    for (const pl of PLAYERS) {
+      const s = this.sp(this.W - 36, this.H - 50, pl)
+      label(ctx, String(this.score[pl]), s.x, s.y, 52, { fill: 'rgba(255,255,255,0.85)', angle: this.angle(pl) })
+      const p = this.paddles[pl], c = this.sp(p.x, PAD_Y, pl)
+      const w = PAD_W * (2 - p.squash), h = PAD_H * p.squash
+      box(ctx, c.x - w / 2 + 1.5, c.y - h / 2 + 3, w, h, 'rgba(36,33,59,0.3)', { r: h / 2 })
+      box(ctx, c.x - w / 2, c.y - h / 2, w, h, PLAYER_COLOR[pl], { stroke: C.ink, line: 3, r: h / 2 })
+    }
+    const b = this.ball
+    disc(ctx, b.x, b.y, BALL_R, '#FFF6E0', 2.5)
+    shine(ctx, b.x, b.y, BALL_R)
+  }
+
+  touchDown(id, x, y, pl) {
+    this.paddles[pl].id = id
+    this.touchMove(id, x, y, pl)
+  }
+
+  touchMove(id, x, y, pl) {
+    const p = this.paddles[pl]
+    if (p.id !== id) return
+    p.x = Math.max(PAD_W / 2, Math.min(this.W - PAD_W / 2, this.lp(x, y, pl).x))
+  }
+
+  touchUp(id, x, y, pl) {
+    if (this.paddles[pl].id === id) this.paddles[pl].id = null
+  }
+
+  tick(dt) {
+    const b = this.ball
+    if (!b.live) return
+    b.x += b.vx * dt
+    b.y += b.vy * dt
+    const left = this.field.x + BALL_R, right = this.field.x + this.W - BALL_R
+    if (b.x < left || b.x > right) {
+      b.x = Math.max(left, Math.min(right, b.x))
+      b.vx = -b.vx
+    }
+    for (const pl of PLAYERS) {
+      const l = this.lp(b.x, b.y, pl), v = this.sv(b.vx, b.vy, pl), p = this.paddles[pl]
+      const face = PAD_Y + PAD_H / 2
+      if (v.y < 0 && l.y - BALL_R <= face && l.y >= PAD_Y - PAD_H && Math.abs(l.x - p.x) <= PAD_W / 2 + BALL_R) {
+        // The farther from the paddle's middle, the sharper the angle.
+        const off = Math.max(-1, Math.min(1, (l.x - p.x) / (PAD_W / 2)))
+        const speed = Math.min(Math.hypot(b.vx, b.vy) * 1.06, MAX), a = off * 1.0
+        const nv = this.sv(Math.sin(a) * speed, Math.cos(a) * speed, pl)
+        b.vx = nv.x
+        b.vy = nv.y
+        Object.assign(b, this.sp(l.x, face + BALL_R, pl), { vx: b.vx, vy: b.vy })
+        p.squash = 0.6
+        this.tween(p, 'squash', 1, 0.2)
+        buzz(12)
+      }
+      if (l.y < -BALL_R * 2) this.point(other(pl))
+    }
+  }
+
+  point(pl) {
+    const b = this.ball
+    b.live = false
+    this.score[pl]++
+    this.pop('Point!', { players: [pl], size: 40, color: C.yellow, hold: 0.4 })
+    buzz(30)
+    if (this.score[pl] >= WIN) return this.finish(pl)
+    this.after(1, () => this.serve(other(pl)))
+  }
+}

@@ -8,7 +8,7 @@ touch the screen at the same time; every finger is tracked on its own.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all eleven games: plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 21 games: plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -18,7 +18,7 @@ There are two versions:
 | Game | How it plays | Win |
 |---|---|---|
 | Soccer | Air-hockey style: drag your blob around your half, knock the ball into the far goal | First to 5 goals |
-| Basketball | Side view, gravity pulls towards your edge. Flick up to shoot; the hoop moves after each basket. Last 10 s are worth double | Most points in 45 s |
+| Basketball | One court seen from above, one ball, a hoop in each half. You can pick the ball up only in your half and only when it's on the floor; pull back and let go to shoot an arc at the hoop in the other half. Rim, backboard and 3-pointers; an 8-second shot clock | Most points in 60 s |
 | Bowling | Both bowl at once on their own lane. Touch to place the ball, flick towards the pins | Best total after 5 frames (strike +10, spare +5) |
 | Pool | Simplified 8-ball, taking turns on one table. Pull back anywhere in your half and let go | Pot your 7 balls, then the black |
 | Mini Golf | Both putt the same hole at once, each in their half. Walls, bumpers, sand and water | Fewest strokes over 5 holes |
@@ -27,6 +27,16 @@ There are two versions:
 | Checkers | Italian rules: men can't take kings, captures are compulsory with the Italian priority rules | Opponent has no moves |
 | Chess | Full rules: castling, en passant, promotion, mate, stalemate, 50-move rule, repetition, insufficient material | Checkmate |
 | Four in a Row | 7 columns of 6, discs drop to the bottom. The board lies sideways so it reads the same from both ends | Four in a line |
+| Ping Pong | Slide your paddle; where the ball hits sets its angle, and it speeds up | First to 7 |
+| Sumo | Drag like a joystick to push the other blob out of the ring | First to 3 rounds |
+| Snake Duel | Trails never fade; tap the left or right of your half to turn | First to 3 rounds |
+| Tug of War | Every tap pulls the rope your way, any number of fingers | First to 2 rounds |
+| Quick Draw | Wait for TAP!, then tap first; too soon gives the point away | First to 3 |
+| Tic-Tac-Toe | Three in a row; the starter alternates | First to 3 rounds |
+| Reversi | Standard rules, legal moves shown, automatic pass | Most discs |
+| Pairs | Turn two cards; a pair is yours and you go again | Most pairs |
+| Dots & Boxes | 6×6 dots; closing a box earns another line | Most boxes |
+| Mancala | Kalah rules: 6 pits of 4 seeds, extra turn in your store, captures | Most seeds |
 | Sea Battle | Classic 10×10 grid, fleet of 5, 4, 3, 3, 2, one shot per turn. Fleets are random (shuffle until you like it) and secret: you see yours only while holding the grid or the Fleet button | Sink the whole enemy fleet |
 
 The card and dice games use the rules of well-known games under their own names and artwork.
@@ -48,7 +58,7 @@ node Tools/rules.test.mjs
 Code map: `docs/js/engine.js` (split field, touch routing, countdown, effects), `docs/js/physics.js`
 (circles and walls), `docs/js/draw.js` (colors and shapes), `docs/js/games/*.js` (one file per game;
 `board.js` is the shared base for chess and checkers), `docs/js/rules.js` and `docs/js/rules/*.js`
-(rules with no UI: pool, bowling, chess, checkers, cards, dice, four in a row, sea battle). The rules test also runs chess perft
+(rules with no UI for the turn-based games). The rules test also runs chess perft
 counts against known positions, and checks that every script is in `sw.js`'s offline list. `window.playWithMe.step(n)` advances a game by
 `n` frames from the console, for testing without a visible window.
 

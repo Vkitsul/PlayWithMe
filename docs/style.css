@@ -70,6 +70,8 @@ h1 { font-size: 34px; font-weight: 900; letter-spacing: .5px; text-align: center
 }
 .crown { width: 26px; fill: var(--yellow); stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
 
+#sections { width: 100%; max-width: 460px; }
+.section { font-size: 15px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; opacity: .55; margin: 10px 4px 8px; }
 .grid { width: 100%; max-width: 460px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 12px; margin-top: 4px; }
 .tile {
   height: clamp(104px, 13.2vh, 150px);
@@ -85,7 +87,7 @@ h1 { font-size: 34px; font-weight: 900; letter-spacing: .5px; text-align: center
 .tile canvas { width: 52px; height: 52px; margin-bottom: 2px; }
 .tile b { font-size: 15px; font-weight: 900; text-shadow: 0 2px 0 var(--ink); white-space: nowrap; }
 .tile small { font-size: 11px; font-weight: 700; opacity: .92; white-space: nowrap; }
-.foot { margin-top: auto; font-size: 14px; font-weight: 700; opacity: .5; }
+.foot { margin-top: 12px; font-size: 14px; font-weight: 700; opacity: .5; }
 
 /* Game */
 

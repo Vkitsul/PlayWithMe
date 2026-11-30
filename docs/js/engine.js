@@ -5,7 +5,7 @@
 // and `sp` mirrors it for Red. Canvas coordinates are y-down.
 
 import { World } from './physics.js'
-import { C, box, label, wrapLines } from './draw.js'
+import { C, PLAYER_COLOR, box, label, wrapLines } from './draw.js'
 
 export const BLUE = 0, RED = 1, PLAYERS = [BLUE, RED]
 export const other = pl => 1 - pl
@@ -223,6 +223,40 @@ export class Scene {
     box(ctx, -w / 2, -23, w, 40, fill, { stroke: C.ink, line: 3, r: 20 })
     label(ctx, text, 0, -3, 19, { fill: C.ink, outline: null })
     ctx.restore()
+  }
+
+  /** "mine : theirs" in each half at local height `ly`, each number in its player's color. */
+  drawScore(ctx, scores, ly, size = 30) {
+    for (const pl of PLAYERS) {
+      const angle = this.angle(pl)
+      const parts = [[String(scores[pl]), -size * 0.85, PLAYER_COLOR[pl]], [':', 0, C.white], [String(scores[other(pl)]), size * 0.85, PLAYER_COLOR[other(pl)]]]
+      for (const [text, dx, fill] of parts) {
+        const p = this.sp(this.W / 2 + dx, ly, pl)
+        label(ctx, text, p.x, p.y, size, { fill, angle })
+      }
+    }
+  }
+
+  /** Pulsing bar along the screen edge of the player whose turn it is. */
+  drawTurnBar(ctx, turn) {
+    for (const pl of PLAYERS) {
+      const mine = pl === turn && !this.over
+      this.local(ctx, pl, () => {
+        ctx.globalAlpha = mine ? 0.75 + 0.25 * Math.sin(this.time * 5) : 0.15
+        box(ctx, this.W * 0.25, -this.field.y + 6, this.W * 0.5, 8, PLAYER_COLOR[pl], { r: 4 })
+        ctx.globalAlpha = 1
+      })
+    }
+  }
+
+  /** "Your turn" / "Waiting…" in each half at local height `ly`. */
+  drawTurnText(ctx, turn, ly, yours = 'Your turn') {
+    if (this.over) return
+    for (const pl of PLAYERS) {
+      const mine = pl === turn, p = this.sp(this.W / 2, ly, pl)
+      label(ctx, mine ? yours : 'Waiting…', p.x, p.y, 22,
+        { angle: this.angle(pl), fill: mine ? C.white : 'rgba(255,255,255,0.45)', outline: mine ? C.ink : null })
+    }
   }
 
   // MARK: Effects
