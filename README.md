@@ -4,6 +4,8 @@ A two-player party game for one phone. Lay the phone flat between you: Blue play
 Red from the top half (everything on Red's side is drawn upside down so it faces them). Both players
 touch the screen at the same time; every finger is tracked on its own.
 
+**Play it:** https://vkitsul.github.io/PlayWithMe/
+
 There are two versions of the same four games:
 
 - **Web app** (`docs/`), the main one: plain JavaScript and canvas, no build step, served by GitHub Pages.
