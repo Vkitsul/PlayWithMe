@@ -5,11 +5,11 @@ import { Scene, PLAYERS, Flick, leader, buzz } from '../engine.js'
 import { C, PLAYER_COLOR, box, label } from '../draw.js'
 import { speed } from '../physics.js'
 import { BowlingRules } from '../rules.js'
-import { THREE, getRenderer, canvasTexture, renderHalves, pickFloor } from '../three-kit.js'
+import { THREE, getRenderer, canvasTexture, renderHalves, pickFloor, toon, outline } from '../three-kit.js'
 
 const WALL = 1, BALL = 2, PIN = 4
 const BALL_R = 15, PIN_R = 8.5, GUTTER = 16, SPAWN_Y = 46
-const PIN_H = PIN_R * 6.35
+const PIN_H = PIN_R * 5.75
 const ROWS = [0, 1, 1, 2, 2, 2, 3, 3, 3, 3], COLS = [0, 0, 1, 0, 1, 2, 0, 1, 2, 3]
 
 export class Bowling extends Scene {
@@ -55,31 +55,33 @@ export class Bowling extends Scene {
     const { w, h, W, H, laneW, cx } = this
     this.gl = getRenderer(w, h, this.dpr)
     const scene = this.scene3 = new THREE.Scene()
-    scene.background = new THREE.Color('#1B1D33')
-    scene.add(new THREE.HemisphereLight('#FFF3DE', '#3B3F7A', 1.6))
-    const sun = new THREE.DirectionalLight('#FFFFFF', 2.4)
-    sun.position.set(90, 420, 40)
+    // Cartoon look: bright flat colors, three-step toon shading and ink outlines.
+    scene.background = new THREE.Color('#6C63E0')
+    scene.add(new THREE.HemisphereLight('#FFFFFF', '#9A92E8', 1.5))
+    const sun = new THREE.DirectionalLight('#FFFFFF', 2.2)
+    sun.position.set(90, 420, 120)
     sun.castShadow = true
     sun.shadow.mapSize.set(2048, 2048)
     Object.assign(sun.shadow.camera, { left: -w / 2 - 60, right: w / 2 + 60, top: h / 2 + 60, bottom: -h / 2 - 60, near: 10, far: 900 })
     sun.shadow.bias = -0.0008
     scene.add(sun)
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(w * 4, h * 4), new THREE.MeshStandardMaterial({ color: '#2B2D4F', roughness: 0.95 }))
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(w * 4, h * 4), toon('#4E45B8'))
     floor.rotation.x = -Math.PI / 2
     floor.position.y = -10
     floor.receiveShadow = true
     scene.add(floor)
 
-    // Pin: a turned profile (radius, height) in units of the pin's physics radius, with two red neck stripes.
+    // A chunky, toy-like pin (radius, height in units of its physics radius) with two red stripes and little eyes.
     const R = PIN_R
-    const profile = [[0, 0], [0.55, 0], [0.8, 0.4], [1, 1.2], [0.98, 2], [0.72, 2.8], [0.42, 3.6], [0.38, 4.1], [0.52, 4.9], [0.55, 5.5], [0.42, 6], [0.2, 6.3], [0, 6.35]]
+    const profile = [[0, 0], [0.65, 0], [0.95, 0.4], [1.1, 1.1], [1.05, 1.9], [0.75, 2.7], [0.5, 3.3], [0.48, 3.7], [0.66, 4.3], [0.7, 4.9], [0.55, 5.4], [0.25, 5.7], [0, 5.75]]
     const pinGeo = new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r * R, y * R)), 24)
-    const pinMat = new THREE.MeshStandardMaterial({ color: '#FFFDF7', roughness: 0.3 })
-    const stripeGeo = new THREE.TorusGeometry(R * 0.42, R * 0.07, 8, 24)
-    const stripeMat = new THREE.MeshStandardMaterial({ color: C.red, roughness: 0.4 })
+    const pinMat = toon('#FFFDF7')
+    const stripeGeo = new THREE.TorusGeometry(R * 0.52, R * 0.09, 8, 24)
+    const stripeMat = toon(C.red)
+    const eyeGeo = new THREE.SphereGeometry(R * 0.2, 12, 8), pupilGeo = new THREE.SphereGeometry(R * 0.11, 10, 6)
+    const white = new THREE.MeshBasicMaterial({ color: '#FFFFFF' }), black = new THREE.MeshBasicMaterial({ color: C.ink })
     const ballGeo = new THREE.SphereGeometry(BALL_R, 32, 20)
-    const holeGeo = new THREE.CircleGeometry(2.6, 12)
-    const holeMat = new THREE.MeshBasicMaterial({ color: C.ink })
+    const holeGeo = new THREE.CircleGeometry(2.8, 12)
 
     const start = -this.field.y - 260, length = H - start
     for (const l of this.lanes) {
@@ -88,41 +90,53 @@ export class Bowling extends Scene {
       lane.position.copy(this.to3(this.sp(cx, start + length / 2, pl)))
       lane.rotation.y = turn
       scene.add(lane)
-      const wood = new THREE.MeshStandardMaterial({ map: this.laneTexture(pl, start, length), roughness: 0.35 })
-      const plain = new THREE.MeshStandardMaterial({ color: '#C98A55', roughness: 0.6 })
-      const deck = new THREE.Mesh(new THREE.BoxGeometry(laneW, 6, length), [plain, plain, wood, plain, plain, plain])
+      const wood = toon('#FFFFFF', { map: this.laneTexture(pl, start, length) })
+      const side = toon('#E8A866')
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(laneW, 6, length), [side, side, wood, side, side, side])
       deck.position.y = -3
       deck.receiveShadow = true
       lane.add(deck)
-      for (const side of [-1, 1]) {
-        const gutter = new THREE.Mesh(new THREE.BoxGeometry(GUTTER, 4, length), new THREE.MeshStandardMaterial({ color: '#7C86A2', roughness: 0.5 }))
-        gutter.position.set(side * (laneW / 2 + GUTTER / 2), -7, 0)
+      for (const k of [-1, 1]) {
+        const gutter = new THREE.Mesh(new THREE.BoxGeometry(GUTTER, 4, length), toon('#A8B0D8'))
+        gutter.position.set(k * (laneW / 2 + GUTTER / 2), -7, 0)
         gutter.receiveShadow = true
         lane.add(gutter)
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(6, 14, length), new THREE.MeshStandardMaterial({ color: PLAYER_COLOR[pl], roughness: 0.5 }))
-        rail.position.set(side * (laneW / 2 + GUTTER + 3), -2, 0)
+        const rail = outline(new THREE.Mesh(new THREE.BoxGeometry(8, 16, length), toon(PLAYER_COLOR[pl])), [1.35, 1.2, 1])
+        rail.position.set(k * (laneW / 2 + GUTTER + 4), -1, 0)
         rail.castShadow = true
         lane.add(rail)
       }
       l.pinMeshes = l.pins.map(() => {
         const pin = new THREE.Group()
-        const body = new THREE.Mesh(pinGeo, pinMat)
+        // Inner group turns the face towards this lane's bowler; the outer one tips the pin over.
+        const inner = new THREE.Group()
+        inner.rotation.y = turn
+        pin.add(inner)
+        const body = outline(new THREE.Mesh(pinGeo, pinMat), [1.14, 1.04, 1.14])
         body.castShadow = true
-        pin.add(body)
-        for (const y of [3.75, 4.05]) {
+        inner.add(body)
+        for (const y of [3.45, 3.8]) {
           const stripe = new THREE.Mesh(stripeGeo, stripeMat)
           stripe.rotation.x = Math.PI / 2
           stripe.position.y = y * R
-          pin.add(stripe)
+          inner.add(stripe)
+        }
+        for (const k of [-1, 1]) {
+          const eye = new THREE.Mesh(eyeGeo, white)
+          eye.position.set(k * R * 0.26, R * 4.75, R * 0.56)
+          const pupil = new THREE.Mesh(pupilGeo, black)
+          pupil.position.set(0, 0, R * 0.13)
+          eye.add(pupil)
+          inner.add(eye)
         }
         scene.add(pin)
         return pin
       })
-      const ball = new THREE.Mesh(ballGeo, new THREE.MeshStandardMaterial({ color: PLAYER_COLOR[pl], roughness: 0.15, metalness: 0.1 }))
+      const ball = outline(new THREE.Mesh(ballGeo, toon(PLAYER_COLOR[pl])), [1.1, 1.1, 1.1])
       ball.castShadow = true
       for (const [ax, ay] of [[-0.3, 0.35], [0.3, 0.35], [0, -0.15]]) {
         const n = new THREE.Vector3(ax, ay, 1).normalize()
-        const hole = new THREE.Mesh(holeGeo, holeMat)
+        const hole = new THREE.Mesh(holeGeo, black)
         hole.position.copy(n.clone().multiplyScalar(BALL_R + 0.05))
         hole.lookAt(n.clone().multiplyScalar(BALL_R * 2))
         ball.add(hole)
@@ -132,19 +146,27 @@ export class Bowling extends Scene {
       l.lastBall = { x: l.ball.x, y: l.ball.y }
     }
     // A wall behind both pin decks, so each bowler sees only their own lane. Each side wears its player's color.
-    const wallFace = pl => new THREE.MeshStandardMaterial({ map: canvasTexture(256, 256, (c, cw, ch) => {
-      c.fillStyle = '#24213B'
-      c.fillRect(0, 0, cw, ch)
+    const wallFace = pl => toon('#FFFFFF', { map: canvasTexture(256, 256, (c, cw, ch) => {
       c.fillStyle = PLAYER_COLOR[pl]
-      c.fillRect(0, ch * 0.78, cw, ch * 0.05)
+      c.fillRect(0, 0, cw, ch)
+      c.fillStyle = 'rgba(255,255,255,0.22)'
+      for (let y = 10, row = 0; y < ch; y += 26, row++) for (let x = row % 2 ? 13 : 0; x < cw; x += 26) {
+        c.beginPath()
+        c.arc(x, y, 6, 0, Math.PI * 2)
+        c.fill()
+      }
+      c.fillStyle = C.ink
+      c.fillRect(0, ch * 0.8, cw, ch * 0.2)
+      c.fillStyle = C.yellow
+      c.fillRect(0, ch * 0.76, cw, ch * 0.05)
       for (let k = 0; k < 9; k++) {
         c.fillStyle = k % 2 ? C.yellow : '#FFFFFF'
         c.beginPath()
-        c.arc((cw * (k + 0.5)) / 9, ch * 0.88, 3, 0, Math.PI * 2)
+        c.arc((cw * (k + 0.5)) / 9, ch * 0.9, 4, 0, Math.PI * 2)
         c.fill()
       }
-    }), roughness: 0.7 })
-    const dark = new THREE.MeshStandardMaterial({ color: '#24213B' })
+    }) })
+    const dark = toon(C.ink)
     // Taller than the cameras are high, so nothing beyond it ever shows.
     const wall = new THREE.Mesh(new THREE.BoxGeometry(w * 2, 360, 8), [dark, dark, dark, dark, wallFace(0), wallFace(1)])
     wall.position.set(0, 170, 0)
@@ -165,31 +187,41 @@ export class Bowling extends Scene {
     // Canvas top is the far (pin) end of the lane.
     const yOf = local => (this.H - local) * px
     return canvasTexture(W, Hh, (c) => {
-      c.fillStyle = '#F2C88E'
-      c.fillRect(0, 0, W, Hh)
-      for (let x = 0, k = 0; x < W; x += 14 * px, k++) {
-        c.fillStyle = k % 2 ? 'rgba(201,138,85,0.18)' : 'rgba(255,255,255,0.12)'
-        c.fillRect(x, 0, 14 * px, Hh)
+      // Bright cartoon planks with thick ink edges.
+      for (let x = 0, k = 0; x < W; x += 22 * px, k++) {
+        c.fillStyle = k % 2 ? '#FFC97E' : '#FFD99E'
+        c.fillRect(x, 0, 22 * px, Hh)
       }
-      c.fillStyle = 'rgba(255,253,240,0.55)'
+      c.fillStyle = '#FFF3DC'
       c.fillRect(0, yOf(this.H), W, 118 * px)
       c.fillStyle = C.ink
       c.fillRect(0, 0, W, 12 * px)
+      c.fillRect(0, 0, 4 * px, Hh)
+      c.fillRect(W - 4 * px, 0, 4 * px, Hh)
+      c.fillRect(0, yOf(76) - 5 * px, W, 10 * px)
       c.fillStyle = PLAYER_COLOR[pl]
       c.fillRect(0, yOf(76) - 3 * px, W, 6 * px)
+      c.lineWidth = 2.5 * px
+      c.lineJoin = 'round'
+      c.strokeStyle = C.ink
       for (let i = 0; i < 5; i++) {
         const ax = (W * (i + 1)) / 6, ay = yOf(130 + Math.abs(i - 2) * 10)
         c.beginPath()
-        c.moveTo(ax, ay - 12 * px)
-        c.lineTo(ax - 7 * px, ay + 7 * px)
-        c.lineTo(ax + 7 * px, ay + 7 * px)
+        c.moveTo(ax, ay - 14 * px)
+        c.lineTo(ax - 9 * px, ay + 8 * px)
+        c.lineTo(ax + 9 * px, ay + 8 * px)
+        c.closePath()
+        c.fillStyle = PLAYER_COLOR[pl]
         c.fill()
+        c.stroke()
       }
-      c.fillStyle = 'rgba(36,33,59,0.35)'
       for (const d of [20, 40]) for (let i = 1; i < 6; i++) {
         c.beginPath()
-        c.arc((W * i) / 6, yOf(d), 3 * px, 0, Math.PI * 2)
+        c.arc((W * i) / 6, yOf(d), 3.5 * px, 0, Math.PI * 2)
+        c.fillStyle = '#FFFFFF'
         c.fill()
+        c.lineWidth = 1.5 * px
+        c.stroke()
       }
     })
   }

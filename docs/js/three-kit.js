@@ -15,11 +15,31 @@ export function getRenderer(w, h, dpr) {
     renderer.shadowMap.type = THREE.PCFSoftShadowMap
     // Two views share one shadow map, rendered once per frame by the game.
     renderer.shadowMap.autoUpdate = false
-    renderer.toneMapping = THREE.ACESFilmicToneMapping
   }
   renderer.setPixelRatio(dpr)
   renderer.setSize(w, h, false)
   return renderer
+}
+
+let steps = null
+/** Cartoon shading: flat colors with three hard light steps instead of smooth, realistic shading. */
+export function toon(color, extra = {}) {
+  if (!steps) {
+    steps = new THREE.DataTexture(new Uint8Array([110, 190, 255]), 3, 1, THREE.RedFormat)
+    steps.minFilter = steps.magFilter = THREE.NearestFilter
+    steps.needsUpdate = true
+  }
+  return new THREE.MeshToonMaterial({ color, gradientMap: steps, ...extra })
+}
+
+let ink = null
+/** Cartoon outline: a slightly bigger copy of the mesh drawn inside out in ink, like the 2D games' outlines. */
+export function outline(mesh, grow = [1.08, 1.08, 1.08]) {
+  ink ??= new THREE.MeshBasicMaterial({ color: '#24213B', side: THREE.BackSide })
+  const hull = new THREE.Mesh(mesh.geometry, ink)
+  hull.scale.set(...grow)
+  mesh.add(hull)
+  return mesh
 }
 
 /** A texture painted with the 2D canvas API. */

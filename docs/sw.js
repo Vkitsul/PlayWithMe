@@ -1,5 +1,5 @@
 /* Offline support: network first so updates show up at once, cache as the fallback. */
-const VERSION = 'pwm-v5'
+const VERSION = 'pwm-v6'
 const SHELL = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'js/main.js', 'js/engine.js', 'js/physics.js',
   'js/draw.js', 'js/rules.js', 'js/games/soccer.js', 'js/games/basketball.js', 'js/games/bowling.js', 'js/games/pool.js',
   'js/games/board.js', 'js/games/chess.js', 'js/games/checkers.js', 'js/games/colorrush.js', 'js/games/fivedice.js', 'js/games/minigolf.js',
