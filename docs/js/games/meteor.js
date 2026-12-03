@@ -35,27 +35,7 @@ export class MeteorPush extends Scene {
   begin() { this.running = true }
 
   drawStatic(ctx) {
-    const g = ctx.createLinearGradient(0, 0, 0, this.h)
-    g.addColorStop(0, '#3A1F5C')
-    g.addColorStop(0.5, '#1E1B4B')
-    g.addColorStop(1, '#1B2F6B')
-    ctx.fillStyle = g
-    ctx.fillRect(0, 0, this.w, this.h)
-    for (let i = 0; i < 130; i++) {
-      ctx.globalAlpha = 0.25 + ((i * 37) % 60) / 100
-      ctx.fillStyle = i % 9 ? '#FFFFFF' : '#FFE9A8'
-      ctx.beginPath()
-      ctx.arc((i * 151) % this.w, (i * 263) % this.h, 0.8 + (i % 4) * 0.45, 0, Math.PI * 2)
-      ctx.fill()
-    }
-    ctx.globalAlpha = 1
-    for (const [x, y, r, fill] of [[0.16, 0.36, 70, '#6C4BD0'], [0.84, 0.64, 70, '#6C4BD0'], [0.8, 0.4, 46, '#2F8FD0'], [0.2, 0.6, 46, '#2F8FD0']]) {
-      const c = ctx.createRadialGradient(x * this.w, y * this.h, 0, x * this.w, y * this.h, r * 1.6)
-      c.addColorStop(0, fill + '55')
-      c.addColorStop(1, fill + '00')
-      ctx.fillStyle = c
-      ctx.fillRect(0, 0, this.w, this.h)
-    }
+    this.ground(ctx, 'space')
     // Both planets, curving away at the ends.
     for (const pl of PLAYERS) this.local(ctx, pl, () => {
       for (const [dr, fill] of [[4, C.ink], [0, ['#4E9BFF', '#FF7482'][pl]], [-12, PLAYER_COLOR[pl]]]) {

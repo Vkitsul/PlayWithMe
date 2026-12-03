@@ -2,7 +2,7 @@
 // worth 3, hedgehogs cost 2. Most points after 30 seconds wins.
 
 import { Scene, PLAYERS, leader, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, label } from '../draw.js'
+import { C, box } from '../draw.js'
 import { THREE, View3D, Pieces, blob, toon, outline } from '../three-kit.js'
 
 const DURATION = 30
@@ -14,7 +14,6 @@ export class MoleMash extends Scene {
   build() {
     this.timeLeft = DURATION
     this.score = [0, 0]
-    this.scoreFx = [{ scale: 1 }, { scale: 1 }]
     this.cw = this.W / 3
     this.ch = Math.min((this.H - 96) / 3, 112)
     this.r = Math.min(this.cw, this.ch) * 0.34
@@ -84,10 +83,7 @@ export class MoleMash extends Scene {
       if (m.hitAt !== undefined) mesh.scale.set(1.25, 0.35 * s, 1.25)
     })
     this.v3.draw(ctx)
-    for (const pl of PLAYERS) {
-      const a = this.sp(this.W * 0.3, this.H - 42, pl)
-      label(ctx, String(this.score[pl]), a.x, a.y, 42, { fill: PLAYER_COLOR[pl], angle: this.angle(pl), scale: this.scoreFx[pl].scale })
-    }
+    this.drawScore(ctx, this.score, this.H - 42, 24, this.W * 0.3)
     this.drawClock(ctx, this.timeLeft, DURATION, this.W * 0.7, this.H - 42)
   }
 
@@ -98,7 +94,6 @@ export class MoleMash extends Scene {
     const m = this.up[pl][i], p = KINDS[m.kind].points, at = this.hole(i)
     m.hitAt = this.time
     this.score[pl] += p
-    this.bump(this.scoreFx[pl])
     this.pop(p > 0 ? `+${p}` : String(p), { players: [pl], at, size: 34, color: p > 0 ? C.yellow : C.red, hold: 0.15 })
     if (m.kind === 'gold') {
       const s = this.sp(at.x, at.y, pl)

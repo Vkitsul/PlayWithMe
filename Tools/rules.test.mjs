@@ -626,6 +626,83 @@ for (let g = 0; g < 400; g++) {
 }
 console.log(`Ur (${Math.round(urThrows / 300)} throws, ${urWins.join('/')}) and Konane (${konWins.join('/')} first/second) checks passed`)
 
+// Bocce, Surakarta and Domineering.
+import * as bocce from '../docs/js/rules/bocce.js'
+import * as sura from '../docs/js/rules/surakarta.js'
+import * as dom from '../docs/js/rules/domineer.js'
+{
+  const b = (...l) => l.map(([pl, d]) => ({ pl, d }))
+  assert.equal(bocce.next(b([0, 50]), 0), 1, 'the other side throws second')
+  assert.equal(bocce.next(b([0, 50], [1, 20]), 1), 0, 'farther side throws')
+  assert.equal(bocce.next(b([0, 50], [1, 60]), 1), 1)
+  assert.equal(bocce.next(b([0, 50], [1, 60], [1, 70], [1, 80]), 1), 0, 'out of balls: the other one throws')
+  assert.equal(bocce.next(b([0, 1], [0, 2], [0, 3], [1, 4], [1, 5], [1, 6]), 1), null)
+  assert.deepEqual(bocce.score(b([0, 10], [0, 900], [0, 30], [1, 20], [1, 400], [1, 60])), { pl: 0, points: 1 })
+  assert.deepEqual(bocce.score(b([0, 10], [0, 12], [0, 14], [1, 20], [1, 400], [1, 60])), { pl: 0, points: 3 })
+}
+{
+  for (const line of sura.CIRCUITS) {
+    assert.equal(line.length, 24)
+    // Squares follow each other along a line, and every line ends at the rim.
+    for (let i = 0; i < 24; i++) if (i % 6 < 5) assert.ok([1, 6].includes(Math.abs(line[i] - line[i + 1])))
+  }
+  let s = sura.initial(0)
+  assert.equal(sura.movable(s).length, 6, 'only the front row can step at first')
+  const put = (o, turn = 0) => {
+    const board = Array(36).fill(-1)
+    for (const [i, p] of Object.entries(o)) board[i] = p
+    return { turn, quiet: 0, board }
+  }
+  // Row 1 to the left edge, round the top left loop, down column 1.
+  let m = sura.moves(put({ 9: 0, 13: 1 }), 9)
+  assert.ok(m.has(13), 'capture round one loop')
+  assert.equal(m.get(13).filter(q => typeof q === 'object').length, 1)
+  assert.ok(!sura.moves(put({ 9: 0, 13: 1, 8: 0, 10: 0, 3: 0, 15: 0 }), 9).has(13), 'own pieces block the way')
+  assert.ok(!sura.moves(put({ 0: 0, 35: 1 }), 0).has(35), 'corners have no loop')
+  m = sura.moves(put({ 9: 0, 8: 1, 10: 1, 3: 0, 15: 0 }), 9)
+  assert.ok(!m.has(8) && !m.has(10), 'neighbours are hit without a loop, so not captured')
+  s = sura.play(put({ 9: 0, 13: 1 }), 9, 13)
+  assert.equal(sura.winner(s), 0)
+  assert.equal(sura.winner({ ...put({ 0: 0, 1: 0, 35: 1 }), quiet: 40 }), 0)
+  assert.equal(sura.winner({ ...put({ 0: 0, 35: 1 }), quiet: 40 }), 'draw')
+}
+const suraWins = { 0: 0, 1: 0, draw: 0 }
+let suraMoves = 0
+for (let g = 0; g < 300; g++) {
+  let s = sura.initial(g % 2)
+  while (sura.winner(s) === null) {
+    suraMoves++
+    const all = sura.movable(s).flatMap(f => [...sura.moves(s, f).keys()].map(to => [f, to])), hits = all.filter(([, to]) => s.board[to] !== -1)
+    const pool = hits.length ? hits : all, [f, to] = pool[Math.floor(Math.random() * pool.length)]
+    const n = sura.count(s, 1 - s.turn)
+    const after = sura.play(s, f, to)
+    assert.equal(sura.count(after, after.turn), n - (s.board[to] === -1 ? 0 : 1))
+    s = after
+  }
+  suraWins[sura.winner(s)]++
+}
+{
+  const s = dom.initial(0)
+  assert.equal(dom.moves(s, 0).length, 56)
+  assert.equal(dom.moves(s, 1).length, 56)
+  assert.equal(dom.room(s, 0), 32)
+  assert.equal(dom.second(7, 1), null)
+  assert.equal(dom.second(60, 0), null)
+  const a = dom.play(s, 0)
+  assert.ok(a.board[0] === 0 && a.board[8] === 0 && a.turn === 1 && !dom.fits(a, 0) && dom.fits(a, 1))
+}
+const domWins = [0, 0]
+for (let g = 0; g < 400; g++) {
+  let s = dom.initial(g % 2), n = 0
+  while (dom.winner(s) === null) {
+    assert.ok(n++ < 32)
+    const ms = dom.moves(s)
+    s = dom.play(s, ms[Math.floor(Math.random() * ms.length)])
+  }
+  domWins[dom.winner(s)]++
+}
+console.log(`Bocce, Surakarta (${Math.round(suraMoves / 300)} moves, ${Object.values(suraWins).join('/')}) and Domineering (${domWins.join('/')}) checks passed`)
+
 // Every script must be in the service worker's offline list, or the installed app breaks offline.
 import { readFileSync, readdirSync } from 'node:fs'
 const sw = readFileSync(new URL('../docs/sw.js', import.meta.url), 'utf8')

@@ -38,8 +38,7 @@ export class HotBomb extends Scene {
 
   drawStatic(ctx) {
     const f = this.field
-    ctx.fillStyle = '#3B3F5C'
-    ctx.fillRect(0, 0, this.w, this.h)
+    this.ground(ctx, 'courtyard')
     for (const pl of PLAYERS) this.local(ctx, pl, () => {
       box(ctx, 0, 0, this.W, this.H, pl === 0 ? '#A9CCFF' : '#FFC2C8')
       for (let y = 22, i = 0; y < this.H; y += 44, i++) for (let x = 22 + (i % 2) * 22; x < this.W; x += 44) box(ctx, x - 7, y - 7, 14, 14, 'rgba(255,255,255,0.35)', { r: 5 })

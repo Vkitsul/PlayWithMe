@@ -2,7 +2,7 @@
 // both players; small ones pay more and a bull's-eye pays double. 40 seconds.
 
 import { Scene, PLAYERS, leader, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, seg, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, seg } from '../draw.js'
 import { THREE, View3D, Pieces, puck, blob, toon, outline, canvasTexture } from '../three-kit.js'
 
 const DURATION = 40, RELOAD = 0.4, ARROW = 820, BOW_Y = 62
@@ -15,7 +15,6 @@ export class Archery extends Scene {
   build() {
     this.timeLeft = DURATION
     this.score = [0, 0]
-    this.scoreFx = [{ scale: 1 }, { scale: 1 }]
     this.bows = PLAYERS.map(() => ({ x: this.W / 2, id: null, reload: 0, pull: 0 }))
     this.arrows = []
     // Mirrored start: the two outer lanes run in opposite directions, so nobody gets the easier one.
@@ -104,9 +103,8 @@ export class Archery extends Scene {
         seg(ctx, p.x, p.y, q.x, q.y, 'rgba(255,255,255,0.7)', 4)
         ctx.restore()
       }
-      const s = this.sp(this.W - 34, this.H - 130, pl)
-      label(ctx, String(this.score[pl]), s.x, s.y, 42, { fill: PLAYER_COLOR[pl], angle: this.angle(pl), scale: this.scoreFx[pl].scale })
     }
+    this.drawScore(ctx, this.score, this.H - 130, 22, this.W - 44)
     this.drawClock(ctx, this.timeLeft, DURATION, 34, this.H - 130)
   }
 
@@ -171,7 +169,6 @@ export class Archery extends Scene {
     t.down = true
     t.hitAt = this.time
     this.score[a.pl] += points
-    this.bump(this.scoreFx[a.pl])
     this.confetti(p.x, p.y, [PLAYER_COLOR[a.pl], C.white, C.yellow], bull ? 30 : 14)
     this.pop(bull ? `Bull's-eye +${points}` : `+${points}`, { players: [a.pl], at: { x: this.W / 2, y: this.H * 0.5 }, size: bull ? 34 : 38, color: C.yellow, hold: 0.2 })
     buzz(bull ? 40 : 22)

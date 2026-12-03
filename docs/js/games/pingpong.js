@@ -2,7 +2,7 @@
 // Where the ball meets the paddle sets its angle, and every hit makes it a little faster.
 
 import { Scene, PLAYERS, other, buzz } from '../engine.js'
-import { C, PLAYER_COLOR, box, seg, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, seg } from '../draw.js'
 import { View3D, ball, block } from '../three-kit.js'
 
 const WIN = 7, PAD_W = 92, PAD_H = 14, PAD_Y = 46, BALL_R = 8, SERVE = 380, MAX = 1100
@@ -31,11 +31,7 @@ export class PingPong extends Scene {
 
   drawStatic(ctx) {
     const f = this.field
-    // A gym floor around the table.
-    ctx.fillStyle = '#E9A35B'
-    ctx.fillRect(0, 0, this.w, this.h)
-    for (let x = 0, i = 0; x < this.w; x += 30, i++) box(ctx, x, 0, 28, this.h, i % 2 ? '#E39A50' : '#EEAD68')
-    for (let i = 0; i < 40; i++) box(ctx, Math.floor((i * 7.3) % 14) * 30, (i * 131) % this.h, 28, 3, 'rgba(120,60,20,0.22)')
+    this.ground(ctx, 'dojo')
     box(ctx, f.x - 5, f.y - 2, f.w + 10, f.h + 10, 'rgba(36,33,59,0.3)', { r: 10 })
     box(ctx, f.x - 5, f.y - 5, f.w + 10, f.h + 10, C.ink, { r: 10 })
     box(ctx, f.x, f.y, f.w, f.h, '#2F7FC0', { stroke: C.white, line: 4, r: 6 })
@@ -65,10 +61,7 @@ export class PingPong extends Scene {
     v.at(this.ball3, b, Math.abs(Math.sin((b.y - this.midY) / 70)) * 14)
     this.trail3(b, Math.abs(Math.sin((b.y - this.midY) / 70)) * 14)
     v.draw(ctx)
-    for (const pl of PLAYERS) {
-      const s = this.sp(this.W - 36, this.H - 50, pl)
-      label(ctx, String(this.score[pl]), s.x, s.y, 52, { fill: 'rgba(255,255,255,0.85)', angle: this.angle(pl) })
-    }
+    this.drawScore(ctx, this.score, this.H - 44, 22, this.W - 44)
   }
 
   touchDown(id, x, y, pl) {

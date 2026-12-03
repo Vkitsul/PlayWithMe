@@ -1,7 +1,7 @@
 // Air-hockey style soccer: drag your blob around your half and knock the ball into the far goal.
 
 import { Scene, BLUE, RED, PLAYERS, other, buzz } from '../engine.js'
-import { C, PLAYER_COLOR, disc, box, seg, label, circle } from '../draw.js'
+import { C, PLAYER_COLOR, disc, box, seg, circle } from '../draw.js'
 import { View3D, ball, blob, puck, rolling, spots } from '../three-kit.js'
 import { clampSpeed } from '../physics.js'
 
@@ -25,7 +25,6 @@ export class Soccer extends Scene {
       return this.world.body({ ...p, r: STRIKER_R, m: 4, e: 0.2, damping: 8, cat: STRIKER, mask: WALL | BALL | FENCE })
     })
     this.score = [0, 0]
-    this.scoreFx = [{ scale: 1 }, { scale: 1 }]
     this.drivers = [null, null]
     this.ballLocked = true
     this.ballScale = 1
@@ -46,10 +45,15 @@ export class Soccer extends Scene {
   drawStatic(ctx) {
     const { W, H, field: f } = this
     const stripes = 12, sh = this.h / stripes
-    ctx.fillStyle = '#2E9A57'
-    ctx.fillRect(0, 0, this.w, this.h)
+    this.ground(ctx, 'meadow')
+    box(ctx, f.x - 5, f.y - 5, f.w + 10, f.h + 10, '#2E9A57', { stroke: C.ink, line: 4, r: 27 })
+    ctx.save()
+    ctx.beginPath()
+    ctx.roundRect(f.x - 3, f.y - 3, f.w + 6, f.h + 6, 25)
+    ctx.clip()
     ctx.fillStyle = '#36A862'
     for (let i = 0; i < stripes; i += 2) ctx.fillRect(0, i * sh, this.w, sh)
+    ctx.restore()
     const chalk = 'rgba(255,255,255,0.85)'
     box(ctx, f.x, f.y, f.w, f.h, null, { stroke: chalk, line: 4, r: 22 })
     seg(ctx, f.x, this.midY, f.x + f.w, this.midY, chalk, 4)
@@ -60,7 +64,7 @@ export class Soccer extends Scene {
     const gh = this.goalHalf, d = this.goalDepth
     for (const pl of PLAYERS) this.local(ctx, pl, () => {
       box(ctx, W * 0.2, 0, W * 0.6, H * 0.26, null, { stroke: chalk, line: 4, r: 10 })
-      box(ctx, W / 2 - gh, -d, gh * 2, d, 'rgba(255,255,255,0.25)', { stroke: C.white, line: 3, r: 6 })
+      box(ctx, W / 2 - gh, -d, gh * 2, d, '#2E7D50', { stroke: C.ink, line: 4, r: 6 })
       for (let x = W / 2 - gh + 10; x < W / 2 + gh; x += 10) seg(ctx, x, -d, x, 0, 'rgba(255,255,255,0.5)', 1.5)
       for (const side of [-1, 1]) disc(ctx, W / 2 + side * gh, 0, 6, PLAYER_COLOR[pl], 2.5, false)
     })
@@ -88,11 +92,7 @@ export class Soccer extends Scene {
       m.look(b.x - s.x, b.y - s.y)
     }
     v.draw(ctx)
-    for (const pl of PLAYERS) {
-      const p = this.sp(this.W - 34, this.H - 44, pl)
-      label(ctx, String(this.score[pl]), p.x, p.y, 56,
-        { fill: 'rgba(255,255,255,0.9)', angle: this.angle(pl), scale: this.scoreFx[pl].scale })
-    }
+    this.drawScore(ctx, this.score, this.H - 40, 24, this.W - 48)
   }
 
   touchDown(id, x, y, pl) { this.drivers[pl] = { id, target: this.target(x, y, pl) } }
@@ -130,7 +130,6 @@ export class Soccer extends Scene {
     const b = this.ball
     this.ballLocked = true
     this.score[pl]++
-    this.bump(this.scoreFx[pl], 'scale', 1.5)
     buzz(40)
     this.confetti(b.x, b.y, [PLAYER_COLOR[pl], C.white, C.yellow], 40)
     this.pop('GOAL!', { players: [pl], size: 60, color: C.yellow })

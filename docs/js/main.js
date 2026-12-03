@@ -18,6 +18,18 @@ const game = (title, blurb, tint, file, cls, cup = false) => ({ title, blurb, ti
 /** Action games are played at the same time; the others take turns. */
 const SECTIONS = [
   ['New', [
+    game('Snowball Fight', 'Dodge and throw', '#5FB4E0', 'snowball', 'SnowballFight', true),
+    game('Joust', 'Lance on the shield', '#C9475B', 'joust', 'Joust', true),
+    game('Slide Puzzle', 'Same shuffle', '#8A5CC9', 'slide', 'SlidePuzzle', true),
+    game('Moon Landing', 'Land softly', '#5B4FA8', 'lander', 'MoonLanding', true),
+    game('Burger Rush', 'Stack the order', '#E8903A', 'burger', 'BurgerRush', true),
+    game('Tightrope', 'Keep your balance', '#E0564F', 'tightrope', 'Tightrope', true),
+    game('Bocce', 'Closest to the jack', '#C9A25B', 'bocce', 'Bocce'),
+    game('Marbles', 'Knock 5 out', '#2F9BC9', 'marbles', 'Marbles'),
+    game('Surakarta', 'Capture by loop', '#D99A55', 'surakarta', 'Surakarta'),
+    game('Domineering', 'Upright or sideways', '#3F8A5E', 'domineer', 'Domineering'),
+  ]],
+  ['Action', [
     game('Sling Puck', 'Clear your side', '#C98A4B', 'sling', 'SlingPuck', true),
     game('Table Football', 'Slide and kick', '#37A862', 'foosball', 'TableFootball', true),
     game('Sky Duel', 'First to 7 hits', '#3F9FE8', 'dogfight', 'SkyDuel', true),
@@ -26,10 +38,6 @@ const SECTIONS = [
     game('Ring Toss', 'Near 1, far 3', '#F2663B', 'rings', 'RingToss', true),
     game('Rock Paper Scissors', 'On the beat', '#E0A458', 'rps', 'RockPaperScissors', true),
     game('Quick Math', 'First right tap', '#2E6B52', 'maths', 'QuickMath', true),
-    game('Game of Ur', '4,500 years old', '#27509F', 'ur', 'RoyalUr'),
-    game('Konane', 'Jump or lose', '#6E6879', 'konane', 'Konane'),
-  ]],
-  ['Action', [
     game('Bubble Pop', 'All your fingers', '#2FB5C9', 'bubbles', 'BubblePop', true),
     game('Castle Siege', 'Fire over the river', '#7C9A4E', 'castle', 'CastleSiege', true),
     game('Jump Rope', 'Jump or duck', '#F2A93B', 'skipping', 'JumpRope', true),
@@ -70,6 +78,8 @@ const SECTIONS = [
     game('Quick Draw', 'Fastest tap', '#E25555', 'quickdraw', 'QuickDraw', true),
   ]],
   ['Turn by turn', [
+    game('Game of Ur', '4,500 years old', '#27509F', 'ur', 'RoyalUr'),
+    game('Konane', 'Jump or lose', '#6E6879', 'konane', 'Konane'),
     game('Shut the Box', 'Roll and flip', '#2F7D55', 'shut', 'ShutTheBox', true),
     game('Halma', 'Leap across', '#E2604C', 'halma', 'Halma'),
     game('Viking Chess', 'Save the king', '#2F9C95', 'viking', 'VikingChess'),
@@ -113,6 +123,8 @@ let opening = 0
 // MARK: Menu
 
 function buildMenu() {
+  // Snowflakes, shown in winter only.
+  $('.hero').insertAdjacentHTML('beforeend', Array.from({ length: 22 }, (_, i) => `<i class="flake" style="--x:${(i * 37 + 4) % 100}%;--s:${4 + (i % 4) * 2}px;--t:${6 + (i % 5) * 1.3}s;--d:${-((i * 1.7) % 12)}s"></i>`).join(''))
   for (const [id, icon] of [['cup', UI.cup], ['random', UI.dice], ['hats', UI.hat], ['settings', UI.gear]]) {
     const b = $(`#${id}`)
     b.insertAdjacentHTML('afterbegin', icon)
@@ -167,6 +179,7 @@ function tile(g, i, order) {
 function refreshMenu() {
   const hour = new Date().getHours()
   $('#menu').classList.toggle('night', hour >= 20 || hour < 6)
+  $('#menu').classList.toggle('winter', [11, 0, 1].includes(new Date().getMonth()))
   $('#mascotBlue').innerHTML = blobSVG(BLUE, { look: 1 })
   $('#mascotRed').innerHTML = blobSVG(RED, { look: -1 })
   $('#winsBlue').textContent = store.wins[BLUE]

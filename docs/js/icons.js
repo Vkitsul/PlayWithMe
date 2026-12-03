@@ -21,6 +21,10 @@ export function hatSVG(id) {
     case 'flower': return `<g ${st} fill="#fff">${[0, 1, 2, 3, 4, 5].map(i => `<circle cx="${(Math.cos(i * Math.PI / 3) * 14).toFixed(1)}" cy="${(-54 + Math.sin(i * Math.PI / 3) * 14).toFixed(1)}" r="9"/>`).join('')}<circle cy="-54" r="8" fill="${C.yellow}"/></g>`
     case 'top': return `<g ${st} fill="#3B3F7A"><path d="M-21-44V-84H21V-44z"/><path d="M-21-58H21V-48H-21z" fill="${C.red}"/><path d="M-38-44H38V-37H-38z"/></g>`
     case 'crown': return `<path d="M-27-42-31-76-13-60 0-82 13-60 31-76 27-42Q0-50-27-42z" fill="${C.yellow}" ${st}/>`
+    case 'beanie': return `<g ${st} fill="${C.red}"><path d="M-36-34Q-34-78 0-78 34-78 36-34 0-48-36-34z"/><path d="M-40-32Q0-56 40-32L36-46Q0-66-36-46z" fill="#fff"/><circle cy="-80" r="10" fill="#fff"/></g>`
+    case 'chef': return `<g ${st} fill="#fff"><path d="M-26-42V-62Q-46-66-40-82-32-94-18-88 0-102 18-88 32-94 40-82 46-66 26-62V-42Q0-52-26-42z"/><path d="M-26-54Q0-64 26-54" fill="none"/></g>`
+    case 'wizard': return `<g ${st} fill="#6A3FC9"><path d="M-26-44Q-6-60 6-94 12-64 28-44 0-54-26-44z"/><path d="M-44-40Q0-58 44-40 0-30-44-40z"/><path d="M2-72l2.5 5 5.5 1-4 4 1 5.5-5-2.5-5 2.5 1-5.5-4-4 5.5-1z" fill="${C.yellow}" stroke-width="2"/></g>`
+    case 'prop': return `<g ${st} fill="${C.blue}"><path d="M-30-38Q-28-70 0-70 28-70 30-38 0-52-30-38z"/><path d="M-10-46Q-8-68 0-70 8-68 10-46 0-50-10-46z" fill="${C.yellow}"/><path d="M0-70V-82" fill="none"/><path d="M0-82Q-16-92-30-84-16-76 0-82 16-92 30-84 16-76 0-82z" fill="${C.red}"/></g>`
     default: return ''
   }
 }

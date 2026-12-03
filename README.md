@@ -8,7 +8,7 @@ touch the screen at the same time; every finger is tracked on its own.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 70 games: plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 80 games: plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -87,14 +87,24 @@ There are two versions:
 | Quick Math | The same sum for both, four answers; a wrong tap freezes you | First to 7 |
 | Game of Ur | The traditional race of twenty squares, five pieces each, four pyramid dice | All five pieces off |
 | Konane | Hawaiian checkers on 6×6: after one stone off each, only jumps | Opponent cannot jump |
+| Snowball Fight | Slide to dodge behind your snow walls, flick forward to throw | First to 7 hits |
+| Joust | Drag to keep your swaying lance on the other shield as you gallop; the middle is worth 3 | First to 9 points |
+| Slide Puzzle | The same shuffled picture for both, tap the tiles next to the gap | First to 2 pictures |
+| Moon Landing | Hold left or right for that rocket, both to climb; touch down slowly on the pad | First to 5 pads |
+| Burger Rush | The same order for both, stacked from the bottom up; a wrong ingredient costs a moment | First to 5 burgers |
+| Tightrope | Hold left or right to lean, straighter is faster, mind the gusts | First across 3 times |
+| Bocce | Flick your balls towards the jack; the farther side throws next | First to 4 points |
+| Marbles | Knock marbles out of the ring; a hit gives another shot, two per turn | First to 5 of 9 |
+| Surakarta | Step one square any way, capture only by riding at least one corner loop | Capture all, or more pieces after 40 quiet moves |
+| Domineering | One side lays dominoes upright, the other sideways | Opponent has no room |
 
 ## Around the games
 
 - **Cup**: random quick games one after the other, first to 2, 3 or 5 wins.
 - **Random**: opens any quick game.
 - **Game of the day**: one game picked by the date, at the top of the menu.
-- Board games lie on illustrated tables (picnic, café, beach, playroom), action games are played on illustrated grounds (meadow, desert, sea, stage, sky, carnival, forest, dojo), and fans cheer at both ends. Celebrated points fly to the scoreboards as stars.
-- Every game has an illustrated cover, shown on its tile and in the VS intro; the deciding moment plays in slow motion and a crown drops on the winner. The menu turns to night after 8 pm.
+- Board games lie on illustrated tables (picnic, café, beach, playroom), action games are played on illustrated grounds (meadow, desert, sea, stage, sky, carnival, forest, dojo, snow, space, kitchen, courtyard), and fans cheer at both ends. Celebrated points fly to the scoreboards as stars.
+- Every game has an illustrated cover, shown on its tile and in the VS intro; the deciding moment plays in slow motion and a crown drops on the winner. The menu turns to night after 8 pm and to snow from December to February. Three points in a row set your scoreboard on fire.
 - **Hats**: playing unlocks hats for the two mascots, worn in the menu and in the 3D games.
 - **Settings**: sounds (all synthesized, no audio files), vibration, 3D quality, erase scores.
 - Every game has its own ambience, impact sparks and puffs; the turn-based ones have mascots that hop, doze and cheer. *No shadows* in Settings turns the ambience off too.

@@ -113,11 +113,7 @@ export class Basketball extends Scene {
     this.roll3(b)
     v.draw(ctx)
     if (b.held?.pull) this.drawAim(ctx)
-    for (const pl of PLAYERS) {
-      const angle = this.angle(pl)
-      const s = this.sp(this.W - 34, this.H - 44, pl)
-      label(ctx, String(this.score[pl]), s.x, s.y, 50, { fill: PLAYER_COLOR[pl], angle })
-    }
+    this.drawScore(ctx, this.score, this.H - 42, 24, this.W - 48)
     this.drawClock(ctx, this.timeLeft, DURATION, 40, this.H - 44)
     // Shot clock: counts down next to an idle ball.
     if (!this.inAir() && !this.locked && b.idle > SHOT_CLOCK - 5) {

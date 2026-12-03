@@ -63,8 +63,7 @@ export class Pool extends Scene {
 
   drawStatic(ctx) {
     const { field: f, table: t, r } = this
-    ctx.fillStyle = '#1D1F38'
-    ctx.fillRect(0, 0, this.w, this.h)
+    this.scenery(ctx, 'tables', 'cafe')
     box(ctx, f.x, f.y, f.w, f.h, '#9C5B35', { stroke: C.ink, line: 4, r: 24 })
     box(ctx, t.x, t.y, t.w, t.h, '#1B9C77', { stroke: C.ink, line: 3, r: 4 })
     seg(ctx, t.x, t.y + t.h / 2, t.x + t.w, t.y + t.h / 2, 'rgba(255,255,255,0.12)', 2)

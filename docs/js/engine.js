@@ -32,7 +32,7 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 /** Illustrated scenery: each picture is one player's end, and the color shows until it loads. */
 const SCENERY = {
   tables: { picnic: '#CFE6D0', cafe: '#A4663C', beach: '#F8D58C', room: '#26307F' },
-  grounds: { meadow: '#8BC63F', desert: '#FF9F4F', sea: '#3FD3DE', stage: '#2C2478', sky: '#4FB4FF', carnival: '#FFE3C4', forest: '#3E8F6B', dojo: '#E6D3A6' },
+  grounds: { meadow: '#8BC63F', desert: '#FF9F4F', sea: '#3FD3DE', stage: '#2C2478', sky: '#4FB4FF', carnival: '#FFE3C4', forest: '#3E8F6B', dojo: '#E6D3A6', snow: '#E3F0FC', space: '#1C2A64', kitchen: '#D8E6CF', courtyard: '#B5ABB4' },
 }
 const pictures = {}
 const CROWD = ['#FFC93D', '#6CCB86', '#FF9E5E', '#B98CFF', '#FF9EB8', '#6FD3E0']
@@ -542,6 +542,7 @@ export class Scene {
       // A point that was celebrated flies to the scoreboards.
       const from = scores[pl] > this.seen[pl].n && this.joy?.pl === pl && this.joy.x !== undefined && this.time - this.joy.t < 0.6 ? this.joy : null
       if (from) for (const side of PLAYERS) this.starTrail(from, this.sp(lx + (side === pl ? -1 : 1) * size * 0.75, ly, side))
+      if (scores[pl] > this.seen[pl].n) this.streak = this.streak?.pl === pl ? { pl, n: this.streak.n + 1 } : { pl, n: 1 }
       this.seen[pl] = { n: scores[pl], at: this.time + (from ? 0.45 : 0) }
     }
     const w = size * 1.5, h = size * 1.34
@@ -550,6 +551,8 @@ export class Scene {
       ctx.save()
       ctx.translate(p.x, p.y)
       ctx.rotate(this.angle(pl))
+      // Three points in a row set a player's side of the board on fire.
+      if (this.streak?.n >= 3) this.drawFlames(ctx, this.streak.pl === pl ? -w / 2 : w / 2, -h / 2 + 4, w, Math.min(1.5, 0.7 + this.streak.n * 0.12))
       box(ctx, -w - 2, -h / 2 + 2, w * 2 + 4, h + 4, C.ink, { r: h * 0.36 })
       ;[pl, other(pl)].forEach((who, k) => {
         ctx.beginPath()
@@ -563,6 +566,27 @@ export class Scene {
         label(ctx, String(scores[who]), (k ? 1 : -1) * w / 2, 1, size * 0.92, { scale: age > 0 && age < 0.6 ? 1 + Math.exp(-6 * age) * Math.abs(Math.cos(14 * age)) * 0.9 : 1 })
       })
       ctx.restore()
+    }
+  }
+
+  /** Cartoon flames standing on (`x`, `y`), `w` wide. */
+  drawFlames(ctx, x, y, w, power) {
+    const n = 4
+    for (const [k, fill, stroke] of [[1, '#FF6A3D', true], [0.62, '#FFC93D', false]]) for (let i = 0; i < n; i++) {
+      const t = this.time * 9 + i * 2.1, fx = x + ((i + 0.5) / n - 0.5) * w * 0.94, fw = (w / n) * 0.62 * k
+      const fh = w * power * k * (0.42 + 0.16 * Math.sin(t) + (i % 2 ? 0.12 : 0)), lean = Math.sin(t * 0.7 + i) * fw * 0.5
+      ctx.beginPath()
+      ctx.moveTo(fx - fw, y)
+      ctx.bezierCurveTo(fx - fw, y - fh * 0.5, fx + lean, y - fh * 0.5, fx + lean, y - fh)
+      ctx.bezierCurveTo(fx + lean + fw * 0.4, y - fh * 0.6, fx + fw, y - fh * 0.4, fx + fw, y)
+      if (stroke) {
+        ctx.lineWidth = 4
+        ctx.lineJoin = 'round'
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+      }
+      ctx.fillStyle = fill
+      ctx.fill()
     }
   }
 

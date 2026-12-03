@@ -451,6 +451,25 @@ export function makeHat(id, r) {
       part(new THREE.ConeGeometry(r * 0.13, r * 0.3, 8), '#FFC93D', Math.cos(a) * 0.34, 0.36, Math.sin(a) * 0.34)
       part(sphere(0.07), '#FF5A6B', Math.cos(a) * 0.34, 0.54, Math.sin(a) * 0.34, [1, 1, 1])
     }
+  } else if (id === 'beanie') {
+    part(new THREE.SphereGeometry(r * 0.52, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), '#FF5A6B', 0, 0.05, 0)
+    part(new THREE.TorusGeometry(r * 0.48, r * 0.13, 10, 24), '#FFFFFF', 0, 0.06, 0, [1.04, 1.04, 1.2]).rotation.x = Math.PI / 2
+    part(sphere(0.17), '#FFFFFF', 0, 0.64, 0)
+  } else if (id === 'chef') {
+    part(new THREE.CylinderGeometry(r * 0.38, r * 0.36, r * 0.4, 22), '#FFFFFF', 0, 0.2, 0)
+    for (let i = 0; i < 5; i++) part(sphere(0.25), '#FFFFFF', Math.cos(i * 1.2566) * 0.24, 0.48, Math.sin(i * 1.2566) * 0.24)
+    part(sphere(0.3), '#FFFFFF', 0, 0.58, 0)
+  } else if (id === 'wizard') {
+    part(new THREE.CylinderGeometry(r * 0.62, r * 0.66, r * 0.09, 24), '#6A3FC9', 0, 0.04, 0)
+    part(new THREE.ConeGeometry(r * 0.4, r * 1, 20), '#6A3FC9', 0, 0.55, 0)
+    part(new THREE.CylinderGeometry(r * 0.39, r * 0.41, r * 0.12, 20), '#FFC93D', 0, 0.14, 0, [1, 1, 1])
+    part(sphere(0.1), '#FFC93D', 0, 1.06, 0)
+  } else if (id === 'prop') {
+    part(new THREE.SphereGeometry(r * 0.46, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), '#3E8BFF', 0, 0, 0)
+    part(new THREE.CylinderGeometry(r * 0.04, r * 0.04, r * 0.3, 8), '#24213B', 0, 0.56, 0, [1, 1, 1])
+    const blades = part(new THREE.BoxGeometry(r * 0.95, r * 0.05, r * 0.2), '#FFC93D', 0, 0.72, 0, [1.06, 1.6, 1.2])
+    blades.onBeforeRender = () => { blades.rotation.y = performance.now() / 70 }
+    part(sphere(0.1), '#FF5A6B', 0, 0.74, 0)
   }
   return g
 }

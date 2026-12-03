@@ -54,8 +54,7 @@ export class MiniGolf extends Scene {
 
   drawStatic(ctx) {
     const d = this.def, { W, H } = this
-    ctx.fillStyle = '#2F7D4E'
-    ctx.fillRect(0, 0, this.w, this.h)
+    this.ground(ctx, 'forest')
     for (const pl of PLAYERS) this.local(ctx, pl, () => {
       box(ctx, 0, 0, W, H, '#5DC77D', { stroke: '#8A5A3B', line: 8 })
       for (let y = 30; y < H; y += 60) box(ctx, 0, y, W, 30, 'rgba(255,255,255,0.06)')

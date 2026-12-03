@@ -40,8 +40,7 @@ export class Curling extends Scene {
   }
 
   drawStatic(ctx) {
-    ctx.fillStyle = '#8FC7E8'
-    ctx.fillRect(0, 0, this.w, this.h)
+    this.ground(ctx, 'snow')
     const f = this.field
     box(ctx, f.x, f.y, f.w, f.h, '#E9F6FF', { stroke: C.ink, line: 5, r: 24 })
     for (let i = 0; i < 26; i++) {
