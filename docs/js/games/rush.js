@@ -36,16 +36,7 @@ export class SevenRush extends Scene {
   pileAt(k) { return { x: this.field.x + this.W / 2 + (k ? 1 : -1) * (this.cw * 0.75 + 8), y: this.midY } }
 
   drawStatic(ctx) {
-    ctx.fillStyle = '#FFB45C'
-    ctx.fillRect(0, 0, this.w, this.h)
-    // Sunbeams from the middle.
-    for (let i = 0; i < 24; i += 2) {
-      ctx.beginPath()
-      ctx.moveTo(this.w / 2, this.midY)
-      ctx.arc(this.w / 2, this.midY, this.h, (i * Math.PI) / 12, ((i + 1) * Math.PI) / 12)
-      ctx.fillStyle = 'rgba(255,255,255,0.13)'
-      ctx.fill()
-    }
+    this.ground(ctx, 'carnival')
     box(ctx, this.field.x + 8, this.midY - this.ch * 0.72, this.W - 16, this.ch * 1.44, '#7A5BD0', { stroke: C.ink, line: 5, r: 30 })
     for (const k of [0, 1]) {
       const p = this.pileAt(k)

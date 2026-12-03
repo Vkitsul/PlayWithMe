@@ -1,7 +1,7 @@
 // Maze Race: both run the same maze, each in their own half. Reach the star first; best of five.
 
 import { Scene, PLAYERS, other, buzz } from '../engine.js'
-import { C, PLAYER_COLOR, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, box } from '../draw.js'
 import { THREE, View3D, blob, block, toon, outline, disposeScene } from '../three-kit.js'
 import { clampSpeed } from '../physics.js'
 import { Sticks } from '../stick.js'
@@ -51,8 +51,7 @@ export class MazeRace extends Scene {
   }
 
   drawStatic(ctx) {
-    ctx.fillStyle = '#5E8F4E'
-    ctx.fillRect(0, 0, this.w, this.h)
+    this.ground(ctx, 'forest')
     for (const pl of PLAYERS) this.local(ctx, pl, () => {
       box(ctx, 0, 0, this.W, this.rows * this.cell, '#F0DCA8', { stroke: C.ink, line: 4 })
       for (let i = 0; i < COLS * this.rows; i++) if ((i + Math.floor(i / COLS) * (COLS % 2 ? 0 : 1)) % 2) {

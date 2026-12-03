@@ -30,9 +30,7 @@ export class Sumo extends Scene {
 
   drawStatic(ctx) {
     const { center: c, ringR } = this
-    ctx.fillStyle = '#E8C38E'
-    ctx.fillRect(0, 0, this.w, this.h)
-    for (let y = 0; y < this.h; y += 34) seg(ctx, 0, y, this.w, y, 'rgba(160,110,60,0.18)', 2)
+    this.ground(ctx, 'dojo')
     circle(ctx, c.x, c.y, ringR + 14)
     ctx.fillStyle = '#C9A15B'
     ctx.fill()

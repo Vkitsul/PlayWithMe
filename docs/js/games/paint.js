@@ -2,7 +2,7 @@
 // bigger area wins. A paint can in the middle doubles your brush for a while.
 
 import { Scene, PLAYERS, other, leader, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, box } from '../draw.js'
 import { View3D, blob, puck, topSticker } from '../three-kit.js'
 import { clampSpeed } from '../physics.js'
 import { Sticks } from '../stick.js'
@@ -36,8 +36,7 @@ export class PaintParty extends Scene {
 
   drawStatic(ctx) {
     const f = this.field
-    ctx.fillStyle = '#5B5F97'
-    ctx.fillRect(0, 0, this.w, this.h)
+    this.ground(ctx, 'carnival')
     box(ctx, f.x - 5, f.y - 5, f.w + 10, f.h + 10, '#FBF4E6', { stroke: C.ink, line: 5, r: 16 })
     ctx.fillStyle = 'rgba(36,33,59,0.05)'
     for (let x = 0, i = 0; x < f.w; x += 40, i++) for (let y = (i % 2) * 40; y < f.h; y += 80) ctx.fillRect(f.x + x, f.y + y, Math.min(40, f.w - x), Math.min(40, f.h - y))

@@ -18,6 +18,18 @@ const game = (title, blurb, tint, file, cls, cup = false) => ({ title, blurb, ti
 /** Action games are played at the same time; the others take turns. */
 const SECTIONS = [
   ['New', [
+    game('Sling Puck', 'Clear your side', '#C98A4B', 'sling', 'SlingPuck', true),
+    game('Table Football', 'Slide and kick', '#37A862', 'foosball', 'TableFootball', true),
+    game('Sky Duel', 'First to 7 hits', '#3F9FE8', 'dogfight', 'SkyDuel', true),
+    game('Plate Spin', 'Keep them turning', '#FF8FB0', 'plates', 'PlateSpin', true),
+    game('Honey Sneak', "Don't wake the bear", '#C98A2E', 'honey', 'HoneySneak', true),
+    game('Ring Toss', 'Near 1, far 3', '#F2663B', 'rings', 'RingToss', true),
+    game('Rock Paper Scissors', 'On the beat', '#E0A458', 'rps', 'RockPaperScissors', true),
+    game('Quick Math', 'First right tap', '#2E6B52', 'maths', 'QuickMath', true),
+    game('Game of Ur', '4,500 years old', '#27509F', 'ur', 'RoyalUr'),
+    game('Konane', 'Jump or lose', '#6E6879', 'konane', 'Konane'),
+  ]],
+  ['Action', [
     game('Bubble Pop', 'All your fingers', '#2FB5C9', 'bubbles', 'BubblePop', true),
     game('Castle Siege', 'Fire over the river', '#7C9A4E', 'castle', 'CastleSiege', true),
     game('Jump Rope', 'Jump or duck', '#F2A93B', 'skipping', 'JumpRope', true),
@@ -25,11 +37,6 @@ const SECTIONS = [
     game('Egg Catch', 'Mind the rotten ones', '#E8A83A', 'eggs', 'EggCatch', true),
     game('Ice Break', 'Thin ice, two penguins', '#4FB4D8', 'icebreak', 'IceBreak', true),
     game('Odd One Out', 'Spot it first', '#5B45B8', 'odd', 'OddOneOut', true),
-    game('Shut the Box', 'Roll and flip', '#2F7D55', 'shut', 'ShutTheBox', true),
-    game('Halma', 'Leap across', '#E2604C', 'halma', 'Halma'),
-    game('Viking Chess', 'Save the king', '#2F9C95', 'viking', 'VikingChess'),
-  ]],
-  ['Action', [
     game('Beach Volley', 'First to 7', '#E8A83A', 'volley', 'BeachVolley', true),
     game('Frog Hop', 'Cross the road', '#3FAE5A', 'frogs', 'FrogHop', true),
     game('Penalty Kicks', 'Kick and save', '#2FA05A', 'penalty', 'PenaltyKicks', true),
@@ -63,6 +70,9 @@ const SECTIONS = [
     game('Quick Draw', 'Fastest tap', '#E25555', 'quickdraw', 'QuickDraw', true),
   ]],
   ['Turn by turn', [
+    game('Shut the Box', 'Roll and flip', '#2F7D55', 'shut', 'ShutTheBox', true),
+    game('Halma', 'Leap across', '#E2604C', 'halma', 'Halma'),
+    game('Viking Chess', 'Save the king', '#2F9C95', 'viking', 'VikingChess'),
     game('Choco Bite', 'Mind the sour one', '#8A5230', 'chocolate', 'ChocoBite', true),
     game('Ludo', 'Bring three home', '#E8A82E', 'ludo', 'Ludo'),
     game('Go', '9 by 9', '#7A8F3A', 'go', 'Go'),
@@ -155,6 +165,8 @@ function tile(g, i, order) {
 }
 
 function refreshMenu() {
+  const hour = new Date().getHours()
+  $('#menu').classList.toggle('night', hour >= 20 || hour < 6)
   $('#mascotBlue').innerHTML = blobSVG(BLUE, { look: 1 })
   $('#mascotRed').innerHTML = blobSVG(RED, { look: -1 })
   $('#winsBlue').textContent = store.wins[BLUE]
@@ -342,7 +354,7 @@ function finished(winner) {
       ? `<button class="pill" data-act="${cup ? 'newcup' : 'rematch'}">${cup ? 'New cup' : 'Rematch'}</button>${cup ? '' : '<button class="pill mint" data-act="random">Random</button>'}<button class="pill white" data-act="menu">Menu</button>`
       : '<button class="pill" data-act="cupnext">Next game</button>'
     const party = won ? `<div class="rays"></div>${Array.from({ length: 22 }, (_, i) => `<i class="bit" style="--x:${(i * 37) % 100}%;--d:${(i * 0.23) % 2.2}s;--c:${[C.yellow, C.blue, C.red, '#8FE0A8', '#fff'][i % 5]};--r:${(i * 67) % 360}deg"></i>`).join('')}` : ''
-    const art = champion === pl ? '<img class="trophy" src="img/cup.jpg" alt="">' : `<div class="mascot${won ? ' dance' : ''}">${blobSVG(pl, { mood: w === other(pl) ? 'sad' : 'happy' })}</div>`
+    const art = champion === pl ? '<img class="trophy" src="img/cup.jpg" alt="">' : `<div class="mascot${won ? ' dance' : ''}">${won && store.hats[pl] !== 'crown' ? '<svg class="prize" viewBox="0 0 24 20"><path d="M2 17h20l1.5-12-6 5L12 2 6.5 10l-6-5z"/></svg>' : ''}${blobSVG(pl, { mood: w === other(pl) ? 'sad' : 'happy' })}</div>`
     return `${party}${art}
       <div class="title${title.length > 10 ? ' small' : ''}">${title}</div>${score}${gift}<div class="row">${buttons}</div>`
   })

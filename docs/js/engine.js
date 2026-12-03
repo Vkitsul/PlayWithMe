@@ -32,7 +32,7 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 /** Illustrated scenery: each picture is one player's end, and the color shows until it loads. */
 const SCENERY = {
   tables: { picnic: '#CFE6D0', cafe: '#A4663C', beach: '#F8D58C', room: '#26307F' },
-  grounds: { meadow: '#8BC63F', desert: '#FF9F4F', sea: '#3FD3DE', stage: '#2C2478' },
+  grounds: { meadow: '#8BC63F', desert: '#FF9F4F', sea: '#3FD3DE', stage: '#2C2478', sky: '#4FB4FF', carnival: '#FFE3C4', forest: '#3E8F6B', dojo: '#E6D3A6' },
 }
 const pictures = {}
 const CROWD = ['#FFC93D', '#6CCB86', '#FF9E5E', '#B98CFF', '#FF9EB8', '#6FD3E0']
@@ -162,7 +162,7 @@ export class Scene {
     }
   }
 
-  /** Open ground for action games: meadow, desert, sea or stage. */
+  /** Open ground for action games (see SCENERY). */
   ground(ctx, theme) { this.scenery(ctx, 'grounds', theme) }
 
   /** A table for board games: the same picture from both ends, with a placemat in each player's color. */

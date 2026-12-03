@@ -47,6 +47,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   display: flex; align-items: flex-end; justify-content: center;
   position: relative; overflow: hidden;
 }
+/* From dusk to dawn the park sleeps too. */
+#menu.night { background: #246E62; }
+.night .hero { background-color: #1E1B6B; background-image: url(img/menu-night.jpg); }
 .balloon {
   position: absolute; left: var(--x); bottom: -70px;
   width: 25px; height: 31px;
@@ -265,6 +268,12 @@ h1 { font-size: 31px; font-weight: 900; text-align: center; line-height: .98; }
 .trophy { width: 210px; box-shadow: 0 6px 0 var(--ink); animation: rise .5s cubic-bezier(.3, 1.5, .5, 1); }
 .banner { width: 100%; }
 .half .mascot { width: 104px; }
+.half .prize {
+  position: absolute; z-index: 1; left: 50%; top: -24px; width: 62px; margin-left: -31px;
+  fill: var(--yellow); stroke: var(--ink); stroke-width: 1.8; stroke-linejoin: round;
+  transform: rotate(8deg); animation: crown .9s cubic-bezier(.3, .9, .4, 1) .25s both;
+}
+@keyframes crown { 0% { transform: translateY(-190px) rotate(-40deg); } 55% { transform: translateY(6px) rotate(14deg) scale(1.1, .85); } 75% { transform: translateY(-12px) rotate(2deg); } 100% { transform: rotate(8deg); } }
 .half .mascot.dance { transform-origin: 50% 100%; animation: dance .38s ease-in-out infinite alternate; }
 @keyframes dance { from { transform: rotate(-9deg) scale(1.05, .95); } to { transform: rotate(9deg) translateY(-12px) scale(.96, 1.06); } }
 .kicker { font-size: 22px; font-weight: 900; color: var(--yellow); }

@@ -36,10 +36,8 @@ export class CakeTower extends Scene {
   layerY(i) { return 70 + i * LAYER }
 
   drawStatic(ctx) {
-    ctx.fillStyle = '#FFD3E2'
-    ctx.fillRect(0, 0, this.w, this.h)
+    this.ground(ctx, 'carnival')
     for (const pl of PLAYERS) this.local(ctx, pl, () => {
-      for (let i = 0; i < 12; i++) box(ctx, -20 + i * 40, -60, 20, this.H + 60, 'rgba(255,255,255,0.28)')
       // Bunting between the two bakeries.
       for (let i = 0; i < 12; i++) {
         const x = i * (this.W / 11)

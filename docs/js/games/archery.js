@@ -25,7 +25,7 @@ export class Archery extends Scene {
   at(t) { return { x: this.field.x + t.x, y: this.midY + t.dy } }
 
   drawStatic(ctx) {
-    this.ground(ctx, 'meadow')
+    this.ground(ctx, 'forest')
     for (const l of LANES) {
       box(ctx, this.field.x - 4, this.midY + l.dy - 9, this.W + 8, 18, '#B98A5E', { stroke: C.ink, line: 3, r: 9 })
     }

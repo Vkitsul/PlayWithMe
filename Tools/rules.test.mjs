@@ -563,6 +563,69 @@ for (let g = 0; g < 400; g++) {
 }
 console.log(`Shut the Box (${(shutLeft / 500).toFixed(1)} left on average), Halma (${Math.round(halmaMoves / 60)} moves) and Viking Chess (${vikWins.join('/')} attack/king/draw) checks passed`)
 
+// The Royal Game of Ur and Konane.
+import * as ur from '../docs/js/rules/ur.js'
+import * as kon from '../docs/js/rules/konane.js'
+{
+  const st = (a, b, turn = 0) => ({ turn, pos: [a, b] })
+  assert.deepEqual(ur.moves(ur.initial(), 0), [])
+  assert.equal(ur.moves(ur.initial(), 3).length, 1, 'pieces at home count once')
+  assert.deepEqual(ur.moves(st([2, 4, 15, 15, 15], [0, 0, 0, 0, 0]), 2).map(m => m.to), [6], 'own piece blocks')
+  assert.deepEqual(ur.moves(st([7, 15, 15, 15, 15], [8, 0, 0, 0, 0]), 1), [], 'the middle rosette is safe')
+  assert.equal(ur.moves(st([13, 15, 15, 15, 15], [0, 0, 0, 0, 0]), 2)[0].to, ur.OFF)
+  assert.deepEqual(ur.moves(st([13, 15, 15, 15, 15], [0, 0, 0, 0, 0]), 3), [], 'exact throw to leave')
+  let r = ur.play(st([5, 0, 0, 0, 0], [7, 0, 0, 0, 0]), { piece: 0, from: 5, to: 7 })
+  assert.equal(r.hit, 0)
+  assert.equal(r.state.pos[1][0], ur.HOME)
+  assert.equal(r.state.turn, 1)
+  r = ur.play(st([2, 0, 0, 0, 0], [4, 0, 0, 0, 0]), { piece: 0, from: 2, to: 4 })
+  assert.ok(r.hit === null && r.again && r.state.turn === 0, 'private squares never meet; rosette throws again')
+}
+let urThrows = 0
+const urWins = [0, 0]
+for (let g = 0; g < 300; g++) {
+  let s = ur.initial(g % 2)
+  while (ur.winner(s) === null) {
+    urThrows++
+    const ms = ur.moves(s, ur.toss().reduce((a, b) => a + b))
+    s = ms.length ? ur.play(s, ms[Math.floor(Math.random() * ms.length)]).state : ur.pass(s)
+    const on = [0, 1].flatMap(pl => s.pos[pl].filter(at => at > 0 && at < 15).map(at => (ur.shared(at) ? at : `${pl}:${at}`)))
+    assert.equal(new Set(on).size, on.length, 'one piece per square')
+  }
+  urWins[ur.winner(s)]++
+}
+{
+  let s = kon.initial(0)
+  assert.deepEqual(kon.openings(s).sort((a, b) => a - b), [14, 21])
+  s = kon.take(s, 14)
+  assert.deepEqual(kon.openings(s).sort((a, b) => a - b), [8, 13, 15, 20])
+  s = kon.take(s, 15)
+  assert.equal(s.turn, 0)
+  assert.deepEqual([...kon.moves(s, 12).keys()], [14])
+  assert.equal(kon.moves(s, 12).get(14)[0], 13)
+  const board = Array(kon.SIZE).fill(-1)
+  Object.assign(board, { 0: 0, 1: 1, 3: 1, 12: 1 })
+  const m = kon.moves({ board, turn: 0, opening: 0 }, 0)
+  assert.deepEqual([...m.keys()], [2, 4], 'a chain along the row, no jump down')
+  assert.deepEqual(m.get(4), [1, 3])
+  board[5] = 1
+  assert.deepEqual([...kon.moves({ board, turn: 0, opening: 0 }, 0).keys()], [2, 4], 'never off the board')
+}
+const konWins = [0, 0]
+for (let g = 0; g < 400; g++) {
+  let s = kon.initial(g % 2), n = 0
+  while (kon.winner(s) === null) {
+    assert.ok(n++ < 40)
+    if (s.opening) { const o = kon.openings(s); s = kon.take(s, o[Math.floor(Math.random() * o.length)]); continue }
+    const from = kon.movable(s)[Math.floor(Math.random() * kon.movable(s).length)], tos = [...kon.moves(s, from).keys()]
+    const before = s.board.filter(p => p >= 0).length, to = tos[Math.floor(Math.random() * tos.length)], k = kon.moves(s, from).get(to).length
+    s = kon.play(s, from, to)
+    assert.equal(s.board.filter(p => p >= 0).length, before - k)
+  }
+  konWins[kon.winner(s) === g % 2 ? 0 : 1]++
+}
+console.log(`Ur (${Math.round(urThrows / 300)} throws, ${urWins.join('/')}) and Konane (${konWins.join('/')} first/second) checks passed`)
+
 // Every script must be in the service worker's offline list, or the installed app breaks offline.
 import { readFileSync, readdirSync } from 'node:fs'
 const sw = readFileSync(new URL('../docs/sw.js', import.meta.url), 'utf8')

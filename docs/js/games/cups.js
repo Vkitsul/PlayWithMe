@@ -69,7 +69,7 @@ export class CupShuffle extends Scene {
   }
 
   drawStatic(ctx) {
-    this.ground(ctx, 'stage')
+    this.ground(ctx, 'carnival')
     const h = Math.min(this.H * 0.62, 210)
     box(ctx, this.field.x - 6, this.midY - h / 2 - 6, this.W + 12, h + 24, 'rgba(36,33,59,0.3)', { r: 40 })
     box(ctx, this.field.x - 6, this.midY - h / 2 - 6, this.W + 12, h + 12, '#C98F56', { stroke: C.ink, line: 5, r: 40 })

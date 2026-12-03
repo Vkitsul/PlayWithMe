@@ -36,23 +36,8 @@ export class BalloonPump extends Scene {
 
   drawStatic(ctx) {
     const { w, h } = this
+    this.ground(ctx, 'sky')
     for (const pl of PLAYERS) this.local(ctx, pl, () => {
-      const g = ctx.createLinearGradient(0, -60, 0, this.H)
-      g.addColorStop(0, pl ? '#FFC9B0' : '#A9DCFF')
-      g.addColorStop(1, pl ? '#FFE7C9' : '#DDF3FF')
-      ctx.fillStyle = g
-      ctx.fillRect(-20, -120, w + 40, this.H + 120)
-      // Bunting and clouds.
-      for (let i = 0; i < 5; i++) {
-        const x = ((i * 0.29 + 0.1) % 1) * this.W, y = this.H * (0.3 + ((i * 0.37) % 0.6))
-        ctx.fillStyle = 'rgba(255,255,255,0.75)'
-        ctx.beginPath()
-        for (const [dx, dy, r] of [[0, 0, 15], [17, -2, 12], [-16, -2, 11], [4, 8, 11]]) {
-          ctx.moveTo(x + dx + r, y + dy)
-          ctx.arc(x + dx, y + dy, r, 0, Math.PI * 2)
-        }
-        ctx.fill()
-      }
       ctx.beginPath()
       ctx.ellipse(this.W / 2, -this.field.y, this.W * 0.75, this.field.y + 70, 0, 0, Math.PI * 2)
       ctx.fillStyle = '#7CCB6A'

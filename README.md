@@ -8,7 +8,7 @@ touch the screen at the same time; every finger is tracked on its own.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 60 games: plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 70 games: plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -77,14 +77,24 @@ There are two versions:
 | Shut the Box | Roll in turn and shut tiles that add up to the roll | Smaller sum left, first to 2 rounds |
 | Halma | 7×9 board, ten pieces each, chains of leaps | Fill the far camp |
 | Viking Chess | Brandub, 7×7: king and four guards against eight attackers; the sides swap at every rematch | King to a corner, or king trapped |
+| Sling Puck | Pull your discs back into the elastic band and shoot them through the gap, with any number of fingers | Clear your half first; 2 rounds |
+| Table Football | One finger slides your rods, a tap kicks | First to 5 goals |
+| Sky Duel | Two planes that shoot by themselves: hold left or right to turn, fly off an edge and come back on the other; the purple balloon is a triple shot | First to 7 hits |
+| Plate Spin | Tap the slow plates, leave the fast ones; six in the green send a gust to the other side | Opponent breaks 3 plates |
+| Honey Sneak | Hold to tiptoe to the honey and back, let go before the bear opens its eyes | First to 3 pots |
+| Ring Toss | Flick rings onto pegs: near ones are worth 1, the far ones 3, the moving gold one 5 | Most points in 45 seconds |
+| Rock Paper Scissors | Both choose on "Shoot!"; picks made earlier do not count and the beat speeds up | First to 5 |
+| Quick Math | The same sum for both, four answers; a wrong tap freezes you | First to 7 |
+| Game of Ur | The traditional race of twenty squares, five pieces each, four pyramid dice | All five pieces off |
+| Konane | Hawaiian checkers on 6×6: after one stone off each, only jumps | Opponent cannot jump |
 
 ## Around the games
 
 - **Cup**: random quick games one after the other, first to 2, 3 or 5 wins.
 - **Random**: opens any quick game.
 - **Game of the day**: one game picked by the date, at the top of the menu.
-- Board games lie on illustrated tables (picnic, café, beach, playroom), action games are played on illustrated grounds (meadow, desert, sea, stage), and fans cheer at both ends. Celebrated points fly to the scoreboards as stars.
-- Every game has an illustrated cover, shown on its tile and in the VS intro; the deciding moment plays in slow motion.
+- Board games lie on illustrated tables (picnic, café, beach, playroom), action games are played on illustrated grounds (meadow, desert, sea, stage, sky, carnival, forest, dojo), and fans cheer at both ends. Celebrated points fly to the scoreboards as stars.
+- Every game has an illustrated cover, shown on its tile and in the VS intro; the deciding moment plays in slow motion and a crown drops on the winner. The menu turns to night after 8 pm.
 - **Hats**: playing unlocks hats for the two mascots, worn in the menu and in the 3D games.
 - **Settings**: sounds (all synthesized, no audio files), vibration, 3D quality, erase scores.
 - Every game has its own ambience, impact sparks and puffs; the turn-based ones have mascots that hop, doze and cheer. *No shadows* in Settings turns the ambience off too.
