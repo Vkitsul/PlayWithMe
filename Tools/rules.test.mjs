@@ -183,6 +183,58 @@ assert.deepEqual(ttt.winLine([1, 0, 0, -1, 1, 0, -1, -1, 1]), [0, 4, 8], 'diagon
 assert.equal(ttt.winLine([0, 1, 0, 0, 1, 1, 1, 0, 0]), null, 'no line')
 console.log('Reversi, Dots, Mancala and Tic-tac-toe checks passed')
 
+// Nine men's morris.
+import * as mill from '../docs/js/rules/mill.js'
+assert.equal(mill.MILLS.length, 16, '16 mills')
+assert.ok(mill.NEXT.every((ns, i) => ns.every(n => mill.NEXT[n].includes(i))), 'lines go both ways')
+assert.equal(mill.NEXT.flat().length / 2, 32, '32 lines on the board')
+let m9 = mill.initial()
+for (const to of [0, 8, 1, 9]) m9 = mill.play(m9, { to })
+m9 = mill.play(m9, { to: 2 })
+assert.ok(m9.taking && m9.turn === 0, 'closing a mill keeps the turn')
+assert.deepEqual(mill.actions(m9).map(a => a.take), [8, 9], 'only enemy men can be taken')
+m9 = mill.play(m9, { take: 8 })
+assert.ok(m9.turn === 1 && m9.board[8] === -1 && !m9.taking, 'taking ends the turn')
+const onMill = cells => { const b = Array(24).fill(-1); for (const [i, v] of cells) b[i] = v; return b }
+let mx = { board: onMill([[0, 1], [1, 1], [2, 1], [12, 1], [16, 0]]), hand: [0, 0], turn: 0, taking: true, quiet: 0 }
+assert.deepEqual(mill.takeable(mx), [12], 'men in a mill are safe')
+mx.board[12] = -1
+assert.deepEqual(mill.takeable(mx), [0, 1, 2], 'unless all of them are')
+mx = { board: onMill([[0, 0], [8, 0], [16, 0], [20, 1], [21, 1], [5, 1], [6, 1]]), hand: [0, 0], turn: 0, taking: false, quiet: 0 }
+assert.equal(mill.targets(mx, 0).length, 24 - 7, 'three men fly')
+mx.turn = 1
+assert.ok(mill.targets(mx, 6).every(t => mill.NEXT[6].includes(t)), 'four men slide')
+assert.equal(mill.outcome({ ...mx, board: onMill([[0, 0], [1, 0], [5, 1]]), turn: 0 }).winner, 1, 'two men lose')
+assert.equal(mill.outcome({ board: onMill([[0, 0], [2, 0], [4, 0], [6, 0], [1, 1], [3, 1], [5, 1], [7, 1]]), hand: [0, 0], turn: 0, taking: false, quiet: 0 }).winner, 1, 'no move loses')
+let decided = 0
+for (let g = 0; g < 200; g++) {
+  let st = mill.initial(), o = null, plies = 0
+  while (!(o = mill.outcome(st)) && plies++ < 5000) { const as = mill.actions(st); st = mill.play(st, as[Math.floor(Math.random() * as.length)]) }
+  assert.ok(o, 'every game ends')
+  if (o.winner !== undefined) decided++
+}
+assert.ok(decided > 0, 'random games get decided')
+
+// Cup, saved data, unlocks.
+import * as cup from '../docs/js/rules/cup.js'
+let cp = cup.create(2, ['a', 'b', 'c'])
+const drawn = [cup.next(cp), cup.next(cp), cup.next(cp)]
+assert.equal(new Set(drawn).size, 3, 'no repeats until the pool is empty')
+assert.ok(['a', 'b', 'c'].includes(cup.next(cp)) && cp.round === 4, 'then it starts over')
+assert.equal(cup.result(cp, null), null, 'a draw gives nothing')
+assert.equal(cup.result(cp, 1), null)
+assert.equal(cup.result(cp, 1), 1, 'first to the target is champion')
+import * as st from '../docs/js/store.js'
+for (const bad of [null, 3, 'x', [], { wins: 'no', hats: [1, 2], plays: -4, games: { A: [1] }, shadows: 'ultra', sound: 1 }]) assert.deepEqual(st.clean(bad), st.DEFAULTS, 'bad saved data falls back to defaults')
+const sv = st.clean({ sound: false, wins: [2, 1], plays: 3, games: { Chess: [1, 0] }, hats: ['bow', 'cap'] })
+assert.ok(!sv.sound && sv.wins[0] === 2 && sv.games.Chess[0] === 1 && sv.hats[1] === 'cap', 'good saved data is kept')
+st.record(sv, 'Chess', 1)
+st.record(sv, 'Mill', null)
+assert.deepEqual([sv.plays, sv.wins, sv.games], [5, [2, 2], { Chess: [1, 1], Mill: [0, 0] }], 'results are counted, draws too')
+assert.deepEqual(st.DEFAULTS.wins, [0, 0], 'defaults are never mutated')
+assert.ok(st.unlocked(0).length >= 2 && st.unlocked(99).length === st.HATS.length && st.nextHat(99) === null, 'hats unlock')
+console.log('Mill, Cup and saved data checks passed')
+
 // Every script must be in the service worker's offline list, or the installed app breaks offline.
 import { readFileSync, readdirSync } from 'node:fs'
 const sw = readFileSync(new URL('../docs/sw.js', import.meta.url), 'utf8')

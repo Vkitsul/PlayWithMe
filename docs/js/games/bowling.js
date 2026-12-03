@@ -5,7 +5,7 @@ import { Scene, PLAYERS, Flick, leader, buzz } from '../engine.js'
 import { C, PLAYER_COLOR, box, label } from '../draw.js'
 import { speed } from '../physics.js'
 import { BowlingRules } from '../rules.js'
-import { THREE, getRenderer, canvasTexture, renderHalves, pickFloor, toon, outline, disposeScene } from '../three-kit.js'
+import { THREE, getRenderer, canvasTexture, renderHalves, pickFloor, toon, outline, disposeScene, shadowSize } from '../three-kit.js'
 
 const WALL = 1, BALL = 2, PIN = 4
 const BALL_R = 15, PIN_R = 8.5, GUTTER = 16, SPAWN_Y = 46
@@ -63,7 +63,7 @@ export class Bowling extends Scene {
     const sun = new THREE.DirectionalLight('#FFFFFF', 2.2)
     sun.position.set(90, 420, 120)
     sun.castShadow = true
-    sun.shadow.mapSize.set(2048, 2048)
+    sun.shadow.mapSize.setScalar(shadowSize())
     Object.assign(sun.shadow.camera, { left: -w / 2 - 60, right: w / 2 + 60, top: h / 2 + 60, bottom: -h / 2 - 60, near: 10, far: 900 })
     sun.shadow.bias = -0.0008
     scene.add(sun)

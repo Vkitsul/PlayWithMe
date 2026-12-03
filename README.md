@@ -8,7 +8,7 @@ touch the screen at the same time; every finger is tracked on its own.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 21 games: plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 27 games: plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -38,6 +38,20 @@ There are two versions:
 | Dots & Boxes | 6×6 dots; closing a box earns another line | Most boxes |
 | Mancala | Kalah rules: 6 pits of 4 seeds, extra turn in your store, captures | Most seeds |
 | Sea Battle | Classic 10×10 grid, fleet of 5, 4, 3, 3, 2, one shot per turn. Fleets are random (shuffle until you like it) and secret: you see yours only while holding the grid or the Fleet button | Sink the whole enemy fleet |
+| Paint Party | Run around with a joystick under your finger and paint the floor your color; a paint can doubles your brush | Biggest area after 40 s |
+| Tank Duel | Drag to drive, tap to fire; shells bounce off walls and crates, and can hit you too | First to 5 hits |
+| Hot Bomb | Swipe the bomb to the other half before its hidden fuse runs out | First to 3 rounds |
+| Mole Mash | The same moles pop up for both: 1 point, gold 3, hedgehogs -2 | Most points in 30 s |
+| Archery | Slide to aim, lift to shoot; targets slide along the middle, a bull's-eye pays double | Most points in 40 s |
+| Mill | Nine men's morris: place, slide, fly with three men left | Opponent has two men, or no move |
+
+## Around the games
+
+- **Cup**: random quick games one after the other, first to 2, 3 or 5 wins.
+- **Random**: opens any quick game.
+- **Hats**: playing unlocks hats for the two mascots, worn in the menu and in the 3D games.
+- **Settings**: sounds (all synthesized, no audio files), vibration, 3D quality, erase scores.
+- Scores are saved on the phone, games pause when you leave the app, and the screen stays on while playing.
 
 The card and dice games use the rules of well-known games under their own names and artwork.
 
@@ -62,7 +76,8 @@ node Tools/rules.test.mjs
 they were in 2D (touches and 2D text still line up). Bowling instead shows each lane from behind its bowler.
 
 Code map: `docs/js/engine.js` (split field, touch routing, countdown, effects), `docs/js/physics.js`
-(circles and walls), `docs/js/draw.js` (colors and shapes), `docs/js/games/*.js` (one file per game;
+(circles and walls), `docs/js/stick.js` (joysticks), `docs/js/sound.js`, `docs/js/store.js` (saved scores, settings
+and hats), `docs/js/icons.js`, `docs/js/draw.js` (colors and shapes), `docs/js/games/*.js` (one file per game;
 `board.js` is the shared base for chess and checkers), `docs/js/rules.js` and `docs/js/rules/*.js`
 (rules with no UI for the turn-based games). The rules test also runs chess perft
 counts against known positions, and checks that every script is in `sw.js`'s offline list. `window.playWithMe.step(n)` advances a game by
@@ -90,4 +105,4 @@ Tools/check.sh
 - `Sources/Games` – one scene per game. All graphics are drawn in code with `SKShapeNode`.
 - `Sources/Model` – rules with no UI, compiled on their own by `Tools/check.sh`.
 
-The app icon was generated in Figma.
+The app icon and the menu illustration were generated in Figma.

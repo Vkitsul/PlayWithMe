@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Play With Me</title>
-<meta name="description" content="Two-player party games for one phone: soccer, basketball, bowling and pool on a split screen.">
+<meta name="description" content="Two-player party games for one phone: 27 games on a split screen, from soccer and tanks to chess.">
 <meta name="theme-color" content="#FFF3DE">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,20 +18,29 @@
 </head>
 <body>
 <main id="menu">
-  <header class="mascots">
-    <span class="mascot bob" id="mascotBlue"></span>
-    <b class="vs">VS</b>
-    <span class="mascot bob late" id="mascotRed"></span>
-  </header>
-  <h1>PLAY WITH ME</h1>
-  <p class="sub">Two players · one phone</p>
-  <div class="tally">
-    <span class="chip" style="background: var(--blue)" id="winsBlue">0</span>
-    <svg class="crown" viewBox="0 0 24 20" aria-label="wins"><path d="M2 17h20l1.5-12-6 5L12 2 6.5 10l-6-5z"/></svg>
-    <span class="chip" style="background: var(--red)" id="winsRed">0</span>
+  <div class="hero">
+    <div class="mascots">
+      <span class="mascot bob" id="mascotBlue"></span>
+      <div class="sign"><h1>Play<br>With Me</h1></div>
+      <span class="mascot bob late" id="mascotRed"></span>
+    </div>
   </div>
-  <div id="sections"></div>
-  <p class="foot">Lay the phone flat between you</p>
+  <div class="panel">
+    <div class="tally">
+      <span class="chip" style="background: var(--blue)" id="winsBlue">0</span>
+      <svg class="crown" viewBox="0 0 24 20" aria-label="wins"><path d="M2 17h20l1.5-12-6 5L12 2 6.500 10l-6-5z"/></svg>
+      <span class="chip" style="background: var(--red)" id="winsRed">0</span>
+    </div>
+    <nav class="tools">
+      <button id="cup" class="tool main">Cup</button>
+      <button id="random" class="tool">Random</button>
+      <button id="hats" class="tool">Hats</button>
+      <button id="settings" class="tool">Settings</button>
+    </nav>
+    <div id="sections"></div>
+    <p class="foot">Lay the phone flat between you</p>
+  </div>
+  <div id="sheet" hidden></div>
 </main>
 
 <section id="game" hidden>

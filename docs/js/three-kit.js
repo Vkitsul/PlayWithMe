@@ -2,6 +2,8 @@
 // Scene pixels map to 3D as X = x - w/2, Z = y - h/2, with Y pointing up from the floor.
 
 import * as THREE from '../vendor/three/three.module.js'
+import { PLAYER_COLOR } from './draw.js'
+import { store } from './store.js'
 
 export { THREE }
 
@@ -11,15 +13,18 @@ let renderer = null
 export function getRenderer(w, h, dpr) {
   if (!renderer) {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
-    renderer.shadowMap.enabled = true
     renderer.shadowMap.type = THREE.PCFSoftShadowMap
     // Two views share one shadow map, rendered once per frame by the game.
     renderer.shadowMap.autoUpdate = false
   }
-  renderer.setPixelRatio(dpr)
+  renderer.shadowMap.enabled = store.shadows !== 'off'
+  // Lighter settings also draw fewer pixels: that is what costs battery on a phone.
+  renderer.setPixelRatio(store.shadows === 'high' ? dpr : Math.min(dpr, 2))
   renderer.setSize(w, h, false)
   return renderer
 }
+
+export const shadowSize = () => (store.shadows === 'high' ? 2048 : 1024)
 
 let steps = null
 /** Cartoon shading: flat colors with three hard light steps instead of smooth, realistic shading. */
@@ -103,6 +108,8 @@ export class View3D {
   constructor(game, { distance = 900, sky = null, floor: solid = true } = {}) {
     const { w, h } = game
     this.game = game
+    /** Idle animations of the objects in view (blinking...). */
+    this.ticks = []
     this.gl = getRenderer(w, h, game.dpr)
     this.scene = new THREE.Scene()
     if (sky) this.scene.background = new THREE.Color(sky)
@@ -110,7 +117,7 @@ export class View3D {
     const sun = new THREE.DirectionalLight('#FFFFFF', 2)
     sun.position.set(-140, 600, -220)
     sun.castShadow = true
-    sun.shadow.mapSize.set(2048, 2048)
+    sun.shadow.mapSize.setScalar(shadowSize())
     Object.assign(sun.shadow.camera, { left: -w / 2 - 40, right: w / 2 + 40, top: h / 2 + 40, bottom: -h / 2 - 40, near: 10, far: 1500 })
     sun.shadow.bias = -0.0008
     this.scene.add(sun)
@@ -137,6 +144,7 @@ export class View3D {
 
   add(...objects) {
     this.scene.add(...objects)
+    for (const o of objects) if (o.tick) this.ticks.push(o.tick)
     return objects[0]
   }
 
@@ -157,6 +165,7 @@ export class View3D {
   /** Draws the 3D view into the game's 2D canvas, covering the background. */
   draw(ctx) {
     const { w, h } = this.game
+    for (const tick of this.ticks) tick(this.game.time)
     this.gl.shadowMap.needsUpdate = true
     this.gl.setClearColor(0x000000, 0)
     this.gl.setViewport(0, 0, w, h)
@@ -177,6 +186,12 @@ export function ball(color, r, map = null) {
   const g = new THREE.Group()
   g.add(mesh)
   g.body = mesh
+  // A painted highlight, always on the same side even while the ball rolls underneath it.
+  const shine = new THREE.Mesh(memo(`shine${r}`, () => new THREE.SphereGeometry(r * 0.24, 12, 8)), memo('shine', () => new THREE.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.6 })))
+  shine.scale.set(1.25, 0.3, 0.75)
+  shine.position.set(-r * 0.46, r * 1.72, -r * 0.5)
+  shine.rotation.set(-0.5, 0.6, 0.5)
+  g.add(shine)
   return g
 }
 
@@ -217,11 +232,13 @@ export function blob(color, r, facing = 0) {
   const pink = memo('pink', () => new THREE.MeshBasicMaterial({ color: '#FF9EB8' }))
   const at = (x, z) => new THREE.Vector3(x * r, r + Math.sqrt(Math.max(0, 1 - x * x - z * z)) * r, z * r)
   g.pupils = []
+  const eyes = []
   for (const k of [-1, 1]) {
     const eye = new THREE.Mesh(memo(`eye${r}`, () => new THREE.SphereGeometry(r * 0.28, 16, 10)), white)
     eye.scale.y = 0.45
     eye.position.copy(at(k * 0.34, -0.16))
     face.add(eye)
+    eyes.push(eye)
     const pupil = new THREE.Mesh(memo(`pupil${r}`, () => new THREE.SphereGeometry(r * 0.14, 12, 8)), ink)
     pupil.position.y = r * 0.12
     eye.add(pupil)
@@ -241,6 +258,17 @@ export function blob(color, r, facing = 0) {
     mouth.position.copy(at(0, sad ? 0.3 : 0.12))
   }
   g.face = face
+  const hatId = store.hats[PLAYER_COLOR.indexOf(color)]
+  if (hatId && hatId !== 'none') {
+    const hat = makeHat(hatId, r)
+    // Seen from above, a hat standing upright would hide the eyes: it leans back over the head's edge.
+    hat.position.copy(at(0, -0.8))
+    hat.rotation.x = -1.15
+    face.add(hat)
+  }
+  // Eyes shut for a moment now and then; each blob has its own rhythm.
+  const rhythm = 2.6 + Math.random() * 2
+  g.tick = t => { for (const e of eyes) e.scale.z = t % rhythm < 0.12 ? 0.12 : 1 }
   /** Points the pupils along the world direction (dx, dz). */
   g.look = (dx, dz) => {
     const l = Math.hypot(dx, dz) || 1, c = Math.cos(-face.rotation.y), s = Math.sin(-face.rotation.y)
@@ -248,6 +276,50 @@ export function blob(color, r, facing = 0) {
     for (const p of g.pupils) {
       p.position.x = lx * r * 0.12
       p.position.z = lz * r * 0.12
+    }
+  }
+  return g
+}
+
+/** A hat for a blob of radius `r`, standing on y = 0. */
+export function makeHat(id, r) {
+  const g = new THREE.Group()
+  const part = (geo, color, x = 0, y = 0, z = 0, grow = [1.1, 1.1, 1.1]) => {
+    const m = outline(new THREE.Mesh(geo, toon(color)), grow)
+    m.position.set(x * r, y * r, z * r)
+    m.castShadow = true
+    g.add(m)
+    return m
+  }
+  const sphere = k => new THREE.SphereGeometry(r * k, 14, 10)
+  if (id === 'bow') {
+    for (const k of [-1, 1]) part(sphere(0.2), '#FF9EB8', k * 0.24, 0.12, 0).scale.set(1.2, 0.8, 0.9)
+    part(sphere(0.13), '#FF5A6B', 0, 0.16, 0)
+  } else if (id === 'party') {
+    part(new THREE.ConeGeometry(r * 0.36, r * 0.85, 18), '#FFC93D', 0, 0.35, 0)
+    part(sphere(0.14), '#FF5A6B', 0, 0.8, 0)
+  } else if (id === 'cap') {
+    part(new THREE.SphereGeometry(r * 0.48, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), '#37B26C', 0, 0, 0)
+    part(new THREE.CylinderGeometry(r * 0.36, r * 0.36, r * 0.07, 18), '#2A8C54', 0, 0.06, 0.4)
+    part(sphere(0.09), '#FFFFFF', 0, 0.48, 0)
+  } else if (id === 'ears') {
+    for (const k of [-1, 1]) {
+      part(new THREE.ConeGeometry(r * 0.24, r * 0.5, 4), '#FF8F3A', k * 0.42, 0.18, 0)
+      part(new THREE.ConeGeometry(r * 0.12, r * 0.3, 4), '#FF9EB8', k * 0.42, 0.22, 0.1, [1, 1, 1])
+    }
+  } else if (id === 'flower') {
+    for (let i = 0; i < 6; i++) part(sphere(0.15), '#FFFFFF', Math.cos(i * Math.PI / 3) * 0.24, 0.1, Math.sin(i * Math.PI / 3) * 0.24).scale.y = 0.6
+    part(sphere(0.15), '#FFC93D', 0, 0.16, 0)
+  } else if (id === 'top') {
+    part(new THREE.CylinderGeometry(r * 0.55, r * 0.55, r * 0.08, 24), '#3B3F7A', 0, 0.04, 0)
+    part(new THREE.CylinderGeometry(r * 0.36, r * 0.33, r * 0.6, 24), '#3B3F7A', 0, 0.36, 0)
+    part(new THREE.CylinderGeometry(r * 0.35, r * 0.35, r * 0.13, 24), '#FF5A6B', 0, 0.15, 0, [1, 1, 1])
+  } else if (id === 'crown') {
+    part(new THREE.CylinderGeometry(r * 0.42, r * 0.38, r * 0.24, 20), '#FFC93D', 0, 0.12, 0)
+    for (let i = 0; i < 5; i++) {
+      const a = (i * 2 * Math.PI) / 5
+      part(new THREE.ConeGeometry(r * 0.13, r * 0.3, 8), '#FFC93D', Math.cos(a) * 0.34, 0.36, Math.sin(a) * 0.34)
+      part(sphere(0.07), '#FF5A6B', Math.cos(a) * 0.34, 0.54, Math.sin(a) * 0.34, [1, 1, 1])
     }
   }
   return g

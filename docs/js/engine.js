@@ -7,13 +7,20 @@
 import { World } from './physics.js'
 import { disposeScene } from './three-kit.js'
 import { C, PLAYER_COLOR, box, label, wrapLines } from './draw.js'
+import { sfx } from './sound.js'
+import { store } from './store.js'
+
+export { sfx }
 
 export const BLUE = 0, RED = 1, PLAYERS = [BLUE, RED]
 export const other = pl => 1 - pl
 export const leader = s => (s[0] === s[1] ? null : s[0] > s[1] ? BLUE : RED)
 
-/** Vibration where the browser has it (not iOS Safari). */
-export const buzz = (ms = 15) => navigator.vibrate?.(ms)
+/** A physical bump: vibration where the browser has it (not iOS Safari), plus a sound as strong as it is long. */
+export function buzz(ms = 15) {
+  if (store.vibration) navigator.vibrate?.(ms)
+  sfx(ms <= 8 ? 'tick' : ms <= 18 ? 'tap' : ms <= 35 ? 'hit' : 'big')
+}
 
 const easeOut = k => 1 - (1 - k) * (1 - k)
 const clamp01 = k => Math.max(0, Math.min(1, k))
@@ -42,6 +49,7 @@ export class Scene {
     this.fx = []
     this.owner = new Map()
     this.hintAlpha = 1
+    this.shakeAmp = 0
     this.onFinish = null
     this.dpr = dpr
     this.build()
@@ -65,6 +73,13 @@ export class Scene {
     ctx.fillStyle = C.ink
     ctx.fillRect(0, 0, w, h)
     this.drawStatic(ctx)
+    // Soft light in the middle and darker corners, so flat fields look lit.
+    const g = ctx.createRadialGradient(w / 2, h / 2, h * 0.15, w / 2, h / 2, h * 0.62)
+    g.addColorStop(0, 'rgba(255,255,255,0.07)')
+    g.addColorStop(0.55, 'rgba(255,255,255,0)')
+    g.addColorStop(1, 'rgba(36,33,59,0.2)')
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, w, h)
   }
 
   // Hooks for games.
@@ -149,7 +164,16 @@ export class Scene {
     if (this.live) this.tick(dt)
   }
 
+  /** Shakes the whole picture for a moment, e.g. on a goal or an explosion. */
+  shake(strength) {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) this.shakeAmp = Math.max(this.shakeAmp, strength)
+  }
+
   render(ctx) {
+    if (this.shakeAmp > 0.3) {
+      ctx.translate((Math.random() - 0.5) * this.shakeAmp, (Math.random() - 0.5) * this.shakeAmp)
+      this.shakeAmp *= 0.88
+    } else this.shakeAmp = 0
     ctx.drawImage(this.bg, 0, 0, this.w, this.h)
     this.draw(ctx)
     this.fx = this.fx.filter(f => this.time - f.t0 < f.dur)
@@ -163,18 +187,20 @@ export class Scene {
     if (this.over) return
     this.over = true
     this.live = false
-    buzz(60)
+    if (store.vibration) navigator.vibrate?.(60)
+    this.shake(8)
+    sfx(winner === null ? 'go' : 'win')
     this.after(1.2, () => this.onFinish?.(winner))
   }
 
   runCountdown() {
     ;['3', '2', '1'].forEach((word, i) => this.after(0.3 + i * 0.7, () => {
       this.pop(word, { size: 64, hold: 0.35 })
-      buzz(10)
+      sfx('count')
     }))
     this.after(2.4, () => {
       this.pop('GO!', { size: 72, color: C.yellow, hold: 0.3 })
-      buzz(30)
+      sfx('go')
       this.tween(this, 'hintAlpha', 0, 0.3)
       this.live = true
       this.begin()
@@ -291,21 +317,33 @@ export class Scene {
   }
 
   confetti(x, y, colors, count = 26) {
+    if (count >= 30) this.shake(7)
+    sfx('cheer')
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2, dist = 40 + Math.random() * 100
       const spin = (Math.random() - 0.5) * 16, rot0 = Math.random() * Math.PI
       const color = colors[i % colors.length]
       this.fx.push({
         t0: this.time,
-        dur: 0.7,
+        dur: 0.9,
         draw: (ctx, t) => {
-          const k = easeOut(t / 0.7)
+          const k = easeOut(t / 0.9)
           ctx.save()
-          ctx.globalAlpha = t < 0.4 ? 1 : 1 - (t - 0.4) / 0.3
+          ctx.globalAlpha = t < 0.6 ? 1 : 1 - (t - 0.6) / 0.3
           ctx.translate(x + Math.cos(a) * dist * k, y + Math.sin(a) * dist * k)
           ctx.rotate(rot0 + spin * t)
+          // Fluttering paper: ribbons, dots and stars.
+          ctx.scale(1, Math.abs(Math.cos(t * 9 + i)) * 0.8 + 0.2)
+          ctx.beginPath()
+          if (i % 3 === 0) ctx.rect(-5, -3, 10, 6)
+          else if (i % 3 === 1) ctx.arc(0, 0, 4, 0, Math.PI * 2)
+          else for (let s = 0; s < 10; s++) ctx.lineTo(Math.cos(s * Math.PI / 5) * (s % 2 ? 3 : 7), Math.sin(s * Math.PI / 5) * (s % 2 ? 3 : 7))
+          ctx.closePath()
           ctx.fillStyle = color
-          ctx.fillRect(-4, -2.5, 8, 5)
+          ctx.fill()
+          ctx.strokeStyle = C.ink
+          ctx.lineWidth = 1.2
+          ctx.stroke()
           ctx.restore()
         },
       })
