@@ -24,6 +24,7 @@ export function buzz(ms = 15) {
   sfx(ms <= 8 ? 'tick' : ms <= 18 ? 'tap' : ms <= 35 ? 'hit' : 'big')
 }
 
+const SLOW = 0.75
 const easeOut = k => 1 - (1 - k) * (1 - k)
 const clamp01 = k => Math.max(0, Math.min(1, k))
 
@@ -53,6 +54,7 @@ export class Scene {
     this.owner = new Map()
     this.hintAlpha = 1
     this.shakeAmp = 0
+    this.slow = 0
     this.onFinish = null
     this.dpr = dpr
     this.build()
@@ -197,6 +199,11 @@ export class Scene {
   }
 
   frame(dt) {
+    // The winning moment plays in slow motion.
+    if (this.slow > 0) {
+      this.slow -= dt
+      dt *= 0.3
+    }
     this.time += dt
     const due = this.timers.filter(t => t.at <= this.time)
     this.timers = this.timers.filter(t => t.at > this.time)
@@ -289,12 +296,39 @@ export class Scene {
       ctx.translate((Math.random() - 0.5) * this.shakeAmp, (Math.random() - 0.5) * this.shakeAmp)
       this.shakeAmp *= 0.88
     } else this.shakeAmp = 0
+    const drama = this.slow > 0 ? Math.sin(Math.min(1, (SLOW - this.slow) / 0.16) * Math.PI / 2) * Math.min(1, this.slow / 0.2) : 0
+    ctx.save()
+    if (drama) {
+      ctx.translate(this.w / 2, this.h / 2)
+      ctx.scale(1 + 0.045 * drama, 1 + 0.045 * drama)
+      ctx.translate(-this.w / 2, -this.h / 2)
+    }
     ctx.drawImage(this.bg, 0, 0, this.w, this.h)
     this.draw(ctx)
     if (this.mood && store.shadows !== 'off') drawAmbience(ctx, this.mood, this.w, this.h, this.time)
     this.fx = this.fx.filter(f => this.time - f.t0 < f.dur)
     for (const f of this.fx) f.draw(ctx, this.time - f.t0)
+    ctx.restore()
+    if (drama) this.drawSpeedLines(ctx, drama)
     if (this.hintAlpha > 0 && this.hint) this.drawHints(ctx)
+  }
+
+  /** Comic speed lines closing in from the edges. */
+  drawSpeedLines(ctx, k) {
+    const { w, h } = this, far = Math.hypot(w, h)
+    ctx.save()
+    ctx.translate(w / 2, h / 2)
+    ctx.fillStyle = `rgba(255,255,255,${0.75 * k})`
+    for (let i = 0; i < 54; i++) {
+      const a = (i / 54) * Math.PI * 2 + Math.sin(i * 91) * 0.05, thick = 0.008 + 0.016 * Math.abs(Math.sin(i * 37 + Math.floor(this.time * 40)))
+      const near = h * (0.33 + 0.12 * Math.abs(Math.sin(i * 53 + Math.floor(this.time * 40))))
+      ctx.beginPath()
+      ctx.moveTo(Math.cos(a) * near, Math.sin(a) * near)
+      ctx.lineTo(Math.cos(a - thick) * far, Math.sin(a - thick) * far)
+      ctx.lineTo(Math.cos(a + thick) * far, Math.sin(a + thick) * far)
+      ctx.fill()
+    }
+    ctx.restore()
   }
 
   // MARK: Flow
@@ -304,6 +338,7 @@ export class Scene {
     this.over = true
     this.won = winner
     this.live = false
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) this.slow = SLOW
     if (store.vibration) navigator.vibrate?.(60)
     this.shake(8)
     sfx(winner === null ? 'go' : 'win')
@@ -479,6 +514,9 @@ export class Scene {
 
   confetti(x, y, colors, count = 26) {
     if (count >= 30) this.shake(7)
+    // Confetti in a player's color means they just did something good: their blob celebrates.
+    const pl = PLAYER_COLOR.indexOf(colors[0])
+    if (pl >= 0) this.joy = { pl, t: this.time }
     sfx('cheer')
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2, dist = 40 + Math.random() * 100

@@ -8,7 +8,7 @@ touch the screen at the same time; every finger is tracked on its own.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 33 games: plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 41 games: plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -50,11 +50,21 @@ There are two versions:
 | Maze Race | Both run the same random maze, each in their half | First to 3 stars |
 | Curling | Flick stones at the house in the middle of the ice; the closest ones score | Best score after 2 ends of 4 stones each |
 | Gomoku | 11×11 lines, slide to aim and lift to place | Five in a line |
+| Pinball Duel | One table, two flippers each, and a slope on both sides; an extra ball drops in now and then | First to 5 |
+| Sheepdogs | Nine sheep in one meadow: drag to run your dog behind them and drive them into your own pen | Most sheep in your pen after 75 s |
+| Cake Tower | Tap to drop the sliding layers; whatever hangs over falls off, a miss knocks three layers down | Tallest cake after 40 s |
+| Copycat | The same tune lights up for both; repeat it. It grows by one note a round and mistakes cost hearts | Opponent runs out of hearts |
+| Cup Shuffle | Follow the ball under the moving cups, then both pick: the first right pick is worth 2, the second 1 | First to 10 |
+| Darts | Both throw at once at their own board; the aim sways less the longer you hold, then your arm gets tired | From 201 to exactly zero |
+| Backgammon | Standard rules without the doubling cube | All 15 checkers home and off |
+| Hex | 9×9 cells, with the swap rule for the second player | Join your two sides |
 
 ## Around the games
 
 - **Cup**: random quick games one after the other, first to 2, 3 or 5 wins.
 - **Random**: opens any quick game.
+- **Game of the day**: one game picked by the date, at the top of the menu.
+- Every game has an illustrated cover, shown on its tile and in the VS intro; the deciding moment plays in slow motion.
 - **Hats**: playing unlocks hats for the two mascots, worn in the menu and in the 3D games.
 - **Settings**: sounds (all synthesized, no audio files), vibration, 3D quality, erase scores.
 - Every game has its own ambience, impact sparks and puffs; the turn-based ones have mascots that hop, doze and cheer. *No shadows* in Settings turns the ambience off too.
@@ -84,10 +94,10 @@ they were in 2D (touches and 2D text still line up). Bowling instead shows each 
 
 Code map: `docs/js/engine.js` (split field, touch routing, countdown, effects), `docs/js/physics.js`
 (circles and walls), `docs/js/stick.js` (joysticks), `docs/js/ambience.js` (floating leaves, petals, snow…), `docs/js/sound.js`, `docs/js/store.js` (saved scores, settings
-and hats), `docs/js/icons.js`, `docs/js/draw.js` (colors and shapes), `docs/js/games/*.js` (one file per game;
+and hats), `docs/js/icons.js`, `docs/js/dice3.js` (3D dice shared by Dice Push and Backgammon), `docs/js/draw.js` (colors and shapes), `docs/js/games/*.js` (one file per game;
 `board.js` is the shared base for chess and checkers), `docs/js/rules.js` and `docs/js/rules/*.js`
 (rules with no UI for the turn-based games). The rules test also runs chess perft
-counts against known positions, and checks that every script is in `sw.js`'s offline list. `window.playWithMe.step(n)` advances a game by
+counts against known positions, and checks that every script and cover is in `sw.js`'s offline list. `window.playWithMe.step(n)` advances a game by
 `n` frames from the console, for testing without a visible window.
 
 ## iOS app
@@ -112,4 +122,4 @@ Tools/check.sh
 - `Sources/Games` – one scene per game. All graphics are drawn in code with `SKShapeNode`.
 - `Sources/Model` – rules with no UI, compiled on their own by `Tools/check.sh`.
 
-The app icon, the menu illustration and the Cup illustration were generated in Figma.
+The app icon, the menu and Cup illustrations and the game covers were generated in Figma.

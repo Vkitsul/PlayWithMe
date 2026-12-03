@@ -10,6 +10,7 @@ export const MOOD = {
   bomb: 'stars', curling: 'snow', rush: 'stars', drums: 'stars', maze: 'leaves', loop: 'clouds',
   chess: 'glow', checkers: 'glow', reversi: 'glow', four: 'stars', mancala: 'leaves', dots: 'glow', tictactoe: 'stars',
   pairs: 'glow', mill: 'leaves', push: 'stars', gomoku: 'petals', pool: 'glow',
+  pinball: 'stars', sheep: 'butterflies', cake: 'petals', copycat: 'stars', cups: 'glow', darts: 'dust', backgammon: 'leaves', hex: 'glow',
 }
 
 const COUNT = { clouds: 3, butterflies: 3, petals: 9, leaves: 6, dust: 10, bubbles: 12, stars: 16, snow: 22, glow: 10, ripples: 8 }

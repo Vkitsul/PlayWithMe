@@ -34,7 +34,17 @@ export function toon(color, extra = {}) {
     steps.minFilter = steps.magFilter = THREE.NearestFilter
     steps.needsUpdate = true
   }
-  return new THREE.MeshToonMaterial({ color, gradientMap: steps, ...extra })
+  const m = new THREE.MeshToonMaterial({ color, gradientMap: steps, ...extra })
+  m.onBeforeCompile = candy
+  return m
+}
+
+/** A lighter band along the edges that turn away from the camera, so round shapes look like shiny candy. */
+function candy(shader) {
+  shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+    float turned = 1.0 - max( dot( normal, normalize( vViewPosition ) ), 0.0 );
+    outgoingLight += ( diffuseColor.rgb * 0.6 + 0.12 ) * smoothstep( 0.5, 0.56, turned ) * ( 1.0 - smoothstep( 0.86, 0.92, turned ) ) * 0.4;
+    #include <opaque_fragment>`)
 }
 
 let ink = null
@@ -156,7 +166,7 @@ export class View3D {
   at(obj, p, y = 0) {
     obj.position.set(p.x - this.game.w / 2, y, p.y - this.game.h / 2)
     // Given a physics body, living things lean into their motion and wobble when hit.
-    if (obj.react) obj.react(p, this.game.time)
+    if (obj.react) obj.react(p, this.game.time, this.game)
     return obj
   }
 
@@ -199,7 +209,7 @@ export class View3D {
   /** Draws the 3D view into the game's 2D canvas, covering the background. */
   draw(ctx) {
     const { w, h } = this.game
-    for (const tick of this.ticks) tick(this.game.time)
+    for (const tick of this.ticks) tick(this.game.time, this.game)
     this.gl.shadowMap.needsUpdate = true
     this.gl.setClearColor(0x000000, 0)
     this.gl.setViewport(0, 0, w, h)
@@ -229,20 +239,44 @@ export function ball(color, r, map = null) {
   return g
 }
 
-/** A flat cylinder, like a checker or a hockey puck. */
+/** A flat cylinder with a rounded rim, like a checker or a hockey puck; `top` is a sticker for its face. */
 export function puck(color, r, height, top = null) {
-  const mats = top ? [toon(color), toon('#FFFFFF', { map: top }), toon(color)] : toon(color)
-  const mesh = outline(new THREE.Mesh(memo(`cyl${r},${height}`, () => new THREE.CylinderGeometry(r, r, height, 32)), mats), [1.08, 1.12, 1.08])
+  const b = Math.min(height * 0.4, r * 0.16)
+  const geo = memo(`puck${r},${height}`, () => new THREE.LatheGeometry([[0, 0], [r - b, 0], [r, b * 0.6], [r, height - b], [r - b * 0.3, height - b * 0.3], [r - b, height], [0, height]]
+    .map(([x, y]) => new THREE.Vector2(x, y - height / 2)), 36))
+  const mesh = outline(new THREE.Mesh(geo, toon(color)), [1.08, 1.12, 1.08])
   mesh.castShadow = true
   mesh.position.y = height / 2
+  if (top) {
+    const side = toon(color), cap = new THREE.Mesh(memo(`cap${r - b}`, () => new THREE.CylinderGeometry(r - b, r - b, 0.6, 32)), [side, toon('#FFFFFF', { map: top }), side])
+    cap.position.y = height / 2
+    mesh.add(cap)
+  }
   const g = new THREE.Group()
   g.add(mesh)
   g.body = mesh
   return g
 }
 
+/** A box with rounded edges, centered, as `BoxGeometry` would be. */
+function softBox(w, height, d) {
+  const bevel = Math.min(2.2, w * 0.2, height * 0.3, d * 0.2), hw = w / 2 - bevel, hd = d / 2 - bevel
+  const r = Math.min(3.5, hw * 0.6, hd * 0.6)
+  const s = new THREE.Shape()
+  s.moveTo(-hw + r, -hd)
+  s.lineTo(hw - r, -hd)
+  s.absarc(hw - r, -hd + r, r, -Math.PI / 2, 0)
+  s.absarc(hw - r, hd - r, r, 0, Math.PI / 2)
+  s.absarc(-hw + r, hd - r, r, Math.PI / 2, Math.PI)
+  s.absarc(-hw + r, -hd + r, r, Math.PI, Math.PI * 1.5)
+  const geo = new THREE.ExtrudeGeometry(s, { depth: height - 2 * bevel, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 5 })
+  geo.translate(0, 0, bevel - height / 2)
+  geo.rotateX(-Math.PI / 2)
+  return geo
+}
+
 export function block(color, w, height, d, extra = {}) {
-  const mesh = outline(new THREE.Mesh(new THREE.BoxGeometry(w, height, d), toon(color, extra)), [1 + 3 / w, 1 + 3 / height, 1 + 3 / d])
+  const mesh = outline(new THREE.Mesh(softBox(w, height, d), toon(color, extra)), [1 + 3 / w, 1 + 3 / height, 1 + 3 / d])
   mesh.castShadow = true
   mesh.receiveShadow = true
   mesh.position.y = height / 2
@@ -297,11 +331,30 @@ export function blob(color, r, facing = 0) {
   mouth.rotation.x = Math.PI / 2
   mouth.position.copy(at(0, 0.12))
   face.add(mouth)
+  // Wide open for a laugh, with a tongue.
+  const laugh = new THREE.Group()
+  const gape = new THREE.Mesh(memo(`gape${r}`, () => new THREE.SphereGeometry(r * 0.2, 14, 10)), ink)
+  gape.scale.set(1.1, 0.3, 0.85)
+  const tongue = new THREE.Mesh(memo(`tongue${r}`, () => new THREE.SphereGeometry(r * 0.12, 12, 8)), memo('tongue', () => new THREE.MeshBasicMaterial({ color: '#FF7A8A' })))
+  tongue.scale.set(1, 0.3, 0.6)
+  tongue.position.set(0, r * 0.06, r * 0.08)
+  laugh.add(gape, tongue)
+  laugh.position.copy(at(0, 0.22))
+  laugh.visible = false
+  face.add(laugh)
   /** A frown instead of a smile. */
   g.sad = sad => {
-    mouth.rotation.y = sad ? Math.PI : 0
+    mouth.rotation.z = sad ? Math.PI : 0
     mouth.position.copy(at(0, sad ? 0.3 : 0.12))
   }
+  const owner = PLAYER_COLOR.indexOf(color)
+  /** 1 while this blob's player celebrates, -1 while they sulk, 0 otherwise. */
+  const feeling = (t, game) => {
+    if (owner < 0 || !game) return 0
+    if (game.over) return game.won === null ? 0 : game.won === owner ? 1 : -1
+    return game.joy && t - game.joy.t < 1.1 ? (game.joy.pl === owner ? 1 : -1) : 0
+  }
+  let felt = 0
   g.face = face
   const hatId = store.hats[PLAYER_COLOR.indexOf(color)]
   if (hatId && hatId !== 'none') {
@@ -314,15 +367,31 @@ export function blob(color, r, facing = 0) {
   // Eyes shut for a moment now and then; each blob has its own rhythm.
   const rhythm = 2.6 + Math.random() * 2
   let lean = { x: 0, z: 0 }, squash = 0
-  g.tick = t => {
-    for (const e of eyes) e.scale.z = t % rhythm < 0.12 ? 0.12 : 1
+  g.tick = (t, game) => {
+    const mood = feeling(t, game)
+    if (mood !== felt) {
+      felt = mood
+      g.sad(mood < 0)
+      laugh.visible = mood > 0
+      mouth.visible = mood <= 0
+    }
+    inner.position.y = mood > 0 ? Math.abs(Math.sin(t * 9)) * r * 0.5 : 0
+    for (const e of eyes) e.scale.z = t % rhythm < 0.12 ? 0.12 : mood > 0 ? 0.62 : 1
     const breath = Math.sin(t * 2.6 + rhythm * 9) * 0.018
     inner.scale.set(1 + squash * 0.5 - breath, 1 - squash + breath, 1 + squash * 0.5 - breath)
     const pace = Math.min(1, Math.hypot(lean.x, lean.z) * 3)
-    hands.forEach((hand, i) => { hand.position.z = r * 0.1 + Math.sin(t * 15 + i * Math.PI) * r * 0.3 * pace })
+    hands.forEach((hand, i) => {
+      hand.position.z = mood > 0 ? -r * (0.45 + Math.abs(Math.sin(t * 12 + i)) * 0.3) : r * 0.1 + Math.sin(t * 15 + i * Math.PI) * r * 0.3 * pace
+    })
   }
-  g.react = (p, t) => {
+  let lastDust = 0
+  g.react = (p, t, game) => {
     if (p.vx === undefined) return
+    // Little clouds of dust behind a runner.
+    if (game?.sparks && t - lastDust > 0.14 && Math.hypot(p.vx, p.vy) > 150) {
+      lastDust = t
+      game.puff(p.x - p.vx * 0.06, p.y - p.vy * 0.06, 'rgba(255,255,255,0.85)', Math.min(6, r * 0.28), 1)
+    }
     const cap = v => Math.max(-0.28, Math.min(0.28, v * 0.0009))
     lean.x += (cap(p.vy) - lean.x) * 0.2
     lean.z += (cap(-p.vx) - lean.z) * 0.2

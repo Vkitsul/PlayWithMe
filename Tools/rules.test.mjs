@@ -315,9 +315,76 @@ for (let g = 0; g < 100; g++) {
 assert.deepEqual([0, 0.05, -0.1, 0.3].map(dr.judge), [2, 2, 1, 0])
 console.log('Maze, Gomoku, Curling, Loop and Drums checks passed')
 
+// Cake Tower.
+import * as ck from '../docs/js/rules/cake.js'
+assert.equal(ck.drop({ x: 100, w: 60 }, { x: 170, w: 60 }), null, 'a miss')
+assert.deepEqual(ck.drop({ x: 100, w: 60 }, { x: 103, w: 60 }, 8), { x: 100, w: 68, cut: null, perfect: true }, 'close enough snaps')
+assert.deepEqual(ck.drop({ x: 100, w: 60 }, { x: 120, w: 60 }), { x: 110, w: 40, cut: { x: 140, w: 20 }, perfect: false })
+assert.deepEqual(ck.drop({ x: 100, w: 60 }, { x: 80, w: 60 }), { x: 90, w: 40, cut: { x: 60, w: 20 }, perfect: false })
+
+// Darts.
+import * as da from '../docs/js/rules/darts.js'
+assert.deepEqual([da.hit(0, 0).points, da.hit(0.15, 0).points, da.hit(0, 0.4).points, da.hit(0, 0.6).points, da.hit(0, 0.95).points, da.hit(0, 1.1).points], [50, 25, 20, 60, 40, 0])
+assert.deepEqual([da.hit(0.4, 0).points, da.hit(0, -0.4).points, da.hit(-0.4, 0).points], [6, 3, 11], 'right, bottom, left')
+assert.deepEqual(da.after(10, 12), { left: 10, bust: true })
+assert.deepEqual(da.after(10, 10), { left: 0, bust: false })
+
+// Hex.
+import * as hx from '../docs/js/rules/hex.js'
+for (let g = 0; g < 300; g++) {
+  const b = hx.empty(), order = b.map((_, i) => i).sort(() => Math.random() - 0.5)
+  let won = null
+  order.forEach((i, k) => {
+    b[i] = k % 2
+    const c = hx.chain(b, k % 2)
+    if (c && won === null) {
+      won = k % 2
+      assert.ok(c.every((x, n) => b[x] === won && (!n || hx.neighbors(c[n - 1]).includes(x))), 'the chain is unbroken')
+    }
+  })
+  assert.ok(won !== null && !(hx.chain(b, 0) && hx.chain(b, 1)), 'a full board has exactly one winner')
+}
+const hs = hx.empty()
+hs[hx.cell(2, 5)] = 0
+assert.ok(hx.swap(hs)[hx.cell(5, 2)] === 1 && hx.swap(hs).filter(v => v !== -1).length === 1, 'swap mirrors the stone')
+
+// Backgammon.
+import * as bg from '../docs/js/rules/backgammon.js'
+const bgs = (cells, extra = {}) => { const pts = Array(24).fill(0); for (const [i, n] of cells) pts[i] = n; return { pts, bar: [0, 0], off: [0, 0], turn: 0, dice: [], ...extra } }
+const pipsOf = (s, pl) => s.pts.reduce((sum, _, i) => sum + bg.count(s, i, pl) * (pl ? 24 - i : i + 1), 25 * s.bar[pl])
+assert.deepEqual([pipsOf(bg.initial(), 0), pipsOf(bg.initial(), 1)], [167, 167], 'the standard start')
+assert.deepEqual(bg.moves(bgs([[10, 1], [7, -2]], { dice: [3, 1] })).map(m => m.die).sort(), [1], 'the 3 is blocked until the 1 has been played')
+assert.ok(bg.moves(bgs([[20, 1], [5, 2]], { bar: [1, 0], dice: [2, 4] })).every(m => m.from === bg.BAR), 'the bar comes first')
+assert.deepEqual(bg.single(bgs([], { bar: [1, 0] }), 6)[0].to, 18, 'Blue enters in Red\'s home')
+assert.deepEqual(bg.single(bgs([], { bar: [0, 1], turn: 1 }), 6)[0].to, 5, 'Red enters in Blue\'s home')
+assert.deepEqual(bg.single(bgs([[3, 1], [1, 1]]), 6).map(m => [m.from, m.to]), [[3, bg.OFF]], 'a bigger die bears off the furthest')
+assert.deepEqual(bg.single(bgs([[3, 1], [1, 1], [9, 1]]), 4).map(m => m.to), [5], 'not while one is outside')
+assert.equal(bg.moves(bgs([[20, 1], [13, -2], [8, -2], [3, -2]], { dice: [6, 5] })).length, 2, 'either die can come first')
+assert.deepEqual(bg.moves(bgs([[12, 1], [1, -2]], { dice: [6, 5] })).map(m => m.die), [6], 'if only one die can be played, the bigger one')
+let bgh = bg.play(bgs([[10, 1], [7, -1]], { dice: [3, 1] }), { from: 10, to: 7, die: 3 })
+assert.ok(bgh.hit && bgh.bar[1] === 1 && bgh.pts[7] === 1 && bgh.dice.length === 1, 'hitting a lone checker')
+const bgWins = [0, 0]
+for (let g = 0; g < 300; g++) {
+  let s = bg.initial(g % 2), turns = 0
+  while (bg.winner(s) === null && turns++ < 4000) {
+    s = { ...s, dice: bg.roll() }
+    for (let ms; (ms = bg.moves(s)).length && bg.winner(s) === null;) s = bg.play(s, ms[Math.floor(Math.random() * ms.length)])
+    for (const pl of [0, 1]) assert.equal(s.pts.reduce((n, _, i) => n + bg.count(s, i, pl), s.bar[pl] + s.off[pl]), 15, 'always 15 checkers')
+    s = { ...s, turn: 1 - s.turn, dice: [] }
+  }
+  assert.ok(bg.winner(s) !== null, 'every game ends')
+  bgWins[bg.winner(s)]++
+}
+assert.ok(Math.min(...bgWins) > 100, 'fair to both')
+console.log('Cake, Darts, Hex and Backgammon checks passed')
+
 // Every script must be in the service worker's offline list, or the installed app breaks offline.
 import { readFileSync, readdirSync } from 'node:fs'
 const sw = readFileSync(new URL('../docs/sw.js', import.meta.url), 'utf8')
 const scripts = readdirSync(new URL('../docs/js', import.meta.url), { recursive: true }).filter(f => f.endsWith('.js'))
 for (const f of scripts) assert.ok(sw.includes(`'js/${f}'`), `sw.js SHELL is missing js/${f}`)
 console.log(`Offline list covers all ${scripts.length} scripts`)
+const covers = readdirSync(new URL('../docs/img/covers', import.meta.url)).map(f => f.replace('.webp', ''))
+const listed = [...readFileSync(new URL('../docs/js/main.js', import.meta.url), 'utf8').matchAll(/game\('.*?'(\w+)', '\w+'(?:, true)?\)/g)].map(m => m[1])
+for (const g of listed) assert.ok(covers.includes(g) && sw.includes(`'${g}'`), `cover of ${g} missing`)
+console.log(`${listed.length} games, each with its cover`)

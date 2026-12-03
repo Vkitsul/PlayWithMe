@@ -2,7 +2,6 @@
 // and once upside down for Red across the table. Games are loaded only when they are opened.
 
 import { C, PLAYER_COLOR } from './draw.js'
-import * as icons from './icons.js'
 import { UI, blobSVG } from './icons.js'
 import { sfx, unlock } from './sound.js'
 import { store, save, record, resetStats, HATS, unlocked, nextHat } from './store.js'
@@ -13,49 +12,57 @@ const BLUE = 0, RED = 1
 const other = pl => 1 - pl
 const NAMES = ['Blue', 'Red']
 
-/** [title, blurb, tint, file in games/, class, icon]. `cup` marks the quick ones the Cup can pick. */
-const game = (title, blurb, tint, file, cls, icon, cup = false) => ({ title, blurb, tint, file, cls, icon, cup })
+/** [title, blurb, tint, file in games/ and cover in img/covers/, class]. `cup` marks the quick ones the Cup can pick. */
+const game = (title, blurb, tint, file, cls, cup = false) => ({ title, blurb, tint, file, cls, cup })
 
 /** Action games are played at the same time; the others take turns. */
 const SECTIONS = [
   ['New', [
-    game('Turbo Loop', 'Race 5 laps', '#E8604C', 'loop', 'TurboLoop', icons.loopIcon, true),
-    game('Gone Fishing', 'One pond', '#2F9BC9', 'fishing', 'GoneFishing', icons.fishIcon, true),
-    game('Drum Duel', 'Keep the beat', '#7A5BD0', 'drums', 'DrumDuel', icons.drumIcon, true),
-    game('Maze Race', 'Find the star', '#4FA356', 'maze', 'MazeRace', icons.mazeIcon, true),
-    game('Curling', 'Closest wins', '#6FA8D8', 'curling', 'Curling', icons.curlingIcon, true),
-    game('Gomoku', 'Five in a line', '#C98A3B', 'gomoku', 'Gomoku', icons.gomokuIcon),
+    game('Pinball Duel', 'Guard your gap', '#6A3FC9', 'pinball', 'PinballDuel', true),
+    game('Sheepdogs', 'Fill your pen', '#5DBB63', 'sheep', 'Sheepdogs', true),
+    game('Cake Tower', 'Stack it high', '#FF7FA8', 'cake', 'CakeTower', true),
+    game('Copycat', 'Repeat the tune', '#4A3A86', 'copycat', 'Copycat', true),
+    game('Cup Shuffle', 'Follow the ball', '#1FA39A', 'cups', 'CupShuffle', true),
+    game('Darts', '201 to zero', '#2F7D55', 'darts', 'Darts', true),
+    game('Backgammon', 'Full rules', '#A9683A', 'backgammon', 'Backgammon'),
+    game('Hex', 'Join your sides', '#E8A82E', 'hex', 'Hex'),
   ]],
   ['Action', [
-    game('Paint Party', 'Cover the floor', '#A86BF0', 'paint', 'PaintParty', icons.paintIcon, true),
-    game('Tank Duel', 'First to 5', '#5DA84E', 'tanks', 'TankDuel', icons.tankIcon, true),
-    game('Hot Bomb', 'Pass it on!', '#E25555', 'bomb', 'HotBomb', icons.bombIcon, true),
-    game('Mole Mash', '30 seconds', '#8A6A3B', 'moles', 'MoleMash', icons.moleIcon, true),
-    game('Archery', 'Moving targets', '#3FA7C9', 'archery', 'Archery', icons.archeryIcon, true),
-    game('Seven Rush', 'Cards, no turns', '#FF6F91', 'rush', 'SevenRush', icons.cardsIcon, true),
-    game('Soccer', 'First to 5', C.green, 'soccer', 'Soccer', icons.soccerIcon, true),
-    game('Basketball', 'One court', C.orange, 'basketball', 'Basketball', icons.basketballIcon, true),
-    game('Bowling', '5 frames', C.purple, 'bowling', 'Bowling', icons.bowlingIcon, true),
-    game('Mini Golf', '5 holes', '#7CC242', 'minigolf', 'MiniGolf', icons.golfIcon, true),
-    game('Ping Pong', 'First to 7', '#2F7FC0', 'pingpong', 'PingPong', icons.pingPongIcon, true),
-    game('Sumo', 'Push them out', '#E0A458', 'sumo', 'Sumo', icons.sumoIcon, true),
-    game('Snake Duel', "Don't crash", '#3B3F7A', 'snake', 'SnakeDuel', icons.snakeIcon, true),
-    game('Tug of War', 'Tap fast!', '#5DBB63', 'tug', 'TugOfWar', icons.tugIcon, true),
-    game('Quick Draw', 'Fastest tap', '#E25555', 'quickdraw', 'QuickDraw', icons.quickIcon, true),
+    game('Turbo Loop', 'Race 5 laps', '#E8604C', 'loop', 'TurboLoop', true),
+    game('Gone Fishing', 'One pond', '#2F9BC9', 'fishing', 'GoneFishing', true),
+    game('Drum Duel', 'Keep the beat', '#7A5BD0', 'drums', 'DrumDuel', true),
+    game('Maze Race', 'Find the star', '#4FA356', 'maze', 'MazeRace', true),
+    game('Paint Party', 'Cover the floor', '#A86BF0', 'paint', 'PaintParty', true),
+    game('Tank Duel', 'First to 5', '#5DA84E', 'tanks', 'TankDuel', true),
+    game('Hot Bomb', 'Pass it on!', '#E25555', 'bomb', 'HotBomb', true),
+    game('Mole Mash', '30 seconds', '#8A6A3B', 'moles', 'MoleMash', true),
+    game('Archery', 'Moving targets', '#3FA7C9', 'archery', 'Archery', true),
+    game('Seven Rush', 'Cards, no turns', '#FF6F91', 'rush', 'SevenRush', true),
+    game('Soccer', 'First to 5', C.green, 'soccer', 'Soccer', true),
+    game('Basketball', 'One court', C.orange, 'basketball', 'Basketball', true),
+    game('Bowling', '5 frames', C.purple, 'bowling', 'Bowling', true),
+    game('Mini Golf', '5 holes', '#7CC242', 'minigolf', 'MiniGolf', true),
+    game('Ping Pong', 'First to 7', '#2F7FC0', 'pingpong', 'PingPong', true),
+    game('Sumo', 'Push them out', '#E0A458', 'sumo', 'Sumo', true),
+    game('Snake Duel', "Don't crash", '#3B3F7A', 'snake', 'SnakeDuel', true),
+    game('Tug of War', 'Tap fast!', '#5DBB63', 'tug', 'TugOfWar', true),
+    game('Quick Draw', 'Fastest tap', '#E25555', 'quickdraw', 'QuickDraw', true),
   ]],
   ['Turn by turn', [
-    game('Pool', '8-ball', C.teal, 'pool', 'Pool', icons.poolIcon),
-    game('Dice Push', 'Roll or stop?', '#3FB8C9', 'push', 'DicePush', icons.diceIcon),
-    game('Checkers', 'Italian rules', '#D96C3B', 'checkers', 'Checkers', icons.checkersIcon),
-    game('Chess', 'Full rules', '#5B5F97', 'chess', 'Chess', icons.chessIcon),
-    game('Four in a Row', 'Line up four', '#F2A93B', 'four', 'FourInARow', icons.fourIcon, true),
-    game('Sea Battle', 'Sink the fleet', '#2F6FB5', 'sea', 'SeaBattle', icons.seaIcon),
-    game('Tic-Tac-Toe', 'First to 3', '#FF8F3A', 'tictactoe', 'TicTacToe', icons.tttIcon, true),
-    game('Mill', "Nine men's morris", '#C98A3B', 'mill', 'Mill', icons.millIcon),
-    game('Reversi', 'Flip them', '#349A62', 'reversi', 'Reversi', icons.reversiIcon),
-    game('Pairs', 'Find matches', '#A86BF0', 'pairs', 'Pairs', icons.pairsIcon, true),
-    game('Dots & Boxes', 'Close boxes', '#3FB8C9', 'dots', 'DotsAndBoxes', icons.dotsIcon),
-    game('Mancala', 'Sow seeds', '#B97A4A', 'mancala', 'Mancala', icons.mancalaIcon),
+    game('Curling', 'Closest wins', '#6FA8D8', 'curling', 'Curling', true),
+    game('Gomoku', 'Five in a line', '#C98A3B', 'gomoku', 'Gomoku'),
+    game('Pool', '8-ball', C.teal, 'pool', 'Pool'),
+    game('Dice Push', 'Roll or stop?', '#3FB8C9', 'push', 'DicePush'),
+    game('Checkers', 'Italian rules', '#D96C3B', 'checkers', 'Checkers'),
+    game('Chess', 'Full rules', '#5B5F97', 'chess', 'Chess'),
+    game('Four in a Row', 'Line up four', '#F2A93B', 'four', 'FourInARow', true),
+    game('Sea Battle', 'Sink the fleet', '#2F6FB5', 'sea', 'SeaBattle'),
+    game('Tic-Tac-Toe', 'First to 3', '#FF8F3A', 'tictactoe', 'TicTacToe', true),
+    game('Mill', "Nine men's morris", '#C98A3B', 'mill', 'Mill'),
+    game('Reversi', 'Flip them', '#349A62', 'reversi', 'Reversi'),
+    game('Pairs', 'Find matches', '#A86BF0', 'pairs', 'Pairs', true),
+    game('Dots & Boxes', 'Close boxes', '#3FB8C9', 'dots', 'DotsAndBoxes'),
+    game('Mancala', 'Sow seeds', '#B97A4A', 'mancala', 'Mancala'),
   ]],
 ]
 const ALL = SECTIONS.flatMap(([, games]) => games)
@@ -82,6 +89,7 @@ function buildMenu() {
     b.insertAdjacentHTML('afterbegin', icon)
     b.addEventListener('click', { cup: cupSheet, random: randomGame, hats: hatSheet, settings: settingsSheet }[id])
   }
+  buildToday()
   let n = 0
   for (const [name, games] of SECTIONS) {
     const title = document.createElement('h2')
@@ -94,23 +102,27 @@ function buildMenu() {
   }
 }
 
-/** A menu tile with a little icon drawn in code. */
+/** A different quick game is featured every day. */
+function buildToday() {
+  const pool = ALL.filter(g => g.cup), g = pool[Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5) % pool.length]
+  const card = document.createElement('button')
+  card.className = 'today'
+  card.style.setProperty('--tint', g.tint)
+  card.innerHTML = `<span class="art">${cover(g)}</span><span><small>Game of the day</small><b>${g.title}</b><em>Play</em></span>`
+  card.addEventListener('click', () => launch(g, card))
+  $('#sections').append(card)
+}
+
+const cover = g => `<img src="img/covers/${g.file}.webp" alt="" width="288" height="288" draggable="false">`
+
+/** A menu tile: the game's cover over a name plate. */
 function tile(g, i, order) {
   const tile = document.createElement('button')
   tile.className = 'tile'
   tile.style.setProperty('--tint', g.tint)
   tile.style.setProperty('--tilt', i % 2 ? '1.5deg' : '-1.5deg')
   tile.style.setProperty('--in', `${Math.min(order, 12) * 35}ms`)
-  const icon = document.createElement('canvas')
-  const dpr = devicePixelRatio || 1
-  icon.width = icon.height = 64 * dpr
-  const ictx = icon.getContext('2d')
-  ictx.scale(dpr * 64 / 72, dpr * 64 / 72)
-  ictx.translate(36, 36)
-  g.icon(ictx)
-  tile.append(icon)
-  g.iconCanvas = icon
-  tile.insertAdjacentHTML('beforeend', `<b>${g.title}</b><small>${g.blurb}</small><i class="score" hidden></i>`)
+  tile.innerHTML = `<span class="art">${cover(g)}</span><span class="plate"><b${g.title.length > 11 ? ' class="long"' : ''}>${g.title}</b><small>${g.blurb}</small></span><i class="score" hidden></i>`
   tile.addEventListener('click', () => launch(g, tile))
   g.tile = tile
   return tile
@@ -243,20 +255,16 @@ async function launch(g, from = null) {
   wipe.style.setProperty('--tint', g.tint)
   wipe.style.setProperty('--x', `${r ? r.left + r.width / 2 : innerWidth / 2}px`)
   wipe.style.setProperty('--y', `${r ? r.top + r.height / 2 : innerHeight / 2}px`)
-  wipe.replaceChildren(...[0, 1].map(() => {
-    const half = document.createElement('div'), icon = document.createElement('canvas')
-    icon.width = icon.height = g.iconCanvas.width
-    icon.getContext('2d').drawImage(g.iconCanvas, 0, 0)
-    const name = document.createElement('b')
-    name.textContent = g.title
-    half.append(icon, name)
-    return half
-  }))
+  // Both players see the game's cover and who they are up against.
+  wipe.innerHTML = [RED, BLUE].map(pl => `<div><span class="art">${cover(g)}</span><b>${g.title}</b>
+    <span class="versus"><span class="mascot">${blobSVG(pl, { look: 1 })}</span><i>VS</i><span class="mascot late">${blobSVG(other(pl), { look: -1 })}</span></span></div>`).join('')
   wipe.className = 'in'
   wipe.hidden = false
+  // Loads behind the curtain, which stays long enough to be read.
+  const read = pause_(1150)
   await pause_(420)
   try {
-    await startGame(g)
+    await startGame(g, read)
   } finally {
     wipe.className = 'out'
     await pause_(360)
@@ -265,7 +273,7 @@ async function launch(g, from = null) {
   }
 }
 
-async function startGame(g) {
+async function startGame(g, ready = null) {
   const mine = ++opening
   let Game
   try {
@@ -276,6 +284,7 @@ async function startGame(g) {
     message('Not available', 'This game could not be loaded. Check the connection and try again.')
     return
   }
+  await ready
   if (mine !== opening) return
   current = g
   leaveScene()
@@ -327,7 +336,7 @@ function cupNext() {
   current = g
   $('#menu').hidden = true
   $('#game').hidden = false
-  showOverlay(pl => `<div class="kicker">Game ${cup.round}</div><div class="title${g.title.length > 10 ? ' small' : ''}">${g.title}</div>${cupScore(pl)}
+  showOverlay(pl => `<div class="kicker">Game ${cup.round}</div><span class="art">${cover(g)}</span><div class="title${g.title.length > 10 ? ' small' : ''}">${g.title}</div>${cupScore(pl)}
     <div class="row"><button class="pill" data-act="rematch">Play</button><button class="pill white" data-act="menu">Quit</button></div>`)
 }
 

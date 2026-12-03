@@ -3,23 +3,12 @@
 
 import { Scene, PLAYERS, other, buzz, sfx } from '../engine.js'
 import { C, PLAYER_COLOR, box, circle, label } from '../draw.js'
-import { THREE, View3D, Pieces, puck, toon, outline, paintTexture, canvasTexture } from '../three-kit.js'
+import { View3D, Pieces, puck, canvasTexture } from '../three-kit.js'
+import { dice3, pips, tumble, lay } from '../dice3.js'
 import * as rules from '../rules/push.js'
 
 const DIE = 42, ROLL_TIME = 0.55, BUST_PAUSE = 1.3
-const PIPS = {
-  1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]],
-  5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]],
-}
 const LANE_COLORS = ['#FF8A5C', '#FFC93D', '#6CCB5F', '#3FC7C9', '#7C9BFF', '#C98CFF']
-
-function pips(c, n, x, y, size) {
-  c.fillStyle = C.ink
-  for (const [px, py] of PIPS[n]) {
-    circle(c, x + px * size * 0.26, y + py * size * 0.26, size * 0.09)
-    c.fill()
-  }
-}
 
 export class DicePush extends Scene {
   get countdown() { return false }
@@ -62,25 +51,9 @@ export class DicePush extends Scene {
     }
   }
 
-  /** Cube faces: +x 2, -x 5, +y 1, -y 6, +z 3, -z 4 (opposite faces add up to 7). */
   build3D() {
-    const v = new View3D(this, { floor: false }), S = DIE * 0.84
-    const mats = [2, 5, 1, 6, 3, 4].map(n => toon('#FFFFFF', { map: paintTexture(DIE, DIE, c => {
-      c.fillStyle = '#FFFDF7'
-      c.fillRect(0, 0, DIE, DIE)
-      pips(c, n, DIE / 2, DIE / 2, DIE)
-    }) }))
-    this.dice3 = Array.from({ length: rules.DICE }, () => {
-      const cube = outline(new THREE.Mesh(new THREE.BoxGeometry(S, S, S), mats), [1.08, 1.08, 1.08])
-      cube.castShadow = true
-      const g = new THREE.Group()
-      g.add(cube)
-      g.cube = cube
-      return v.add(g)
-    })
-    // Rotations that bring each value to the top.
-    const e = (x, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, 0, z))
-    this.up3 = { 1: e(0, 0), 6: e(Math.PI, 0), 2: e(0, Math.PI / 2), 5: e(0, -Math.PI / 2), 3: e(-Math.PI / 2, 0), 4: e(Math.PI / 2, 0) }
+    const v = new View3D(this, { floor: false })
+    this.dice3 = dice3(v, rules.DICE, DIE * 0.84)
     this.tokens3 = Array.from({ length: 6 }, (_, k) => v.add(puck('#FFFDF7', this.r, 14, canvasTexture(192, 192, c => {
       c.fillStyle = '#FFFDF7'
       c.fillRect(0, 0, 192, 192)
@@ -122,13 +95,9 @@ export class DicePush extends Scene {
       if (!die.visible) return
       const p = this.dieAt(k, n, s.turn), value = this.values[k]
       const idle = this.phase === 'roll' || this.phase === 'choose'
-      if (this.rolling > 0) {
-        const a = t * 14 + k * 1.7
-        die.cube.quaternion.setFromEuler(new THREE.Euler(a, a * 1.3, a * 0.7))
-        v.at(die, p, S / 2 + Math.abs(Math.sin(a * 0.8)) * 30)
-      } else {
-        const yaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), idle ? Math.sin(t * 3 + k) * 0.12 : (k % 2 ? 1 : -1) * 0.08)
-        die.cube.quaternion.copy(yaw).multiply(this.up3[value ?? 1])
+      if (this.rolling > 0) v.at(die, p, tumble(die, t, k, S))
+      else {
+        lay(die, value ?? 1, idle ? Math.sin(t * 3 + k) * 0.12 : (k % 2 ? 1 : -1) * 0.08)
         const ok = faces.includes(value)
         v.at(die, p, S / 2 + (ok ? 8 + Math.sin(t * 7 + value) * 3 : 0))
       }
