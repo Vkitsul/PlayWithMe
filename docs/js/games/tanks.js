@@ -138,7 +138,7 @@ export class TankDuel extends Scene {
     for (const s of this.shells) this.shells3.put(s.pl, s, 14)
     v.draw(ctx)
     this.sticks.draw(ctx)
-    this.drawScore(ctx, this.score, -this.field.y / 2 + 2, 22, this.W - 44)
+    this.drawScore(ctx, this.score, this.notch ? this.H - 24 : -this.field.y / 2 + 2, 22, this.W - 44)
   }
 
   touchDown(id, x, y, pl, t) {

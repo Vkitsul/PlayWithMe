@@ -1,6 +1,7 @@
 // Menu, game host, Cup, settings. In-game overlays are drawn twice: once for Blue,
 // and once upside down for Red across the table. Games are loaded only when they are opened.
 
+import { measure } from './screen.js'
 import { C, PLAYER_COLOR } from './draw.js'
 import { UI, blobSVG } from './icons.js'
 import { sfx, unlock } from './sound.js'
@@ -325,9 +326,16 @@ function settingsSheet() {
 
 // MARK: Game host
 
-function insets() {
-  const s = getComputedStyle($('#probe'))
-  return { top: parseFloat(s.paddingTop) || 0, bottom: parseFloat(s.paddingBottom) || 0 }
+/** The room there is, also handed to the style sheet. */
+let room = { w: 0, h: 0, top: 0, bottom: 0 }
+function survey() {
+  room = measure()
+  const style = document.documentElement.style
+  style.setProperty('--full', `${room.h}px`)
+  style.setProperty('--top', `${room.top}px`)
+  style.setProperty('--bottom', `${room.bottom}px`)
+  // Both players keep the same distance from their edge, so the middle of the game is the middle of the screen.
+  style.setProperty('--edge', `${Math.max(room.top, room.bottom)}px`)
 }
 
 let wiping = false
@@ -380,7 +388,8 @@ async function startGame(g, ready = null) {
   paused = false
   scene = new Game()
   scene.mood = MOOD[g.file]
-  scene.start(innerWidth, innerHeight, insets(), devicePixelRatio || 1)
+  survey()
+  scene.start(room.w, room.h, room, devicePixelRatio || 1)
   scene.onFinish = finished
   resize()
   keepAwake(true)
@@ -491,21 +500,27 @@ $('#menu').addEventListener('click', e => { if (e.target.closest('button')) sfx(
 
 /** The game keeps the size it started with; if the window changes, it is scaled to fit. */
 function resize() {
+  survey()
   const dpr = devicePixelRatio || 1
-  canvas.width = Math.round(innerWidth * dpr)
-  canvas.height = Math.round(innerHeight * dpr)
+  canvas.width = Math.round(room.w * dpr)
+  canvas.height = Math.round(room.h * dpr)
   if (!scene) return
-  const s = Math.min(innerWidth / scene.w, innerHeight / scene.h)
-  view = { scale: s, ox: (innerWidth - scene.w * s) / 2, oy: (innerHeight - scene.h * s) / 2 }
+  const s = Math.min(room.w / scene.w, room.h / scene.h)
+  view = { scale: s, ox: (room.w - scene.w * s) / 2, oy: (room.h - scene.h * s) / 2 }
   // One pause button in each player's bottom-left corner, in the margin outside the field.
   const edge = scene.field.y * s
   const [blue, red] = document.querySelectorAll('.pause')
   blue.style.left = `${view.ox + 14}px`
-  blue.style.top = `${view.oy + scene.h * s - edge / 2 - 18}px`
+  // Under a notch the corner belongs to the clock and the battery, so the buttons come down to its edge.
+  const down = Math.max(edge / 2 - 18, edge - 30)
+  blue.style.top = `${view.oy + scene.h * s - down - 36}px`
   red.style.left = `${view.ox + scene.w * s - 50}px`
-  red.style.top = `${view.oy + edge / 2 - 18}px`
+  red.style.top = `${view.oy + down}px`
 }
 addEventListener('resize', resize)
+// iOS settles the safe areas only after the first paint, and again when the app comes back.
+addEventListener('pageshow', resize)
+addEventListener('load', () => setTimeout(resize, 300))
 
 function paint() {
   const dpr = devicePixelRatio || 1

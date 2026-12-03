@@ -112,7 +112,7 @@ export class Pool extends Scene {
         const left = this.balls.filter(b => b.onTable && b.kind === pl).length
         for (let i = 0; i < 7; i++) {
           ctx.globalAlpha = i < left ? 1 : 0.2
-          disc(ctx, W - 10 - i * 15, -this.field.y / 2, 5, PLAYER_COLOR[pl], 2, false)
+          disc(ctx, W - 10 - i * 15, this.notch ? -8 : -this.field.y / 2, 5, PLAYER_COLOR[pl], 2, false)
         }
         ctx.globalAlpha = 1
       })

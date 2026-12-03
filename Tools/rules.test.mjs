@@ -1039,6 +1039,20 @@ for (let g = 0; g < 400; g++) {
 }
 console.log(`Hare & Hounds (random play, hounds/hare ${hhWins.h}/${hhWins.r}), Mini Shogi (${Math.round(sgMoves / 60)} moves) and Yut Nori (${Math.round(yutThrows / 400)} throws, ${yutWins.join('/')}) checks passed`)
 
+import { fit } from '../docs/js/screen.js'
+{
+  const phone = { w: 402, h: 874, sw: 402, sh: 874, app: true, top: 62, bottom: 34 }
+  assert.deepEqual(fit(phone), { w: 402, h: 874, top: 62, bottom: 34 })
+  // A window that stops short of the bottom, under the notch.
+  assert.deepEqual(fit({ ...phone, h: 812 }), { w: 402, h: 874, top: 62, bottom: 34 })
+  // Safe areas reported as zero.
+  assert.deepEqual(fit({ ...phone, top: 0, bottom: 0 }), { w: 402, h: 874, top: 62, bottom: 34 })
+  assert.deepEqual(fit({ ...phone, h: 812, top: 0 }), { w: 402, h: 812, top: 62, bottom: 34 })
+  // Inside a browser, and on a phone with a home button, nothing changes.
+  assert.deepEqual(fit({ ...phone, app: false, h: 720, top: 0, bottom: 0 }), { w: 402, h: 720, top: 0, bottom: 0 })
+  assert.deepEqual(fit({ ...phone, w: 375, h: 667, sw: 375, sh: 667, top: 0, bottom: 0 }), { w: 375, h: 667, top: 0, bottom: 0 })
+}
+
 // Every script must be in the service worker's offline list, or the installed app breaks offline.
 import { readFileSync, readdirSync } from 'node:fs'
 const sw = readFileSync(new URL('../docs/sw.js', import.meta.url), 'utf8')

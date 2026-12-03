@@ -76,7 +76,7 @@ export class PaintParty extends Scene {
     const all = this.grid.length
     for (const pl of PLAYERS) {
       // Both shares on one bar in each player's margin.
-      const p = this.sp(this.W / 2 + 22, -this.field.y / 2, pl), w = this.W - 110, share = this.count[pl] / all, theirs = this.count[other(pl)] / all
+      const p = this.sp(this.W / 2 + 22, this.notch ? 14 : -this.field.y / 2, pl), w = this.W - 110, share = this.count[pl] / all, theirs = this.count[other(pl)] / all
       ctx.save()
       ctx.translate(p.x, p.y)
       ctx.rotate(this.angle(pl))

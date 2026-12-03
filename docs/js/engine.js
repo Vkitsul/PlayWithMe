@@ -131,6 +131,9 @@ export class Scene {
 
   // MARK: Halves
 
+  /** Whether the margin around the field lies under a notch, where nothing that matters may go. */
+  get notch() { return this.field.y > 44 }
+
   sp(lx, ly, pl) {
     const f = this.field
     return pl === BLUE ? { x: f.x + lx, y: f.y + f.h - ly } : { x: f.x + f.w - lx, y: f.y + ly }

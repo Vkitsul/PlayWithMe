@@ -187,7 +187,7 @@ export class FrogHop extends Scene {
       fly.wings.forEach((w, i) => (w.rotation.z = Math.sin(t * 60) * 0.6 * (i ? 1 : -1)))
     }
     v.draw(ctx)
-    this.drawScore(ctx, this.score, -this.field.y / 2 + 4, 22, this.W - 46)
+    this.drawScore(ctx, this.score, this.notch ? 16 : -this.field.y / 2 + 4, 22, this.W - 46)
   }
 
   touchDown(id, x, y, pl) { this.touches.set(id, { x, y, pl, used: false }) }
