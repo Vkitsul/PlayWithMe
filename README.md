@@ -22,8 +22,8 @@ There are two versions:
 | Bowling | In 3D: each lane seen from behind its bowler. Both bowl at once on their own lane. Touch to place the ball, flick towards the pins | Best total after 5 frames (strike +10, spare +5) |
 | Pool | Simplified 8-ball, taking turns on one table. Pull back anywhere in your half and let go | Pot your 7 balls, then the black |
 | Mini Golf | Both putt the same hole at once, each in their half. Walls, bumpers, sand and water | Fewest strokes over 5 holes |
-| Color Rush | The classic color-matching card game, full two-player rules (108 cards, Skip, Reverse, +2, Wild, Wild +4). With one card left, tap *Last card!* before your opponent taps *Catch!* | First to empty their hand |
-| Five Dice | The classic 13-box dice game: three rolls a turn, keep any dice, upper bonus, extra five-of-a-kind bonus and joker rule | Highest total |
+| Seven Rush | An original card game with no turns: play a card that makes seven with a pile, or the same critter and higher. A seven also sends a card to your opponent | First to run out of cards |
+| Dice Push | An original push-your-luck dice game: pick a face to push its lane's token, then roll again or stop before a roll leaves you nothing | First to 3 of 6 lanes |
 | Checkers | Italian rules: men can't take kings, captures are compulsory with the Italian priority rules | Opponent has no moves |
 | Chess | Full rules: castling, en passant, promotion, mate, stalemate, 50-move rule, repetition, insufficient material | Checkmate |
 | Four in a Row | 7 columns of 6, discs drop to the bottom. The board lies sideways so it reads the same from both ends | Four in a line |
@@ -53,7 +53,7 @@ There are two versions:
 - **Settings**: sounds (all synthesized, no audio files), vibration, 3D quality, erase scores.
 - Scores are saved on the phone, games pause when you leave the app, and the screen stays on while playing.
 
-The card and dice games use the rules of well-known games under their own names and artwork.
+Seven Rush and Dice Push are our own designs; the board games are traditional ones.
 
 ## Web app
 

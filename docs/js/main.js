@@ -26,6 +26,7 @@ const SECTIONS = [
     game('Mill', "Nine men's morris", '#C98A3B', 'mill', 'Mill', icons.millIcon),
   ]],
   ['Action', [
+    game('Seven Rush', 'Cards, no turns', '#FF6F91', 'rush', 'SevenRush', icons.cardsIcon, true),
     game('Soccer', 'First to 5', C.green, 'soccer', 'Soccer', icons.soccerIcon, true),
     game('Basketball', 'One court', C.orange, 'basketball', 'Basketball', icons.basketballIcon, true),
     game('Bowling', '5 frames', C.purple, 'bowling', 'Bowling', icons.bowlingIcon, true),
@@ -38,8 +39,7 @@ const SECTIONS = [
   ]],
   ['Turn by turn', [
     game('Pool', '8-ball', C.teal, 'pool', 'Pool', icons.poolIcon),
-    game('Color Rush', 'Match colors', '#FF6F91', 'colorrush', 'ColorRush', icons.cardsIcon),
-    game('Five Dice', '13 rounds', '#3FB8C9', 'fivedice', 'FiveDice', icons.diceIcon),
+    game('Dice Push', 'Roll or stop?', '#3FB8C9', 'push', 'DicePush', icons.diceIcon),
     game('Checkers', 'Italian rules', '#D96C3B', 'checkers', 'Checkers', icons.checkersIcon),
     game('Chess', 'Full rules', '#5B5F97', 'chess', 'Chess', icons.chessIcon),
     game('Four in a Row', 'Line up four', '#F2A93B', 'four', 'FourInARow', icons.fourIcon, true),
@@ -202,7 +202,7 @@ function hatSheet() {
 
 function settingsSheet() {
   const toggle = (key, name) => `<button class="option" data-toggle="${key}" aria-pressed="${store[key]}"><span>${name}</span><i class="switch${store[key] ? ' on' : ''}"></i></button>`
-  const favorite = Object.entries(store.games).sort((a, b) => b[1][0] + b[1][1] - a[1][0] - a[1][1])[0]
+  const favorite = Object.entries(store.games).filter(([title]) => ALL.some(g => g.title === title)).sort((a, b) => b[1][0] + b[1][1] - a[1][0] - a[1][1])[0]
   openSheet('Settings', `
     ${toggle('sound', 'Sounds')}${toggle('vibration', 'Vibration')}
     <div class="option"><span>3D quality</span><span class="seg">${[['high', 'High'], ['low', 'Light'], ['off', 'No shadows']].map(([v, n]) => `<button data-shadows="${v}" class="${store.shadows === v ? 'on' : ''}" aria-pressed="${store.shadows === v}">${n}</button>`).join('')}</span></div>

@@ -58,39 +58,76 @@ assert.ok(ms.every(m => m.captured.length === 1 && m.to >> 3 === 7), 'crowning e
 assert.equal(dama.apply({ board: board({ 51: 'b' }), turn: 0, quiet: 0 }, { from: 51, to: 60, captured: [] }).board[60], 'B', 'crowned')
 assert.equal(dama.status({ board: board({ 1: 'b' }), turn: 1, quiet: 0 }).winner, 0, 'no pieces left loses')
 
-// Color Rush cards.
-import * as cards from '../docs/js/rules/cards.js'
-const d = cards.deck()
-assert.equal(d.length, 108, 'deck size')
-assert.equal(d.filter(c => c.kind === 'n' && c.n === 0).length, 4, 'one zero per color')
-assert.equal(d.filter(c => c.kind === 'w4').length, 4, 'four wild draw fours')
-const c = (color, kind, n) => ({ color, kind, n })
-assert.ok(cards.canPlay(c(0, 'n', 5), c(1, 'n', 5), 1, []), 'same number')
-assert.ok(!cards.canPlay(c(0, 'n', 5), c(1, 'n', 6), 1, []), 'nothing matches')
-assert.ok(cards.canPlay(c(0, 'skip'), c(1, 'skip'), 1, []), 'same symbol')
-assert.ok(cards.canPlay(c(2, 'n', 1), c(4, 'wild'), 2, []), 'color chosen after a wild')
-const w4 = c(4, 'w4')
-assert.ok(!cards.canPlay(w4, c(1, 'n', 3), 1, [w4, c(1, 'n', 9)]), 'wild +4 needs no card of the color')
-assert.ok(cards.canPlay(w4, c(1, 'n', 3), 1, [w4, c(2, 'n', 3)]), 'wild +4 with only other colors')
-assert.deepEqual(cards.effect(c(0, 'rev')), { draw: 0, skip: true }, 'reverse skips with two players')
-assert.deepEqual(cards.effect(c(4, 'w4')), { draw: 4, skip: true }, 'wild +4')
+// Seven Rush.
+import * as rush from '../docs/js/rules/rush.js'
+assert.equal(rush.deck().length, 48, 'deck size')
+const cc = (kind, n) => ({ kind, n })
+assert.equal(rush.fits(cc(0, 2), cc(3, 5)), 'seven', 'seven with any kind')
+assert.equal(rush.fits(cc(1, 4), cc(1, 2)), 'climb', 'same kind, higher')
+assert.equal(rush.fits(cc(1, 2), cc(1, 4)), null, 'same kind, lower')
+assert.equal(rush.fits(cc(1, 4), cc(1, 4)), null, 'same card')
+assert.equal(rush.fits(cc(1, 5), cc(2, 4)), null, 'other kind, not seven')
+let ru = { hands: [[cc(0, 3), null, null, null], [cc(0, 1), null, null, null]], stacks: [[cc(2, 2), cc(1, 1)], []], piles: [[cc(0, 2)], [cc(1, 4)]], spare: [] }
+const rp = rush.play(ru, 0, 0)
+assert.deepEqual([rp.pile, rp.how, rp.gift], [1, 'seven', cc(1, 1)], 'a seven is preferred and hands over a card')
+assert.deepEqual(ru.hands[0][0], cc(2, 2), 'the empty place is filled from the stack')
+assert.ok(ru.hands[1].some(x => x && x.kind === 1 && x.n === 1) && rush.left(ru, 1) === 2, 'the gift reaches an opponent with no stack')
+assert.equal(rush.play(ru, 1, 0), null, 'a card that does not fit stays')
+ru = { hands: [[cc(0, 3), null, null, null], [cc(0, 1), null, null, null]], stacks: [[], []], piles: [[cc(0, 2)], [cc(1, 2)]], spare: [] }
+rush.play(ru, 0, 0)
+assert.equal(rush.winner(ru), 0, 'no cards left wins')
+// Every card that could help is buried in the stacks: swapping hands must still get the game going.
+ru = { hands: [[cc(0, 1), cc(1, 1), cc(2, 1), null], [cc(0, 1), cc(1, 1), cc(3, 1), cc(2, 1)]], stacks: [[], [cc(0, 6), cc(1, 6), cc(2, 5), cc(3, 6), cc(0, 4)]], piles: [[cc(2, 5)], [cc(3, 2)]], spare: [cc(0, 2)], dry: 0 }
+for (let k = 0; k < 500 && rush.stuck(ru); k++) rush.reseed(ru)
+assert.ok(!rush.stuck(ru), 'a buried deadlock gets resolved')
+const rushWins = [0, 0]
+for (let g = 0; g < 2000; g++) {
+  const st = rush.deal()
+  assert.ok([0, 1].every(pl => rush.left(st, pl) === 20))
+  let steps = 0
+  while (rush.winner(st) === null && steps++ < 5000) {
+    const can = [0, 1].flatMap(pl => [0, 1, 2, 3].filter(k => rush.target(st, pl, k)).map(k => [pl, k]))
+    if (!can.length) { assert.ok(rush.stuck(st)); rush.reseed(st) } else rush.play(st, ...can[Math.floor(Math.random() * can.length)])
+    assert.equal(st.hands.flat().filter(Boolean).length + st.stacks.flat().length + st.piles.flat().length + st.spare.length, 48, 'no card is lost')
+  }
+  assert.ok(steps < 5000, 'every game ends')
+  rushWins[rush.winner(st)]++
+}
+assert.ok(Math.abs(rushWins[0] - rushWins[1]) < 260, `fair for both: ${rushWins}`)
 
-// Five Dice.
-import * as dice from '../docs/js/rules/dice.js'
-assert.equal(dice.raw('full', [2, 2, 3, 3, 3]), 25, 'full house')
-assert.equal(dice.raw('full', [4, 4, 4, 4, 4]), 0, 'five of a kind is not a full house without the joker')
-assert.equal(dice.raw('small', [1, 3, 4, 2, 6]), 30, 'small straight')
-assert.equal(dice.raw('large', [2, 3, 4, 5, 6]), 40, 'large straight')
-assert.equal(dice.raw('three', [5, 5, 5, 1, 2]), 18, 'three of a kind')
-assert.equal(dice.raw('fours', [4, 4, 1, 4, 2]), 12, 'upper box')
-let card = { five: 50 }
-assert.deepEqual(Object.keys(dice.options(card, [3, 3, 3, 3, 3])), ['threes'], 'joker: own upper box first')
-card = { five: 50, threes: 9 }
-assert.equal(dice.options(card, [3, 3, 3, 3, 3]).large, 40, 'joker: straights at full value')
-dice.score(card, 'full', [3, 3, 3, 3, 3])
-assert.ok(card.full === 25 && card.extra === 100, 'extra five-of-a-kind bonus')
-card = { ones: 3, twos: 6, threes: 9, fours: 12, fives: 15, sixes: 18 }
-assert.equal(dice.upperBonus(card), 35, 'upper bonus at 63')
+// Dice Push.
+import * as push from '../docs/js/rules/push.js'
+let dp = push.initial(0)
+assert.deepEqual(push.usable(dp, [2, 2, 5]), [2, 5])
+dp = push.pick(dp, 2, [2, 2, 5, 1, 1, 1])
+assert.ok(dp.dice === 2 && push.standing(dp, 1) === 2 && dp.marks[1] === 0, 'moves are only lent until kept')
+assert.deepEqual(push.usable(dp, [2, 2, 5, 5]), [5], 'a face counts once a turn')
+assert.deepEqual(push.bust(dp).marks, [0, 0, 0, 0, 0, 0], 'a bust loses them')
+dp = push.bank(dp)
+assert.ok(dp.turn === 1 && dp.marks[1] === 2 && dp.dice === 6 && !dp.used.length, 'keeping passes the turn')
+assert.equal(push.bank(push.pick(dp, 2, [2, 2, 2])).marks[1], -1, 'the opponent pushes back')
+dp = push.bank(push.pick({ ...dp, turn: 0 }, 2, [2, 2, 2]))
+assert.ok(dp.owner[1] === 0 && dp.marks[1] === 4 && !push.usable(dp, [2, 2]).length, 'a lane won is closed')
+assert.equal(push.winner({ ...dp, owner: [0, 0, 0, null, 1, null] }), 0, 'three lanes win')
+let pushTurns = 0
+const pushWins = [0, 0]
+for (let g = 0; g < 2000; g++) {
+  let st = push.initial(g % 2), turns = 0
+  while (push.winner(st) === null && turns++ < 3000) {
+    for (;;) {
+      const v = push.roll(st.dice), faces = push.usable(st, v)
+      if (!faces.length) { st = push.bust(st); break }
+      const f = faces.sort((x, y) => v.filter(k => k === y).length - v.filter(k => k === x).length)[0]
+      st = push.pick(st, f, v)
+      if (st.dice <= 2) { st = push.bank(st); break }
+    }
+  }
+  assert.ok(turns < 3000, 'every game ends')
+  pushTurns += turns
+  pushWins[push.winner(st) === g % 2 ? 0 : 1]++
+}
+assert.ok(Math.abs(pushWins[0] - 1000) < 120, `fair to start or follow: ${pushWins}`)
+console.log(`Dice Push: ${(pushTurns / 2000).toFixed(1)} turns a game, starter wins ${(pushWins[0] / 20).toFixed(0)}%; Seven Rush ${rushWins}`)
 
 console.log('All new rules checks passed')
 

@@ -1,6 +1,7 @@
 // Menu icons, drawn in code around (0, 0) in a 72 x 72 box.
 
 import { C, disc, shine, circle, box, seg, blob } from './draw.js'
+import { critter } from './critters.js'
 
 export function soccerIcon(c) {
   disc(c, 0, 0, 28, C.white, 4)
@@ -78,26 +79,14 @@ export function golfIcon(c) {
 }
 
 export function cardsIcon(c) {
-  for (const [angle, fill, dx] of [[-0.3, C.blue, -9], [0.25, C.yellow, 9]]) {
+  for (const [angle, kind, n, dx] of [[-0.28, 1, 2, -10], [0.22, 3, 5, 10]]) {
     c.save()
-    c.translate(dx, 2)
+    c.translate(dx, 0)
     c.rotate(angle)
-    box(c, -15, -22, 30, 44, fill, { stroke: C.ink, line: 3, r: 6 })
-    box(c, -11, -18, 22, 36, null, { stroke: 'rgba(255,255,255,0.85)', line: 2, r: 4 })
+    box(c, -15, -22, 30, 44, C.cream, { stroke: C.ink, line: 3, r: 7 })
+    critter(c, kind, n, 12.5)
     c.restore()
   }
-  c.font = '900 22px ui-rounded, system-ui, sans-serif'
-  c.textAlign = 'center'
-  c.textBaseline = 'middle'
-  c.save()
-  c.translate(9, 2)
-  c.rotate(0.25)
-  c.lineWidth = 4
-  c.strokeStyle = C.ink
-  c.strokeText('7', 0, 1)
-  c.fillStyle = C.white
-  c.fillText('7', 0, 1)
-  c.restore()
 }
 
 export function diceIcon(c) {

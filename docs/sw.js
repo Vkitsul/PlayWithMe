@@ -1,13 +1,13 @@
 /* Offline support: network first so updates show up at once, cache as the fallback. */
-const VERSION = 'pwm-v8'
+const VERSION = 'pwm-v9'
 const SHELL = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'js/main.js', 'js/engine.js', 'js/physics.js',
   'js/draw.js', 'js/rules.js', 'js/games/soccer.js', 'js/games/basketball.js', 'js/games/bowling.js', 'js/games/pool.js',
-  'js/games/board.js', 'js/games/chess.js', 'js/games/checkers.js', 'js/games/colorrush.js', 'js/games/fivedice.js', 'js/games/minigolf.js',
+  'js/games/board.js', 'js/games/chess.js', 'js/games/checkers.js', 'js/games/rush.js', 'js/games/push.js', 'js/games/minigolf.js',
   'js/games/four.js', 'js/games/sea.js', 'js/games/pingpong.js', 'js/games/sumo.js', 'js/games/snake.js', 'js/games/tug.js',
   'js/games/quickdraw.js', 'js/games/tictactoe.js', 'js/games/reversi.js', 'js/games/pairs.js', 'js/games/dots.js', 'js/games/mancala.js',
-  'js/rules/chess.js', 'js/rules/checkers.js', 'js/rules/cards.js', 'js/rules/dice.js', 'js/rules/four.js', 'js/rules/sea.js',
+  'js/rules/chess.js', 'js/rules/checkers.js', 'js/rules/rush.js', 'js/rules/push.js', 'js/rules/four.js', 'js/rules/sea.js',
   'js/rules/reversi.js', 'js/rules/dots.js', 'js/rules/mancala.js', 'js/rules/tictactoe.js',
-  'js/store.js', 'js/sound.js', 'js/icons.js', 'js/stick.js', 'js/rules/mill.js', 'js/rules/cup.js',
+  'js/store.js', 'js/sound.js', 'js/icons.js', 'js/critters.js', 'js/stick.js', 'js/rules/mill.js', 'js/rules/cup.js',
   'js/games/paint.js', 'js/games/tanks.js', 'js/games/bomb.js', 'js/games/moles.js', 'js/games/archery.js', 'js/games/mill.js', 'img/menu.jpg',
   'js/three-kit.js', 'vendor/three/three.module.js', 'vendor/three/three.core.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png']
