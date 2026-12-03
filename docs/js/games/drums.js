@@ -31,8 +31,7 @@ export class DrumDuel extends Scene {
   multiplier(pl) { return Math.min(4, 1 + Math.floor(this.combo[pl] / 10)) }
 
   drawStatic(ctx) {
-    ctx.fillStyle = '#4B3A78'
-    ctx.fillRect(0, 0, this.w, this.h)
+    this.ground(ctx, 'stage')
     for (const pl of PLAYERS) this.local(ctx, pl, () => {
       for (let d = 0; d < 3; d++) {
         const x = this.padX(d)

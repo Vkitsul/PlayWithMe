@@ -462,6 +462,107 @@ assert.equal(pen.decided([[T, T, F, F, F, T], [T, T, F, F, F]]), null, 'sudden d
 assert.equal(pen.decided([[T, T, F, F, F, T], [T, T, F, F, F, F]]), 0)
 console.log(`Ludo (${Math.round(ludoTurns / 400)} rolls a game), Go, Choco Bite and Penalty checks passed`)
 
+// Shut the Box.
+import * as shut from '../docs/js/rules/shut.js'
+assert.deepEqual(shut.ways([1, 2, 3], 3), [[1, 2], [3]])
+assert.equal(shut.ways([5, 9], 4).length, 0)
+assert.deepEqual([...shut.useful(shut.TILES, [1], 5)], [4], '1 and 4 is the only way to make five with a one')
+assert.deepEqual([...shut.useful([1, 2, 3, 4], [1, 2], 7)], [4])
+assert.ok(shut.dice([6, 7]) === 2 && shut.dice([1, 6]) === 1)
+for (let n = 2; n <= 12; n++) for (const w of shut.ways(shut.TILES, n)) assert.ok(shut.total(w) === n && new Set(w).size === w.length)
+let shutLeft = 0
+for (let g = 0; g < 500; g++) {
+  let open = shut.TILES
+  for (;;) {
+    const n = Array.from({ length: shut.dice(open) }, () => 1 + Math.floor(Math.random() * 6)).reduce((a, b) => a + b)
+    const w = shut.ways(open, n)
+    if (!w.length) break
+    const pick = w[Math.floor(Math.random() * w.length)]
+    open = open.filter(t => !pick.includes(t))
+    if (!open.length) break
+  }
+  shutLeft += shut.total(open)
+}
+
+// Halma.
+import * as halma from '../docs/js/rules/halma.js'
+const h0 = halma.initial(0)
+assert.equal(h0.board.filter(p => p === 0).length, 10)
+assert.equal(halma.winner(h0), null)
+assert.ok(halma.CAMP[0].every(i => !halma.CAMP[1].includes(i)))
+{
+  const b = Array(halma.SIZE).fill(-1)
+  b[30] = 0; b[31] = 1; b[25] = 0
+  const m = halma.moves({ board: b, turn: 0 }, 30)
+  assert.ok(m.has(32) && m.get(32).length === 1, 'jumps over the other side')
+  assert.deepEqual(m.get(18), [32, 18], 'and on over its own, in the same move')
+  assert.ok(!m.has(34), 'no long steps')
+  const full = Array(halma.SIZE).fill(-1)
+  for (const i of halma.CAMP[1]) full[i] = 0
+  assert.equal(halma.winner({ board: full, turn: 1 }), 0)
+  full[halma.CAMP[1][0]] = 1
+  assert.equal(halma.winner({ board: full, turn: 1 }), 0, 'a piece that stays at home cannot block')
+}
+let halmaMoves = 0
+for (let g = 0; g < 60; g++) {
+  let s = halma.initial(g % 2), n = 0
+  while (halma.winner(s) === null && n++ < 400) {
+    let best = null
+    s.board.forEach((p, i) => {
+      if (p !== s.turn) return
+      for (const [to, path] of halma.moves(s, i)) {
+        assert.ok(s.board[to] === -1 && path.at(-1) === to)
+        const gain = (Math.floor(i / halma.COLS) - Math.floor(to / halma.COLS)) * (p ? -1 : 1) + Math.random() * 1.5 - (halma.CAMP[1 - p].includes(i) ? 1.5 : 0)
+        if (!best || gain > best.gain) best = { i, to, gain }
+      }
+    })
+    s = halma.play(s, best.i, best.to)
+    assert.equal(s.board.filter(p => p === 0).length, 10)
+  }
+  halmaMoves += n
+}
+
+// Viking Chess.
+import * as vik from '../docs/js/rules/viking.js'
+{
+  const s = vik.initial()
+  assert.equal(s.board.filter(p => p === 'a').length, 8)
+  assert.equal(s.board.filter(p => p === 'd').length, 4)
+  assert.ok(vik.moves(s, 3).every(i => !vik.CORNERS.includes(i)), 'attackers stay out of the corners')
+  const put = (o, turn = vik.ATTACK) => { const board = Array(vik.SIZE).fill(null); for (const [i, p] of Object.entries(o)) board[i] = p; return { board, turn, seen: {} } }
+  let r = vik.play(put({ 8: 'a', 9: 'd', 4: 'a', 24: 'k' }), 4, 3)
+  assert.deepEqual(r.taken, [], 'not in line')
+  r = vik.play(put({ 8: 'a', 9: 'd', 3: 'a', 24: 'k' }), 3, 10)
+  assert.deepEqual(r.taken, [9])
+  r = vik.play(put({ 1: 'd', 9: 'a', 24: 'k' }), 9, 2)
+  assert.deepEqual(r.taken, [1], 'a corner helps')
+  r = vik.play(put({ 8: 'k', 5: 'a', 7: 'a' }), 5, 2)
+  assert.equal(vik.result(r.state), null)
+  r = vik.play(put({ 8: 'k', 16: 'a', 7: 'a' }), 16, 9)
+  assert.equal(vik.result(r.state), vik.ATTACK)
+  r = vik.play(put({ 24: 'k', 17: 'a', 23: 'a', 25: 'a', 38: 'a' }), 38, 31)
+  assert.equal(vik.result(r.state), vik.ATTACK, 'four sides on the throne')
+  r = vik.play(put({ 24: 'k', 17: 'a', 23: 'a', 38: 'a', 48: null }), 38, 31)
+  assert.equal(vik.result(r.state), null)
+  r = vik.play(put({ 7: 'k', 3: 'a', 20: 'a' }, vik.DEFEND), 7, 0)
+  assert.equal(vik.result(r.state), vik.DEFEND)
+}
+const vikWins = [0, 0, 0]
+for (let g = 0; g < 400; g++) {
+  let s = vik.initial(), end = null, n = 0
+  while ((end = vik.result(s)) === null && n++ < 500) {
+    const all = []
+    s.board.forEach((p, i) => { if (p && vik.sideOf(p) === s.turn) for (const to of vik.moves(s, i)) all.push([i, to]) })
+    // Both sides look one move ahead.
+    const pick = all.find(([i, to]) => vik.result(vik.play(s, i, to).state) === s.turn) ?? all[Math.floor(Math.random() * all.length)]
+    const before = s.board.filter(Boolean).length, r = vik.play(s, ...pick)
+    s = r.state
+    assert.equal(s.board.filter(Boolean).length, before - r.taken.length)
+  }
+  vikWins[end === vik.ATTACK ? 0 : end === vik.DEFEND ? 1 : 2]++
+}
+console.log(`Shut the Box (${(shutLeft / 500).toFixed(1)} left on average), Halma (${Math.round(halmaMoves / 60)} moves) and Viking Chess (${vikWins.join('/')} attack/king/draw) checks passed`)
+
 // Every script must be in the service worker's offline list, or the installed app breaks offline.
 import { readFileSync, readdirSync } from 'node:fs'
 const sw = readFileSync(new URL('../docs/sw.js', import.meta.url), 'utf8')

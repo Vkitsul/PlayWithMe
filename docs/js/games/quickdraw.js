@@ -24,12 +24,13 @@ export class QuickDraw extends Scene {
     this.goAt = this.time + 1.5 + Math.random() * 3
   }
 
-  drawStatic(ctx) {}
+  // High noon in the desert.
+  drawStatic(ctx) { this.ground(ctx, 'desert') }
 
   draw(ctx) {
     const go = this.state === 'go'
-    const [base, ray] = go ? ['#37B26C', '#4CC981'] : this.state === 'wait' ? ['#2B2D4F', '#343761'] : ['#3B3F7A', '#484D90']
-    ctx.fillStyle = base
+    const [tint, ray] = go ? ['rgba(55,178,108,0.82)', 'rgba(255,255,255,0.16)'] : this.state === 'wait' ? ['rgba(48,22,60,0.5)', 'rgba(255,255,255,0.05)'] : ['rgba(48,22,60,0)', 'rgba(255,255,255,0.1)']
+    ctx.fillStyle = tint
     ctx.fillRect(0, 0, this.w, this.h)
     // Rays turning slowly while they wait, fast when it is time.
     ctx.fillStyle = ray

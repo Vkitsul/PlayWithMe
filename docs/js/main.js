@@ -18,17 +18,24 @@ const game = (title, blurb, tint, file, cls, cup = false) => ({ title, blurb, ti
 /** Action games are played at the same time; the others take turns. */
 const SECTIONS = [
   ['New', [
+    game('Bubble Pop', 'All your fingers', '#2FB5C9', 'bubbles', 'BubblePop', true),
+    game('Castle Siege', 'Fire over the river', '#7C9A4E', 'castle', 'CastleSiege', true),
+    game('Jump Rope', 'Jump or duck', '#F2A93B', 'skipping', 'JumpRope', true),
+    game('Rowing Race', 'Left, right, left', '#3F9FD8', 'rowing', 'RowingRace', true),
+    game('Egg Catch', 'Mind the rotten ones', '#E8A83A', 'eggs', 'EggCatch', true),
+    game('Ice Break', 'Thin ice, two penguins', '#4FB4D8', 'icebreak', 'IceBreak', true),
+    game('Odd One Out', 'Spot it first', '#5B45B8', 'odd', 'OddOneOut', true),
+    game('Shut the Box', 'Roll and flip', '#2F7D55', 'shut', 'ShutTheBox', true),
+    game('Halma', 'Leap across', '#E2604C', 'halma', 'Halma'),
+    game('Viking Chess', 'Save the king', '#2F9C95', 'viking', 'VikingChess'),
+  ]],
+  ['Action', [
     game('Beach Volley', 'First to 7', '#E8A83A', 'volley', 'BeachVolley', true),
     game('Frog Hop', 'Cross the road', '#3FAE5A', 'frogs', 'FrogHop', true),
     game('Penalty Kicks', 'Kick and save', '#2FA05A', 'penalty', 'PenaltyKicks', true),
     game('Meteor Push', 'Save your planet', '#4A3A9E', 'meteor', 'MeteorPush', true),
     game('Balloon Pump', "Don't burst it", '#FF7FA8', 'balloon', 'BalloonPump', true),
     game('Ski Race', 'Mind the trees', '#5FB4E0', 'ski', 'SkiRace', true),
-    game('Choco Bite', 'Mind the sour one', '#8A5230', 'chocolate', 'ChocoBite', true),
-    game('Ludo', 'Bring three home', '#E8A82E', 'ludo', 'Ludo'),
-    game('Go', '9 by 9', '#7A8F3A', 'go', 'Go'),
-  ]],
-  ['Action', [
     game('Pinball Duel', 'Guard your gap', '#6A3FC9', 'pinball', 'PinballDuel', true),
     game('Sheepdogs', 'Fill your pen', '#5DBB63', 'sheep', 'Sheepdogs', true),
     game('Cake Tower', 'Stack it high', '#FF7FA8', 'cake', 'CakeTower', true),
@@ -56,6 +63,9 @@ const SECTIONS = [
     game('Quick Draw', 'Fastest tap', '#E25555', 'quickdraw', 'QuickDraw', true),
   ]],
   ['Turn by turn', [
+    game('Choco Bite', 'Mind the sour one', '#8A5230', 'chocolate', 'ChocoBite', true),
+    game('Ludo', 'Bring three home', '#E8A82E', 'ludo', 'Ludo'),
+    game('Go', '9 by 9', '#7A8F3A', 'go', 'Go'),
     game('Backgammon', 'Full rules', '#A9683A', 'backgammon', 'Backgammon'),
     game('Hex', 'Join your sides', '#E8A82E', 'hex', 'Hex'),
     game('Curling', 'Closest wins', '#6FA8D8', 'curling', 'Curling', true),

@@ -69,16 +69,7 @@ export class CupShuffle extends Scene {
   }
 
   drawStatic(ctx) {
-    ctx.fillStyle = '#178C84'
-    ctx.fillRect(0, 0, this.w, this.h)
-    for (let i = 0; i < 24; i++) {
-      const a = (i / 24) * Math.PI * 2
-      ctx.beginPath()
-      ctx.moveTo(this.w / 2, this.midY)
-      ctx.arc(this.w / 2, this.midY, this.h, a, a + Math.PI / 24)
-      ctx.fillStyle = 'rgba(255,255,255,0.07)'
-      ctx.fill()
-    }
+    this.ground(ctx, 'stage')
     const h = Math.min(this.H * 0.62, 210)
     box(ctx, this.field.x - 6, this.midY - h / 2 - 6, this.W + 12, h + 24, 'rgba(36,33,59,0.3)', { r: 40 })
     box(ctx, this.field.x - 6, this.midY - h / 2 - 6, this.W + 12, h + 12, '#C98F56', { stroke: C.ink, line: 5, r: 40 })

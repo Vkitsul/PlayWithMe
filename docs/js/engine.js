@@ -29,9 +29,12 @@ const easeOut = k => 1 - (1 - k) * (1 - k)
 const clamp01 = k => Math.max(0, Math.min(1, k))
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** Illustrated tables for the board games: each picture is one player's end, and the color shows until it loads. */
-const TABLES = { picnic: '#CFE6D0', cafe: '#A4663C', beach: '#F8D58C', room: '#26307F' }
-const tables = {}
+/** Illustrated scenery: each picture is one player's end, and the color shows until it loads. */
+const SCENERY = {
+  tables: { picnic: '#CFE6D0', cafe: '#A4663C', beach: '#F8D58C', room: '#26307F' },
+  grounds: { meadow: '#8BC63F', desert: '#FF9F4F', sea: '#3FD3DE', stage: '#2C2478' },
+}
+const pictures = {}
 const CROWD = ['#FFC93D', '#6CCB86', '#FF9E5E', '#B98CFF', '#FF9EB8', '#6FD3E0']
 
 export class Scene {
@@ -135,24 +138,41 @@ export class Scene {
 
   angle(pl) { return pl === BLUE ? 0 : Math.PI }
 
-  /** A table for board games: the same picture from both ends, with a placemat in each player's color. */
-  tabletop(ctx, theme) {
+  /** The same picture from both ends, each half facing its player. `kind` is a folder in img/. */
+  scenery(ctx, kind, theme) {
     const { w, h } = this, half = h / 2
-    ctx.fillStyle = TABLES[theme]
+    ctx.fillStyle = SCENERY[kind][theme]
     ctx.fillRect(0, 0, w, h)
-    const img = (tables[theme] ??= Object.assign(new Image(), { src: `img/tables/${theme}.webp` }))
-    if (!img.complete) img.addEventListener('load', () => this.paintBackground(), { once: true })
+    const img = (pictures[theme] ??= Object.assign(new Image(), { src: `img/${kind}/${theme}.webp` }))
+    if (!img.complete) img.addEventListener('load', () => {
+      this.paintBackground()
+      if (this.v3?.floorMat?.map) this.v3.refresh()
+    }, { once: true })
+    if (!img.naturalWidth) return
     for (const pl of PLAYERS) {
       ctx.save()
       ctx.translate(w / 2, half)
       ctx.rotate(this.angle(pl))
-      if (img.complete && img.naturalWidth) {
-        const size = Math.max(w, half)
-        ctx.beginPath()
-        ctx.rect(-w / 2, 0, w, half)
-        ctx.clip()
-        ctx.drawImage(img, -size / 2, half - size, size, size)
-      }
+      const size = Math.max(w, half)
+      ctx.beginPath()
+      ctx.rect(-w / 2, -1, w, half + 1)
+      ctx.clip()
+      ctx.drawImage(img, -size / 2, half - size, size, size)
+      ctx.restore()
+    }
+  }
+
+  /** Open ground for action games: meadow, desert, sea or stage. */
+  ground(ctx, theme) { this.scenery(ctx, 'grounds', theme) }
+
+  /** A table for board games: the same picture from both ends, with a placemat in each player's color. */
+  tabletop(ctx, theme) {
+    this.scenery(ctx, 'tables', theme)
+    const { w, h } = this, half = h / 2
+    for (const pl of PLAYERS) {
+      ctx.save()
+      ctx.translate(w / 2, half)
+      ctx.rotate(this.angle(pl))
       for (const [grow, fill] of [[4, C.ink], [0, PLAYER_COLOR[pl]]]) {
         ctx.beginPath()
         ctx.ellipse(0, half + 8, w * 0.25 + grow, Math.min(86, this.H * 0.22) + grow, 0, 0, Math.PI * 2)
@@ -518,7 +538,12 @@ export class Scene {
   /** A little scoreboard in each half at local (`lx`, `ly`): mine on the left, theirs on the right. A new point bounces. */
   drawScore(ctx, scores, ly, size = 30, lx = this.W / 2) {
     this.seen ??= [{ n: scores[0], at: -9 }, { n: scores[1], at: -9 }]
-    for (const pl of PLAYERS) if (this.seen[pl].n !== scores[pl]) this.seen[pl] = { n: scores[pl], at: this.time }
+    for (const pl of PLAYERS) if (this.seen[pl].n !== scores[pl]) {
+      // A point that was celebrated flies to the scoreboards.
+      const from = scores[pl] > this.seen[pl].n && this.joy?.pl === pl && this.joy.x !== undefined && this.time - this.joy.t < 0.6 ? this.joy : null
+      if (from) for (const side of PLAYERS) this.starTrail(from, this.sp(lx + (side === pl ? -1 : 1) * size * 0.75, ly, side))
+      this.seen[pl] = { n: scores[pl], at: this.time + (from ? 0.45 : 0) }
+    }
     const w = size * 1.5, h = size * 1.34
     for (const pl of PLAYERS) {
       const p = this.sp(lx, ly, pl)
@@ -535,10 +560,36 @@ export class Scene {
         ctx.strokeStyle = C.ink
         ctx.stroke()
         const age = this.time - this.seen[who].at
-        label(ctx, String(scores[who]), (k ? 1 : -1) * w / 2, 1, size * 0.92, { scale: age < 0.6 ? 1 + Math.exp(-6 * age) * Math.abs(Math.cos(14 * age)) * 0.9 : 1 })
+        label(ctx, String(scores[who]), (k ? 1 : -1) * w / 2, 1, size * 0.92, { scale: age > 0 && age < 0.6 ? 1 + Math.exp(-6 * age) * Math.abs(Math.cos(14 * age)) * 0.9 : 1 })
       })
       ctx.restore()
     }
+  }
+
+  /** A few stars that fly along a curve from one point to another, e.g. from a goal to the scoreboard. */
+  starTrail(from, to, n = 4) {
+    const bend = (Math.random() - 0.5) * 160, dx = to.x - from.x, dy = to.y - from.y, l = Math.hypot(dx, dy) || 1
+    for (let i = 0; i < n; i++) this.fx.push({
+      t0: this.time + i * 0.05,
+      dur: 0.5,
+      draw: (ctx, t) => {
+        if (t < 0) return
+        const k = (t / 0.5) ** 1.6, arc = Math.sin(k * Math.PI) * bend, r = (9 - i) * (0.6 + 0.4 * Math.sin(k * Math.PI))
+        ctx.save()
+        ctx.translate(from.x + dx * k - (dy / l) * arc, from.y + dy * k + (dx / l) * arc)
+        ctx.rotate(t * 9 + i)
+        ctx.beginPath()
+        for (let s = 0; s < 10; s++) ctx.lineTo(Math.cos(s * Math.PI / 5) * r * (s % 2 ? 0.48 : 1), Math.sin(s * Math.PI / 5) * r * (s % 2 ? 0.48 : 1))
+        ctx.closePath()
+        ctx.lineJoin = 'round'
+        ctx.lineWidth = 4
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+        ctx.fillStyle = C.yellow
+        ctx.fill()
+        ctx.restore()
+      },
+    })
   }
 
   /** A clock in each half that empties as time runs out; it turns yellow and throbs for the last ten seconds. */
@@ -664,7 +715,7 @@ export class Scene {
     if (count >= 30) this.shake(7)
     // Confetti in a player's color means they just did something good: their blob celebrates.
     const pl = PLAYER_COLOR.indexOf(colors[0])
-    if (pl >= 0) this.joy = { pl, t: this.time }
+    if (pl >= 0) this.joy = { pl, t: this.time, x, y }
     sfx('cheer')
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2, dist = 40 + Math.random() * 100

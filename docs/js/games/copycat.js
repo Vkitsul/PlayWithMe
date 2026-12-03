@@ -46,13 +46,7 @@ export class Copycat extends Scene {
   }
 
   drawStatic(ctx) {
-    ctx.fillStyle = '#3C2E73'
-    ctx.fillRect(0, 0, this.w, this.h)
-    for (let i = 7; i > 0; i--) {
-      circle(ctx, this.w / 2, this.midY, i * 78)
-      ctx.fillStyle = i % 2 ? '#46377F' : '#3C2E73'
-      ctx.fill()
-    }
+    this.ground(ctx, 'stage')
     for (const pl of PLAYERS) this.local(ctx, pl, () => {
       const c = this.btn(0), d = this.btn(3), m = this.s * 0.62
       box(ctx, c.x - m, d.y - m, d.x - c.x + m * 2, c.y - d.y + m * 2, '#241C4D', { stroke: PLAYER_COLOR[pl], line: 6, r: 40 })

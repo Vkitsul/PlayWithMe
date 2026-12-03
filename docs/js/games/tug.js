@@ -25,9 +25,7 @@ export class TugOfWar extends Scene {
   get knotY() { return this.midY - this.pos * this.reach }
 
   drawStatic(ctx) {
-    ctx.fillStyle = '#5DBB63'
-    ctx.fillRect(0, 0, this.w, this.h)
-    for (let y = 0; y < this.h; y += 40) box(ctx, 0, y, this.w, 20, 'rgba(255,255,255,0.06)')
+    this.ground(ctx, 'meadow')
     box(ctx, 0, this.midY - 26, this.w, 52, '#8A5A3B')
     ctx.fillStyle = '#6E4529'
     for (let x = 10; x < this.w; x += 26) {

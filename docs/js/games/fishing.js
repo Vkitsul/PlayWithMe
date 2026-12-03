@@ -37,12 +37,7 @@ export class GoneFishing extends Scene {
   tip(pl) { return this.sp(this.rods[pl].x, PIER - 14 + this.rods[pl].len, pl) }
 
   drawStatic(ctx) {
-    ctx.fillStyle = '#3FA9D9'
-    ctx.fillRect(0, 0, this.w, this.h)
-    for (let i = 0; i < 70; i++) {
-      const x = (i * 71) % this.w, y = this.field.y + PIER + ((i * 131) % Math.max(1, this.field.h - 2 * PIER))
-      seg(ctx, x, y, x + 12 + (i % 3) * 6, y, 'rgba(255,255,255,0.16)', 3)
-    }
+    this.ground(ctx, 'sea')
     // Water lilies.
     for (const [u, k] of [[0.12, 0.62], [0.9, 0.38], [0.8, 0.8], [0.2, 0.22]]) {
       const x = u * this.w, y = this.field.y + PIER + k * (this.field.h - 2 * PIER)

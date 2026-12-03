@@ -1,7 +1,7 @@
 // Sheepdogs: nine sheep in one meadow. Steer your dog behind them and drive them into your own pen.
 
 import { Scene, PLAYERS, leader, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, circle, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, label } from '../draw.js'
 import { THREE, View3D, toon, outline } from '../three-kit.js'
 import { speed, clampSpeed } from '../physics.js'
 import { Sticks } from '../stick.js'
@@ -38,34 +38,8 @@ export class Sheepdogs extends Scene {
   begin() { this.locked = false }
 
   drawStatic(ctx) {
-    ctx.fillStyle = '#6FBF5E'
-    ctx.fillRect(0, 0, this.w, this.h)
+    this.ground(ctx, 'meadow')
     const f = this.field
-    for (let i = 0; i < 9; i++) {
-      ctx.beginPath()
-      ctx.ellipse((i * 137) % this.w, (i * 211) % this.h, 70 + (i % 3) * 26, 44 + (i % 4) * 12, i, 0, Math.PI * 2)
-      ctx.fillStyle = i % 2 ? 'rgba(255,255,255,0.08)' : 'rgba(40,110,50,0.1)'
-      ctx.fill()
-    }
-    for (let i = 0; i < 90; i++) {
-      const x = (i * 83) % this.w, y = (i * 149) % this.h
-      ctx.strokeStyle = 'rgba(36,90,40,0.35)'
-      ctx.lineWidth = 2
-      ctx.beginPath()
-      ctx.moveTo(x - 3, y - 5)
-      ctx.lineTo(x, y)
-      ctx.lineTo(x + 3, y - 5)
-      ctx.stroke()
-      if (i % 6) continue
-      for (let k = 0; k < 5; k++) {
-        circle(ctx, x + 12 + Math.cos(k * 1.257) * 3.4, y + Math.sin(k * 1.257) * 3.4, 2.4)
-        ctx.fillStyle = i % 12 ? '#FFFFFF' : '#FFD0E0'
-        ctx.fill()
-      }
-      circle(ctx, x + 12, y, 2.2)
-      ctx.fillStyle = C.yellow
-      ctx.fill()
-    }
     for (const pl of PLAYERS) this.local(ctx, pl, () => {
       const [a, b] = this.penX
       box(ctx, a, -40, b - a, PEN_H + 40, ['#A9CBFF', '#FFB3BB'][pl])

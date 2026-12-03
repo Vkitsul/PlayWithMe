@@ -54,12 +54,7 @@ export class TurboLoop extends Scene {
   }
 
   drawStatic(ctx) {
-    ctx.fillStyle = '#7CC86A'
-    ctx.fillRect(0, 0, this.w, this.h)
-    for (let y = 0, i = 0; y < this.h; y += 44, i++) if (i % 2) {
-      ctx.fillStyle = 'rgba(255,255,255,0.09)'
-      ctx.fillRect(0, y, this.w, 44)
-    }
+    this.ground(ctx, 'meadow')
     // Bushes outside the road.
     for (let i = 0; i < 40; i++) {
       const x = ((i * 97) % 100) / 100 * this.w, y = ((i * 61) % 100) / 100 * this.h

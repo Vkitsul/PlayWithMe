@@ -25,25 +25,9 @@ export class Archery extends Scene {
   at(t) { return { x: this.field.x + t.x, y: this.midY + t.dy } }
 
   drawStatic(ctx) {
-    ctx.fillStyle = '#7CC56B'
-    ctx.fillRect(0, 0, this.w, this.h)
-    for (let y = 0; y < this.h; y += 56) box(ctx, 0, y, this.w, 28, 'rgba(255,255,255,0.08)')
+    this.ground(ctx, 'meadow')
     for (const l of LANES) {
       box(ctx, this.field.x - 4, this.midY + l.dy - 9, this.W + 8, 18, '#B98A5E', { stroke: C.ink, line: 3, r: 9 })
-    }
-    // Flowers, away from the shooting lines.
-    for (let i = 0; i < 18; i++) {
-      const x = (i * 83) % this.w, y = this.midY + (i % 2 ? 1 : -1) * (120 + ((i * 47) % Math.max(40, this.H - 150)))
-      for (let k = 0; k < 5; k++) {
-        ctx.beginPath()
-        ctx.arc(x + Math.cos(k * 1.257) * 5, y + Math.sin(k * 1.257) * 5, 4, 0, Math.PI * 2)
-        ctx.fillStyle = i % 3 ? '#FFFFFF' : '#FF9EB8'
-        ctx.fill()
-      }
-      ctx.beginPath()
-      ctx.arc(x, y, 3.5, 0, Math.PI * 2)
-      ctx.fillStyle = C.yellow
-      ctx.fill()
     }
     for (const pl of PLAYERS) this.local(ctx, pl, () => seg(ctx, 0, BOW_Y + 40, this.W, BOW_Y + 40, PLAYER_COLOR[pl], 5))
   }

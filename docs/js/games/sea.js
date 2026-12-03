@@ -45,8 +45,7 @@ export class SeaBattle extends Scene {
   }
 
   drawStatic(ctx) {
-    ctx.fillStyle = '#1E3A5F'
-    ctx.fillRect(0, 0, this.w, this.h)
+    this.ground(ctx, 'sea')
     for (const pl of PLAYERS) this.local(ctx, pl, () => {
       const { gx, gy, G, cell } = this
       box(ctx, gx - 6, gy - 6, G + 12, G + 12, WATER, { stroke: C.ink, line: 4, r: 12 })

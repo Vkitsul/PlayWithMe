@@ -36,8 +36,7 @@ export class SnakeDuel extends Scene {
   begin() { this.running = true }
 
   drawStatic(ctx) {
-    ctx.fillStyle = '#1B1E3A'
-    ctx.fillRect(0, 0, this.w, this.h)
+    this.ground(ctx, 'stage')
     box(ctx, this.gx - 4, this.gy - 4, this.cols * CELL + 8, this.rows * CELL + 8, '#23284A', { stroke: C.ink, line: 4, r: 10 })
     ctx.fillStyle = 'rgba(255,255,255,0.07)'
     for (let r = 0; r < this.rows; r += 2) for (let c = 0; c < this.cols; c += 2) ctx.fillRect(this.gx + c * CELL + CELL / 2 - 1, this.gy + r * CELL + CELL / 2 - 1, 2, 2)

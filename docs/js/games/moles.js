@@ -26,9 +26,7 @@ export class MoleMash extends Scene {
   hole(i) { return { x: this.cw * ((i % 3) + 0.5), y: 30 + this.ch * (Math.floor(i / 3) + 0.5) } }
 
   drawStatic(ctx) {
-    ctx.fillStyle = '#5DBB63'
-    ctx.fillRect(0, 0, this.w, this.h)
-    for (let y = 0; y < this.h; y += 48) box(ctx, 0, y, this.w, 24, 'rgba(255,255,255,0.07)')
+    this.ground(ctx, 'meadow')
     for (const pl of PLAYERS) this.local(ctx, pl, () => {
       for (let i = 0; i < 9; i++) {
         const h = this.hole(i)

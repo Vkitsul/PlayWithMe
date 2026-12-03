@@ -8,7 +8,7 @@ touch the screen at the same time; every finger is tracked on its own.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 50 games: plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 60 games: plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -67,13 +67,23 @@ There are two versions:
 | Choco Bite | Chomp: a bite takes a square and everything beyond it; the last square is sour | First to 3 |
 | Ludo | Small cross board, three pawns each, one already out | All three pawns home |
 | Go | 9×9, area scoring, 6.5 extra points for the second player. Stones are counted as they stand, so capture dead ones before passing | Biggest area after two passes |
+| Bubble Pop | Pop your bubbles with any number of fingers: big ones split, gold ones count three, puffer fish cost three; popping the other player's fish sends them a puffer | Most points in 40 seconds |
+| Castle Siege | Pull back and let go: cannonballs fly in an arc over the river and the wind drifts them | Knock down all five towers, or have more standing after 90 seconds |
+| Jump Rope | One rope turns around the middle: jump over the low rope, duck under the high bar | Opponent loses 3 hearts |
+| Rowing Race | Two oars, two thumbs: each oar turns the boat the other way; avoid rocks, catch stars | First to the finish |
+| Egg Catch | Slide a basket under the hens: gold eggs count three, rotten ones cost two, feathers shrink the other basket | Most points in 45 seconds |
+| Ice Break | Two penguins on ice that cracks and sinks behind them | First to 3 |
+| Odd One Out | Both see the same crowd: tap the one that is different; a wrong tap freezes you | First to 7 |
+| Shut the Box | Roll in turn and shut tiles that add up to the roll | Smaller sum left, first to 2 rounds |
+| Halma | 7×9 board, ten pieces each, chains of leaps | Fill the far camp |
+| Viking Chess | Brandub, 7×7: king and four guards against eight attackers; the sides swap at every rematch | King to a corner, or king trapped |
 
 ## Around the games
 
 - **Cup**: random quick games one after the other, first to 2, 3 or 5 wins.
 - **Random**: opens any quick game.
 - **Game of the day**: one game picked by the date, at the top of the menu.
-- Board games lie on illustrated tables (picnic, café, beach, playroom), and fans cheer at both ends of the action games.
+- Board games lie on illustrated tables (picnic, café, beach, playroom), action games are played on illustrated grounds (meadow, desert, sea, stage), and fans cheer at both ends. Celebrated points fly to the scoreboards as stars.
 - Every game has an illustrated cover, shown on its tile and in the VS intro; the deciding moment plays in slow motion.
 - **Hats**: playing unlocks hats for the two mascots, worn in the menu and in the 3D games.
 - **Settings**: sounds (all synthesized, no audio files), vibration, 3D quality, erase scores.
@@ -132,4 +142,4 @@ Tools/check.sh
 - `Sources/Games` – one scene per game. All graphics are drawn in code with `SKShapeNode`.
 - `Sources/Model` – rules with no UI, compiled on their own by `Tools/check.sh`.
 
-The app icon, the menu and Cup illustrations, the game covers and the tables were generated in Figma.
+The app icon, the menu and Cup illustrations, the game covers, the tables and the grounds were generated in Figma.

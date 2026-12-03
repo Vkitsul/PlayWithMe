@@ -2,7 +2,7 @@
 // and your own can hit you too. First to 5.
 
 import { Scene, PLAYERS, other, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, box } from '../draw.js'
 import { THREE, View3D, Pieces, ball, block, puck, toon, outline } from '../three-kit.js'
 import { Sticks } from '../stick.js'
 
@@ -46,17 +46,8 @@ export class TankDuel extends Scene {
 
   drawStatic(ctx) {
     const f = this.field
-    ctx.fillStyle = '#4C8A4A'
-    ctx.fillRect(0, 0, this.w, this.h)
-    box(ctx, f.x, f.y, f.w, f.h, '#E9CF9A', { stroke: C.ink, line: 5, r: 10 })
-    // Scattered pebbles and tufts.
-    for (let i = 0; i < 46; i++) {
-      const x = f.x + 14 + ((i * 137) % (f.w - 28)), y = f.y + 14 + ((i * 211) % (f.h - 28))
-      ctx.fillStyle = i % 3 ? 'rgba(160,120,60,0.25)' : 'rgba(255,255,255,0.35)'
-      ctx.beginPath()
-      ctx.ellipse(x, y, 5 + (i % 4), 3, 0, 0, Math.PI * 2)
-      ctx.fill()
-    }
+    this.ground(ctx, 'desert')
+    box(ctx, f.x, f.y, f.w, f.h, 'rgba(255,240,200,0.38)', { stroke: C.ink, line: 5, r: 10 })
     ctx.setLineDash([12, 10])
     ctx.strokeStyle = 'rgba(36,33,59,0.18)'
     ctx.lineWidth = 4

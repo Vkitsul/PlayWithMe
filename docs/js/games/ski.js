@@ -150,7 +150,7 @@ export class SkiRace extends Scene {
       v.at(m, this.sp(p.x, SKI_Y, pl), down ? Math.abs(Math.sin((t - p.fall) * 7)) * 16 : 0)
       m.rotation.y = turn - clamp(p.vx / 420, -0.7, 0.7) + spin
       m.rotation.z = (pl ? -1 : 1) * -clamp(p.vx / 900, -0.3, 0.3)
-      m.blob.look(0, pl ? 1 : -1)
+      m.blob.look(0, -1)
     }
     v.draw(ctx)
     box(ctx, 0, this.midY - 3, this.w, 6, C.ink)
