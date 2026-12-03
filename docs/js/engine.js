@@ -6,7 +6,7 @@
 
 import { World } from './physics.js'
 import { disposeScene } from './three-kit.js'
-import { C, PLAYER_COLOR, box, label, wrapLines } from './draw.js'
+import { C, PLAYER_COLOR, blinking, box, label, wrapLines } from './draw.js'
 import { sfx } from './sound.js'
 import { store } from './store.js'
 import { drawAmbience } from './ambience.js'
@@ -24,9 +24,15 @@ export function buzz(ms = 15) {
   sfx(ms <= 8 ? 'tick' : ms <= 18 ? 'tap' : ms <= 35 ? 'hit' : 'big')
 }
 
-const SLOW = 0.75
+const SLOW = 0.75, SWOOP = 0.9
 const easeOut = k => 1 - (1 - k) * (1 - k)
 const clamp01 = k => Math.max(0, Math.min(1, k))
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** Illustrated tables for the board games: each picture is one player's end, and the color shows until it loads. */
+const TABLES = { picnic: '#CFE6D0', cafe: '#A4663C', beach: '#F8D58C', room: '#26307F' }
+const tables = {}
+const CROWD = ['#FFC93D', '#6CCB86', '#FF9E5E', '#B98CFF', '#FF9EB8', '#6FD3E0']
 
 export class Scene {
   get hint() { return '' }
@@ -129,34 +135,35 @@ export class Scene {
 
   angle(pl) { return pl === BLUE ? 0 : Math.PI }
 
-  /** A table for board games: a tablecloth of `base` color with a soft pattern and a rug in each player's color. */
-  tabletop(ctx, base) {
-    const { w, h } = this
-    ctx.fillStyle = base
+  /** A table for board games: the same picture from both ends, with a placemat in each player's color. */
+  tabletop(ctx, theme) {
+    const { w, h } = this, half = h / 2
+    ctx.fillStyle = TABLES[theme]
     ctx.fillRect(0, 0, w, h)
-    ctx.fillStyle = 'rgba(255,255,255,0.05)'
-    for (let y = 0, row = 0; y < h + 34; y += 17, row++) for (let x = row % 2 ? 17 : 0; x < w + 34; x += 34) {
-      ctx.beginPath()
-      ctx.moveTo(x, y - 15)
-      ctx.lineTo(x + 15, y)
-      ctx.lineTo(x, y + 15)
-      ctx.lineTo(x - 15, y)
-      ctx.fill()
-    }
+    const img = (tables[theme] ??= Object.assign(new Image(), { src: `img/tables/${theme}.webp` }))
+    if (!img.complete) img.addEventListener('load', () => this.paintBackground(), { once: true })
     for (const pl of PLAYERS) {
       ctx.save()
-      const c = this.sp(this.W / 2, -this.field.y, pl)
+      ctx.translate(w / 2, half)
+      ctx.rotate(this.angle(pl))
+      if (img.complete && img.naturalWidth) {
+        const size = Math.max(w, half)
+        ctx.beginPath()
+        ctx.rect(-w / 2, 0, w, half)
+        ctx.clip()
+        ctx.drawImage(img, -size / 2, half - size, size, size)
+      }
+      for (const [grow, fill] of [[4, C.ink], [0, PLAYER_COLOR[pl]]]) {
+        ctx.beginPath()
+        ctx.ellipse(0, half + 8, w * 0.25 + grow, Math.min(86, this.H * 0.22) + grow, 0, 0, Math.PI * 2)
+        ctx.fillStyle = fill
+        ctx.fill()
+      }
       ctx.beginPath()
-      ctx.ellipse(c.x, c.y, w * 0.62, this.H * 0.36, 0, 0, Math.PI * 2)
-      ctx.globalAlpha = 0.34
-      ctx.fillStyle = PLAYER_COLOR[pl]
-      ctx.fill()
-      ctx.globalAlpha = 0.5
-      ctx.setLineDash([10, 9])
+      ctx.ellipse(0, half + 8, w * 0.25 - 9, Math.min(86, this.H * 0.22) - 9, 0, 0, Math.PI * 2)
+      ctx.setLineDash([9, 8])
       ctx.lineWidth = 3
-      ctx.strokeStyle = '#FFFFFF'
-      ctx.beginPath()
-      ctx.ellipse(c.x, c.y, w * 0.62 - 9, this.H * 0.36 - 9, 0, 0, Math.PI * 2)
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)'
       ctx.stroke()
       ctx.restore()
     }
@@ -288,7 +295,7 @@ export class Scene {
 
   /** Shakes the whole picture for a moment, e.g. on a goal or an explosion. */
   shake(strength) {
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) this.shakeAmp = Math.max(this.shakeAmp, strength)
+    if (!calm()) this.shakeAmp = Math.max(this.shakeAmp, strength)
   }
 
   render(ctx) {
@@ -297,20 +304,101 @@ export class Scene {
       this.shakeAmp *= 0.88
     } else this.shakeAmp = 0
     const drama = this.slow > 0 ? Math.sin(Math.min(1, (SLOW - this.slow) / 0.16) * Math.PI / 2) * Math.min(1, this.slow / 0.2) : 0
+    // Every game opens with the camera coming down onto the field.
+    const swoop = this.time < SWOOP && !calm() ? (1 - this.time / SWOOP) ** 3 : 0
     ctx.save()
-    if (drama) {
+    if (drama || swoop) {
+      const zoom = 1 + 0.045 * drama + 0.4 * swoop
       ctx.translate(this.w / 2, this.h / 2)
-      ctx.scale(1 + 0.045 * drama, 1 + 0.045 * drama)
+      ctx.rotate(0.09 * swoop)
+      ctx.scale(zoom, zoom)
       ctx.translate(-this.w / 2, -this.h / 2)
     }
     ctx.drawImage(this.bg, 0, 0, this.w, this.h)
     this.draw(ctx)
+    if (this.crowd) this.drawCrowd(ctx)
     if (this.mood && store.shadows !== 'off') drawAmbience(ctx, this.mood, this.w, this.h, this.time)
     this.fx = this.fx.filter(f => this.time - f.t0 < f.dur)
     for (const f of this.fx) f.draw(ctx, this.time - f.t0)
     ctx.restore()
     if (drama) this.drawSpeedLines(ctx, drama)
     if (this.hintAlpha > 0 && this.hint) this.drawHints(ctx)
+  }
+
+  /** Where spectators sit behind each player, as [from, to] stretches across their end; null for none. */
+  get crowd() { return null }
+
+  /** Little fans peeping over both ends of the screen. They jump when their player does something good. */
+  drawCrowd(ctx) {
+    const t = this.time, R = 14
+    for (const pl of PLAYERS) {
+      const joy = this.over ? this.won === pl : this.joy?.pl === pl && t - this.joy.t < 1.4
+      const sad = this.over && this.won === other(pl)
+      ctx.save()
+      const o = this.sp(0, -this.field.y, pl)
+      ctx.translate(o.x, o.y)
+      ctx.rotate(this.angle(pl))
+      let i = 0
+      for (const [from, to] of this.crowd) {
+        const n = Math.max(1, Math.round((to - from) / 31))
+        for (let k = 0; k < n; k++, i++) {
+          const x = from + ((k + 0.5) / n) * (to - from), own = i * 1.7 + pl * 2.3
+          const hop = joy ? Math.abs(Math.sin(t * 9 + own)) * 13 : 1.5 + Math.sin(t * 2.2 + own) * 2
+          ctx.save()
+          ctx.translate(x, -7 - hop)
+          if (i % 3 === 1) {
+            // A flag in their player's color.
+            ctx.save()
+            ctx.translate(R - 3, 2)
+            ctx.rotate(0.25 + Math.sin(t * (joy ? 13 : 3) + own) * (joy ? 0.5 : 0.12))
+            ctx.fillStyle = C.ink
+            ctx.fillRect(-1.5, -24, 3, 26)
+            ctx.beginPath()
+            ctx.moveTo(1, -25)
+            ctx.lineTo(17, -19)
+            ctx.lineTo(1, -12)
+            ctx.closePath()
+            ctx.fillStyle = PLAYER_COLOR[pl]
+            ctx.fill()
+            ctx.lineWidth = 2
+            ctx.lineJoin = 'round'
+            ctx.strokeStyle = C.ink
+            ctx.stroke()
+            ctx.restore()
+          }
+          ctx.beginPath()
+          ctx.arc(0, 0, R, 0, Math.PI * 2)
+          ctx.fillStyle = CROWD[(i * 5 + pl * 2) % CROWD.length]
+          ctx.fill()
+          ctx.lineWidth = 2.6
+          ctx.strokeStyle = C.ink
+          ctx.stroke()
+          ctx.fillStyle = 'rgba(255,255,255,0.5)'
+          ctx.beginPath()
+          ctx.ellipse(-5, -8, 4, 2.2, -0.5, 0, Math.PI * 2)
+          ctx.fill()
+          ctx.fillStyle = C.ink
+          const shut = blinking(t, own * 1.3)
+          for (const s of [-1, 1]) {
+            ctx.beginPath()
+            ctx.ellipse(s * 4.6, -2, 2, shut ? 0.5 : 2.7, 0, 0, Math.PI * 2)
+            ctx.fill()
+          }
+          ctx.beginPath()
+          if (joy) {
+            ctx.ellipse(0, 4, 3.4, 3.8, 0, 0, Math.PI * 2)
+            ctx.fill()
+          } else {
+            ctx.arc(0, sad ? 6 : 2, 2.8, sad ? Math.PI * 1.15 : Math.PI * 0.15, sad ? Math.PI * 1.85 : Math.PI * 0.85)
+            ctx.lineWidth = 2
+            ctx.lineCap = 'round'
+            ctx.stroke()
+          }
+          ctx.restore()
+        }
+      }
+      ctx.restore()
+    }
   }
 
   /** Comic speed lines closing in from the edges. */
@@ -338,7 +426,7 @@ export class Scene {
     this.over = true
     this.won = winner
     this.live = false
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) this.slow = SLOW
+    if (!calm()) this.slow = SLOW
     if (store.vibration) navigator.vibrate?.(60)
     this.shake(8)
     sfx(winner === null ? 'go' : 'win')
@@ -382,7 +470,26 @@ export class Scene {
   pointerDown(id, x, y, t) {
     const pl = y > this.midY ? BLUE : RED
     this.owner.set(id, pl)
-    if (this.live) this.touchDown(id, x, y, pl, t)
+    if (!this.live) return
+    this.fx.push({
+      t0: this.time,
+      dur: 0.32,
+      draw: (ctx, age) => {
+        const k = easeOut(age / 0.32)
+        ctx.globalAlpha = 0.75 * (1 - k)
+        ctx.lineWidth = 5 * (1 - k) + 1
+        ctx.strokeStyle = C.white
+        ctx.beginPath()
+        ctx.arc(x, y, 8 + 26 * k, 0, Math.PI * 2)
+        ctx.stroke()
+        ctx.strokeStyle = PLAYER_COLOR[pl]
+        ctx.beginPath()
+        ctx.arc(x, y, 4 + 24 * k, 0, Math.PI * 2)
+        ctx.stroke()
+        ctx.globalAlpha = 1
+      },
+    })
+    this.touchDown(id, x, y, pl, t)
   }
 
   pointerMove(id, x, y, t) {
@@ -408,15 +515,56 @@ export class Scene {
     ctx.restore()
   }
 
-  /** "mine : theirs" in each half at local height `ly`, each number in its player's color. */
-  drawScore(ctx, scores, ly, size = 30) {
+  /** A little scoreboard in each half at local (`lx`, `ly`): mine on the left, theirs on the right. A new point bounces. */
+  drawScore(ctx, scores, ly, size = 30, lx = this.W / 2) {
+    this.seen ??= [{ n: scores[0], at: -9 }, { n: scores[1], at: -9 }]
+    for (const pl of PLAYERS) if (this.seen[pl].n !== scores[pl]) this.seen[pl] = { n: scores[pl], at: this.time }
+    const w = size * 1.5, h = size * 1.34
     for (const pl of PLAYERS) {
-      const angle = this.angle(pl)
-      const parts = [[String(scores[pl]), -size * 0.85, PLAYER_COLOR[pl]], [':', 0, C.white], [String(scores[other(pl)]), size * 0.85, PLAYER_COLOR[other(pl)]]]
-      for (const [text, dx, fill] of parts) {
-        const p = this.sp(this.W / 2 + dx, ly, pl)
-        label(ctx, text, p.x, p.y, size, { fill, angle })
+      const p = this.sp(lx, ly, pl)
+      ctx.save()
+      ctx.translate(p.x, p.y)
+      ctx.rotate(this.angle(pl))
+      box(ctx, -w - 2, -h / 2 + 2, w * 2 + 4, h + 4, C.ink, { r: h * 0.36 })
+      ;[pl, other(pl)].forEach((who, k) => {
+        ctx.beginPath()
+        ctx.roundRect(k ? 1 : -w, -h / 2, w - 1, h, k ? [2, h * 0.3, h * 0.3, 2] : [h * 0.3, 2, 2, h * 0.3])
+        ctx.fillStyle = PLAYER_COLOR[who]
+        ctx.fill()
+        ctx.lineWidth = 3
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+        const age = this.time - this.seen[who].at
+        label(ctx, String(scores[who]), (k ? 1 : -1) * w / 2, 1, size * 0.92, { scale: age < 0.6 ? 1 + Math.exp(-6 * age) * Math.abs(Math.cos(14 * age)) * 0.9 : 1 })
+      })
+      ctx.restore()
+    }
+  }
+
+  /** A clock in each half that empties as time runs out; it turns yellow and throbs for the last ten seconds. */
+  drawClock(ctx, left, total, lx, ly, r = 19) {
+    const late = left < 10, k = clamp01(left / total)
+    for (const pl of PLAYERS) {
+      const p = this.sp(lx, ly, pl)
+      ctx.save()
+      ctx.translate(p.x, p.y)
+      ctx.rotate(this.angle(pl))
+      const throb = late && left > 0 ? 1 + 0.12 * Math.max(0, Math.cos((left % 1) * Math.PI * 2)) : 1
+      ctx.scale(throb, throb)
+      for (const [dy, rr, fill] of [[3, r + 2, C.ink], [0, r + 2, C.ink], [0, r, '#FFF9EC']]) {
+        ctx.beginPath()
+        ctx.arc(0, dy, rr, 0, Math.PI * 2)
+        ctx.fillStyle = fill
+        ctx.fill()
       }
+      ctx.beginPath()
+      ctx.moveTo(0, 0)
+      ctx.arc(0, 0, r, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2)
+      ctx.closePath()
+      ctx.fillStyle = late ? '#FFC93D' : '#8FD8A8'
+      ctx.fill()
+      label(ctx, String(Math.max(0, Math.ceil(left))), 0, 1, r * 1.02, { fill: C.ink, outline: null })
+      ctx.restore()
     }
   }
 
@@ -460,7 +608,7 @@ export class Scene {
     for (const pl of PLAYERS) {
       const mine = pl === turn, p = this.sp(this.W / 2, ly, pl)
       label(ctx, mine ? yours : 'Waiting…', p.x, p.y, 22,
-        { angle: this.angle(pl), fill: mine ? C.white : 'rgba(255,255,255,0.45)', outline: mine ? C.ink : null })
+        { angle: this.angle(pl), alpha: mine ? 1 : 0.6 })
     }
   }
 

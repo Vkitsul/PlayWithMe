@@ -29,7 +29,7 @@ export class FourInARow extends Scene {
   }
 
   drawStatic(ctx) {
-    this.tabletop(ctx, '#3B3F7A')
+    this.tabletop(ctx, 'room')
   }
 
   drawDisc(ctx, pl, x, y, glow = false) {
@@ -90,7 +90,7 @@ export class FourInARow extends Scene {
       const dot = this.sp(this.W / 2 - 92, infoY, pl), text = this.sp(this.W / 2 + 14, infoY, pl)
       pool.put(pl, dot)
       if (!this.over) label(ctx, mine ? 'Your turn' : 'Waiting…', text.x, text.y, 24,
-        { angle: this.angle(pl), fill: mine ? C.white : 'rgba(255,255,255,0.45)', outline: mine ? C.ink : null })
+        { angle: this.angle(pl), alpha: mine ? 1 : 0.6 })
       this.local(ctx, pl, () => {
         ctx.globalAlpha = mine ? 0.75 + 0.25 * Math.sin(this.time * 5) : 0.15
         box(ctx, this.W * 0.25, 4, this.W * 0.5, 10, PLAYER_COLOR[pl], { stroke: C.ink, line: 2, r: 5 })

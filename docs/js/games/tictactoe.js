@@ -31,7 +31,7 @@ export class TicTacToe extends Scene {
   center(i) { return { x: this.bx + ((i % 3) + 0.5) * this.cell, y: this.by + (Math.floor(i / 3) + 0.5) * this.cell } }
 
   drawStatic(ctx) {
-    this.tabletop(ctx, '#F2C9A8')
+    this.tabletop(ctx, 'picnic')
     box(ctx, this.bx - 14, this.by - 14, this.cell * 3 + 28, this.cell * 3 + 28, C.white, { stroke: C.ink, line: 4, r: 22 })
     for (let k = 1; k < 3; k++) {
       seg(ctx, this.bx + k * this.cell, this.by + 8, this.bx + k * this.cell, this.by + this.cell * 3 - 8, C.ink, 6)

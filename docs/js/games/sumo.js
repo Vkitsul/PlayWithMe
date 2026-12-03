@@ -10,6 +10,7 @@ const WIN = 3, R = 30, ACCEL = 1500, MAX_V = 520, STICK = 60
 
 export class Sumo extends Scene {
   get hint() { return 'Drag anywhere in your half to push · out of the ring loses' }
+  get crowd() { return [[44, this.W]] }
 
   build() {
     this.ringR = Math.min(this.W / 2 - 4, this.H * 0.95)

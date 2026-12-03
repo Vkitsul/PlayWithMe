@@ -10,6 +10,7 @@ const LANES = [{ dy: -62, r: 30, points: 2, v: 85 }, { dy: 0, r: 20, points: 5, 
 
 export class Archery extends Scene {
   get hint() { return 'Slide to aim · lift to shoot · small targets pay more' }
+  get crowd() { return [[44, this.W]] }
 
   build() {
     this.timeLeft = DURATION
@@ -119,10 +120,10 @@ export class Archery extends Scene {
         seg(ctx, p.x, p.y, q.x, q.y, 'rgba(255,255,255,0.7)', 4)
         ctx.restore()
       }
-      const s = this.sp(this.W - 34, this.H - 130, pl), t = this.sp(34, this.H - 130, pl)
+      const s = this.sp(this.W - 34, this.H - 130, pl)
       label(ctx, String(this.score[pl]), s.x, s.y, 42, { fill: PLAYER_COLOR[pl], angle: this.angle(pl), scale: this.scoreFx[pl].scale })
-      label(ctx, String(Math.max(0, Math.ceil(this.timeLeft))), t.x, t.y, 28, { angle: this.angle(pl), fill: this.timeLeft < 10 ? C.yellow : C.white })
     }
+    this.drawClock(ctx, this.timeLeft, DURATION, 34, this.H - 130)
   }
 
   touchDown(id, x, y, pl) {

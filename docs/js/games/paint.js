@@ -11,6 +11,7 @@ const DURATION = 40, R = 22, SPEED = 250, CELL = 10, BRUSH = 25, BIG = 44, BOOST
 
 export class PaintParty extends Scene {
   get hint() { return 'Drag to run · paint more floor than your rival' }
+  get crowd() { return [[44, this.W]] }
 
   build() {
     const f = this.field
@@ -84,9 +85,8 @@ export class PaintParty extends Scene {
       box(ctx, w / 2 - Math.max(16, w * theirs), -8, Math.max(16, w * theirs), 16, PLAYER_COLOR[other(pl)], { r: 8 })
       box(ctx, -w / 2, -8, w, 16, null, { stroke: C.ink, line: 3, r: 8 })
       ctx.restore()
-      const t = this.sp(this.W - 24, this.H - 26, pl)
-      label(ctx, String(Math.max(0, Math.ceil(this.timeLeft))), t.x, t.y, 30, { angle: this.angle(pl), fill: this.timeLeft < 10 ? C.yellow : C.white })
     }
+    this.drawClock(ctx, this.timeLeft, DURATION, this.W - 24, this.H - 26)
   }
 
   touchDown(id, x, y, pl) { this.sticks.down(id, x, y, pl) }

@@ -54,7 +54,7 @@ export class Backgammon extends Scene {
   buttonAt() { return { x: 84, y: this.H - this.half - 37 } }
 
   drawStatic(ctx) {
-    this.tabletop(ctx, '#4E6B5A')
+    this.tabletop(ctx, 'cafe')
     const f = this.field, top = this.midY - this.half
     box(ctx, f.x - 4, top - 4 + 9, f.w + 8, this.half * 2 + 8, 'rgba(36,33,59,0.35)', { r: 18 })
     box(ctx, f.x - 4, top - 4, f.w + 8, this.half * 2 + 8, '#8A5A2B', { stroke: C.ink, line: 4, r: 18 })
@@ -150,7 +150,7 @@ export class Backgammon extends Scene {
     for (const pl of PLAYERS) {
       const mine = pl === s.turn, b = this.buttonAt(), p = this.sp(b.x, b.y, pl)
       const text = !mine ? 'Waiting…' : this.phase === 'move' ? (s.bar[pl] ? 'Back from the bar!' : 'Your move') : this.phase === 'stuck' ? 'No moves!' : ''
-      label(ctx, text, p.x, p.y, text.length > 12 ? 16 : 21, { angle: this.angle(pl), fill: mine ? C.white : 'rgba(255,255,255,0.45)', outline: mine ? C.ink : null })
+      label(ctx, text, p.x, p.y, text.length > 12 ? 16 : 21, { angle: this.angle(pl), alpha: mine ? 1 : 0.6 })
     }
     if (this.phase === 'roll') this.button(ctx, 'Roll', this.buttonAt(), s.turn, C.yellow)
   }

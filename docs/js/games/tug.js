@@ -9,6 +9,7 @@ const WIN = 2, PULL = 0.032
 
 export class TugOfWar extends Scene {
   get hint() { return 'Tap as fast as you can · pull the ribbon over your line' }
+  get crowd() { return [[44, this.W]] }
 
   build() {
     this.pos = 0 // -1 = Blue's line, 1 = Red's line

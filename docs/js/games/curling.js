@@ -12,6 +12,7 @@ const STONES = 4, ENDS = 2, R = 18, START_Y = 62, MAX = 620
 export class Curling extends Scene {
   get countdown() { return false }
   get hint() { return 'Flick your stone at the target · closest stones score' }
+  get crowd() { return [[44, this.W]] }
 
   build() {
     this.houseR = Math.min(this.W * 0.4, this.H * 0.42)
@@ -111,10 +112,7 @@ export class Curling extends Scene {
       const p = this.sp(this.W / 2, START_Y + 70 + Math.sin(t * 5) * 8, this.turn)
       label(ctx, '▲', p.x, p.y, 26, { angle: this.angle(this.turn), fill: PLAYER_COLOR[this.turn] })
     }
-    for (const pl of PLAYERS) {
-      const s = this.sp(this.W - 92, 20, pl)
-      label(ctx, `${this.score[pl]} : ${this.score[other(pl)]}`, s.x, s.y, 24, { angle: this.angle(pl) })
-    }
+    this.drawScore(ctx, this.score, 20, 24, this.W - 92)
     this.drawTurnBar(ctx, this.turn)
   }
 

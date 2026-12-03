@@ -9,6 +9,7 @@ const WIN = 7, PAD_W = 92, PAD_H = 14, PAD_Y = 46, BALL_R = 8, SERVE = 380, MAX 
 
 export class PingPong extends Scene {
   get hint() { return `Slide your paddle · first to ${WIN}` }
+  get crowd() { return [[44, this.W]] }
 
   build() {
     this.paddles = PLAYERS.map(() => ({ x: this.W / 2, id: null, squash: 1 }))
@@ -30,8 +31,13 @@ export class PingPong extends Scene {
 
   drawStatic(ctx) {
     const f = this.field
-    ctx.fillStyle = '#1F5F8B'
+    // A gym floor around the table.
+    ctx.fillStyle = '#E9A35B'
     ctx.fillRect(0, 0, this.w, this.h)
+    for (let x = 0, i = 0; x < this.w; x += 30, i++) box(ctx, x, 0, 28, this.h, i % 2 ? '#E39A50' : '#EEAD68')
+    for (let i = 0; i < 40; i++) box(ctx, Math.floor((i * 7.3) % 14) * 30, (i * 131) % this.h, 28, 3, 'rgba(120,60,20,0.22)')
+    box(ctx, f.x - 5, f.y - 2, f.w + 10, f.h + 10, 'rgba(36,33,59,0.3)', { r: 10 })
+    box(ctx, f.x - 5, f.y - 5, f.w + 10, f.h + 10, C.ink, { r: 10 })
     box(ctx, f.x, f.y, f.w, f.h, '#2F7FC0', { stroke: C.white, line: 4, r: 6 })
     seg(ctx, f.x + f.w / 2, f.y, f.x + f.w / 2, f.y + f.h, 'rgba(255,255,255,0.6)', 2)
     // The net across the middle.

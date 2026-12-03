@@ -70,7 +70,7 @@ export class Pairs extends Scene {
   center(i) { return { x: this.bx + ((i % COLS) + 0.5) * this.cw, y: this.by + (Math.floor(i / COLS) + 0.5) * this.cw } }
 
   drawStatic(ctx) {
-    this.tabletop(ctx, '#7A4E8C')
+    this.tabletop(ctx, 'room')
   }
 
   /** Card art: the back (blob face) and the face (icon on cream, bordered in the owner's color). */

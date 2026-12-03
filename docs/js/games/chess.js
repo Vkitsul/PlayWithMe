@@ -29,7 +29,7 @@ export class Chess extends BoardScene {
   }
 
   drawStatic(ctx) {
-    this.tabletop(ctx, '#4A4580')
+    this.tabletop(ctx, 'room')
     this.drawBoard(ctx, '#F4DDB4', '#B98A5E')
   }
 

@@ -2,7 +2,7 @@
 // nearer. Touch the left or right of your half for that flipper. First to 5.
 
 import { Scene, PLAYERS, other, buzz } from '../engine.js'
-import { C, PLAYER_COLOR, seg, circle, label } from '../draw.js'
+import { C, PLAYER_COLOR, seg, circle } from '../draw.js'
 import { THREE, View3D, ball, puck, toon, outline, topSticker } from '../three-kit.js'
 import { speed, clampSpeed } from '../physics.js'
 
@@ -184,10 +184,7 @@ export class PinballDuel extends Scene {
       this.flippers3[i].rotation.y = -Math.atan2(q.y - p.y, q.x - p.x)
     })
     v.draw(ctx)
-    for (const pl of PLAYERS) {
-      const p = this.sp(this.W / 2, 6, pl)
-      label(ctx, `${this.score[pl]} : ${this.score[other(pl)]}`, p.x, p.y, 30, { angle: this.angle(pl) })
-    }
+    this.drawScore(ctx, this.score, 6, 26)
   }
 
   flipper(x, y, pl) { return this.flippers[pl * 2 + (this.lp(x, y, pl).x < this.W / 2 ? 0 : 1)] }

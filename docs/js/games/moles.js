@@ -87,10 +87,10 @@ export class MoleMash extends Scene {
     })
     this.v3.draw(ctx)
     for (const pl of PLAYERS) {
-      const a = this.sp(this.W * 0.3, this.H - 42, pl), t = this.sp(this.W * 0.7, this.H - 42, pl)
+      const a = this.sp(this.W * 0.3, this.H - 42, pl)
       label(ctx, String(this.score[pl]), a.x, a.y, 42, { fill: PLAYER_COLOR[pl], angle: this.angle(pl), scale: this.scoreFx[pl].scale })
-      label(ctx, String(Math.max(0, Math.ceil(this.timeLeft))), t.x, t.y, 30, { angle: this.angle(pl), fill: this.timeLeft < 8 ? C.yellow : C.white })
     }
+    this.drawClock(ctx, this.timeLeft, DURATION, this.W * 0.7, this.H - 42)
   }
 
   touchDown(id, x, y, pl) {

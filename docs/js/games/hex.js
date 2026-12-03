@@ -33,7 +33,7 @@ export class Hex extends Scene {
   }
 
   drawStatic(ctx) {
-    this.tabletop(ctx, '#B5761F')
+    this.tabletop(ctx, 'beach')
     const { s } = this
     ctx.lineJoin = 'round'
     for (const [grow, dy, fill] of [[1.75, 9, 'rgba(36,33,59,0.3)'], [1.75, 0, C.ink], [1.58, 0, '#F6D27A']]) for (let i = 0; i < N * N; i++) {
@@ -99,7 +99,7 @@ export class Hex extends Scene {
     if (!this.over) for (const pl of PLAYERS) {
       // The corners beside the board are free for text.
       const p = this.sp(64, 40, pl), mine = pl === this.turn
-      label(ctx, mine ? 'Your turn' : 'Waiting…', p.x, p.y, 20, { angle: this.angle(pl), fill: mine ? C.white : 'rgba(255,255,255,0.5)', outline: mine ? C.ink : null })
+      label(ctx, mine ? 'Your turn' : 'Waiting…', p.x, p.y, 20, { angle: this.angle(pl), alpha: mine ? 1 : 0.6 })
     }
     if (this.canSwap()) this.button(ctx, 'Take it!', this.swapAt(), this.turn, C.yellow, 104)
   }

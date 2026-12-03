@@ -109,12 +109,24 @@ h1 { font-size: 31px; font-weight: 900; text-align: center; line-height: .98; }
 
 #sections { width: 100%; max-width: 460px; }
 .section {
+  scroll-margin-top: calc(env(safe-area-inset-top) + 8px);
   display: table; margin: 24px 0 14px; padding: 3px 16px 5px;
   font-size: 17px; font-weight: 900;
   background: #fff; border: 3px solid var(--ink); border-radius: 16px;
   box-shadow: 0 3px 0 var(--ink); transform: rotate(-1.5deg);
 }
 .today { margin-top: 4px; }
+.jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.jump button {
+  flex: 1 0 auto; padding: 8px 12px 9px;
+  background: #fff; border: 3px solid var(--ink); border-radius: 16px; box-shadow: 0 3px 0 var(--ink);
+  font-size: 14px; font-weight: 900; white-space: nowrap;
+}
+.jump button:nth-child(1) { background: var(--yellow); }
+.jump button:nth-child(2) { background: #FFB7C9; }
+.jump button:nth-child(3) { background: #A9DCFF; }
+.jump button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.jump small { opacity: .6; font-weight: 900; }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; }
 .tile {
   position: relative; min-width: 0; padding: 0;

@@ -34,9 +34,7 @@ export class DicePush extends Scene {
   buttonAt(k) { return { x: this.W / 2 + (k === null ? 0 : k ? 84 : -84), y: 58 } }
 
   drawStatic(ctx) {
-    ctx.fillStyle = '#3E5C8A'
-    ctx.fillRect(0, 0, this.w, this.h)
-    for (let y = 0; y < this.h; y += 40) box(ctx, 0, y, this.w, 20, 'rgba(255,255,255,0.04)')
+    this.tabletop(ctx, 'room')
     const top = this.midY - this.half
     box(ctx, this.field.x, top - 4, this.W, this.half * 2 + 8, C.cream, { stroke: C.ink, line: 5, r: 20 })
     for (let k = 0; k < 6; k++) {

@@ -18,16 +18,23 @@ const game = (title, blurb, tint, file, cls, cup = false) => ({ title, blurb, ti
 /** Action games are played at the same time; the others take turns. */
 const SECTIONS = [
   ['New', [
+    game('Beach Volley', 'First to 7', '#E8A83A', 'volley', 'BeachVolley', true),
+    game('Frog Hop', 'Cross the road', '#3FAE5A', 'frogs', 'FrogHop', true),
+    game('Penalty Kicks', 'Kick and save', '#2FA05A', 'penalty', 'PenaltyKicks', true),
+    game('Meteor Push', 'Save your planet', '#4A3A9E', 'meteor', 'MeteorPush', true),
+    game('Balloon Pump', "Don't burst it", '#FF7FA8', 'balloon', 'BalloonPump', true),
+    game('Ski Race', 'Mind the trees', '#5FB4E0', 'ski', 'SkiRace', true),
+    game('Choco Bite', 'Mind the sour one', '#8A5230', 'chocolate', 'ChocoBite', true),
+    game('Ludo', 'Bring three home', '#E8A82E', 'ludo', 'Ludo'),
+    game('Go', '9 by 9', '#7A8F3A', 'go', 'Go'),
+  ]],
+  ['Action', [
     game('Pinball Duel', 'Guard your gap', '#6A3FC9', 'pinball', 'PinballDuel', true),
     game('Sheepdogs', 'Fill your pen', '#5DBB63', 'sheep', 'Sheepdogs', true),
     game('Cake Tower', 'Stack it high', '#FF7FA8', 'cake', 'CakeTower', true),
     game('Copycat', 'Repeat the tune', '#4A3A86', 'copycat', 'Copycat', true),
     game('Cup Shuffle', 'Follow the ball', '#1FA39A', 'cups', 'CupShuffle', true),
     game('Darts', '201 to zero', '#2F7D55', 'darts', 'Darts', true),
-    game('Backgammon', 'Full rules', '#A9683A', 'backgammon', 'Backgammon'),
-    game('Hex', 'Join your sides', '#E8A82E', 'hex', 'Hex'),
-  ]],
-  ['Action', [
     game('Turbo Loop', 'Race 5 laps', '#E8604C', 'loop', 'TurboLoop', true),
     game('Gone Fishing', 'One pond', '#2F9BC9', 'fishing', 'GoneFishing', true),
     game('Drum Duel', 'Keep the beat', '#7A5BD0', 'drums', 'DrumDuel', true),
@@ -49,6 +56,8 @@ const SECTIONS = [
     game('Quick Draw', 'Fastest tap', '#E25555', 'quickdraw', 'QuickDraw', true),
   ]],
   ['Turn by turn', [
+    game('Backgammon', 'Full rules', '#A9683A', 'backgammon', 'Backgammon'),
+    game('Hex', 'Join your sides', '#E8A82E', 'hex', 'Hex'),
     game('Curling', 'Closest wins', '#6FA8D8', 'curling', 'Curling', true),
     game('Gomoku', 'Five in a line', '#C98A3B', 'gomoku', 'Gomoku'),
     game('Pool', '8-ball', C.teal, 'pool', 'Pool'),
@@ -90,6 +99,9 @@ function buildMenu() {
     b.addEventListener('click', { cup: cupSheet, random: randomGame, hats: hatSheet, settings: settingsSheet }[id])
   }
   buildToday()
+  const jump = document.createElement('nav')
+  jump.className = 'jump'
+  $('#sections').append(jump)
   let n = 0
   for (const [name, games] of SECTIONS) {
     const title = document.createElement('h2')
@@ -98,6 +110,10 @@ function buildMenu() {
     const grid = document.createElement('div')
     grid.className = 'grid'
     $('#sections').append(title, grid)
+    const chip = document.createElement('button')
+    chip.innerHTML = `${name} <small>${games.length}</small>`
+    chip.addEventListener('click', () => title.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }))
+    jump.append(chip)
     games.forEach((g, i) => grid.append(tile(g, i, n++)))
   }
 }

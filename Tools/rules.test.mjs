@@ -378,6 +378,90 @@ for (let g = 0; g < 300; g++) {
 assert.ok(Math.min(...bgWins) > 100, 'fair to both')
 console.log('Cake, Darts, Hex and Backgammon checks passed')
 
+// Ludo.
+import * as ludo from '../docs/js/rules/ludo.js'
+const ls = (blue, red, extra = {}) => ({ pawns: [blue, red], turn: 0, tries: 0, ...extra })
+assert.deepEqual(ludo.moves(ls([0, -1, -1], [0, -1, -1]), 6), [{ pawn: 0, to: 6 }], 'no pawn out onto your own')
+assert.deepEqual(ludo.moves(ls([3, -1, -1], [0, -1, -1]), 6).map(m => m.to), [9, 0, 0])
+assert.deepEqual(ludo.moves(ls([42, 38, 41], [0, -1, -1]), 4), [], 'home squares are not shared, nor passed')
+assert.deepEqual(ludo.moves(ls([39, -1, -1], [0, -1, -1]), 4), [{ pawn: 0, to: 43 }], 'the last home square')
+const lhit = ludo.play(ls([17, -1, -1], [0, 5, -1]), { pawn: 0, to: 20 })
+assert.deepEqual([lhit.hit, lhit.state.pawns[1]], [0, [-1, 5, -1]], 'Red starts half a lap from Blue')
+assert.equal(ludo.next(ls([5, -1, -1], [0, -1, -1]), 6).turn, 0, 'a six rolls again')
+assert.deepEqual([ludo.next(ls([-1, -1, 40], [0, -1, -1]), 2).turn, ludo.next(ls([-1, -1, 40], [0, -1, -1], { tries: 2 }), 2).turn], [0, 1], 'three tries with nobody out')
+const ludoWins = [0, 0]
+let ludoTurns = 0
+for (let g = 0; g < 400; g++) {
+  let s = ludo.initial(g % 2), n = 0
+  while (ludo.winner(s) === null && n++ < 3000) {
+    const die = 1 + Math.floor(Math.random() * 6), ms = ludo.moves(s, die)
+    if (ms.length) s = ludo.play(s, ms[Math.floor(Math.random() * ms.length)]).state
+    const on = [0, 1].flatMap(pl => s.pawns[pl].map(at => ludo.square(pl, at))).filter(q => q !== null)
+    assert.equal(new Set(on).size, on.length, 'one pawn on a square')
+    if (ludo.winner(s) === null) s = ludo.next(s, die)
+  }
+  assert.ok(ludo.winner(s) !== null, 'every game ends')
+  ludoWins[ludo.winner(s)]++
+  ludoTurns += n
+}
+assert.ok(Math.min(...ludoWins) > 150, `fair to both: ${ludoWins}`)
+
+// Go.
+import * as go from '../docs/js/rules/go.js'
+const goAt = (c, r) => r * go.N + c
+const goGame = (moves, first = 0) => moves.reduce((s, m) => { const r = m === null ? { state: go.pass(s) } : go.play(s, goAt(...m)); assert.ok(!r.error, r.error); return r.state }, go.initial(first))
+let gs = goGame([[1, 0], [0, 0], [5, 5], [8, 8], [0, 1]])
+assert.deepEqual([gs.board[goAt(0, 0)], gs.taken], [-1, [1, 0]], 'a stone in the corner is taken')
+assert.equal(go.play(gs, goAt(0, 0)).error, 'No air there!', 'no suicide')
+// A ko in the middle.
+gs = goGame([[3, 2], [4, 2], [2, 3], [5, 3], [3, 4], [4, 4], [4, 3], [3, 3]])
+assert.equal(gs.board[goAt(4, 3)], -1, 'the ko stone is taken')
+assert.equal(go.play(gs, goAt(4, 3)).error, 'Not back again!', 'not taken back at once')
+assert.ok(!go.play(goGame([[3, 2], [4, 2], [2, 3], [5, 3], [3, 4], [4, 4], [4, 3], [3, 3], [8, 8], [8, 0]]), goAt(4, 3)).error, 'but after another move')
+const wall = Array(81).fill(-1)
+for (let r = 0; r < 9; r++) { wall[goAt(3, r)] = 0; wall[goAt(5, r)] = 1 }
+assert.deepEqual(go.score({ board: wall, first: 0 }), [36, 36 + go.KOMI], 'areas; the points between belong to nobody')
+assert.ok(go.ended(goGame([null, null])) && !go.ended(goGame([null, [2, 2], null])), 'two passes in a row end it')
+for (let g = 0; g < 30; g++) {
+  let s = go.initial(g % 2)
+  for (let n = 0; n < 150 && !go.ended(s); n++) {
+    const free = s.board.map((v, i) => i).filter(i => s.board[i] === -1 && !go.play(s, i).error)
+    s = free.length ? go.play(s, free[Math.floor(Math.random() * free.length)]).state : go.pass(s)
+    s.board.forEach((v, i) => v === -1 || assert.ok(go.group(s.board, i).edge.some(k => s.board[k] === -1), 'every group breathes'))
+  }
+}
+
+// Choco Bite.
+import * as choco from '../docs/js/rules/chocolate.js'
+const cb = { cols: 4, rows: [4, 4, 4] }
+assert.deepEqual(choco.bite(cb, 2, 1).rows, [4, 2, 2])
+assert.equal(choco.bitten(cb, 2, 1).length, 4)
+assert.ok(choco.has(cb, 3, 2) && !choco.has(choco.bite(cb, 2, 1), 2, 1))
+assert.ok(choco.sour({ cols: 4, rows: [1, 0, 0] }) && !choco.sour({ cols: 4, rows: [2, 0] }))
+for (let g = 0; g < 200; g++) {
+  const b = choco.bar()
+  assert.ok(b.cols !== b.rows.length && b.rows.every(n => n === b.cols))
+  let x = b
+  while (!choco.sour(x)) {
+    const open = []
+    x.rows.forEach((n, r) => { for (let c = 0; c < n; c++) if (c || r) open.push([c, r]) })
+    const [c, r] = open[Math.floor(Math.random() * open.length)], before = choco.left(x), gone = choco.bitten(x, c, r).length
+    x = choco.bite(x, c, r)
+    assert.equal(choco.left(x), before - gone)
+  }
+}
+
+// Penalty shootout.
+import * as pen from '../docs/js/rules/penalty.js'
+const T = true, F = false
+assert.equal(pen.decided([[T, T, T], [F, F, F]]), 0, 'three ahead with two to go')
+assert.equal(pen.decided([[T, T, T], [F, F]]), null, 'the last one could still equalise')
+assert.equal(pen.decided([[T, T, F, F, T], [T, T, F, T, T]]), 1)
+assert.equal(pen.decided([[T, T, F, F, F], [T, T, F, F]]), null)
+assert.equal(pen.decided([[T, T, F, F, F, T], [T, T, F, F, F]]), null, 'sudden death: both kick')
+assert.equal(pen.decided([[T, T, F, F, F, T], [T, T, F, F, F, F]]), 0)
+console.log(`Ludo (${Math.round(ludoTurns / 400)} rolls a game), Go, Choco Bite and Penalty checks passed`)
+
 // Every script must be in the service worker's offline list, or the installed app breaks offline.
 import { readFileSync, readdirSync } from 'node:fs'
 const sw = readFileSync(new URL('../docs/sw.js', import.meta.url), 'utf8')

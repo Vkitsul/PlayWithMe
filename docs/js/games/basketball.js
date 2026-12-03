@@ -14,6 +14,7 @@ const MAX_PULL = 180, LIFT = 600, HAND = 18
 
 export class Basketball extends Scene {
   get hint() { return 'Grab the ball in your half · pull back and let go · score in their hoop' }
+  get crowd() { return [[44, this.W]] }
 
   build() {
     this.score = [0, 0]
@@ -116,9 +117,8 @@ export class Basketball extends Scene {
       const angle = this.angle(pl)
       const s = this.sp(this.W - 34, this.H - 44, pl)
       label(ctx, String(this.score[pl]), s.x, s.y, 50, { fill: PLAYER_COLOR[pl], angle })
-      const t = this.sp(40, this.H - 44, pl)
-      label(ctx, String(Math.max(0, Math.ceil(this.timeLeft))), t.x, t.y, 24, { angle, fill: this.timeLeft <= 10 ? C.yellow : C.white })
     }
+    this.drawClock(ctx, this.timeLeft, DURATION, 40, this.H - 44)
     // Shot clock: counts down next to an idle ball.
     if (!this.inAir() && !this.locked && b.idle > SHOT_CLOCK - 5) {
       const pl = this.side(), p = this.sp(this.lp(b.x, b.y, pl).x, this.lp(b.x, b.y, pl).y + 30, pl)

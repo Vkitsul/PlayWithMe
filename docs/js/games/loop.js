@@ -11,6 +11,7 @@ const BRIDGE = 36, RAMP = 0.5
 
 export class TurboLoop extends Scene {
   get hint() { return 'Hold to speed up · let go before the bends' }
+  get crowd() { return [[44, this.W]] }
 
   build() {
     this.tr = rules.track(this.W * 0.5 - ROAD * 0.62, this.H - ROAD * 0.72)

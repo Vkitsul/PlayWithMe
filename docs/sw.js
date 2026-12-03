@@ -1,5 +1,5 @@
 /* Offline support: network first so updates show up at once, cache as the fallback. */
-const VERSION = 'pwm-v11'
+const VERSION = 'pwm-v12'
 const SHELL = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'js/main.js', 'js/engine.js', 'js/physics.js',
   'js/draw.js', 'js/rules.js', 'js/games/soccer.js', 'js/games/basketball.js', 'js/games/bowling.js', 'js/games/pool.js',
   'js/games/board.js', 'js/games/chess.js', 'js/games/checkers.js', 'js/games/rush.js', 'js/games/push.js', 'js/games/minigolf.js',
@@ -12,7 +12,9 @@ const SHELL = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'js/main
   'js/games/loop.js', 'js/games/fishing.js', 'js/games/drums.js', 'js/games/curling.js', 'js/games/maze.js', 'js/games/gomoku.js',
   'js/rules/loop.js', 'js/rules/drums.js', 'js/rules/curling.js', 'js/rules/maze.js', 'js/rules/gomoku.js',
   'js/dice3.js', 'js/games/pinball.js', 'js/games/sheep.js', 'js/games/cake.js', 'js/games/copycat.js', 'js/games/cups.js', 'js/games/darts.js', 'js/games/backgammon.js', 'js/games/hex.js', 'js/rules/cake.js', 'js/rules/darts.js', 'js/rules/hex.js', 'js/rules/backgammon.js',
-  ...['pinball', 'sheep', 'cake', 'copycat', 'cups', 'darts', 'backgammon', 'hex', 'loop', 'fishing', 'drums', 'maze', 'paint', 'tanks', 'bomb', 'moles', 'archery', 'rush', 'soccer', 'basketball', 'bowling', 'minigolf', 'pingpong', 'sumo', 'snake', 'tug', 'quickdraw', 'curling', 'gomoku', 'pool', 'push', 'checkers', 'chess', 'four', 'sea', 'tictactoe', 'mill', 'reversi', 'pairs', 'dots', 'mancala'].map(g => `img/covers/${g}.webp`),
+  'js/games/volley.js', 'js/games/frogs.js', 'js/games/penalty.js', 'js/games/meteor.js', 'js/games/balloon.js', 'js/games/ski.js', 'js/games/chocolate.js', 'js/games/ludo.js', 'js/games/go.js', 'js/rules/ludo.js', 'js/rules/go.js', 'js/rules/chocolate.js', 'js/rules/penalty.js',
+  'img/tables/picnic.webp', 'img/tables/cafe.webp', 'img/tables/beach.webp', 'img/tables/room.webp',
+  ...['volley', 'frogs', 'penalty', 'meteor', 'balloon', 'ski', 'chocolate', 'ludo', 'go', 'pinball', 'sheep', 'cake', 'copycat', 'cups', 'darts', 'backgammon', 'hex', 'loop', 'fishing', 'drums', 'maze', 'paint', 'tanks', 'bomb', 'moles', 'archery', 'rush', 'soccer', 'basketball', 'bowling', 'minigolf', 'pingpong', 'sumo', 'snake', 'tug', 'quickdraw', 'curling', 'gomoku', 'pool', 'push', 'checkers', 'chess', 'four', 'sea', 'tictactoe', 'mill', 'reversi', 'pairs', 'dots', 'mancala'].map(g => `img/covers/${g}.webp`),
   'js/three-kit.js', 'vendor/three/three.module.js', 'vendor/three/three.core.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png']
 

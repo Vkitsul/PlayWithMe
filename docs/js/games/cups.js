@@ -1,7 +1,7 @@
 // Cup Shuffle: a ball hides under one of the cups, the cups trade places, and both pick one at the same time.
 // The first right pick is worth 2, the second 1. First to 10.
 
-import { Scene, PLAYERS, other, leader, buzz, sfx } from '../engine.js'
+import { Scene, PLAYERS, leader, buzz, sfx } from '../engine.js'
 import { C, PLAYER_COLOR, box, circle, label } from '../draw.js'
 import { THREE, View3D, ball, toon, outline } from '../three-kit.js'
 
@@ -131,9 +131,9 @@ export class CupShuffle extends Scene {
     v.at(this.ball3, { x: p.x - hidden.lift * this.r * 0.72, y: p.y })
     this.ball3.scale.setScalar(Math.min(1, this.r / 40))
     v.draw(ctx)
+    this.drawScore(ctx, this.score, 22, 28)
     for (const pl of PLAYERS) {
-      const angle = this.angle(pl), s = this.sp(this.W / 2, 22, pl)
-      label(ctx, `${this.score[pl]} : ${this.score[other(pl)]}`, s.x, s.y, 32, { angle })
+      const angle = this.angle(pl)
       const q = this.sp(this.W / 2, this.H * 0.4, pl)
       const text = this.phase === 'show' ? 'Remember the ball!' : this.phase === 'shuffle' ? 'Follow it…' : this.phase === 'pick' ? (this.picks[pl] === null ? `Tap a cup! ${Math.max(0, Math.ceil(PICK_TIME - (t - this.pickAt)))}` : 'Locked in!') : ''
       label(ctx, text, q.x, q.y, 24, { angle, fill: this.phase === 'pick' && this.picks[pl] === null ? C.yellow : C.white })

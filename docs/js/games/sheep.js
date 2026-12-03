@@ -1,6 +1,6 @@
 // Sheepdogs: nine sheep in one meadow. Steer your dog behind them and drive them into your own pen.
 
-import { Scene, PLAYERS, other, leader, buzz, sfx } from '../engine.js'
+import { Scene, PLAYERS, leader, buzz, sfx } from '../engine.js'
 import { C, PLAYER_COLOR, box, circle, label } from '../draw.js'
 import { THREE, View3D, toon, outline } from '../three-kit.js'
 import { speed, clampSpeed } from '../physics.js'
@@ -173,10 +173,9 @@ export class Sheepdogs extends Scene {
       // Woof!
       const d = this.dogs[pl]
       if (d.bark > t) label(ctx, 'Woof!', d.x, d.y + (pl ? 34 : -34), 18, { angle: this.angle(pl), fill: C.yellow })
-      const p = this.sp(this.W / 2, 22, pl), q = this.sp(this.W * 0.13, 22, pl)
-      label(ctx, `${this.score[pl]} : ${this.score[other(pl)]}`, p.x, p.y, 32, { angle: this.angle(pl) })
-      label(ctx, String(Math.max(0, Math.ceil(this.timeLeft))), q.x, q.y, 26, { angle: this.angle(pl), fill: this.timeLeft < 10 ? C.yellow : C.white })
     }
+    this.drawScore(ctx, this.score, 24, 28)
+    this.drawClock(ctx, this.timeLeft, DURATION, this.W * 0.13, 24)
     this.sticks.draw(ctx)
   }
 

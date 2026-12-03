@@ -137,9 +137,8 @@ export class Darts extends Scene {
         const q = this.sp(this.W / 2 + 76 + i * 22, 34, pl)
         label(ctx, '➹', q.x, q.y, 22, { angle: angle - 0.6, fill: i < SET - n ? C.yellow : 'rgba(255,255,255,0.25)' })
       }
-      const c = this.sp(this.W / 2 - 96, 34, pl)
-      label(ctx, `${Math.max(0, Math.ceil(this.timeLeft))} s`, c.x, c.y, 18, { angle, fill: this.timeLeft < 15 ? C.yellow : 'rgba(255,255,255,0.7)' })
     }
+    this.drawClock(ctx, this.timeLeft, DURATION, this.W / 2 - 96, 34)
   }
 
   /** The aim sits a little above the finger, so it stays visible. */

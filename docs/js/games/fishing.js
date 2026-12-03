@@ -149,10 +149,10 @@ export class GoneFishing extends Scene {
         ctx.stroke()
       }
       ctx.restore()
-      const s = this.sp(44, 22, pl), k = this.sp(this.W - 40, 22, pl)
+      const k = this.sp(this.W - 40, 22, pl)
       label(ctx, String(this.score[pl]), k.x, k.y, 40, { fill: PLAYER_COLOR[pl], angle: this.angle(pl), scale: this.scoreFx[pl].scale })
-      label(ctx, String(Math.max(0, Math.ceil(this.timeLeft))), s.x, s.y, 28, { angle: this.angle(pl), fill: this.timeLeft < 10 ? C.yellow : C.white })
     }
+    this.drawClock(ctx, this.timeLeft, DURATION, 44, 24)
   }
 
   touchDown(id, x, y, pl) {

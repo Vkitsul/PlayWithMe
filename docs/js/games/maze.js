@@ -107,7 +107,7 @@ export class MazeRace extends Scene {
     }
     v.draw(ctx)
     this.sticks.draw(ctx)
-    this.drawScore(ctx, this.score, -this.field.y / 2 + 2, 24)
+    this.drawScore(ctx, this.score, -this.field.y / 2 + 2, 22, this.W - 44)
   }
 
   touchDown(id, x, y, pl) { this.sticks.down(id, x, y, pl) }

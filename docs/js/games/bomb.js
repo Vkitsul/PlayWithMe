@@ -10,6 +10,7 @@ const WIN = 3, R = 24, REACH = 30, MAX = 900
 
 export class HotBomb extends Scene {
   get hint() { return 'Swipe the bomb away · don’t have it when it blows' }
+  get crowd() { return [[44, this.W]] }
 
   build() {
     const f = this.field

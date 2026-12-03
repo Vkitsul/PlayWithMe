@@ -11,6 +11,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 
 export class Soccer extends Scene {
   get hint() { return `Drag your blob · first to ${GOALS} goals` }
+  get crowd() { return [[44, this.W / 2 - this.goalHalf - 18], [this.W / 2 + this.goalHalf + 18, this.W]] }
 
   build() {
     const { W, H } = this

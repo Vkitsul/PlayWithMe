@@ -8,6 +8,7 @@ const WIN = 3
 
 export class QuickDraw extends Scene {
   get hint() { return 'Wait for TAP! · then tap first · too soon loses the point' }
+  get crowd() { return [[44, this.W]] }
 
   build() {
     this.score = [0, 0]
@@ -27,8 +28,19 @@ export class QuickDraw extends Scene {
 
   draw(ctx) {
     const go = this.state === 'go'
-    ctx.fillStyle = go ? '#37B26C' : this.state === 'wait' ? '#2B2D4F' : '#3B3F7A'
+    const [base, ray] = go ? ['#37B26C', '#4CC981'] : this.state === 'wait' ? ['#2B2D4F', '#343761'] : ['#3B3F7A', '#484D90']
+    ctx.fillStyle = base
     ctx.fillRect(0, 0, this.w, this.h)
+    // Rays turning slowly while they wait, fast when it is time.
+    ctx.fillStyle = ray
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 + this.time * (go ? 1.2 : 0.12)
+      ctx.beginPath()
+      ctx.moveTo(this.w / 2, this.midY)
+      ctx.lineTo(this.w / 2 + Math.cos(a) * this.h, this.midY + Math.sin(a) * this.h)
+      ctx.lineTo(this.w / 2 + Math.cos(a + 0.26) * this.h, this.midY + Math.sin(a + 0.26) * this.h)
+      ctx.fill()
+    }
     if (this.flash > 0) {
       ctx.fillStyle = `rgba(255,255,255,${this.flash})`
       ctx.fillRect(0, 0, this.w, this.h)

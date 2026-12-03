@@ -11,6 +11,7 @@ export const MOOD = {
   chess: 'glow', checkers: 'glow', reversi: 'glow', four: 'stars', mancala: 'leaves', dots: 'glow', tictactoe: 'stars',
   pairs: 'glow', mill: 'leaves', push: 'stars', gomoku: 'petals', pool: 'glow',
   pinball: 'stars', sheep: 'butterflies', cake: 'petals', copycat: 'stars', cups: 'glow', darts: 'dust', backgammon: 'leaves', hex: 'glow',
+  volley: 'clouds', frogs: 'butterflies', penalty: 'clouds', meteor: 'stars', balloon: 'petals', ski: 'snow', ludo: 'glow', go: 'leaves', chocolate: 'butterflies',
 }
 
 const COUNT = { clouds: 3, butterflies: 3, petals: 9, leaves: 6, dust: 10, bubbles: 12, stars: 16, snow: 22, glow: 10, ripples: 8 }

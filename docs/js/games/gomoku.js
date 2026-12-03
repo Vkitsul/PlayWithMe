@@ -23,7 +23,7 @@ export class Gomoku extends Scene {
   at(i) { return { x: this.w / 2 + (i % N - (N - 1) / 2) * this.cell, y: this.midY + (Math.floor(i / N) - (N - 1) / 2) * this.cell } }
 
   drawStatic(ctx) {
-    this.tabletop(ctx, '#5C6B4A')
+    this.tabletop(ctx, 'cafe')
     const s = this.size, x = this.w / 2 - s / 2, y = this.midY - s / 2
     box(ctx, x, y + 8, s, s, 'rgba(36,33,59,0.35)', { r: 18 })
     box(ctx, x, y, s, s, '#EBBE7C', { stroke: C.ink, line: 5, r: 18 })

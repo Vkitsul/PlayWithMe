@@ -121,10 +121,10 @@ export class CakeTower extends Scene {
     }
     v.draw(ctx)
     for (const pl of PLAYERS) {
-      const a = this.sp(this.W - 34, 18, pl), b = this.sp(62, 22, pl), angle = this.angle(pl)
+      const a = this.sp(this.W - 34, 18, pl), angle = this.angle(pl)
       label(ctx, String(this.height(pl)), a.x, a.y, 42, { fill: PLAYER_COLOR[pl], angle })
-      label(ctx, String(Math.max(0, Math.ceil(this.timeLeft))), b.x, b.y, 28, { angle, fill: this.timeLeft < 10 ? C.yellow : C.white })
     }
+    this.drawClock(ctx, this.timeLeft, DURATION, 74, 22)
   }
 
   touchDown(id, x, y, pl) {

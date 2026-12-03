@@ -35,7 +35,7 @@ export class DotsAndBoxes extends Scene {
   }
 
   drawStatic(ctx) {
-    this.tabletop(ctx, '#E9C9A0')
+    this.tabletop(ctx, 'beach')
     const span = this.gap * (D - 1)
     box(ctx, this.ox - 24, this.oy - 24, span + 48, span + 48, C.white, { stroke: C.ink, line: 4, r: 20 })
   }

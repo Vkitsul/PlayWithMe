@@ -25,7 +25,7 @@ export class Checkers extends BoardScene {
   }
 
   drawStatic(ctx) {
-    this.tabletop(ctx, '#3F6B7A')
+    this.tabletop(ctx, 'picnic')
     // Pieces live on the squares rules.dark() picks, so those get the dark color.
     this.drawBoard(ctx, '#4F9E7A', '#FBE6C2')
   }

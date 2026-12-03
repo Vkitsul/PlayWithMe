@@ -86,7 +86,7 @@ export class BoardScene extends Scene {
       const t = text(pl)
       if (!t) continue
       const p = this.sp(this.W / 2, this.infoY + 22, pl)
-      label(ctx, t, p.x, p.y, 24, { fill: mine ? C.white : 'rgba(255,255,255,0.45)', angle: this.angle(pl), outline: mine ? C.ink : null })
+      label(ctx, t, p.x, p.y, 24, { angle: this.angle(pl), alpha: mine ? 1 : 0.6 })
     }
   }
 
