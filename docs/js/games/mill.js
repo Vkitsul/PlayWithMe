@@ -33,8 +33,7 @@ export class Mill extends Scene {
 
   drawStatic(ctx) {
     const s = this.size
-    ctx.fillStyle = '#3F7A6B'
-    ctx.fillRect(0, 0, this.w, this.h)
+    this.tabletop(ctx, '#3F7A6B')
     box(ctx, this.cx - s / 2, this.midY - s / 2 + 8, s, s, 'rgba(36,33,59,0.35)', { r: 26 })
     box(ctx, this.cx - s / 2, this.midY - s / 2, s, s, '#E8B577', { stroke: C.ink, line: 5, r: 26 })
     for (let i = -2; i <= 2; i++) seg(ctx, this.cx - s / 2 + 14, this.midY + i * s * 0.18, this.cx + s / 2 - 14, this.midY + i * s * 0.18, 'rgba(160,100,40,0.16)', 5)

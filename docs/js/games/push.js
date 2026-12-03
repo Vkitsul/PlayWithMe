@@ -140,7 +140,7 @@ export class DicePush extends Scene {
     this.drawTurnText(ctx, s.turn, 100, text)
     if (this.over) return
     for (const pl of PLAYERS) {
-      const p = this.sp(this.W - 30, 14, pl)
+      const p = this.sp(this.W - 74, 14, pl)
       label(ctx, `${rules.lanes(s, pl)}/${rules.LANES_TO_WIN}`, p.x, p.y, 22, { angle: this.angle(pl), fill: PLAYER_COLOR[pl] })
     }
     if (this.phase === 'roll') this.button(ctx, 'Roll', this.buttonAt(null), s.turn, C.yellow)

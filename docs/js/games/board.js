@@ -82,6 +82,7 @@ export class BoardScene extends Scene {
         box(ctx, this.W * 0.25, 4, this.W * 0.5, 10, PLAYER_COLOR[pl], { stroke: C.ink, line: 2, r: 5 })
         ctx.globalAlpha = 1
       })
+      this.drawMascot(ctx, pl, mine)
       const t = text(pl)
       if (!t) continue
       const p = this.sp(this.W / 2, this.infoY + 22, pl)

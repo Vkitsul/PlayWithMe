@@ -8,7 +8,7 @@ touch the screen at the same time; every finger is tracked on its own.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 27 games: plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 33 games: plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -44,6 +44,12 @@ There are two versions:
 | Mole Mash | The same moles pop up for both: 1 point, gold 3, hedgehogs -2 | Most points in 30 s |
 | Archery | Slide to aim, lift to shoot; targets slide along the middle, a bull's-eye pays double | Most points in 40 s |
 | Mill | Nine men's morris: place, slide, fly with three men left | Opponent has two men, or no move |
+| Turbo Loop | Toy cars on a figure-of-eight track: hold to speed up, let go before the bends or you fly off | First to 5 laps |
+| Gone Fishing | One pond for both: slide along your pier, hold to lower the hook, let go to reel in. Boots cost points | Most points in 45 s |
+| Drum Duel | The same random beat rolls to both players; tap each drum on time, streaks multiply | Most points after 30 s |
+| Maze Race | Both run the same random maze, each in their half | First to 3 stars |
+| Curling | Flick stones at the house in the middle of the ice; the closest ones score | Best score after 2 ends of 4 stones each |
+| Gomoku | 11×11 lines, slide to aim and lift to place | Five in a line |
 
 ## Around the games
 
@@ -51,6 +57,7 @@ There are two versions:
 - **Random**: opens any quick game.
 - **Hats**: playing unlocks hats for the two mascots, worn in the menu and in the 3D games.
 - **Settings**: sounds (all synthesized, no audio files), vibration, 3D quality, erase scores.
+- Every game has its own ambience, impact sparks and puffs; the turn-based ones have mascots that hop, doze and cheer. *No shadows* in Settings turns the ambience off too.
 - Scores are saved on the phone, games pause when you leave the app, and the screen stays on while playing.
 
 Seven Rush and Dice Push are our own designs; the board games are traditional ones.
@@ -76,7 +83,7 @@ node Tools/rules.test.mjs
 they were in 2D (touches and 2D text still line up). Bowling instead shows each lane from behind its bowler.
 
 Code map: `docs/js/engine.js` (split field, touch routing, countdown, effects), `docs/js/physics.js`
-(circles and walls), `docs/js/stick.js` (joysticks), `docs/js/sound.js`, `docs/js/store.js` (saved scores, settings
+(circles and walls), `docs/js/stick.js` (joysticks), `docs/js/ambience.js` (floating leaves, petals, snow…), `docs/js/sound.js`, `docs/js/store.js` (saved scores, settings
 and hats), `docs/js/icons.js`, `docs/js/draw.js` (colors and shapes), `docs/js/games/*.js` (one file per game;
 `board.js` is the shared base for chess and checkers), `docs/js/rules.js` and `docs/js/rules/*.js`
 (rules with no UI for the turn-based games). The rules test also runs chess perft
@@ -105,4 +112,4 @@ Tools/check.sh
 - `Sources/Games` – one scene per game. All graphics are drawn in code with `SKShapeNode`.
 - `Sources/Model` – rules with no UI, compiled on their own by `Tools/check.sh`.
 
-The app icon and the menu illustration were generated in Figma.
+The app icon, the menu illustration and the Cup illustration were generated in Figma.

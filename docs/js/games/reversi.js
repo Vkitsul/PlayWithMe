@@ -18,8 +18,7 @@ export class Reversi extends BoardScene {
   }
 
   drawStatic(ctx) {
-    ctx.fillStyle = '#2B2D4F'
-    ctx.fillRect(0, 0, this.w, this.h)
+    this.tabletop(ctx, '#4A4580')
     this.drawBoard(ctx, '#3DAA6E', '#349A62')
   }
 

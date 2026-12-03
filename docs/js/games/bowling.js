@@ -13,6 +13,8 @@ const PIN_H = PIN_R * 5.75
 const ROWS = [0, 1, 1, 2, 2, 2, 3, 3, 3, 3], COLS = [0, 0, 1, 0, 1, 2, 0, 1, 2, 3]
 
 export class Bowling extends Scene {
+  // Each lane has its own camera, so floor points are not screen points.
+  get sparks() { return false }
   get hint() { return `Touch to aim · flick to bowl · ${BowlingRules.frames} frames` }
 
   /** Rows of 1, 2, 3, 4 pins with the head pin nearest the bowler (local coordinates). */

@@ -272,6 +272,49 @@ assert.deepEqual(st.DEFAULTS.wins, [0, 0], 'defaults are never mutated')
 assert.ok(st.unlocked(0).length >= 2 && st.unlocked(99).length === st.HATS.length && st.nextHat(99) === null, 'hats unlock')
 console.log('Mill, Cup and saved data checks passed')
 
+// Maze Race.
+import * as mz from '../docs/js/rules/maze.js'
+for (let g = 0; g < 200; g++) {
+  const open = mz.maze(7, 6)
+  assert.ok(mz.distances(open, 3).every(Number.isFinite), 'every cell can be reached')
+  assert.equal(open.reduce((n, o) => n + o.size, 0), 2 * 41, 'exactly one way: one link less than cells')
+  assert.ok(open.every((o, i) => [...o].every(n => open[n].has(i) && mz.neighbors(i, 7, 6).includes(n))))
+}
+
+// Gomoku.
+import * as gm from '../docs/js/rules/gomoku.js'
+const gb = cells => { const b = gm.empty(); for (const i of cells) b[i] = 0; return b }
+assert.equal(gm.line(gb([0, 1, 2, 3]), 1), null, 'four is not enough')
+assert.equal(gm.line(gb([0, 1, 2, 3, 4]), 2).length, 5, 'across')
+assert.equal(gm.line(gb([0, 11, 22, 33, 44]), 0).length, 5, 'down')
+assert.equal(gm.line(gb([0, 12, 24, 36, 48]), 24).length, 5, 'diagonal')
+assert.equal(gm.line(gb([4, 14, 24, 34, 44]), 44).length, 5, 'other diagonal')
+assert.equal(gm.line(gb([8, 9, 10, 11, 12]), 10), null, 'no wrapping around the edge')
+assert.ok(!gm.full(gm.empty()))
+
+// Curling.
+import * as cu from '../docs/js/rules/curling.js'
+assert.equal(cu.scoreEnd([{ pl: 0, d: 200 }], 100, 20), null, 'outside the house is nothing')
+assert.deepEqual(cu.scoreEnd([{ pl: 1, d: 30 }, { pl: 0, d: 10 }, { pl: 0, d: 20 }, { pl: 0, d: 60 }], 100, 20), { pl: 0, points: 2 })
+assert.deepEqual(cu.scoreEnd([{ pl: 1, d: 5 }, { pl: 1, d: 119 }], 100, 20), { pl: 1, points: 2 }, 'touching counts')
+
+// Turbo Loop.
+import * as lp from '../docs/js/rules/loop.js'
+const tr = lp.track(150, 340)
+assert.ok(Math.abs(lp.laneLength(tr, 13) - lp.laneLength(tr, -13)) < 2, 'both lanes are equally long')
+const laneA = lp.at(tr, 100, 13), laneB = lp.at(tr, tr.length / 2 + 100, -13)
+assert.ok(Math.abs(laneA.x - laneB.x) < 1 && Math.abs(laneA.y + laneB.y) < 1, 'each player has the mirror image of the other lane')
+
+// Drum Duel.
+import * as dr from '../docs/js/rules/drums.js'
+for (let g = 0; g < 100; g++) {
+  const notes = dr.chart()
+  assert.ok(notes.length > 30 && notes.every((n, i) => n.t >= dr.LEAD && n.t < dr.LENGTH - 0.3 && n.drum >= 0 && n.drum < 3 && (!i || n.t >= notes[i - 1].t)))
+  assert.equal(new Set(notes.map(n => `${n.t},${n.drum}`)).size, notes.length, 'never twice the same drum at once')
+}
+assert.deepEqual([0, 0.05, -0.1, 0.3].map(dr.judge), [2, 2, 1, 0])
+console.log('Maze, Gomoku, Curling, Loop and Drums checks passed')
+
 // Every script must be in the service worker's offline list, or the installed app breaks offline.
 import { readFileSync, readdirSync } from 'node:fs'
 const sw = readFileSync(new URL('../docs/sw.js', import.meta.url), 'utf8')

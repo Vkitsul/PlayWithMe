@@ -1,5 +1,5 @@
 /* Offline support: network first so updates show up at once, cache as the fallback. */
-const VERSION = 'pwm-v9'
+const VERSION = 'pwm-v10'
 const SHELL = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'js/main.js', 'js/engine.js', 'js/physics.js',
   'js/draw.js', 'js/rules.js', 'js/games/soccer.js', 'js/games/basketball.js', 'js/games/bowling.js', 'js/games/pool.js',
   'js/games/board.js', 'js/games/chess.js', 'js/games/checkers.js', 'js/games/rush.js', 'js/games/push.js', 'js/games/minigolf.js',
@@ -8,7 +8,9 @@ const SHELL = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'js/main
   'js/rules/chess.js', 'js/rules/checkers.js', 'js/rules/rush.js', 'js/rules/push.js', 'js/rules/four.js', 'js/rules/sea.js',
   'js/rules/reversi.js', 'js/rules/dots.js', 'js/rules/mancala.js', 'js/rules/tictactoe.js',
   'js/store.js', 'js/sound.js', 'js/icons.js', 'js/critters.js', 'js/stick.js', 'js/rules/mill.js', 'js/rules/cup.js',
-  'js/games/paint.js', 'js/games/tanks.js', 'js/games/bomb.js', 'js/games/moles.js', 'js/games/archery.js', 'js/games/mill.js', 'img/menu.jpg',
+  'js/games/paint.js', 'js/games/tanks.js', 'js/games/bomb.js', 'js/games/moles.js', 'js/games/archery.js', 'js/games/mill.js', 'img/menu.jpg', 'img/cup.jpg', 'js/ambience.js',
+  'js/games/loop.js', 'js/games/fishing.js', 'js/games/drums.js', 'js/games/curling.js', 'js/games/maze.js', 'js/games/gomoku.js',
+  'js/rules/loop.js', 'js/rules/drums.js', 'js/rules/curling.js', 'js/rules/maze.js', 'js/rules/gomoku.js',
   'js/three-kit.js', 'vendor/three/three.module.js', 'vendor/three/three.core.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png']
 

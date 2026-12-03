@@ -27,10 +27,10 @@ export function getRenderer(w, h, dpr) {
 export const shadowSize = () => (store.shadows === 'high' ? 2048 : 1024)
 
 let steps = null
-/** Cartoon shading: flat colors with three hard light steps instead of smooth, realistic shading. */
+/** Cartoon shading: flat colors with a few hard light steps instead of smooth, realistic shading. */
 export function toon(color, extra = {}) {
   if (!steps) {
-    steps = new THREE.DataTexture(new Uint8Array([110, 190, 255]), 3, 1, THREE.RedFormat)
+    steps = new THREE.DataTexture(new Uint8Array([128, 180, 228, 255]), 4, 1, THREE.RedFormat)
     steps.minFilter = steps.magFilter = THREE.NearestFilter
     steps.needsUpdate = true
   }
@@ -113,8 +113,12 @@ export class View3D {
     this.gl = getRenderer(w, h, game.dpr)
     this.scene = new THREE.Scene()
     if (sky) this.scene.background = new THREE.Color(sky)
-    this.scene.add(new THREE.HemisphereLight('#FFFFFF', '#9A92E8', 1.5))
-    const sun = new THREE.DirectionalLight('#FFFFFF', 2)
+    this.scene.add(new THREE.HemisphereLight('#FFFFFF', '#8F86EA', 1.45))
+    const sun = new THREE.DirectionalLight('#FFF6E4', 2)
+    // A cool light from the other side keeps the shaded edges colorful.
+    const rim = new THREE.DirectionalLight('#8FB8FF', 0.55)
+    rim.position.set(300, 160, 320)
+    this.scene.add(rim)
     sun.position.set(-140, 600, -220)
     sun.castShadow = true
     sun.shadow.mapSize.setScalar(shadowSize())
@@ -151,6 +155,8 @@ export class View3D {
   /** Places an object at a scene-pixel point, `y` above the floor. */
   at(obj, p, y = 0) {
     obj.position.set(p.x - this.game.w / 2, y, p.y - this.game.h / 2)
+    // Given a physics body, living things lean into their motion and wobble when hit.
+    if (obj.react) obj.react(p, this.game.time)
     return obj
   }
 
@@ -160,6 +166,34 @@ export class View3D {
     const g = this.at(block(color, len + thick, height, thick), { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
     g.rotation.y = -Math.atan2(b.y - a.y, b.x - a.x)
     return this.add(g)
+  }
+
+  /**
+   * A fading trail of `color` behind a fast ball of radius `r`. Call the returned function every frame with the
+   * ball's point; a jump (a ball put back in place) starts a new trail.
+   */
+  trail(color, r, n = 9) {
+    const geo = memo('trail', () => new THREE.CircleGeometry(1, 20))
+    const dots = Array.from({ length: n }, (_, k) => {
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.42 * (1 - k / n), depthWrite: false }))
+      m.rotation.x = -Math.PI / 2
+      m.visible = false
+      return this.add(m)
+    })
+    let past = []
+    return (p, y = 0, on = true) => {
+      const q = past[0]
+      if (q && Math.hypot(p.x - q.x, p.y - q.y) > 90) past = []
+      past.unshift({ x: p.x, y: p.y, z: y })
+      past.length = Math.min(past.length, n + 1)
+      dots.forEach((m, k) => {
+        const s = past[k + 1]
+        m.visible = on && !!s && Math.hypot(s.x - p.x, s.y - p.y) > r * 0.5
+        if (!m.visible) return
+        this.at(m, s, s.z + r * 0.5)
+        m.scale.setScalar(r * (1 - (k + 1) / (n + 2)))
+      })
+    }
   }
 
   /** Draws the 3D view into the game's 2D canvas, covering the background. */
@@ -224,9 +258,20 @@ export function block(color, w, height, d, extra = {}) {
  */
 export function blob(color, r, facing = 0) {
   const g = ball(color, r)
+  // Everything moves inside `inner`, so games stay free to place and scale the blob itself.
+  const inner = new THREE.Group()
+  inner.add(...g.children)
+  g.add(inner)
   const face = new THREE.Group()
   face.rotation.y = facing
-  g.add(face)
+  inner.add(face)
+  const hands = [-1, 1].map(k => {
+    const hand = outline(new THREE.Mesh(memo(`hand${r}`, () => new THREE.SphereGeometry(r * 0.23, 14, 10)), toon(color)), [1.22, 1.22, 1.22])
+    hand.castShadow = true
+    hand.position.set(k * r * 1.02, r * 0.75, r * 0.1)
+    face.add(hand)
+    return hand
+  })
   const white = memo('white', () => new THREE.MeshBasicMaterial({ color: '#FFFFFF' }))
   const ink = memo('inkBasic', () => new THREE.MeshBasicMaterial({ color: '#24213B' }))
   const pink = memo('pink', () => new THREE.MeshBasicMaterial({ color: '#FF9EB8' }))
@@ -268,7 +313,23 @@ export function blob(color, r, facing = 0) {
   }
   // Eyes shut for a moment now and then; each blob has its own rhythm.
   const rhythm = 2.6 + Math.random() * 2
-  g.tick = t => { for (const e of eyes) e.scale.z = t % rhythm < 0.12 ? 0.12 : 1 }
+  let lean = { x: 0, z: 0 }, squash = 0
+  g.tick = t => {
+    for (const e of eyes) e.scale.z = t % rhythm < 0.12 ? 0.12 : 1
+    const breath = Math.sin(t * 2.6 + rhythm * 9) * 0.018
+    inner.scale.set(1 + squash * 0.5 - breath, 1 - squash + breath, 1 + squash * 0.5 - breath)
+    const pace = Math.min(1, Math.hypot(lean.x, lean.z) * 3)
+    hands.forEach((hand, i) => { hand.position.z = r * 0.1 + Math.sin(t * 15 + i * Math.PI) * r * 0.3 * pace })
+  }
+  g.react = (p, t) => {
+    if (p.vx === undefined) return
+    const cap = v => Math.max(-0.28, Math.min(0.28, v * 0.0009))
+    lean.x += (cap(p.vy) - lean.x) * 0.2
+    lean.z += (cap(-p.vx) - lean.z) * 0.2
+    inner.rotation.set(lean.x, 0, lean.z)
+    const k = t - (p.hitAt ?? -9)
+    squash = k < 0.6 ? Math.exp(-7 * k) * Math.cos(26 * k) * 0.28 * (p.hitBy ?? 1) : 0
+  }
   /** Points the pupils along the world direction (dx, dz). */
   g.look = (dx, dz) => {
     const l = Math.hypot(dx, dz) || 1, c = Math.cos(-face.rotation.y), s = Math.sin(-face.rotation.y)

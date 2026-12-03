@@ -106,6 +106,8 @@ export class MoleMash extends Scene {
       const s = this.sp(at.x, at.y, pl)
       this.confetti(s.x, s.y, [C.yellow, C.white], 16)
     }
+    const c = this.sp(at.x, at.y, pl)
+    this.spark(c.x, c.y, 0.9, KINDS[m.kind].color)
     if (p < 0) this.shake(6)
     buzz(p < 0 ? 50 : 20)
   }

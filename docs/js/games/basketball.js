@@ -83,6 +83,7 @@ export class Basketball extends Scene {
     })
     this.ball3 = v.add(ball(C.orange, BALL_R, seams))
     this.roll3 = rolling(this.ball3, BALL_R)
+    this.trail3 = v.trail('#FFC93D', BALL_R)
     const net = new THREE.MeshBasicMaterial({ color: '#FFFFFF', wireframe: true })
     for (const pl of PLAYERS) {
       const h = this.hoop(pl)
@@ -106,6 +107,7 @@ export class Basketball extends Scene {
   draw(ctx) {
     const v = (this.v3 ??= this.build3D()), b = this.ball
     v.at(this.ball3, b, b.z)
+    this.trail3(b, b.z)
     this.ball3.scale.setScalar(b.scale)
     this.roll3(b)
     v.draw(ctx)

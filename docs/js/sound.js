@@ -68,6 +68,11 @@ const SOUNDS = {
   cheer: () => melody([523, 659, 784, 1047], 0.06, { type: 'triangle', vol: 0.22 }),
   win: () => melody([523, 659, 784, 1047, 784, 1047, 1319], 0.1, { type: 'triangle', vol: 0.26 }),
   boom: () => { tone(120, 30, 0.6, { vol: 0.6 }); noise(0.5, 260, 0.5) },
+  drum0: () => { tone(150, 48, 0.2, { vol: 0.6 }); noise(0.02, 1800, 0.1) },
+  drum1: () => { tone(220, 150, 0.1, { type: 'triangle', vol: 0.3 }); noise(0.14, 1900, 0.3) },
+  drum2: () => { tone(880, 860, 0.16, { type: 'triangle', vol: 0.18 }); noise(0.05, 7000, 0.18) },
+  beat: () => noise(0.03, 6000, 0.06),
+  splash: () => { noise(0.3, 900, 0.22); tone(500, 180, 0.15, { vol: 0.12 }) },
   splat: () => { tone(260, 120, 0.1, { vol: 0.2 }); noise(0.08, 1300, 0.14) },
   shoot: () => { tone(700, 180, 0.12, { type: 'square', vol: 0.1 }); noise(0.05, 1600, 0.1) },
 }

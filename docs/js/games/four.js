@@ -29,8 +29,7 @@ export class FourInARow extends Scene {
   }
 
   drawStatic(ctx) {
-    ctx.fillStyle = '#2B2D4F'
-    ctx.fillRect(0, 0, this.w, this.h)
+    this.tabletop(ctx, '#3B3F7A')
   }
 
   drawDisc(ctx, pl, x, y, glow = false) {
@@ -99,6 +98,7 @@ export class FourInARow extends Scene {
       })
     }
     this.v3.draw(ctx)
+    for (const pl of PLAYERS) this.drawMascot(ctx, pl, pl === this.turn && !this.over)
   }
 
   tick() {

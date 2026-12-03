@@ -44,8 +44,7 @@ export class Mancala extends Scene {
   }
 
   drawStatic(ctx) {
-    ctx.fillStyle = '#2B2D4F'
-    ctx.fillRect(0, 0, this.w, this.h)
+    this.tabletop(ctx, '#4F6B52')
     const h = this.rowGap * 2 + 20
     box(ctx, this.field.x, this.midY - h / 2, this.W, h, '#B97A4A', { stroke: C.ink, line: 4, r: h / 2.4 })
     for (let i = 0; i < 14; i++) {

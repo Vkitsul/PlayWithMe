@@ -3,9 +3,10 @@
 
 import { C, PLAYER_COLOR } from './draw.js'
 import * as icons from './icons.js'
-import { UI, hatSVG } from './icons.js'
+import { UI, blobSVG } from './icons.js'
 import { sfx, unlock } from './sound.js'
 import { store, save, record, resetStats, HATS, unlocked, nextHat } from './store.js'
+import { MOOD } from './ambience.js'
 import * as cups from './rules/cup.js'
 
 const BLUE = 0, RED = 1
@@ -18,14 +19,19 @@ const game = (title, blurb, tint, file, cls, icon, cup = false) => ({ title, blu
 /** Action games are played at the same time; the others take turns. */
 const SECTIONS = [
   ['New', [
+    game('Turbo Loop', 'Race 5 laps', '#E8604C', 'loop', 'TurboLoop', icons.loopIcon, true),
+    game('Gone Fishing', 'One pond', '#2F9BC9', 'fishing', 'GoneFishing', icons.fishIcon, true),
+    game('Drum Duel', 'Keep the beat', '#7A5BD0', 'drums', 'DrumDuel', icons.drumIcon, true),
+    game('Maze Race', 'Find the star', '#4FA356', 'maze', 'MazeRace', icons.mazeIcon, true),
+    game('Curling', 'Closest wins', '#6FA8D8', 'curling', 'Curling', icons.curlingIcon, true),
+    game('Gomoku', 'Five in a line', '#C98A3B', 'gomoku', 'Gomoku', icons.gomokuIcon),
+  ]],
+  ['Action', [
     game('Paint Party', 'Cover the floor', '#A86BF0', 'paint', 'PaintParty', icons.paintIcon, true),
     game('Tank Duel', 'First to 5', '#5DA84E', 'tanks', 'TankDuel', icons.tankIcon, true),
     game('Hot Bomb', 'Pass it on!', '#E25555', 'bomb', 'HotBomb', icons.bombIcon, true),
     game('Mole Mash', '30 seconds', '#8A6A3B', 'moles', 'MoleMash', icons.moleIcon, true),
     game('Archery', 'Moving targets', '#3FA7C9', 'archery', 'Archery', icons.archeryIcon, true),
-    game('Mill', "Nine men's morris", '#C98A3B', 'mill', 'Mill', icons.millIcon),
-  ]],
-  ['Action', [
     game('Seven Rush', 'Cards, no turns', '#FF6F91', 'rush', 'SevenRush', icons.cardsIcon, true),
     game('Soccer', 'First to 5', C.green, 'soccer', 'Soccer', icons.soccerIcon, true),
     game('Basketball', 'One court', C.orange, 'basketball', 'Basketball', icons.basketballIcon, true),
@@ -45,6 +51,7 @@ const SECTIONS = [
     game('Four in a Row', 'Line up four', '#F2A93B', 'four', 'FourInARow', icons.fourIcon, true),
     game('Sea Battle', 'Sink the fleet', '#2F6FB5', 'sea', 'SeaBattle', icons.seaIcon),
     game('Tic-Tac-Toe', 'First to 3', '#FF8F3A', 'tictactoe', 'TicTacToe', icons.tttIcon, true),
+    game('Mill', "Nine men's morris", '#C98A3B', 'mill', 'Mill', icons.millIcon),
     game('Reversi', 'Flip them', '#349A62', 'reversi', 'Reversi', icons.reversiIcon),
     game('Pairs', 'Find matches', '#A86BF0', 'pairs', 'Pairs', icons.pairsIcon, true),
     game('Dots & Boxes', 'Close boxes', '#3FB8C9', 'dots', 'DotsAndBoxes', icons.dotsIcon),
@@ -68,22 +75,6 @@ let cup = null
 let opening = 0
 
 // MARK: Menu
-
-function blobSVG(pl, { mood = 'happy', look = 0, hat = store.hats[pl] } = {}) {
-  const eyes = [-1, 1].map(s => `
-    <ellipse cx="${s * 30}" cy="10" rx="8" ry="4.5" fill="rgba(255,158,184,.85)"/>
-    <g class="eye"><circle cx="${s * 17}" cy="-7" r="13.5" fill="#fff" stroke="${C.ink}" stroke-width="4"/>
-    <circle cx="${s * 17 + look * 5.5}" cy="${mood === 'sad' ? -4 : -7}" r="6.5" fill="${C.ink}"/></g>`).join('')
-  const mouth = mood === 'happy' ? 'M-9 9 Q0 18 9 9' : 'M-9 18 Q0 9 9 18'
-  return `<svg viewBox="-58 -98 116 156" aria-hidden="true">
-    <ellipse cy="51" rx="40" ry="6" fill="rgba(36,33,59,.25)"/>
-    <circle r="50" fill="${PLAYER_COLOR[pl]}" stroke="${C.ink}" stroke-width="5.5"/>
-    <ellipse cx="-16" cy="-20" rx="17" ry="10" transform="rotate(-30 -16 -20)" fill="rgba(255,255,255,.55)"/>
-    ${eyes}
-    <path d="${mouth}" fill="none" stroke="${C.ink}" stroke-width="4.5" stroke-linecap="round"/>
-    ${hatSVG(hat)}
-  </svg>`
-}
 
 function buildMenu() {
   for (const [id, icon] of [['cup', UI.cup], ['random', UI.dice], ['hats', UI.hat], ['settings', UI.gear]]) {
@@ -118,8 +109,9 @@ function tile(g, i, order) {
   ictx.translate(36, 36)
   g.icon(ictx)
   tile.append(icon)
+  g.iconCanvas = icon
   tile.insertAdjacentHTML('beforeend', `<b>${g.title}</b><small>${g.blurb}</small><i class="score" hidden></i>`)
-  tile.addEventListener('click', () => startGame(g))
+  tile.addEventListener('click', () => launch(g, tile))
   g.tile = tile
   return tile
 }
@@ -156,7 +148,7 @@ function showMenu() {
 
 function randomGame() {
   const pool = ALL.filter(g => g.cup && g !== current)
-  startGame(pool[Math.floor(Math.random() * pool.length)])
+  launch(pool[Math.floor(Math.random() * pool.length)])
 }
 
 // MARK: Sheets over the menu
@@ -176,6 +168,7 @@ function message(title, text) { openSheet(title, `<p>${text}</p>`) }
 
 function cupSheet() {
   openSheet('The Cup', `
+    <img class="banner" src="img/cup.jpg" alt="">
     <p>Random quick games, one after the other. Draws don't count.</p>
     <div class="choices">${[2, 3, 5].map(n => `<button class="pill white" data-cup="${n}">First to ${n}</button>`).join('')}</div>
     <p class="cups"><span style="color:${C.blue}">${store.cups[BLUE]}</span> cups won <span style="color:${C.red}">${store.cups[RED]}</span></p>`)
@@ -239,6 +232,39 @@ function insets() {
   return { top: parseFloat(s.paddingTop) || 0, bottom: parseFloat(s.paddingBottom) || 0 }
 }
 
+let wiping = false
+const pause_ = ms => new Promise(r => setTimeout(r, ms))
+
+/** Opens a game behind a circle of its own color that grows from what was tapped and then opens up again. */
+async function launch(g, from = null) {
+  if (wiping) return
+  wiping = true
+  const wipe = $('#wipe'), r = from?.getBoundingClientRect()
+  wipe.style.setProperty('--tint', g.tint)
+  wipe.style.setProperty('--x', `${r ? r.left + r.width / 2 : innerWidth / 2}px`)
+  wipe.style.setProperty('--y', `${r ? r.top + r.height / 2 : innerHeight / 2}px`)
+  wipe.replaceChildren(...[0, 1].map(() => {
+    const half = document.createElement('div'), icon = document.createElement('canvas')
+    icon.width = icon.height = g.iconCanvas.width
+    icon.getContext('2d').drawImage(g.iconCanvas, 0, 0)
+    const name = document.createElement('b')
+    name.textContent = g.title
+    half.append(icon, name)
+    return half
+  }))
+  wipe.className = 'in'
+  wipe.hidden = false
+  await pause_(420)
+  try {
+    await startGame(g)
+  } finally {
+    wipe.className = 'out'
+    await pause_(360)
+    wipe.hidden = true
+    wiping = false
+  }
+}
+
 async function startGame(g) {
   const mine = ++opening
   let Game
@@ -258,6 +284,7 @@ async function startGame(g) {
   overlay.hidden = true
   paused = false
   scene = new Game()
+  scene.mood = MOOD[g.file]
   scene.start(innerWidth, innerHeight, insets(), devicePixelRatio || 1)
   scene.onFinish = finished
   resize()
@@ -273,13 +300,15 @@ function finished(winner) {
   const champion = cup?.champion ?? null
   const gift = fresh.length ? `<div class="gift">New hat: ${fresh.map(h => h.name).join(', ')}</div>` : ''
   showOverlay(pl => {
-    const w = champion ?? winner
+    const w = champion ?? winner, won = w === pl
     const title = champion !== null ? (champion === pl ? 'CUP CHAMPION!' : 'NEXT TIME!') : winner === null ? 'DRAW!' : winner === pl ? 'YOU WIN!' : 'SO CLOSE!'
     const score = cup ? cupScore(pl) : ''
     const buttons = !cup || champion !== null
       ? `<button class="pill" data-act="${cup ? 'newcup' : 'rematch'}">${cup ? 'New cup' : 'Rematch'}</button>${cup ? '' : '<button class="pill mint" data-act="random">Random</button>'}<button class="pill white" data-act="menu">Menu</button>`
       : '<button class="pill" data-act="cupnext">Next game</button>'
-    return `<div class="mascot${w === pl ? ' dance' : ''}">${blobSVG(pl, { mood: w === other(pl) ? 'sad' : 'happy' })}</div>
+    const party = won ? `<div class="rays"></div>${Array.from({ length: 22 }, (_, i) => `<i class="bit" style="--x:${(i * 37) % 100}%;--d:${(i * 0.23) % 2.2}s;--c:${[C.yellow, C.blue, C.red, '#8FE0A8', '#fff'][i % 5]};--r:${(i * 67) % 360}deg"></i>`).join('')}` : ''
+    const art = champion === pl ? '<img class="trophy" src="img/cup.jpg" alt="">' : `<div class="mascot${won ? ' dance' : ''}">${blobSVG(pl, { mood: w === other(pl) ? 'sad' : 'happy' })}</div>`
+    return `${party}${art}
       <div class="title${title.length > 10 ? ' small' : ''}">${title}</div>${score}${gift}<div class="row">${buttons}</div>`
   })
 }
@@ -321,7 +350,8 @@ overlay.addEventListener('click', e => {
   const act = e.target.closest('[data-act]')?.dataset.act
   if (!act) return
   sfx('pop')
-  if (act === 'rematch') startGame(current)
+  if (wiping) return
+  if (act === 'rematch') launch(current)
   else if (act === 'random') randomGame()
   else if (act === 'cupnext') cupNext()
   else if (act === 'newcup') {

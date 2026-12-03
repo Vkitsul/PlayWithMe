@@ -147,6 +147,7 @@ export class TankDuel extends Scene {
     s.cat = 4
     Object.assign(s, { pl, age: 0 })
     this.shells.push(s)
+    this.puff(t.x + dx * R * 1.8, t.y + dy * R * 1.8, '#FFFFFF', 7, 3)
     t.reload = RELOAD
     t.recoil = 1
     this.tween(t, 'recoil', 0, 0.25)
@@ -187,6 +188,7 @@ export class TankDuel extends Scene {
     this.score[winner]++
     this.confetti(t.x, t.y, [C.orange, C.yellow, PLAYER_COLOR[pl], '#3B3F5C'], 40)
     this.shake(14)
+    this.puff(t.x, t.y, '#FFB45C', 34, 8)
     sfx('boom')
     buzz(40)
     this.pop('Boom!', { players: [winner], size: 44, color: C.yellow })

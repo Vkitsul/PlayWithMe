@@ -9,6 +9,8 @@ import { disposeScene } from './three-kit.js'
 import { C, PLAYER_COLOR, box, label, wrapLines } from './draw.js'
 import { sfx } from './sound.js'
 import { store } from './store.js'
+import { drawAmbience } from './ambience.js'
+import { blobSVG } from './icons.js'
 
 export { sfx }
 
@@ -41,6 +43,7 @@ export class Scene {
     this.H = this.field.h / 2
     this.midY = edge + this.H
     this.world = new World()
+    this.world.onHit = (...hit) => this.impact(...hit)
     this.time = 0
     this.live = false
     this.over = false
@@ -80,6 +83,16 @@ export class Scene {
     g.addColorStop(1, 'rgba(36,33,59,0.2)')
     ctx.fillStyle = g
     ctx.fillRect(0, 0, w, h)
+    // Comic-book dots growing towards the corners, except over boards.
+    if (!this.countdown) return
+    ctx.fillStyle = 'rgba(36,33,59,0.07)'
+    for (let y = 5, row = 0; y < h; y += 10, row++) for (let x = row % 2 ? 10 : 5; x < w; x += 10) {
+      const d = Math.hypot((x / w - 0.5) * 1.5, y / h - 0.5) * 2
+      if (d < 1) continue
+      ctx.beginPath()
+      ctx.arc(x, y, Math.min(4.2, (d - 1) * 9), 0, Math.PI * 2)
+      ctx.fill()
+    }
   }
 
   // Hooks for games.
@@ -113,6 +126,39 @@ export class Scene {
   }
 
   angle(pl) { return pl === BLUE ? 0 : Math.PI }
+
+  /** A table for board games: a tablecloth of `base` color with a soft pattern and a rug in each player's color. */
+  tabletop(ctx, base) {
+    const { w, h } = this
+    ctx.fillStyle = base
+    ctx.fillRect(0, 0, w, h)
+    ctx.fillStyle = 'rgba(255,255,255,0.05)'
+    for (let y = 0, row = 0; y < h + 34; y += 17, row++) for (let x = row % 2 ? 17 : 0; x < w + 34; x += 34) {
+      ctx.beginPath()
+      ctx.moveTo(x, y - 15)
+      ctx.lineTo(x + 15, y)
+      ctx.lineTo(x, y + 15)
+      ctx.lineTo(x - 15, y)
+      ctx.fill()
+    }
+    for (const pl of PLAYERS) {
+      ctx.save()
+      const c = this.sp(this.W / 2, -this.field.y, pl)
+      ctx.beginPath()
+      ctx.ellipse(c.x, c.y, w * 0.62, this.H * 0.36, 0, 0, Math.PI * 2)
+      ctx.globalAlpha = 0.34
+      ctx.fillStyle = PLAYER_COLOR[pl]
+      ctx.fill()
+      ctx.globalAlpha = 0.5
+      ctx.setLineDash([10, 9])
+      ctx.lineWidth = 3
+      ctx.strokeStyle = '#FFFFFF'
+      ctx.beginPath()
+      ctx.ellipse(c.x, c.y, w * 0.62 - 9, this.H * 0.36 - 9, 0, 0, Math.PI * 2)
+      ctx.stroke()
+      ctx.restore()
+    }
+  }
 
   /** Runs `paint` with the context mapped to the player's local coordinates. Mirrored: shapes only, no text. */
   local(ctx, pl, paint) {
@@ -164,6 +210,75 @@ export class Scene {
     if (this.live) this.tick(dt)
   }
 
+  /** Two things bumped: a spark where they touched, a sound, and a wobble for whoever was hit. */
+  impact(x, y, speed, a, b) {
+    if (speed < 150) return
+    const force = Math.min(1, speed / 700)
+    for (const body of [a, b]) {
+      if (!body || this.time - (body.hitAt ?? -9) < 0.09) continue
+      body.hitAt = this.time
+      body.hitBy = force
+    }
+    if (!this.sparks || this.time - (this.lastSpark ?? -9) < 0.07) return
+    this.lastSpark = this.time
+    sfx(speed > 480 ? 'hit' : 'tap')
+    if (speed > 230) this.spark(x, y, force)
+  }
+
+  /** Physics bumps show sparks; games whose screen does not match the floor turn this off. */
+  get sparks() { return true }
+
+  spark(x, y, force = 0.6, color = '#FFF6D8') {
+    const turn = Math.random() * Math.PI, rays = 7
+    this.fx.push({
+      t0: this.time,
+      dur: 0.26,
+      draw: (ctx, t) => {
+        const k = t / 0.26, r = (8 + 22 * force) * easeOut(k)
+        ctx.save()
+        ctx.translate(x, y)
+        ctx.rotate(turn)
+        ctx.globalAlpha = 1 - k * k
+        ctx.lineCap = 'round'
+        for (let i = 0; i < rays; i++) {
+          const a = (i / rays) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a)
+          for (const [w, style] of [[5.5, C.ink], [2.6, color]]) {
+            ctx.beginPath()
+            ctx.moveTo(c * r * 0.62, s * r * 0.62)
+            ctx.lineTo(c * r * 1.15, s * r * 1.15)
+            ctx.lineWidth = w * (1 - k * 0.6)
+            ctx.strokeStyle = style
+            ctx.stroke()
+          }
+        }
+        ctx.restore()
+      },
+    })
+  }
+
+  /** A cartoon cloud of dust or smoke. */
+  puff(x, y, color = '#FFF6E4', size = 12, count = 5) {
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2 + Math.random(), d = size * (0.6 + Math.random() * 0.8), s = size * (0.5 + Math.random() * 0.4)
+      this.fx.push({
+        t0: this.time,
+        dur: 0.45,
+        draw: (ctx, t) => {
+          const k = easeOut(t / 0.45)
+          ctx.globalAlpha = 1 - k * 0.9
+          ctx.beginPath()
+          ctx.arc(x + Math.cos(a) * d * k, y + Math.sin(a) * d * k, s * (1 - k * 0.6), 0, Math.PI * 2)
+          ctx.fillStyle = color
+          ctx.fill()
+          ctx.strokeStyle = C.ink
+          ctx.lineWidth = 2
+          ctx.stroke()
+          ctx.globalAlpha = 1
+        },
+      })
+    }
+  }
+
   /** Shakes the whole picture for a moment, e.g. on a goal or an explosion. */
   shake(strength) {
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) this.shakeAmp = Math.max(this.shakeAmp, strength)
@@ -176,6 +291,7 @@ export class Scene {
     } else this.shakeAmp = 0
     ctx.drawImage(this.bg, 0, 0, this.w, this.h)
     this.draw(ctx)
+    if (this.mood && store.shadows !== 'off') drawAmbience(ctx, this.mood, this.w, this.h, this.time)
     this.fx = this.fx.filter(f => this.time - f.t0 < f.dur)
     for (const f of this.fx) f.draw(ctx, this.time - f.t0)
     if (this.hintAlpha > 0 && this.hint) this.drawHints(ctx)
@@ -186,6 +302,7 @@ export class Scene {
   finish(winner) {
     if (this.over) return
     this.over = true
+    this.won = winner
     this.live = false
     if (store.vibration) navigator.vibrate?.(60)
     this.shake(8)
@@ -195,11 +312,11 @@ export class Scene {
 
   runCountdown() {
     ;['3', '2', '1'].forEach((word, i) => this.after(0.3 + i * 0.7, () => {
-      this.pop(word, { size: 64, hold: 0.35 })
+      this.pop(word, { size: 64, hold: 0.35, burst: [C.blue, C.red, C.purple][i] })
       sfx('count')
     }))
     this.after(2.4, () => {
-      this.pop('GO!', { size: 72, color: C.yellow, hold: 0.3 })
+      this.pop('GO!', { size: 60, color: C.yellow, hold: 0.3, burst: C.purple })
       sfx('go')
       this.tween(this, 'hintAlpha', 0, 0.3)
       this.live = true
@@ -277,7 +394,29 @@ export class Scene {
         box(ctx, this.W * 0.25, -this.field.y + 6, this.W * 0.5, 8, PLAYER_COLOR[pl], { r: 4 })
         ctx.globalAlpha = 1
       })
+      this.drawMascot(ctx, pl, mine)
     }
+  }
+
+  /** Each player's mascot by their right edge: it hops on its turn, dozes while waiting and cheers or sulks at the end. */
+  drawMascot(ctx, pl, mine) {
+    const size = 50, mood = this.over ? (this.won === other(pl) ? 'sad' : 'happy') : mine ? 'happy' : 'sleep'
+    this.faces ??= {}
+    const img = (this.faces[pl + mood] ??= Object.assign(new Image(), { src: `data:image/svg+xml,${encodeURIComponent(blobSVG(pl, { mood, size: 160 }))}` }))
+    if (!img.complete || !img.naturalWidth) return
+    const p = this.sp(this.W - 26, 6, pl), t = this.time
+    const hop = this.over ? (mood === 'happy' ? Math.abs(Math.sin(t * 9)) * 12 : 0) : mine ? Math.abs(Math.sin(t * 5)) * 5 : 0
+    const breath = mine || this.over ? 0 : Math.sin(t * 1.8) * 0.04
+    ctx.save()
+    ctx.translate(p.x, p.y)
+    ctx.rotate(this.angle(pl))
+    ctx.scale(1 - breath, 1 + breath)
+    ctx.drawImage(img, -size / 2, -size * 1.18 - hop + 14, size, size * 1.258)
+    if (mood === 'sleep') for (let i = 0; i < 2; i++) {
+      const k = (t * 0.5 + i / 2) % 1
+      label(ctx, 'z', -16 - k * 12, -34 - k * 18, 10 + k * 6, { alpha: Math.sin(k * Math.PI), outline: C.ink })
+    }
+    ctx.restore()
   }
 
   /** "Your turn" / "Waiting…" in each half at local height `ly`. */
@@ -292,8 +431,8 @@ export class Scene {
 
   // MARK: Effects
 
-  /** Big text that pops in, in the middle of each listed half (both by default). `at` is local. */
-  pop(str, { players = PLAYERS, at = null, size = 46, color = C.white, hold = 0.6 } = {}) {
+  /** Big text that pops in, in the middle of each listed half (both by default). `at` is local; `burst` is the color of a comic star behind it. */
+  pop(str, { players = PLAYERS, at = null, size = 46, color = C.white, hold = 0.6, burst = null } = {}) {
     for (const pl of players) {
       const p = at ? this.sp(at.x, at.y, pl) : this.sp(this.W / 2, this.H / 2, pl)
       const angle = this.angle(pl)
@@ -309,6 +448,28 @@ export class Scene {
             const k = (t - 0.24 - hold) / 0.25
             scale = 1 + 0.3 * k
             alpha = 1 - k
+          }
+          if (burst) {
+            ctx.save()
+            ctx.translate(p.x, p.y)
+            ctx.rotate(t * 0.5)
+            ctx.scale(scale, scale)
+            ctx.globalAlpha = alpha
+            for (const [dy, fill] of [[5, C.ink], [0, burst]]) {
+              ctx.beginPath()
+              for (let i = 0; i < 24; i++) {
+                const a = (i * Math.PI) / 12, d = size * (i % 2 ? 0.98 : 1.28)
+                ctx.lineTo(Math.cos(a) * d, Math.sin(a) * d + dy)
+              }
+              ctx.closePath()
+              ctx.fillStyle = fill
+              ctx.fill()
+              ctx.lineWidth = 4
+              ctx.lineJoin = 'round'
+              ctx.strokeStyle = C.ink
+              ctx.stroke()
+            }
+            ctx.restore()
           }
           label(ctx, str, p.x, p.y, size, { fill: color, angle, alpha, scale })
         },

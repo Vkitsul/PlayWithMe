@@ -69,6 +69,7 @@ export class Soccer extends Scene {
     const v = new View3D(this)
     this.ball3 = v.add(ball('#FFFFFF', BALL_R, spots('#FFFFFF', '#24213B', 10, 0.07)))
     this.roll3 = rolling(this.ball3, BALL_R)
+    this.trail3 = v.trail('#FFFFFF', BALL_R)
     this.strikers3 = PLAYERS.map(pl => v.add(blob(PLAYER_COLOR[pl], STRIKER_R, this.angle(pl))))
     for (const pl of PLAYERS) for (const k of [-1, 1]) v.add(v.at(puck(PLAYER_COLOR[pl], 6, 22), this.sp(this.W / 2 + k * this.goalHalf, 0, pl)))
     return v
@@ -79,6 +80,7 @@ export class Soccer extends Scene {
     v.at(this.ball3, b)
     this.ball3.scale.setScalar(this.ballScale)
     this.roll3(b)
+    this.trail3(b, 0, !this.ballLocked)
     for (const pl of PLAYERS) {
       const s = this.strikers[pl], m = this.strikers3[pl]
       v.at(m, s)

@@ -58,6 +58,7 @@ export class HotBomb extends Scene {
     const v = new View3D(this)
     this.bomb3 = v.add(ball('#3B3F5C', R))
     this.roll3 = rolling(this.bomb3, R)
+    this.trail3 = v.trail('#FFB45C', R * 0.8)
     const fuse = outline(new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 18, 10), toon('#E2B873')), [1.5, 1.05, 1.5])
     fuse.position.set(8, R * 2 + 4, -6)
     fuse.rotation.set(-0.4, 0, -0.5)
@@ -74,6 +75,7 @@ export class HotBomb extends Scene {
     this.bomb3.visible = b.on
     v.at(this.bomb3, b)
     this.roll3(b)
+    this.trail3(b, 0, b.on)
     this.bomb3.scale.setScalar(1 + Math.max(0, Math.sin(this.time * (6 + heat * 26))) * (0.04 + heat * 0.12))
     this.bomb3.body.material.color.set(Math.sin(this.time * (6 + heat * 26)) > 0.3 ? new THREE.Color('#3B3F5C').lerp(new THREE.Color('#FF5A6B'), heat) : '#3B3F5C')
     this.spark3.scale.setScalar(0.8 + Math.random() * 0.6)
@@ -142,6 +144,8 @@ export class HotBomb extends Scene {
     this.score[winner]++
     this.confetti(b.x, b.y, [C.orange, C.yellow, C.red, '#3B3F5C'], 60)
     this.shake(22)
+    this.puff(b.x, b.y, '#FFB45C', 44, 9)
+    this.puff(b.x, b.y, '#6E7192', 30, 6)
     sfx('boom')
     buzz(60)
     this.pop('BOOM!', { players: [loser], size: 60, color: C.orange })

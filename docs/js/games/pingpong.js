@@ -44,6 +44,7 @@ export class PingPong extends Scene {
     v.add(v.at(block('#FFFFFF', this.W + 12, 16, 6), { x: this.field.x + this.W / 2, y: this.midY }))
     this.paddles3 = PLAYERS.map(pl => v.add(block(PLAYER_COLOR[pl], PAD_W, 14, PAD_H)))
     this.ball3 = v.add(ball('#FFF6E0', BALL_R))
+    this.trail3 = v.trail('#FFE27A', BALL_R)
     return v
   }
 
@@ -56,6 +57,7 @@ export class PingPong extends Scene {
     })
     // The ball hops a little as it crosses the table.
     v.at(this.ball3, b, Math.abs(Math.sin((b.y - this.midY) / 70)) * 14)
+    this.trail3(b, Math.abs(Math.sin((b.y - this.midY) / 70)) * 14)
     v.draw(ctx)
     for (const pl of PLAYERS) {
       const s = this.sp(this.W - 36, this.H - 50, pl)
@@ -101,6 +103,7 @@ export class PingPong extends Scene {
         Object.assign(b, this.sp(l.x, face + BALL_R, pl), { vx: b.vx, vy: b.vy })
         p.squash = 0.6
         this.tween(p, 'squash', 1, 0.2)
+        this.spark(b.x, b.y, 0.4 + 0.6 * (speed / MAX))
         buzz(12)
       }
       if (l.y < -BALL_R * 2) this.point(other(pl))

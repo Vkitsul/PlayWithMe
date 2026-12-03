@@ -5,6 +5,8 @@ export class World {
   constructor() {
     this.bodies = []
     this.segs = []
+    /** Called as (x, y, speed, body, other body or null) when things bump into each other. */
+    this.onHit = null
   }
 
   /** cat/mask work like collision bit masks: two bodies collide when each one's mask includes the other's cat. */
@@ -40,15 +42,15 @@ export class World {
         if (!a.on) continue
         for (let j = i + 1; j < bs.length; j++) {
           const b = bs[j]
-          if (b.on && (a.mask & b.cat) && (b.mask & a.cat)) collide(a, b)
+          if (b.on && (a.mask & b.cat) && (b.mask & a.cat)) collide(a, b, this.onHit)
         }
-        if (a.m !== Infinity) for (const s of this.segs) if (a.mask & s.cat) hitSeg(a, s)
+        if (a.m !== Infinity) for (const s of this.segs) if (a.mask & s.cat) hitSeg(a, s, this.onHit)
       }
     }
   }
 }
 
-function collide(a, b) {
+function collide(a, b, onHit) {
   const dx = b.x - a.x, dy = b.y - a.y
   const dist = Math.hypot(dx, dy)
   const overlap = a.r + b.r - dist
@@ -64,6 +66,7 @@ function collide(a, b) {
   b.y += ny * overlap * ib / total
   const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny
   if (rv >= 0) return
+  onHit?.(a.x + nx * a.r, a.y + ny * a.r, -rv, a, b)
   const j = -(1 + (a.e + b.e) / 2) * rv / total
   a.vx -= j * nx * ia
   a.vy -= j * ny * ia
@@ -71,7 +74,7 @@ function collide(a, b) {
   b.vy += j * ny * ib
 }
 
-function hitSeg(b, s) {
+function hitSeg(b, s, onHit) {
   const ex = s.bx - s.ax, ey = s.by - s.ay
   const len2 = ex * ex + ey * ey
   const t = len2 ? Math.max(0, Math.min(1, ((b.x - s.ax) * ex + (b.y - s.ay) * ey) / len2)) : 0
@@ -90,6 +93,7 @@ function hitSeg(b, s) {
   b.y = py + ny * b.r
   const vn = b.vx * nx + b.vy * ny
   if (vn < 0) {
+    onHit?.(px, py, -vn, b, null)
     b.vx -= (1 + b.e) * vn * nx
     b.vy -= (1 + b.e) * vn * ny
   }

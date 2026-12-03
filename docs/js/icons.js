@@ -1,7 +1,8 @@
 // Menu icons, drawn in code around (0, 0) in a 72 x 72 box.
 
-import { C, disc, shine, circle, box, seg, blob } from './draw.js'
+import { C, PLAYER_COLOR, disc, shine, circle, box, seg, blob } from './draw.js'
 import { critter } from './critters.js'
+import { store } from './store.js'
 
 export function soccerIcon(c) {
   disc(c, 0, 0, 28, C.white, 4)
@@ -316,6 +317,91 @@ export function millIcon(c) {
 }
 
 /** Small line icons for the menu buttons, as SVG. */
+export function loopIcon(c) {
+  for (const [w, style] of [[17, C.ink], [12, '#8A8FB0'], [2, '#FFFFFF']]) {
+    c.beginPath()
+    c.moveTo(0, 0)
+    c.bezierCurveTo(34, -30, 26, -40, 0, -27)
+    c.bezierCurveTo(-26, -40, -34, -30, 0, 0)
+    c.bezierCurveTo(34, 30, 26, 40, 0, 27)
+    c.bezierCurveTo(-26, 40, -34, 30, 0, 0)
+    c.lineWidth = w
+    c.lineJoin = 'round'
+    c.strokeStyle = style
+    c.stroke()
+  }
+  for (const [x, y, fill] of [[-13, 23, C.blue], [13, -24, C.red]]) {
+    box(c, x - 8, y - 5, 16, 10, fill, { stroke: C.ink, line: 3, r: 4 })
+    box(c, x - 3, y - 3, 6, 6, C.white, { r: 2 })
+  }
+}
+
+export function fishIcon(c) {
+  c.beginPath()
+  c.moveTo(-12, 4)
+  c.lineTo(-30, -9)
+  c.lineTo(-28, 18)
+  c.closePath()
+  c.ellipse(4, 4, 24, 16, 0, 0, Math.PI * 2)
+  c.lineWidth = 8
+  c.lineJoin = 'round'
+  c.strokeStyle = C.ink
+  c.stroke()
+  c.fillStyle = C.orange
+  c.fill()
+  disc(c, 15, -1, 6.5, C.white, 2.5, false)
+  disc(c, 17, -1, 2.8, C.ink, 0, false)
+  seg(c, 2, -30, 2, -16, C.ink, 3)
+}
+
+export function drumIcon(c) {
+  box(c, -24, -8, 48, 32, C.red, { stroke: C.ink, line: 4, r: 8 })
+  for (const x of [-16, 0, 16]) seg(c, x - 5, 4, x + 5, 20, C.yellow, 4)
+  c.beginPath()
+  c.ellipse(0, -8, 24, 10, 0, 0, Math.PI * 2)
+  c.fillStyle = C.cream
+  c.fill()
+  c.lineWidth = 4
+  c.strokeStyle = C.ink
+  c.stroke()
+  for (const s of [-1, 1]) {
+    seg(c, s * 26, -28, s * 7, -11, C.ink, 7)
+    seg(c, s * 26, -28, s * 7, -11, C.wood, 3.5)
+    disc(c, s * 7, -11, 4.5, C.white, 2.5, false)
+  }
+}
+
+export function mazeIcon(c) {
+  box(c, -27, -27, 54, 54, C.cream, { stroke: C.ink, line: 5, r: 8 })
+  for (const [ax, ay, bx, by] of [[-9, -27, -9, -2], [9, 27, 9, 2], [-27, 14, -9, 14], [9, -14, 27, -14], [-9, -2, 9, -2]]) seg(c, ax, ay, bx, by, '#37804A', 5)
+  blob(c, -18, 21, 6, C.blue)
+  c.beginPath()
+  for (let i = 0; i < 10; i++) c.lineTo(18 + Math.cos(i * Math.PI / 5 - Math.PI / 2) * (i % 2 ? 4 : 9), -20 + Math.sin(i * Math.PI / 5 - Math.PI / 2) * (i % 2 ? 4 : 9))
+  c.closePath()
+  c.fillStyle = C.yellow
+  c.fill()
+  c.lineWidth = 2
+  c.strokeStyle = C.ink
+  c.stroke()
+}
+
+export function curlingIcon(c) {
+  for (const [r, fill] of [[29, '#4E9DE0'], [20, C.white], [11, C.red]]) disc(c, 0, 0, r, fill, 3, false)
+  for (const [x, y, fill] of [[-12, 14, C.red], [13, -8, C.blue]]) {
+    disc(c, x, y, 12, '#B9C2D0', 3)
+    disc(c, x, y, 7, fill, 2.5, false)
+  }
+}
+
+export function gomokuIcon(c) {
+  box(c, -28, -28, 56, 56, '#EBBE7C', { stroke: C.ink, line: 4, r: 8 })
+  for (const k of [-18, -6, 6, 18]) {
+    seg(c, k, -26, k, 26, '#8A5A2B', 1.5)
+    seg(c, -26, k, 26, k, '#8A5A2B', 1.5)
+  }
+  for (const [x, y, fill] of [[-18, 18, C.blue], [-6, 6, C.blue], [6, -6, C.blue], [18, -18, C.blue], [6, 6, C.red], [-6, -6, C.red]]) disc(c, x, y, 6.5, fill, 2.2, false)
+}
+
 export const UI = {
   cup: '<svg viewBox="0 0 24 24"><path d="M6 3h12v5a6 6 0 0 1-12 0zM6 5H3c0 4 1.5 5.5 4 6M18 5h3c0 4-1.500 5.500-4 6M12 14v4M8 21h8l-1-3H9z"/></svg>',
   dice: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><g class="dot"><circle cx="8" cy="8" r="1.700"/><circle cx="16" cy="8" r="1.700"/><circle cx="12" cy="12" r="1.700"/><circle cx="8" cy="16" r="1.700"/><circle cx="16" cy="16" r="1.700"/></g></svg>',
@@ -336,4 +422,26 @@ export function hatSVG(id) {
     case 'crown': return `<path d="M-27-42-31-76-13-60 0-82 13-60 31-76 27-42Q0-50-27-42z" fill="${C.yellow}" ${st}/>`
     default: return ''
   }
+}
+
+/** The flat mascot of a player, as used in the menu and around the board games. Moods: happy, sad, sleep. */
+export function blobSVG(pl, { mood = 'happy', look = 0, hat = store.hats[pl], size = 0 } = {}) {
+  const eyes = [-1, 1].map(s => `
+    <ellipse cx="${s * 30}" cy="10" rx="8" ry="4.5" fill="rgba(255,158,184,.85)"/>
+    ${mood === 'sleep'
+      ? `<path d="M${s * 17 - 12} -8q12 11 24 0" fill="none" stroke="${C.ink}" stroke-width="5" stroke-linecap="round"/>`
+      : `<g class="eye"><circle cx="${s * 17}" cy="-7" r="13.5" fill="#fff" stroke="${C.ink}" stroke-width="4"/>
+    <circle cx="${s * 17 + look * 5.5}" cy="${mood === 'sad' ? -4 : -7}" r="6.5" fill="${C.ink}"/><circle cx="${s * 17 + look * 5.5 - 2.2}" cy="${mood === 'sad' ? -6.2 : -9.2}" r="2.3" fill="#fff"/></g>`}`).join('')
+  const mouth = mood === 'happy' ? 'M-9 9 Q0 18 9 9' : mood === 'sleep' ? 'M-4 14 Q0 17 4 14' : 'M-9 18 Q0 9 9 18'
+  const up = mood === 'happy' ? 0 : 12
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-62 -98 124 156"${size ? ` width="${size}" height="${Math.round(size * 1.258)}"` : ''} aria-hidden="true">
+    <ellipse cy="51" rx="40" ry="6" fill="rgba(36,33,59,.25)"/>
+    ${[-1, 1].map(s => `<circle cx="${s * 49}" cy="${14 + up}" r="11" fill="${PLAYER_COLOR[pl]}" stroke="${C.ink}" stroke-width="5"/>`).join('')}
+    <circle r="50" fill="${PLAYER_COLOR[pl]}" stroke="${C.ink}" stroke-width="5.5"/>
+    <path d="M-44 22A50 50 0 0 0 44 22A56 48 0 0 1 -44 22z" fill="rgba(36,33,59,.16)"/>
+    <ellipse cx="-16" cy="-22" rx="17" ry="9" transform="rotate(-30 -16 -22)" fill="rgba(255,255,255,.55)"/>
+    ${eyes}
+    <path d="${mouth}" fill="none" stroke="${C.ink}" stroke-width="4.5" stroke-linecap="round"/>
+    ${hatSVG(hat)}
+  </svg>`
 }
