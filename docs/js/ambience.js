@@ -16,6 +16,7 @@ export const MOOD = {
   sling: 'petals', foosball: 'stars', dogfight: 'clouds', plates: 'petals', honey: 'leaves', rings: 'petals', rps: 'petals', maths: 'stars', ur: 'glow', konane: 'leaves',
   snowball: 'snow', joust: 'petals', slide: 'glow', lander: 'stars', burger: 'bubbles', tightrope: 'petals', bocce: 'butterflies', marbles: 'leaves', surakarta: 'glow', domineer: 'butterflies',
   boxing: 'stars', flag: 'butterflies', claw: 'stars', pipes: 'bubbles', ghosts: 'dust', trains: 'clouds', sort: 'petals', dominoes: 'glow', flood: 'bubbles', fanorona: 'dust',
+  tops: 'dust', sushi: 'petals', safe: 'glow', vines: 'leaves', potion: 'bubbles', arm: 'stars', bricks: 'stars', xiangqi: 'petals', nim: 'glow', tigers: 'leaves',
 }
 
 const COUNT = { clouds: 3, butterflies: 3, petals: 9, leaves: 6, dust: 10, bubbles: 12, stars: 16, snow: 22, glow: 10, ripples: 8 }

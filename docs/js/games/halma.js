@@ -26,7 +26,7 @@ export class Halma extends Scene {
   at(i) { return { x: this.w / 2 + (i % COLS - (COLS - 1) / 2) * this.cell, y: this.midY + (Math.floor(i / COLS) - (ROWS - 1) / 2) * this.cell } }
 
   drawStatic(ctx) {
-    this.tabletop(ctx, 'picnic')
+    this.tabletop(ctx, 'tea')
     const k = this.cell, w = COLS * k, h = ROWS * k, x = this.w / 2 - w / 2, y = this.midY - h / 2
     box(ctx, x - 9, y - 2, w + 18, h + 20, 'rgba(36,33,59,0.35)', { r: 18 })
     box(ctx, x - 9, y - 9, w + 18, h + 18, '#A9683A', { stroke: C.ink, line: 5, r: 18 })

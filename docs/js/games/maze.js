@@ -51,7 +51,7 @@ export class MazeRace extends Scene {
   }
 
   drawStatic(ctx) {
-    this.ground(ctx, 'forest')
+    this.ground(ctx, 'jungle')
     for (const pl of PLAYERS) this.local(ctx, pl, () => {
       box(ctx, 0, 0, this.W, this.rows * this.cell, '#F0DCA8', { stroke: C.ink, line: 4 })
       for (let i = 0; i < COLS * this.rows; i++) if ((i + Math.floor(i / COLS) * (COLS % 2 ? 0 : 1)) % 2) {

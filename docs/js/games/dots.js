@@ -1,7 +1,7 @@
 // Dots and Boxes: tap between two dots to draw a line. Close a box to claim it and go again.
 
 import { Scene, buzz } from '../engine.js'
-import { C, PLAYER_COLOR, box, seg, disc } from '../draw.js'
+import { C, PLAYER_COLOR, notebook, seg } from '../draw.js'
 import { View3D, Pieces, puck, block, blob } from '../three-kit.js'
 import { create, drawEdge, finished, score } from '../rules/dots.js'
 
@@ -37,7 +37,7 @@ export class DotsAndBoxes extends Scene {
   drawStatic(ctx) {
     this.tabletop(ctx, 'beach')
     const span = this.gap * (D - 1)
-    box(ctx, this.ox - 24, this.oy - 24, span + 48, span + 48, C.white, { stroke: C.ink, line: 4, r: 20 })
+    notebook(ctx, this.ox - 26, this.oy - 24, span + 52, span + 48, this.gap / 3)
   }
 
   /** Kinds: 'dot', 'h0'/'v0' and 'h1'/'v1' for lines, 'b0'/'b1' for the blobs living in claimed boxes. */

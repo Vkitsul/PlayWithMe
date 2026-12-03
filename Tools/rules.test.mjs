@@ -269,7 +269,7 @@ st.record(sv, 'Chess', 1)
 st.record(sv, 'Mill', null)
 assert.deepEqual([sv.plays, sv.wins, sv.games], [5, [2, 2], { Chess: [1, 1], Mill: [0, 0] }], 'results are counted, draws too')
 assert.deepEqual(st.DEFAULTS.wins, [0, 0], 'defaults are never mutated')
-assert.ok(st.unlocked(0).length >= 2 && st.unlocked(99).length === st.HATS.length && st.nextHat(99) === null, 'hats unlock')
+assert.ok(st.unlocked(0).length >= 2 && st.unlocked(999).length === st.HATS.length && st.nextHat(999) === null, 'hats unlock')
 console.log('Mill, Cup and saved data checks passed')
 
 // Maze Race.
@@ -790,6 +790,109 @@ for (let g = 0; g < 300; g++) {
   fanWins[s.won]++
 }
 console.log(`Pipe Rush, Dominoes (${Object.values(domiWins).join('/')}), Color Flood (${Math.round(floodMoves / 300)} moves, ${Object.values(floodWins).join('/')}) and Fanorona (${Math.round(fanMoves / 300)} moves, ${Object.values(fanWins).join('/')}) checks passed`)
+
+import * as xq from '../docs/js/rules/xiangqi.js'
+import * as nim from '../docs/js/rules/nim.js'
+import * as tig from '../docs/js/rules/tigers.js'
+{
+  const perft = (s, d) => {
+    const ms = xq.all(s)
+    if (d === 1) return ms.length
+    return ms.reduce((n, [a, b]) => {
+      const was = s.board[b]
+      s.board[b] = s.board[a]
+      s.board[a] = null
+      s.turn ^= 1
+      n += perft(s, d - 1)
+      s.turn ^= 1
+      s.board[a] = s.board[b]
+      s.board[b] = was
+      return n
+    }, 0)
+  }
+  assert.deepEqual([1, 2, 3].map(d => perft(xq.create(), d)), [44, 1920, 79666])
+  const put = (list, turn = 0) => {
+    const b = Array(xq.SIZE).fill(null)
+    for (const [k, pl, x, y] of list) b[y * 9 + x] = { k, pl }
+    return xq.start(b, turn)
+  }
+  const at = (x, y) => y * 9 + x
+  // The generals may not face each other, so the soldier between them may not step aside.
+  let s = put([['g', 0, 4, 9], ['g', 1, 4, 0], ['s', 0, 4, 4]])
+  assert.deepEqual(xq.moves(s, at(4, 4)), [at(4, 3)])
+  // A blocked horse, and an elephant that stays on its own bank.
+  s = put([['g', 0, 4, 9], ['g', 1, 3, 0], ['h', 0, 0, 5], ['s', 0, 1, 5], ['e', 0, 4, 7]])
+  assert.ok(!xq.moves(s, at(0, 5)).includes(at(2, 4)) && xq.moves(s, at(0, 5)).includes(at(1, 3)))
+  s = put([['g', 0, 4, 9], ['g', 1, 3, 0], ['e', 0, 2, 5]])
+  assert.deepEqual(xq.moves(s, at(2, 5)).sort(), [at(0, 7), at(4, 7)].sort())
+  // The cannon needs one piece to jump over.
+  s = put([['g', 0, 4, 9], ['g', 1, 3, 0], ['c', 0, 0, 9], ['s', 1, 0, 5], ['r', 1, 0, 2]])
+  assert.ok(xq.moves(s, at(0, 9)).includes(at(0, 2)) && !xq.moves(s, at(0, 9)).includes(at(0, 5)))
+  // Two chariots mate.
+  s = put([['g', 0, 4, 9], ['g', 1, 3, 0], ['r', 0, 8, 1], ['r', 0, 7, 5]])
+  xq.play(s, at(7, 5), at(7, 0))
+  assert.ok(s.over && s.won === 0 && s.why === 'mate')
+  // Checking for ever loses.
+  s = put([['g', 0, 4, 9], ['g', 1, 3, 0], ['r', 0, 8, 5]])
+  for (const m of [[[8, 5], [8, 0]], [[3, 0], [3, 1]], [[8, 0], [8, 1]], [[3, 1], [3, 0]], [[8, 1], [8, 0]], [[3, 0], [3, 1]], [[8, 0], [8, 1]], [[3, 1], [3, 0]], [[8, 1], [8, 0]]]) if (!s.over) xq.play(s, at(...m[0]), at(...m[1]))
+  assert.ok(s.over && s.won === 1 && s.why === 'perpetual')
+}
+for (let g = 0; g < 20; g++) {
+  const s = xq.create()
+  let n = 0
+  while (!s.over) {
+    const ms = xq.all(s)
+    // Take whenever possible, so games end.
+    const hit = ms.filter(m => s.board[m[1]])
+    xq.play(s, ...(hit.length ? hit : ms)[Math.floor(Math.random() * (hit.length || ms.length))])
+    assert.ok(++n < 3000)
+  }
+}
+{
+  // The formula agrees with a full search.
+  const memo = new Map(), wins = c => {
+    const k = [...c].sort().join()
+    if (memo.has(k)) return memo.get(k)
+    let w = c.every(n => !n)
+    for (let r = 0; r < c.length && !w; r++) for (let n = 1; n <= c[r] && !w; n++) {
+      const d = [...c]
+      d[r] -= n
+      w = !wins(d)
+    }
+    memo.set(k, w)
+    return w
+  }
+  for (let a = 0; a <= 3; a++) for (let b = 0; b <= 4; b++) for (let c = 0; c <= 5; c++) for (let d = 0; d <= 6; d++) assert.equal(nim.winning([a, b, c, d]), wins([a, b, c, d]), `${a}${b}${c}${d}`)
+  const s = nim.create([1, 1])
+  assert.ok(!nim.take(s, 0, []) && nim.take(s, 0, [0]) && !nim.take(s, 0, [0]) && nim.take(s, 1, [0]))
+  assert.ok(s.over && s.won === 0, 'whoever takes the last stick loses')
+}
+{
+  const s = tig.create()
+  assert.equal(tig.moves(s).length, 21)
+  tig.play(s, { to: 6 })
+  assert.deepEqual(tig.moves(s).filter(m => m.over !== undefined), [{ from: 0, to: 12, over: 6 }])
+  tig.play(s, { from: 0, to: 12, over: 6 })
+  assert.ok(s.eaten === 1 && s.hand === 19 && s.board[6] === null)
+  // Four tigers in the corner, walled in by goats two deep.
+  const t = tig.create()
+  t.board = Array(25).fill(tig.GOAT)
+  for (const i of [0, 1, 5, 6]) t.board[i] = tig.TIGER
+  t.board[24] = t.board[23] = null
+  t.hand = 1
+  tig.play(t, { to: 24 })
+  assert.ok(t.over && t.won === tig.GOAT && t.why === 'trapped')
+}
+const tigWins = { t: 0, g: 0, null: 0 }
+for (let g = 0; g < 400; g++) {
+  const s = tig.create()
+  while (!s.over) {
+    const ms = tig.moves(s), hit = ms.filter(m => m.over !== undefined)
+    tig.play(s, (hit.length ? hit : ms)[Math.floor(Math.random() * (hit.length || ms.length))])
+  }
+  tigWins[s.won]++
+}
+console.log(`Xiangqi, Matchsticks and Tigers & Goats (random play, tigers/goats/draws ${Object.values(tigWins).join('/')}) checks passed`)
 
 // Every script must be in the service worker's offline list, or the installed app breaks offline.
 import { readFileSync, readdirSync } from 'node:fs'

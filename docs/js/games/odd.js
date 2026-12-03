@@ -51,7 +51,7 @@ export class OddOneOut extends Scene {
   }
 
   drawStatic(ctx) {
-    this.ground(ctx, 'stage')
+    this.ground(ctx, 'lab')
     for (const pl of PLAYERS) this.local(ctx, pl, () => {
       const s = this.size
       box(ctx, this.W / 2 - s / 2 - 4, 58, s + 8, s + 8, 'rgba(20,14,60,0.55)', { stroke: PLAYER_COLOR[pl], line: 5, r: 26 })

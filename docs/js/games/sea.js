@@ -11,6 +11,7 @@ const WATER = '#4FA9DE'
 
 export class SeaBattle extends Scene {
   get countdown() { return false }
+  get coinToss() { return false }
   get hint() { return 'Hold the grid to see your fleet · shuffle it · then tap Ready' }
 
   build() {

@@ -8,6 +8,7 @@ import { View3D, Pieces } from '../three-kit.js'
 
 export class BoardScene extends Scene {
   get countdown() { return false }
+  get coinToss() { return false }
 
   build() {
     this.size = Math.min(this.W, this.field.h * 0.6)

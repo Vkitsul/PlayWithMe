@@ -12,6 +12,7 @@ let lastKing = Math.random() < 0.5 ? 0 : 1
 
 export class VikingChess extends Scene {
   get countdown() { return false }
+  get coinToss() { return false }
   get hint() { return 'King: reach a corner · attackers: trap the king' }
 
   build() {

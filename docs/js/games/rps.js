@@ -44,7 +44,7 @@ export class RockPaperScissors extends Scene {
   buttonAt(k) { return { x: this.W * (0.18 + k * 0.32), y: 64 } }
 
   drawStatic(ctx) {
-    this.ground(ctx, 'dojo')
+    this.ground(ctx, 'festival')
     circle(ctx, this.w / 2, this.midY, Math.min(this.W * 0.46, this.H * 0.5))
     ctx.fillStyle = 'rgba(255,255,255,0.35)'
     ctx.fill()

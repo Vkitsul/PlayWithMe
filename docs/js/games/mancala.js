@@ -2,7 +2,7 @@
 // nearest Red; each store is on its owner's right. Tap one of your pits to sow its seeds.
 
 import { Scene, buzz } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label, circle } from '../draw.js'
+import { C, PLAYER_COLOR, box, label, circle } from '../draw.js'
 import { View3D, Pieces, ball } from '../three-kit.js'
 import { initial, legal, sow, store } from '../rules/mancala.js'
 
@@ -14,10 +14,12 @@ export class Mancala extends Scene {
   get hint() { return 'Tap one of your pits to sow · last seed in your store: go again' }
 
   build() {
-    this.storeW = 46
-    this.step = (this.W - this.storeW * 2 - 8) / 6
-    this.pitR = Math.min(this.step / 2 - 3, 30)
-    this.rowGap = this.pitR * 2 + 16
+    // The board stands upright: each player's pits are on their left and their store is at their end.
+    this.storeH = Math.max(44, Math.min(62, this.field.h * 0.075))
+    this.step = Math.min(84, (this.field.h - 214 - this.storeH * 2) / 6)
+    this.pitR = Math.min(this.step / 2 - 4, 37)
+    this.gap = this.pitR * 2 + 34
+    this.wide = this.gap / 2 + this.pitR + 14
     this.state = initial()
     this.state.turn = Math.random() < 0.5 ? 0 : 1
     this.anim = null
@@ -25,11 +27,11 @@ export class Mancala extends Scene {
 
   /** Screen center of a pit or store. */
   at(i) {
-    const left = this.field.x + 4 + this.storeW
-    if (i === 6) return { x: this.field.x + this.W - 4 - this.storeW / 2, y: this.midY }
-    if (i === 13) return { x: this.field.x + 4 + this.storeW / 2, y: this.midY }
-    if (i < 6) return { x: left + (i + 0.5) * this.step, y: this.midY + this.rowGap / 2 }
-    return { x: left + (12 - i + 0.5) * this.step, y: this.midY - this.rowGap / 2 }
+    const cx = this.w / 2, half = this.step * 3
+    if (i === 6) return { x: cx, y: this.midY + half + this.storeH / 2 + 2 }
+    if (i === 13) return { x: cx, y: this.midY - half - this.storeH / 2 - 2 }
+    if (i < 6) return { x: cx - this.gap / 2, y: this.midY - half + (i + 0.5) * this.step }
+    return { x: cx + this.gap / 2, y: this.midY + half - (i - 6.5) * this.step }
   }
 
   /** The board as it should look now: during sowing, seeds land one by one. */
@@ -45,56 +47,62 @@ export class Mancala extends Scene {
 
   drawStatic(ctx) {
     this.tabletop(ctx, 'beach')
-    const h = this.rowGap * 2 + 20
-    box(ctx, this.field.x, this.midY - h / 2, this.W, h, '#B97A4A', { stroke: C.ink, line: 4, r: h / 2.4 })
+    const { wide: x, pitR } = this, cx = this.w / 2, h = this.step * 6 + this.storeH * 2 + 24, y = this.midY - h / 2
+    box(ctx, cx - x + 2, y + 10, x * 2, h, 'rgba(36,33,59,0.35)', { r: 44 })
+    box(ctx, cx - x, y, x * 2, h, '#B97A4A', { stroke: C.ink, line: 5, r: 44 })
+    box(ctx, cx - x + 7, y + 7, x * 2 - 14, h - 14, '#D9995F', { r: 38 })
+    ctx.save()
+    ctx.beginPath()
+    ctx.roundRect(cx - x + 7, y + 7, x * 2 - 14, h - 14, 38)
+    ctx.clip()
+    for (let i = 0; i < 9; i++) {
+      ctx.beginPath()
+      ctx.ellipse(cx - x + (x * 2 * (i + 0.5)) / 9, this.midY, 5 + (i % 3) * 4, h * 0.5, 0, Math.PI / 2, Math.PI * 1.5)
+      ctx.lineWidth = 2.5
+      ctx.strokeStyle = 'rgba(120,66,24,0.2)'
+      ctx.stroke()
+    }
+    ctx.restore()
     for (let i = 0; i < 14; i++) {
-      const p = this.at(i)
-      if (i === 6 || i === 13) box(ctx, p.x - this.storeW / 2 + 4, this.midY - this.rowGap + 6, this.storeW - 8, this.rowGap * 2 - 12, '#7A4B2A', { stroke: C.ink, line: 3, r: this.storeW / 2 - 4 })
-      else {
-        circle(ctx, p.x, p.y, this.pitR)
-        ctx.fillStyle = '#7A4B2A'
-        ctx.fill()
-        ctx.strokeStyle = C.ink
-        ctx.lineWidth = 3
-        ctx.stroke()
-      }
+      const p = this.at(i), owner = i <= 6 ? 0 : 1, store = i === 6 || i === 13, r = store ? this.storeH / 2 - 4 : pitR, half = store ? this.gap / 2 + pitR - 6 : pitR
+      box(ctx, p.x - half - 3, p.y - r - 3, half * 2 + 6, r * 2 + 6, PLAYER_COLOR[owner], { r: r + 3 })
+      box(ctx, p.x - half, p.y - r, half * 2, r * 2, '#7A4B2A', { stroke: C.ink, line: 3.5, r })
+      box(ctx, p.x - half + 4, p.y - r + 8, half * 2 - 8, r * 2 - 11, '#935C35', { r: r - 5 })
     }
   }
 
   draw(ctx) {
-    const b = this.shown(), turn = this.state.turn
+    const b = this.shown(), turn = this.state.turn, small = this.pitR * 0.17
     this.v3 ??= new View3D(this, { floor: false })
-    this.seeds3 ??= new Pieces(this.v3, c => ball(SEED_COLORS[c], 4.4))
+    this.seeds3 ??= new Pieces(this.v3, c => ball(SEED_COLORS[c], small))
     this.seeds3.begin()
     for (let i = 0; i < 14; i++) {
       const p = this.at(i), n = b[i], isStore = i === 6 || i === 13
       // Seeds in a little spiral so every count looks different; crowded pits pile up a bit.
-      for (let k = 0; k < Math.min(n, isStore ? 40 : 14); k++) {
-        const a = k * 2.4, r = Math.sqrt(k) * (isStore ? 5 : 5.5)
-        const sx = p.x + Math.cos(a) * Math.min(r, isStore ? this.storeW / 2 - 12 : this.pitR - 7)
-        const sy = p.y + Math.sin(a) * Math.min(r * (isStore ? 2.2 : 1), isStore ? this.rowGap - 18 : this.pitR - 7)
-        this.seeds3.put((k + i) % SEED_COLORS.length, { x: sx, y: sy }, k > 9 ? 5 : 0)
+      for (let k = 0; k < Math.min(n, isStore ? 48 : 16); k++) {
+        const a = k * 2.4, r = Math.sqrt(k)
+        const at = isStore
+          ? { x: p.x - this.gap / 2 - this.pitR + 30 + Math.floor(k / 3) * small * 1.75 + Math.sin(k * 5) * 1.5, y: p.y + ((k % 3) - 1) * small * 2.1 + Math.cos(k * 3) * 1.5 }
+          : { x: p.x + Math.cos(a) * Math.min(r * small * 1.25, this.pitR - small - 6), y: p.y + 2 + Math.sin(a) * Math.min(r * small * 1.25, this.pitR - small - 6) }
+        this.seeds3.put((k + i) % SEED_COLORS.length, at, k > 9 && !isStore ? 5 : 0)
       }
     }
     this.v3.draw(ctx)
     for (let i = 0; i < 14; i++) {
       const p = this.at(i), n = b[i], isStore = i === 6 || i === 13
       // Counts face the owner of the pit, on the outside of the board.
-      const owner = i <= 6 ? 0 : 1
-      const off = isStore ? 0 : (owner === 0 ? 1 : -1) * (this.pitR + 16)
-      const ly = isStore ? p.y + (owner === 0 ? 1 : -1) * (this.rowGap + 20) : p.y + off
-      label(ctx, String(n), p.x, ly, isStore ? 22 : 15, { angle: this.angle(owner), fill: isStore ? PLAYER_COLOR[owner] : C.white })
+      const owner = i <= 6 ? 0 : 1, out = owner === 0 ? -1 : 1
+      if (isStore) label(ctx, String(n), p.x - out * (this.gap / 2 + this.pitR - 30), p.y, 24, { angle: this.angle(owner), fill: C.white })
+      else label(ctx, String(n), this.w / 2 + out * (this.wide + 20), p.y, 18, { angle: this.angle(owner) })
       if (!this.anim && !this.over && legal(this.state, i)) {
         circle(ctx, p.x, p.y, this.pitR + 3)
-        ctx.strokeStyle = `rgba(255,201,61,${0.55 + 0.45 * Math.sin(this.time * 6)})`
-        ctx.lineWidth = 3
+        ctx.strokeStyle = `rgba(255,225,77,${0.55 + 0.45 * Math.sin(this.time * 6)})`
+        ctx.lineWidth = 5
         ctx.stroke()
       }
     }
     this.drawTurnBar(ctx, this.anim ? -1 : turn)
-    const infoY = (this.H - this.rowGap - 30) / 2
-    this.drawTurnText(ctx, this.anim ? -1 : turn, infoY + 16)
-    this.drawScore(ctx, [b[store(0)], b[store(1)]], infoY - 24, 28)
+    this.drawTurnText(ctx, this.anim ? -1 : turn, Math.max(36, (this.H - this.step * 3 - this.storeH) / 2 - 2))
   }
 
   touchDown(id, x, y) {

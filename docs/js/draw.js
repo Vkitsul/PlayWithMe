@@ -184,3 +184,55 @@ export function blob(ctx, x, y, r, color, { angle = 0, look = null, blink = fals
   ctx.stroke()
   ctx.restore()
 }
+
+/** A sheet of squared notebook paper with ring holes along both sides, the same from both ends. */
+export function notebook(ctx, x, y, w, h, step = 18) {
+  box(ctx, x + 4, y + 8, w, h, 'rgba(36,33,59,0.3)', { r: 14 })
+  box(ctx, x + 5, y + 4, w - 4, h, '#E4DCC8', { stroke: C.ink, line: 4, r: 14 })
+  box(ctx, x, y, w, h, '#FFFDF4', { stroke: C.ink, line: 4, r: 14 })
+  ctx.save()
+  ctx.beginPath()
+  ctx.roundRect(x + 2, y + 2, w - 4, h - 4, 12)
+  ctx.clip()
+  ctx.lineWidth = 1.5
+  ctx.strokeStyle = 'rgba(80,150,220,0.28)'
+  ctx.beginPath()
+  for (let i = (w / 2) % step; i < w; i += step) {
+    ctx.moveTo(x + i, y)
+    ctx.lineTo(x + i, y + h)
+  }
+  for (let i = (h / 2) % step; i < h; i += step) {
+    ctx.moveTo(x, y + i)
+    ctx.lineTo(x + w, y + i)
+  }
+  ctx.stroke()
+  ctx.restore()
+  const n = Math.max(3, Math.round(h / 46))
+  for (let i = 0; i < n; i++) for (const side of [x, x + w]) {
+    const cy = y + (h * (i + 0.5)) / n, k = side === x ? 1 : -1
+    circle(ctx, side + k * 11, cy, 5)
+    ctx.fillStyle = '#3B3566'
+    ctx.fill()
+    seg(ctx, side - k * 7, cy, side + k * 11, cy, C.ink, 8)
+    seg(ctx, side - k * 7, cy, side + k * 11, cy, '#DDE4F0', 4)
+  }
+}
+
+/** A wobbly crayon line, always the same for the same ends. */
+export function crayon(ctx, ax, ay, bx, by, color, width) {
+  const d = Math.hypot(bx - ax, by - ay), nx = (by - ay) / d, ny = (ax - bx) / d, n = Math.max(2, Math.round(d / 14))
+  for (const [k, w, alpha] of [[0, width, 1], [0.9, width * 0.45, 0.5], [-1.1, width * 0.3, 0.35]]) {
+    ctx.save()
+    ctx.globalAlpha *= alpha
+    ctx.beginPath()
+    for (let i = 0; i <= n; i++) {
+      const u = i / n, o = Math.sin(i * 2.1 + ax + by) * width * 0.16 + k * width * 0.4
+      ctx.lineTo(ax + (bx - ax) * u + nx * o, ay + (by - ay) * u + ny * o)
+    }
+    ctx.lineCap = ctx.lineJoin = 'round'
+    ctx.lineWidth = w
+    ctx.strokeStyle = color
+    ctx.stroke()
+    ctx.restore()
+  }
+}

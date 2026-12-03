@@ -30,9 +30,11 @@ const clamp01 = k => Math.max(0, Math.min(1, k))
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** Illustrated scenery: each picture is one player's end, and the color shows until it loads. */
+/** Seconds the coin toss takes. */
+const COIN = 1.5
 const SCENERY = {
-  tables: { picnic: '#CFE6D0', cafe: '#A4663C', beach: '#F8D58C', room: '#26307F' },
-  grounds: { meadow: '#8BC63F', desert: '#FF9F4F', sea: '#3FD3DE', stage: '#2C2478', sky: '#4FB4FF', carnival: '#FFE3C4', forest: '#3E8F6B', dojo: '#E6D3A6', snow: '#E3F0FC', space: '#1C2A64', kitchen: '#D8E6CF', courtyard: '#B5ABB4', gym: '#F0B860', haunted: '#33234A', candy: '#FCC5D4', arcade: '#085A6B', railway: '#B5DA77' },
+  tables: { picnic: '#CFE6D0', cafe: '#A4663C', beach: '#F8D58C', room: '#26307F', tea: '#A0AB7E' },
+  grounds: { meadow: '#8BC63F', desert: '#FF9F4F', sea: '#3FD3DE', stage: '#2C2478', sky: '#4FB4FF', carnival: '#FFE3C4', forest: '#3E8F6B', dojo: '#E6D3A6', snow: '#E3F0FC', space: '#1C2A64', kitchen: '#D8E6CF', courtyard: '#B5ABB4', gym: '#F0B860', haunted: '#33234A', candy: '#FCC5D4', arcade: '#085A6B', railway: '#B5DA77', jungle: '#AAC433', lab: '#C5C4ED', festival: '#173073', vault: '#768374' },
 }
 const pictures = {}
 const CROWD = ['#FFC93D', '#6CCB86', '#FF9E5E', '#B98CFF', '#FF9EB8', '#6FD3E0']
@@ -70,8 +72,13 @@ export class Scene {
     this.paintBackground()
     if (this.countdown) this.runCountdown()
     else {
-      this.live = true
-      this.begin()
+      const starter = [this.s?.turn, this.state?.turn, this.turn].find(v => v === 0 || v === 1)
+      const toss = this.coinToss && starter !== undefined && !calm()
+      if (toss) this.tossCoin(starter)
+      this.after(toss ? COIN : 0, () => {
+        this.live = true
+        this.begin()
+      })
       this.after(2.8, () => this.tween(this, 'hintAlpha', 0, 0.4))
     }
   }
@@ -107,6 +114,8 @@ export class Scene {
   }
 
   // Hooks for games.
+  /** Whether a coin shows who starts, in turn-based games where chance decides. */
+  get coinToss() { return true }
   build() {}
   /** Frees 3D resources when the game is left. */
   dispose() {
@@ -451,6 +460,53 @@ export class Scene {
     this.shake(8)
     sfx(winner === null ? 'go' : 'win')
     this.after(1.2, () => this.onFinish?.(winner))
+  }
+
+  /** A big coin with a mascot on each side spins up in the air and lands on whoever starts. */
+  tossCoin(starter) {
+    const faces = PLAYERS.map(pl => Object.assign(new Image(), { src: `data:image/svg+xml,${encodeURIComponent(blobSVG(pl, { size: 160 }))}` }))
+    sfx('shoot')
+    this.after(COIN - 0.45, () => {
+      sfx('pop')
+      buzz(16)
+      this.shake(4)
+      const p = { x: this.w / 2, y: this.midY }
+      this.confetti(p.x, p.y, [PLAYER_COLOR[starter], C.yellow, C.white], 22)
+      this.pop('You start!', { players: [starter], at: { x: this.W / 2, y: this.H * 0.52 }, size: 36, color: C.yellow, hold: 0.7 })
+    })
+    this.fx.push({
+      t0: this.time,
+      dur: COIN + 0.5,
+      draw: (ctx, t) => {
+        const up = Math.min(1, t / (COIN - 0.45)), fly = Math.sin(up * Math.PI), spin = (1 - (1 - up) ** 1.6) * Math.PI * 6, flat = Math.cos(spin)
+        const out = Math.max(0, (t - COIN - 0.2) / 0.3), r = 58 * (0.75 + fly * 0.55) * (1 - out) * Math.min(1, t / 0.12)
+        const bounce = up >= 1 ? 1 + 0.16 * Math.exp(-(t - COIN + 0.45) * 7) * Math.cos((t - COIN + 0.45) * 22) : 1
+        const side = flat >= 0 ? starter : other(starter)
+        ctx.save()
+        ctx.translate(this.w / 2, this.midY)
+        ctx.globalAlpha = 0.28 * (1 - out)
+        ctx.beginPath()
+        ctx.ellipse(0, 10 + fly * 46, r * (1 - fly * 0.3), r * (1 - fly * 0.3), 0, 0, Math.PI * 2)
+        ctx.fillStyle = C.ink
+        ctx.fill()
+        ctx.globalAlpha = 1
+        ctx.rotate(this.angle(side))
+        ctx.scale(bounce, Math.max(0.07, Math.abs(flat)) * bounce)
+        for (const [k, fill] of [[1.08, C.ink], [1, '#E0A21E'], [0.92, C.yellow], [0.76, '#E0A21E'], [0.71, side ? '#FFD7DC' : '#CFE2FF']]) {
+          ctx.beginPath()
+          ctx.arc(0, 0, r * k, 0, Math.PI * 2)
+          ctx.fillStyle = fill
+          ctx.fill()
+        }
+        const img = faces[side]
+        if (img.complete && img.naturalWidth && r > 4) ctx.drawImage(img, -r * 0.56, -r * 0.78, r * 1.12, r * 1.41)
+        ctx.beginPath()
+        ctx.ellipse(-r * 0.5, -r * 0.62, r * 0.2, r * 0.07, -0.7, 0, Math.PI * 2)
+        ctx.fillStyle = 'rgba(255,255,255,0.75)'
+        ctx.fill()
+        ctx.restore()
+      },
+    })
   }
 
   runCountdown() {

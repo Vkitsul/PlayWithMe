@@ -29,7 +29,10 @@ export class FourInARow extends Scene {
   }
 
   drawStatic(ctx) {
-    this.tabletop(ctx, 'room')
+    this.tabletop(ctx, 'cafe')
+    const { bx, by, bw, bh } = this
+    box(ctx, bx - 10, by + 2, bw + 20, bh + 20, 'rgba(36,33,59,0.4)', { r: 18 })
+    box(ctx, bx - 10, by - 10, bw + 20, bh + 20, '#5B3A78', { r: 18 })
   }
 
   drawDisc(ctx, pl, x, y, glow = false) {
@@ -72,8 +75,30 @@ export class FourInARow extends Scene {
       ctx.moveTo(c.x + cell * 0.42, c.y)
       ctx.arc(c.x, c.y, cell * 0.42, 0, Math.PI * 2, true)
     }
-    ctx.fillStyle = '#5B5F97'
+    const g = ctx.createLinearGradient(0, by - 10, 0, by + bh + 10)
+    g.addColorStop(0, '#FFD95C')
+    g.addColorStop(1, '#F5AE2B')
+    ctx.fillStyle = g
     ctx.fill('evenodd')
+    // Holes with a lit rim, like molded plastic.
+    for (let i = 0; i < COLS * ROWS; i++) {
+      const c = this.center(i)
+      circle(ctx, c.x, c.y, cell * 0.45)
+      ctx.lineWidth = 3
+      ctx.strokeStyle = '#D98A12'
+      ctx.stroke()
+      ctx.beginPath()
+      ctx.arc(c.x, c.y, cell * 0.45, Math.PI * 0.15, Math.PI * 0.85)
+      ctx.strokeStyle = 'rgba(255,255,255,0.7)'
+      ctx.stroke()
+    }
+    ctx.beginPath()
+    ctx.roundRect(bx - 10, by - 10, bw + 20, bh + 20, 18)
+    for (let i = 0; i < COLS * ROWS; i++) {
+      const c = this.center(i)
+      ctx.moveTo(c.x + cell * 0.42, c.y)
+      ctx.arc(c.x, c.y, cell * 0.42, 0, Math.PI * 2, true)
+    }
     ctx.strokeStyle = C.ink
     ctx.lineWidth = 4
     ctx.stroke()
@@ -81,7 +106,7 @@ export class FourInARow extends Scene {
     // Little arrows on the open side show where discs go in.
     for (let col = 0; col < COLS; col++) {
       const y = by + (col + 0.5) * cell
-      label(ctx, '◀\uFE0E', bx + bw + 22, y, 14, { fill: 'rgba(255,255,255,0.35)', outline: null })
+      label(ctx, '◀\uFE0E', bx + bw + 22, y, 14, { fill: 'rgba(255,255,255,0.7)', outline: null })
     }
     // Info discs are queued in the loop below, so the 3D layer is drawn after it.
     for (const pl of PLAYERS) {

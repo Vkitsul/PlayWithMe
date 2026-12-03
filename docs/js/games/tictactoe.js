@@ -1,7 +1,7 @@
 // Tic-Tac-Toe: Blue plays X, Red plays O. First to win 3 rounds; the starter alternates.
 
 import { Scene, other, buzz } from '../engine.js'
-import { C, PLAYER_COLOR, box, seg, circle } from '../draw.js'
+import { C, PLAYER_COLOR, crayon, notebook, seg } from '../draw.js'
 import { THREE, View3D, Pieces, block, toon, outline } from '../three-kit.js'
 import { winLine, full } from '../rules/tictactoe.js'
 
@@ -32,10 +32,10 @@ export class TicTacToe extends Scene {
 
   drawStatic(ctx) {
     this.tabletop(ctx, 'picnic')
-    box(ctx, this.bx - 14, this.by - 14, this.cell * 3 + 28, this.cell * 3 + 28, C.white, { stroke: C.ink, line: 4, r: 22 })
+    notebook(ctx, this.bx - 22, this.by - 14, this.cell * 3 + 44, this.cell * 3 + 28, this.cell / 5)
     for (let k = 1; k < 3; k++) {
-      seg(ctx, this.bx + k * this.cell, this.by + 8, this.bx + k * this.cell, this.by + this.cell * 3 - 8, C.ink, 6)
-      seg(ctx, this.bx + 8, this.by + k * this.cell, this.bx + this.cell * 3 - 8, this.by + k * this.cell, C.ink, 6)
+      crayon(ctx, this.bx + k * this.cell, this.by + 8, this.bx + k * this.cell, this.by + this.cell * 3 - 8, '#7A5BD0', 9)
+      crayon(ctx, this.bx + 8, this.by + k * this.cell, this.bx + this.cell * 3 - 8, this.by + k * this.cell, '#7A5BD0', 9)
     }
   }
 

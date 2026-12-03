@@ -8,7 +8,7 @@ touch the screen at the same time; every finger is tracked on its own.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 90 games: plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 100 games: plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -107,13 +107,24 @@ There are two versions:
 | Dominoes | Match an open end of the line, draw when stuck | Empty hand, or fewer pips |
 | Color Flood | Pick a color and swallow every square it touches | Bigger land |
 | Fanorona | Capture whole rows by rushing at them or backing away | Takes all the pieces |
+| Spinning Tops | Rub to wind your top up, drag to steer, flick to ram | Still spinning when the other topples or flies out, three times |
+| Sushi Belt | One belt passes both players: tap the plates on your order | First to 5 orders |
+| Safe Cracker | Turn the dial, watch the lamps and hold still on the spot | First to open 3 safes |
+| Jungle Swing | Tap to let go of a vine and fly to the next one | First across the river |
+| Potion Mix | Hold three taps at once and stop each at its line | The closer mix, four times |
+| Arm Wrestling | Tap when the marker is in the green; a miss costs you | Pins the other arm twice |
+| Brick Buster | Break through the wall and send a ball past the other paddle | First to 7 |
+| Xiangqi | Chinese chess, with cannons, elephants and a river | Checkmate, or leave no move |
+| Matchsticks | Take any number of sticks from one row | Never takes the last one, two rounds |
+| Tigers & Goats | Four tigers hunt, twenty goats crowd them in; sides swap | Tigers eat five, goats block all four |
 
 ## Around the games
 
 - **Cup**: random quick games one after the other, first to 2, 3 or 5 wins.
 - **Random**: opens any quick game.
 - **Game of the day**: one game picked by the date, at the top of the menu.
-- Board games lie on illustrated tables (picnic, café, beach, playroom), action games are played on illustrated grounds (meadow, desert, sea, stage, sky, carnival, forest, dojo, snow, space, kitchen, courtyard, gym, haunted house, candy land, arcade, railway), and fans cheer at both ends. Celebrated points fly to the scoreboards as stars.
+- Board games lie on illustrated tables (picnic, café, beach, playroom, tea house), action games are played on illustrated grounds (meadow, desert, sea, stage, sky, carnival, forest, dojo, snow, space, kitchen, courtyard, gym, haunted house, candy land, arcade, railway, jungle, laboratory, night festival, vault), and fans cheer at both ends. Celebrated points fly to the scoreboards as stars.
+- Turn-based games start with a coin toss. The menu has five sections, and new games wear a ribbon until you have played them.
 - Every game has an illustrated cover, shown on its tile and in the VS intro; the deciding moment plays in slow motion and a crown drops on the winner, who takes the top step of the podium. The menu turns to night after 8 pm and to snow from December to February, northern lights included. Good news comes on a ribbon in your color. Three points in a row set your scoreboard on fire.
 - **Hats**: playing unlocks hats for the two mascots, worn in the menu and in the 3D games.
 - **Settings**: sounds (all synthesized, no audio files), vibration, 3D quality, erase scores.

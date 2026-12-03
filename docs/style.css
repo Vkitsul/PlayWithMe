@@ -141,6 +141,8 @@ h1 { font-size: 31px; font-weight: 900; text-align: center; line-height: .98; }
 .jump button:nth-child(1) { background: var(--yellow); }
 .jump button:nth-child(2) { background: #FFB7C9; }
 .jump button:nth-child(3) { background: #A9DCFF; }
+.jump button:nth-child(4) { background: #C9B5FF; }
+.jump button:nth-child(5) { background: #A8E6B4; }
 .jump button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
 .jump small { opacity: .6; font-weight: 900; }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; }
@@ -188,6 +190,16 @@ h1 { font-size: 31px; font-weight: 900; text-align: center; line-height: .98; }
   background: #fff; color: var(--ink);
   border: 2.5px solid var(--ink); border-radius: 12px;
   font-size: 12px; font-weight: 900; font-style: normal;
+}
+/* A ribbon across the corner until the game has been played. */
+.tile .fresh {
+  position: absolute !important; top: 5px; left: -9px;
+  padding: 1px 12px 2px 10px;
+  background: var(--red); color: #fff;
+  border: 2.5px solid var(--ink);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 50%, 100% 100%, 0 100%);
+  font-size: 12px; font-weight: 900; font-style: normal;
+  transform: rotate(-8deg);
 }
 .foot { margin-top: 10px; font-size: 14px; font-weight: 700; opacity: .65; }
 

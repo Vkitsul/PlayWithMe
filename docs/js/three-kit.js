@@ -470,6 +470,24 @@ export function makeHat(id, r) {
     const blades = part(new THREE.BoxGeometry(r * 0.95, r * 0.05, r * 0.2), '#FFC93D', 0, 0.72, 0, [1.06, 1.6, 1.2])
     blades.onBeforeRender = () => { blades.rotation.y = performance.now() / 70 }
     part(sphere(0.1), '#FF5A6B', 0, 0.74, 0)
+  } else if (id === 'viking') {
+    part(new THREE.SphereGeometry(r * 0.52, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), '#9AA6C0', 0, 0, 0)
+    part(new THREE.TorusGeometry(r * 0.5, r * 0.09, 10, 26), '#FFC93D', 0, 0.04, 0, [1.04, 1.04, 1.2]).rotation.x = Math.PI / 2
+    for (const k of [-1, 1]) {
+      part(new THREE.ConeGeometry(r * 0.15, r * 0.55, 12), '#FFF3DE', k * 0.66, 0.36, 0).rotation.z = -k * 0.35
+      part(sphere(0.16), '#FFF3DE', k * 0.55, 0.12, 0)
+    }
+  } else if (id === 'pirate') {
+    part(new THREE.SphereGeometry(r * 0.46, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), '#3B3F5C', 0, 0.02, 0)
+    part(sphere(0.6), '#3B3F5C', 0, 0.16, 0.1).scale.set(1.15, 0.5, 0.35)
+    part(new THREE.TorusGeometry(r * 0.5, r * 0.06, 8, 26), '#FFC93D', 0, 0.03, 0, [1.03, 1.03, 1.2]).rotation.x = Math.PI / 2
+    part(sphere(0.15), '#FFFFFF', 0, 0.3, 0.3)
+  } else if (id === 'phones') {
+    part(new THREE.TorusGeometry(r * 0.95, r * 0.09, 10, 26, Math.PI), '#8A5CE0', 0, -0.72, 0)
+    for (const k of [-1, 1]) part(new THREE.CylinderGeometry(r * 0.26, r * 0.26, r * 0.22, 18), '#8A5CE0', k * 0.98, -0.72, 0).rotation.z = Math.PI / 2
+  } else if (id === 'wreath') {
+    part(new THREE.TorusGeometry(r * 0.5, r * 0.08, 8, 26), '#37B26C', 0, 0.04, 0, [1.03, 1.03, 1.2]).rotation.x = Math.PI / 2
+    for (let i = 0; i < 8; i++) part(sphere(0.15), ['#FF9EB8', '#FFC93D', '#FFFFFF', '#B884DC'][i % 4], Math.cos(i * Math.PI / 4) * 0.5, 0.1, Math.sin(i * Math.PI / 4) * 0.5)
   }
   return g
 }

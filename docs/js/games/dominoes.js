@@ -12,6 +12,7 @@ const key = t => t.join('')
 
 export class Dominoes extends Scene {
   get countdown() { return false }
+  get coinToss() { return false }
   get hint() { return 'Match an open end · empty your hand first' }
 
   build() {

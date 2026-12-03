@@ -2,7 +2,7 @@
 // half to turn that way. Hit a wall or any trail and you lose the round. First to 3.
 
 import { Scene, PLAYERS, other, buzz } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, label, seg } from '../draw.js'
 import { THREE, View3D, blob, toon } from '../three-kit.js'
 
 const WIN = 3, CELL = 12
@@ -21,6 +21,8 @@ export class SnakeDuel extends Scene {
 
   reset() {
     this.grid = new Int8Array(this.cols * this.rows).fill(-1)
+    /** The step at which each square was taken, for the stripes. */
+    this.age = new Int16Array(this.cols * this.rows)
     // Mirrored starts on different columns, so going straight never means a head-on crash.
     const x = Math.floor(this.cols * 0.3), y = this.rows - 1 - Math.floor(this.rows * 0.12)
     this.snakes = [
@@ -36,28 +38,43 @@ export class SnakeDuel extends Scene {
   begin() { this.running = true }
 
   drawStatic(ctx) {
-    this.ground(ctx, 'space')
-    box(ctx, this.gx - 4, this.gy - 4, this.cols * CELL + 8, this.rows * CELL + 8, '#23284A', { stroke: C.ink, line: 4, r: 10 })
-    ctx.fillStyle = 'rgba(255,255,255,0.07)'
-    for (let r = 0; r < this.rows; r += 2) for (let c = 0; c < this.cols; c += 2) ctx.fillRect(this.gx + c * CELL + CELL / 2 - 1, this.gy + r * CELL + CELL / 2 - 1, 2, 2)
+    this.ground(ctx, 'jungle')
+    const w = this.cols * CELL, h = this.rows * CELL
+    box(ctx, this.gx - 8, this.gy - 4, w + 16, h + 16, 'rgba(36,33,59,0.3)', { r: 16 })
+    box(ctx, this.gx - 8, this.gy - 8, w + 16, h + 16, '#8A5A33', { stroke: C.ink, line: 4, r: 16 })
+    box(ctx, this.gx - 2, this.gy - 2, w + 4, h + 4, '#F3DFA6', { stroke: C.ink, line: 3, r: 8 })
+    // Wide sandy squares and a few tufts.
+    ctx.save()
+    ctx.beginPath()
+    ctx.roundRect(this.gx, this.gy, w, h, 6)
+    ctx.clip()
+    ctx.fillStyle = 'rgba(214,170,90,0.22)'
+    for (let r = 0; r * CELL * 3 < h; r++) for (let c = r % 2; c * CELL * 3 < w; c += 2) ctx.fillRect(this.gx + c * CELL * 3, this.gy + r * CELL * 3, CELL * 3, CELL * 3)
+    for (let i = 0; i < 26; i++) {
+      const x = this.gx + ((i * 97 + 40) % w), y = this.gy + ((i * 211 + 60) % h)
+      for (const k of [-1, 0, 1]) seg(ctx, x + k * 3, y, x + k * 6, y - 8 + Math.abs(k) * 2, 'rgba(122,160,60,0.5)', 2.5)
+    }
+    ctx.restore()
     // Turn hints in each half's bottom corners.
     for (const pl of PLAYERS) {
       for (const [lx, glyph] of [[this.W * 0.18, '↺'], [this.W * 0.82, '↻']]) {
         const p = this.sp(lx, 34, pl)
-        label(ctx, glyph + '︎', p.x, p.y, 34, { fill: 'rgba(255,255,255,0.18)', outline: null, angle: this.angle(pl) })
+        label(ctx, glyph + '︎', p.x, p.y, 34, { fill: 'rgba(120,80,30,0.35)', outline: null, angle: this.angle(pl) })
       }
     }
   }
 
   build3D() {
     const v = new View3D(this)
-    // Every trail cell is one instance of a small block, colored by its owner.
-    const geo = new THREE.BoxGeometry(CELL - 2, 8, CELL - 2)
-    this.trail3 = new THREE.InstancedMesh(geo, toon('#FFFFFF'), this.cols * this.rows)
+    // Every trail cell is one round segment, striped in its owner's colors, with a dark shell behind it.
+    this.trail3 = new THREE.InstancedMesh(new THREE.SphereGeometry(CELL * 0.62, 14, 10), toon('#FFFFFF'), this.cols * this.rows)
     this.trail3.castShadow = true
+    this.shell3 = new THREE.InstancedMesh(new THREE.SphereGeometry(CELL * 0.62 + 2, 12, 8), new THREE.MeshBasicMaterial({ color: C.ink, side: THREE.BackSide }), this.cols * this.rows)
     v.add(this.trail3)
-    this.heads3 = PLAYERS.map(pl => v.add(blob(PLAYER_COLOR[pl], CELL * 0.8)))
-    this.colors3 = PLAYERS.map(pl => new THREE.Color(PLAYER_COLOR[pl]))
+    v.add(this.shell3)
+    this.trail3.frustumCulled = this.shell3.frustumCulled = false
+    this.heads3 = PLAYERS.map(pl => v.add(blob(PLAYER_COLOR[pl], CELL * 1.15)))
+    this.colors3 = [['#3E8BFF', '#A9CDFF'], ['#FF5A6B', '#FFC0C8']].map(two => two.map(c => new THREE.Color(c)))
     return v
   }
 
@@ -67,11 +84,13 @@ export class SnakeDuel extends Scene {
     for (let i = 0; i < this.grid.length; i++) {
       const pl = this.grid[i]
       if (pl < 0) continue
-      m.setPosition(this.gx + ((i % this.cols) + 0.5) * CELL - this.w / 2, 4, this.gy + (Math.floor(i / this.cols) + 0.5) * CELL - this.h / 2)
+      m.setPosition(this.gx + ((i % this.cols) + 0.5) * CELL - this.w / 2, 5, this.gy + (Math.floor(i / this.cols) + 0.5) * CELL - this.h / 2)
       this.trail3.setMatrixAt(n, m)
-      this.trail3.setColorAt(n++, this.colors3[pl])
+      this.shell3.setMatrixAt(n, m)
+      this.trail3.setColorAt(n++, this.colors3[pl][this.age[i] % 6 < 4 ? 0 : 1])
     }
-    this.trail3.count = n
+    this.trail3.count = this.shell3.count = n
+    this.shell3.instanceMatrix.needsUpdate = true
     this.trail3.instanceMatrix.needsUpdate = true
     if (this.trail3.instanceColor) this.trail3.instanceColor.needsUpdate = true
     this.snakes.forEach((s, pl) => {
@@ -116,6 +135,7 @@ export class SnakeDuel extends Scene {
       if (crashed[pl]) return
       Object.assign(s, next[pl])
       this.grid[s.y * this.cols + s.x] = pl
+      this.age[s.y * this.cols + s.x] = this.steps
     })
     if (crashed.some(Boolean)) this.endRound(crashed)
   }
