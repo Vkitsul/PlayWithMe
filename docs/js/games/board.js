@@ -42,12 +42,23 @@ export class BoardScene extends Scene {
   }
 
   drawBoard(ctx, light, dark) {
-    const pad = 8
-    box(ctx, this.bx - pad, this.by - pad, this.size + pad * 2, this.size + pad * 2, '#8A5A3B', { stroke: C.ink, line: 4, r: 12 })
+    // A wooden frame with a lighter top edge, a shadow under it and brass studs in the corners.
+    const pad = 10, full = this.size + pad * 2, x = this.bx - pad, y = this.by - pad
+    box(ctx, x - 1, y + 9, full + 2, full, 'rgba(36,33,59,0.38)', { r: 16 })
+    box(ctx, x, y, full, full, '#7A4A2A', { stroke: C.ink, line: 5, r: 14 })
+    box(ctx, x + 3, y + 3, full - 6, 5, 'rgba(255,220,160,0.35)', { r: 3 })
+    for (const i of [0, 1]) for (const j of [0, 1]) {
+      circle(ctx, x + pad / 2 + 0.5 + i * (full - pad - 1), y + pad / 2 + 0.5 + j * (full - pad - 1), 3.4)
+      ctx.fillStyle = '#FFC93D'
+      ctx.fill()
+    }
     for (let i = 0; i < 64; i++) {
       const c = this.center(i)
       ctx.fillStyle = ((i >> 3) + (i % 8)) % 2 ? light : dark
       ctx.fillRect(c.x - this.cell / 2, c.y - this.cell / 2, this.cell, this.cell)
+      // A soft sheen on every square.
+      box(ctx, c.x - this.cell / 2 + 3, c.y - this.cell / 2 + 3, this.cell - 6, (this.cell - 6) * 0.4, 'rgba(255,255,255,0.1)', { r: 5 })
+      box(ctx, c.x - this.cell / 2, c.y + this.cell / 2 - 3, this.cell, 3, 'rgba(36,33,59,0.07)')
     }
     ctx.strokeStyle = C.ink
     ctx.lineWidth = 2

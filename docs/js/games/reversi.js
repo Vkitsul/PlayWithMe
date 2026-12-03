@@ -19,7 +19,18 @@ export class Reversi extends BoardScene {
 
   drawStatic(ctx) {
     this.tabletop(ctx, 'cafe')
-    this.drawBoard(ctx, '#3DAA6E', '#349A62')
+    this.drawBoard(ctx, '#41B274', '#339A60')
+    ctx.lineWidth = 2
+    ctx.strokeStyle = 'rgba(20,70,45,0.5)'
+    for (let k = 1; k < 8; k++) {
+      ctx.strokeRect(this.bx + k * this.cell, this.by, 0.01, this.size)
+      ctx.strokeRect(this.bx, this.by + k * this.cell, this.size, 0.01)
+    }
+    for (const c of [2, 6]) for (const r of [2, 6]) {
+      circle(ctx, this.bx + c * this.cell, this.by + r * this.cell, 4)
+      ctx.fillStyle = '#1F6B45'
+      ctx.fill()
+    }
   }
 
   draw(ctx) {

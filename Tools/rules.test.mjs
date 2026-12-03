@@ -894,6 +894,151 @@ for (let g = 0; g < 400; g++) {
 }
 console.log(`Xiangqi, Matchsticks and Tigers & Goats (random play, tigers/goats/draws ${Object.values(tigWins).join('/')}) checks passed`)
 
+import * as hh from '../docs/js/rules/hounds.js'
+import * as sg from '../docs/js/rules/shogi.js'
+import * as yut from '../docs/js/rules/yut.js'
+{
+  assert.deepEqual(hh.LINKS.map(l => l.length), [3, 4, 4, 4, 4, 8, 4, 4, 4, 4, 3].map((n, i) => hh.LINKS[i].length))
+  assert.equal(hh.LINKS[5].length, 8)
+  assert.ok(hh.LINKS.every((l, i) => l.every(j => hh.LINKS[j].includes(i))), 'links go both ways')
+  assert.deepEqual(hh.LINKS[2], [0, 1, 3, 5], 'no slanted line from the middle of a side row')
+  // Best play: with the hounds to start, the hounds win (a solved game).
+  const memo = new Map()
+  const solve = (s, depth) => {
+    if (s.over) return s.won
+    if (!depth) return 'r'
+    const k = [...s.hounds].sort().join() + '/' + s.hare + s.turn + depth
+    if (memo.has(k)) return memo.get(k)
+    const me = s.turn
+    let best = me === 'h' ? 'r' : 'h'
+    for (const m of hh.moves(s)) {
+      const n = { ...s, hounds: [...s.hounds], still: 0 }
+      hh.play(n, m)
+      if (solve(n, depth - 1) === me) {
+        best = me
+        break
+      }
+    }
+    memo.set(k, best)
+    return best
+  }
+  assert.equal(solve(hh.create(), 24), 'h')
+  const s = { ...hh.create(), hounds: [7, 9, 5], hare: 8 }
+  hh.play(s, { from: 5, to: 5 })
+  assert.deepEqual(hh.moves(s).map(m => m.to).sort((a, b) => a - b), [10])
+  const c = { ...hh.create(), hounds: [7, 9, 5], hare: 10, turn: 'h' }
+  hh.play(c, { from: 5, to: 8 })
+  assert.ok(c.over && c.won === 'h' && c.why === 'trapped')
+  const p = { ...hh.create(), hounds: [4, 5, 6], hare: 2, turn: 'r' }
+  hh.play(p, { from: 2, to: 1 })
+  assert.ok(p.over && p.won === 'r' && p.why === 'past')
+}
+const hhWins = { h: 0, r: 0 }
+for (let g = 0; g < 500; g++) {
+  const s = hh.create()
+  for (let n = 0; !s.over; n++) {
+    const ms = hh.moves(s)
+    hh.play(s, ms[Math.floor(Math.random() * ms.length)])
+    assert.ok(n < 200)
+  }
+  hhWins[s.won]++
+}
+{
+  const perft = (s, d) => {
+    const ms = sg.moves(s)
+    if (d === 1) return ms.length
+    return ms.reduce((n, m) => {
+      const c = { ...s, board: s.board.slice(), hands: s.hands.map(h => h.slice()), seen: {} }
+      sg.play(c, m)
+      return n + (c.over ? 0 : perft(c, d - 1))
+    }, 0)
+  }
+  assert.deepEqual([1, 2, 3, 4].map(d => perft(sg.create(), d)), [14, 181, 2512, 35401])
+  const put = (list, hands = [[], []], turn = 0) => {
+    const s = sg.create()
+    s.board = Array(25).fill(null)
+    for (const [k, pl, x, y] of list) s.board[y * 5 + x] = { k, pl }
+    return Object.assign(s, { hands, turn })
+  }
+  const at = (x, y) => y * 5 + x
+  // A captured piece changes sides and loses its promotion.
+  let s = put([['K', 0, 4, 4], ['K', 1, 0, 0], ['R', 0, 2, 4], ['+P', 1, 2, 2]])
+  sg.play(s, { from: at(2, 4), to: at(2, 2), up: false })
+  assert.deepEqual(s.hands, [['P'], []])
+  // No second pawn on a file, none on the last row.
+  s = put([['K', 0, 4, 4], ['K', 1, 0, 0], ['P', 0, 2, 3]], [['P'], []])
+  const drops = sg.moves(s).filter(m => m.drop).map(m => m.to)
+  assert.ok(drops.length && drops.every(i => i % 5 !== 2 && i >= 5))
+  // A dropped pawn may check but not mate.
+  const mate = put([['K', 1, 0, 0], ['G', 0, 1, 2], ['S', 0, 2, 1], ['K', 0, 4, 4]], [['P'], []])
+  assert.ok(!sg.moves(mate).some(m => m.drop === 'P' && m.to === at(0, 1)), 'no pawn-drop mate')
+  assert.ok(sg.moves({ ...mate, board: mate.board.map((p, i) => (i === at(2, 1) ? null : p)) }).some(m => m.drop === 'P' && m.to === at(0, 1)), 'pawn-drop check is fine')
+  // A pawn must promote on the last row.
+  s = put([['K', 0, 4, 4], ['K', 1, 0, 0], ['P', 0, 3, 1]])
+  assert.deepEqual(sg.moves(s).filter(m => m.from === at(3, 1)).map(m => m.up), [true])
+}
+let sgMoves = 0
+for (let g = 0; g < 60; g++) {
+  const s = sg.create()
+  let n = 0
+  while (!s.over && n++ < 600) {
+    const ms = sg.moves(s)
+    sg.play(s, ms[Math.floor(Math.random() * ms.length)])
+    const all = [...s.board.filter(Boolean).map(p => sg.base(p.k)), ...s.hands.flat()].sort().join('')
+    assert.equal(all, 'BBGGKKPPRRSS')
+  }
+  sgMoves += n
+}
+{
+  assert.deepEqual(yut.route(yut.START, 5), [1, 2, 3, 4, 5])
+  assert.deepEqual(yut.route(5, 3), [20, 21, 22])
+  assert.deepEqual(yut.route(21, 3), [22, 23, 24])
+  assert.deepEqual(yut.route(22, 3), [27, 28, 0])
+  assert.deepEqual(yut.route(22, 4), [27, 28, 0, yut.HOME])
+  assert.deepEqual(yut.route(10, 5), [25, 26, 22, 27, 28])
+  assert.deepEqual(yut.route(24, 2), [15, 16])
+  assert.deepEqual(yut.route(4, 2), [5, 6], 'passing a corner stays outside')
+  assert.deepEqual(yut.route(19, 1), [0])
+  assert.deepEqual(yut.route(0, 1), [yut.HOME])
+  const s = yut.create()
+  assert.equal(yut.moves(s).length, 0)
+  yut.roll(s, 4)
+  assert.ok(yut.canRoll(s), 'Yut throws again')
+  yut.roll(s, 1)
+  assert.deepEqual(yut.moves(s).map(m => [m.roll, m.to]), [[4, 4], [1, 1]])
+  yut.play(s, yut.moves(s)[0])
+  assert.equal(s.turn, 0)
+  yut.play(s, yut.moves(s).find(m => m.at === yut.START))
+  assert.ok(s.turn === 1 && s.throws === 1)
+  yut.roll(s, 4)
+  yut.roll(s, 2)
+  const hit = yut.play(s, yut.moves(s).find(m => m.roll === 4))
+  assert.ok(hit.caught.length === 1 && s.pieces[0][0] === yut.START && s.turn === 1 && s.throws === 1, 'a catch throws again')
+  // Pieces on one point ride together.
+  const t = yut.create()
+  t.pieces[0] = [3, 3, yut.START, yut.HOME]
+  yut.roll(t, 2)
+  assert.deepEqual(yut.play(t, yut.moves(t).find(m => m.at === 3)).group, [0, 1])
+  assert.deepEqual(t.pieces[0], [5, 5, yut.START, yut.HOME])
+}
+let yutThrows = 0
+const yutWins = [0, 0]
+for (let g = 0; g < 400; g++) {
+  const s = yut.create()
+  s.turn = g % 2
+  while (!s.over) {
+    if (yut.canRoll(s)) {
+      yut.roll(s, yut.toss().n)
+      yutThrows++
+    } else {
+      const ms = yut.moves(s)
+      yut.play(s, ms[Math.floor(Math.random() * ms.length)])
+    }
+  }
+  yutWins[s.won]++
+}
+console.log(`Hare & Hounds (random play, hounds/hare ${hhWins.h}/${hhWins.r}), Mini Shogi (${Math.round(sgMoves / 60)} moves) and Yut Nori (${Math.round(yutThrows / 400)} throws, ${yutWins.join('/')}) checks passed`)
+
 // Every script must be in the service worker's offline list, or the installed app breaks offline.
 import { readFileSync, readdirSync } from 'node:fs'
 const sw = readFileSync(new URL('../docs/sw.js', import.meta.url), 'utf8')

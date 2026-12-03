@@ -38,10 +38,22 @@ export class HotBomb extends Scene {
 
   drawStatic(ctx) {
     const f = this.field
-    this.ground(ctx, 'courtyard')
+    this.ground(ctx, 'city')
     for (const pl of PLAYERS) this.local(ctx, pl, () => {
       box(ctx, 0, 0, this.W, this.H, pl === 0 ? '#A9CCFF' : '#FFC2C8')
-      for (let y = 22, i = 0; y < this.H; y += 44, i++) for (let x = 22 + (i % 2) * 22; x < this.W; x += 44) box(ctx, x - 7, y - 7, 14, 14, 'rgba(255,255,255,0.35)', { r: 5 })
+      for (let y = 0, i = 0; y < this.H; y += 46, i++) for (let x = 0, j = 0; x < this.W; x += 46, j++) {
+        const w = Math.min(42, this.W - x - 4), h = Math.min(42, this.H - y - 4)
+        if (w < 8 || h < 8) continue
+        box(ctx, x + 2, y + 2, w, h, (i + j) % 2 ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.34)', { r: 9 })
+      }
+      // A big faint target on each floor.
+      for (const [r, a] of [[88, 0.1], [58, 0.12], [28, 0.16]]) {
+        ctx.beginPath()
+        ctx.arc(this.W / 2, this.H / 2, r, 0, Math.PI * 2)
+        ctx.lineWidth = 12
+        ctx.strokeStyle = pl === 0 ? `rgba(40,90,220,${a})` : `rgba(220,50,80,${a})`
+        ctx.stroke()
+      }
     })
     box(ctx, f.x, f.y, f.w, f.h, null, { stroke: C.ink, line: 6, r: 8 })
     // Warning tape along the border between the halves.

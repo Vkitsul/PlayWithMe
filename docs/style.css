@@ -126,11 +126,15 @@ h1 { font-size: 31px; font-weight: 900; text-align: center; line-height: .98; }
 #sections { width: 100%; max-width: 460px; }
 .section {
   scroll-margin-top: calc(env(safe-area-inset-top) + 8px);
-  display: table; margin: 24px 0 14px; padding: 3px 16px 5px;
-  font-size: 17px; font-weight: 900;
-  background: #fff; border: 3px solid var(--ink); border-radius: 16px;
-  box-shadow: 0 3px 0 var(--ink); transform: rotate(-1.5deg);
+  position: relative; margin: 26px 0 14px; overflow: hidden; aspect-ratio: 840 / 206;
+  border: 3px solid var(--ink); border-radius: 22px; box-shadow: 0 5px 0 var(--ink);
 }
+.section img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.section span {
+  position: absolute; left: 16px; top: 50%; transform: translateY(-50%); max-width: 42%;
+  font-size: 25px; line-height: 1; font-weight: 900; color: #fff; -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill;
+}
+.section small { display: block; margin-top: 4px; font-size: 13px; line-height: 1; font-weight: 900; -webkit-text-stroke: 3.5px var(--ink); paint-order: stroke fill; }
 .today { margin-top: 4px; }
 .jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .jump button {

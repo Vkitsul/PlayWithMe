@@ -34,7 +34,7 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const COIN = 1.5
 const SCENERY = {
   tables: { picnic: '#CFE6D0', cafe: '#A4663C', beach: '#F8D58C', room: '#26307F', tea: '#A0AB7E' },
-  grounds: { meadow: '#8BC63F', desert: '#FF9F4F', sea: '#3FD3DE', stage: '#2C2478', sky: '#4FB4FF', carnival: '#FFE3C4', forest: '#3E8F6B', dojo: '#E6D3A6', snow: '#E3F0FC', space: '#1C2A64', kitchen: '#D8E6CF', courtyard: '#B5ABB4', gym: '#F0B860', haunted: '#33234A', candy: '#FCC5D4', arcade: '#085A6B', railway: '#B5DA77', jungle: '#AAC433', lab: '#C5C4ED', festival: '#173073', vault: '#768374' },
+  grounds: { meadow: '#8BC63F', desert: '#FF9F4F', sea: '#3FD3DE', stage: '#2C2478', sky: '#4FB4FF', carnival: '#FFE3C4', forest: '#3E8F6B', dojo: '#E6D3A6', snow: '#E3F0FC', space: '#1C2A64', kitchen: '#D8E6CF', courtyard: '#B5ABB4', gym: '#F0B860', haunted: '#33234A', candy: '#FCC5D4', arcade: '#085A6B', railway: '#B5DA77', jungle: '#AAC433', lab: '#C5C4ED', festival: '#173073', vault: '#768374', garden: '#9FDC96', western: '#F7BE82', lake: '#4CADE6', city: '#C2B8AF', pool: '#A1E1FD' },
 }
 const pictures = {}
 const CROWD = ['#FFC93D', '#6CCB86', '#FF9E5E', '#B98CFF', '#FF9EB8', '#6FD3E0']
@@ -622,7 +622,7 @@ export class Scene {
         ctx.strokeStyle = C.ink
         ctx.stroke()
         const age = this.time - this.seen[who].at
-        label(ctx, String(scores[who]), (k ? 1 : -1) * w / 2, 1, size * 0.92, { scale: age > 0 && age < 0.6 ? 1 + Math.exp(-6 * age) * Math.abs(Math.cos(14 * age)) * 0.9 : 1 })
+        label(ctx, String(scores[who]), (k ? 1 : -1) * w / 2, 1, size * (scores[who] > 99 ? 0.68 : 0.92), { scale: age > 0 && age < 0.6 ? 1 + Math.exp(-6 * age) * Math.abs(Math.cos(14 * age)) * 0.9 : 1 })
       })
       ctx.restore()
     }

@@ -65,7 +65,21 @@ export class Pool extends Scene {
     const { field: f, table: t, r } = this
     this.scenery(ctx, 'tables', 'cafe')
     box(ctx, f.x, f.y, f.w, f.h, '#9C5B35', { stroke: C.ink, line: 4, r: 24 })
+    box(ctx, f.x + 4, f.y + 4, f.w - 8, 5, 'rgba(255,220,170,0.4)', { r: 3 })
     box(ctx, t.x, t.y, t.w, t.h, '#1B9C77', { stroke: C.ink, line: 3, r: 4 })
+    const glow = ctx.createRadialGradient(t.x + t.w / 2, t.y + t.h / 2, 10, t.x + t.w / 2, t.y + t.h / 2, t.h * 0.56)
+    glow.addColorStop(0, 'rgba(120,255,200,0.28)')
+    glow.addColorStop(1, 'rgba(0,50,50,0.28)')
+    ctx.fillStyle = glow
+    ctx.fillRect(t.x + 1.5, t.y + 1.5, t.w - 3, t.h - 3)
+    // Cushions, the head strings and their spots.
+    box(ctx, t.x + 3, t.y + 3, t.w - 6, t.h - 6, null, { stroke: 'rgba(5,70,55,0.5)', line: 5, r: 3 })
+    for (const k of [0.25, 0.75]) {
+      seg(ctx, t.x + 6, t.y + t.h * k, t.x + t.w - 6, t.y + t.h * k, 'rgba(255,255,255,0.1)', 2)
+      circle(ctx, t.x + t.w / 2, t.y + t.h * k, 3)
+      ctx.fillStyle = 'rgba(255,255,255,0.4)'
+      ctx.fill()
+    }
     seg(ctx, t.x, t.y + t.h / 2, t.x + t.w, t.y + t.h / 2, 'rgba(255,255,255,0.12)', 2)
     ctx.fillStyle = '#FFE9C7'
     for (let i = 1; i < 8; i++) {

@@ -19,6 +19,7 @@ export class TankDuel extends Scene {
     this.taps = new Map()
     this.score = [0, 0]
     this.shells = []
+    this.marks = []
     this.locked = true
     this.crates = PLAYERS.flatMap(pl => CRATES.map(([x, y, w, h]) => {
       const a = this.sp(x * this.W, y * this.H, pl), b = this.sp((x + w) * this.W, (y + h) * this.H, pl)
@@ -46,8 +47,29 @@ export class TankDuel extends Scene {
 
   drawStatic(ctx) {
     const f = this.field
-    this.ground(ctx, 'desert')
-    box(ctx, f.x, f.y, f.w, f.h, 'rgba(255,240,200,0.38)', { stroke: C.ink, line: 5, r: 10 })
+    this.ground(ctx, 'western')
+    box(ctx, f.x, f.y, f.w, f.h, '#F9D9A0', { stroke: C.ink, line: 5, r: 10 })
+    // Dunes and old craters, the same from both ends.
+    for (const pl of PLAYERS) this.local(ctx, pl, () => {
+      for (const [x, y, r] of [[0.14, 0.2, 26], [0.84, 0.34, 34], [0.3, 0.9, 20], [0.62, 0.22, 16]]) {
+        ctx.beginPath()
+        ctx.ellipse(x * this.W, y * this.H, r, r * 0.8, 0, 0, Math.PI * 2)
+        ctx.fillStyle = 'rgba(190,120,50,0.16)'
+        ctx.fill()
+        ctx.beginPath()
+        ctx.ellipse(x * this.W, y * this.H + 3, r * 0.66, r * 0.5, 0, 0, Math.PI * 2)
+        ctx.fillStyle = 'rgba(150,90,40,0.16)'
+        ctx.fill()
+      }
+      for (let i = 0; i < 7; i++) {
+        ctx.beginPath()
+        ctx.ellipse(((i * 97) % this.W) + 10, ((i * 61) % this.H) + 14, 24, 7, 0, Math.PI, Math.PI * 2)
+        ctx.lineWidth = 3
+        ctx.lineCap = 'round'
+        ctx.strokeStyle = 'rgba(190,120,50,0.22)'
+        ctx.stroke()
+      }
+    })
     ctx.setLineDash([12, 10])
     ctx.strokeStyle = 'rgba(36,33,59,0.18)'
     ctx.lineWidth = 4
@@ -77,7 +99,7 @@ export class TankDuel extends Scene {
   }
 
   build3D() {
-    const v = new View3D(this)
+    const v = new View3D(this, { floor: false })
     for (const c of this.crates) {
       const crate = block('#C98A55', c.w, 30, c.h)
       // Planks across the lid.
@@ -95,6 +117,16 @@ export class TankDuel extends Scene {
 
   draw(ctx) {
     const v = (this.v3 ??= this.build3D())
+    // Tracks in the sand.
+    for (const q of this.marks) {
+      ctx.save()
+      ctx.translate(q.x, q.y)
+      ctx.rotate(q.a)
+      ctx.globalAlpha = 0.3 * Math.max(0, 1 - (this.time - q.t) / 5)
+      for (const k of [-1, 1]) box(ctx, -5, k * R * 0.72 - 5, 5, 10, '#9A5F28', { r: 2 })
+      ctx.restore()
+    }
+    ctx.globalAlpha = 1
     for (const pl of PLAYERS) {
       const t = this.tanks[pl], m = this.tanks3[pl]
       m.visible = !t.dead
@@ -148,6 +180,12 @@ export class TankDuel extends Scene {
   drop(shell) { this.world.bodies.splice(this.world.bodies.indexOf(shell), 1) }
 
   tick(dt) {
+    this.marks = this.marks.filter(q => this.time - q.t < 5)
+    for (const t of this.tanks) if (!t.dead && Math.hypot(t.x - (t.mx ?? -99), t.y - (t.my ?? -99)) > 11) {
+      this.marks.push({ x: t.x, y: t.y, a: t.aim, t: this.time })
+      t.mx = t.x
+      t.my = t.y
+    }
     for (const pl of PLAYERS) {
       const t = this.tanks[pl], v = this.sticks.vec(pl), l = Math.hypot(v.x, v.y)
       t.reload -= dt

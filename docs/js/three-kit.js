@@ -485,6 +485,23 @@ export function makeHat(id, r) {
   } else if (id === 'phones') {
     part(new THREE.TorusGeometry(r * 0.95, r * 0.09, 10, 26, Math.PI), '#8A5CE0', 0, -0.72, 0)
     for (const k of [-1, 1]) part(new THREE.CylinderGeometry(r * 0.26, r * 0.26, r * 0.22, 18), '#8A5CE0', k * 0.98, -0.72, 0).rotation.z = Math.PI / 2
+  } else if (id === 'cowboy') {
+    part(new THREE.CylinderGeometry(r * 0.66, r * 0.7, r * 0.09, 28), '#A9683A', 0, 0.06, 0).scale.x = 1.15
+    part(new THREE.CylinderGeometry(r * 0.3, r * 0.4, r * 0.46, 22), '#A9683A', 0, 0.32, 0)
+    part(new THREE.CylinderGeometry(r * 0.4, r * 0.42, r * 0.12, 22), '#FF5A6B', 0, 0.16, 0, [1, 1, 1])
+    for (const k of [-1, 1]) part(sphere(0.2), '#A9683A', k * 0.13, 0.52, 0).scale.set(0.8, 0.5, 1.2)
+  } else if (id === 'fireman') {
+    part(new THREE.SphereGeometry(r * 0.48, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), '#FFC93D', 0, 0.04, 0)
+    part(new THREE.CylinderGeometry(r * 0.64, r * 0.66, r * 0.08, 26), '#FFC93D', 0, 0.05, -0.06).scale.z = 1.15
+    part(new THREE.BoxGeometry(r * 0.12, r * 0.1, r * 0.8), '#FF8F3A', 0, 0.5, 0)
+    part(new THREE.BoxGeometry(r * 0.26, r * 0.3, r * 0.08), '#FF5A6B', 0, 0.3, 0.46)
+  } else if (id === 'bee') {
+    for (const k of [-1, 1]) {
+      part(new THREE.CylinderGeometry(r * 0.035, r * 0.035, r * 0.6, 8), '#24213B', k * 0.26, 0.28, 0, [1, 1, 1]).rotation.z = -k * 0.4
+      part(sphere(0.16), '#FFC93D', k * 0.38, 0.58, 0)
+    }
+  } else if (id === 'halo') {
+    part(new THREE.TorusGeometry(r * 0.42, r * 0.07, 10, 28), '#FFE14D', 0, 0.52, 0, [1.05, 1.05, 1.25]).rotation.x = Math.PI / 2
   } else if (id === 'wreath') {
     part(new THREE.TorusGeometry(r * 0.5, r * 0.08, 8, 26), '#37B26C', 0, 0.04, 0, [1.03, 1.03, 1.2]).rotation.x = Math.PI / 2
     for (let i = 0; i < 8; i++) part(sphere(0.15), ['#FF9EB8', '#FFC93D', '#FFFFFF', '#B884DC'][i % 4], Math.cos(i * Math.PI / 4) * 0.5, 0.1, Math.sin(i * Math.PI / 4) * 0.5)

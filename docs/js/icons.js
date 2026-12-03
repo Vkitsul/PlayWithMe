@@ -29,6 +29,10 @@ export function hatSVG(id) {
     case 'pirate': return `<g ${st}><path d="M-48-40Q-40-58-24-62-18-88 0-88 18-88 24-62 40-58 48-40 0-60-48-40z" fill="#3B3F5C"/><path d="M-48-40Q0-60 48-40" fill="none" stroke="${C.yellow}" stroke-width="5"/><circle cy="-71" r="8" fill="#fff" stroke-width="3"/><path d="M-12-57 12-61M12-57-12-61" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`
     case 'phones': return `<g ${st}><path d="M-50-8Q-54-64 0-64 54-64 50-8" fill="none" stroke-width="13"/><path d="M-50-8Q-54-64 0-64 54-64 50-8" fill="none" stroke="#8A5CE0" stroke-width="6"/><rect x="-62" y="-22" width="18" height="34" rx="9" fill="#8A5CE0"/><rect x="44" y="-22" width="18" height="34" rx="9" fill="#8A5CE0"/></g>`
     case 'wreath': return `<g ${st}><path d="M-42-28Q0-64 42-28" fill="none" stroke="#37B26C" stroke-width="9"/>${[[-40, -30, '#FF9EB8'], [-21, -44, '#FFC93D'], [0, -50, '#fff'], [21, -44, '#B884DC'], [40, -30, '#FF8F3A']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="11" fill="${c}"/><circle cx="${x}" cy="${y}" r="3.500" fill="${c === '#FFC93D' ? '#fff' : '#FFC93D'}" stroke-width="2"/>`).join('')}</g>`
+    case 'cowboy': return `<g ${st} fill="#A9683A"><path d="M-24-44Q-26-82-10-82 0-74 10-82 26-82 24-44 0-54-24-44z"/><path d="M-24-52Q0-62 24-52V-43Q0-53-24-43z" fill="${C.red}"/><path d="M-58-50Q-40-34 0-46 40-34 58-50 46-26 0-34-46-26-58-50z"/></g>`
+    case 'fireman': return `<g ${st} fill="${C.yellow}"><path d="M-32-38Q-32-78 0-78 32-78 32-38 0-52-32-38z"/><path d="M-6-76H6V-48H-6z" fill="#FF8F3A"/><path d="M-11-64H11V-52Q0-40-11-52z" fill="${C.red}"/><path d="M-48-34Q0-60 48-34 40-24 34-32 0-46-34-32-40-24-48-34z"/></g>`
+    case 'bee': return `<g ${st} fill="none"><path d="M-14-46Q-16-70-28-78M14-46Q16-70 28-78"/><circle cx="-29" cy="-82" r="9" fill="${C.yellow}"/><circle cx="29" cy="-82" r="9" fill="${C.yellow}"/></g>`
+    case 'halo': return `<ellipse cy="-72" rx="30" ry="9" fill="none" stroke="${C.ink}" stroke-width="13"/><ellipse cy="-72" rx="30" ry="9" fill="none" stroke="${C.yellow}" stroke-width="6"/>`
     default: return ''
   }
 }

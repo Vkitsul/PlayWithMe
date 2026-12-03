@@ -18,18 +18,22 @@ const game = (title, blurb, tint, file, cls, cup = false) => ({ title, blurb, ti
 /** Action games are played at the same time; the others take turns. */
 const SECTIONS = [
   ['New', [
-    game('Spinning Tops', 'Spin and clash', '#F2803B', 'tops', 'SpinningTops', true),
-    game('Sushi Belt', 'Grab your order', '#A8323F', 'sushi', 'SushiBelt', true),
-    game('Safe Cracker', 'Feel the click', '#4FA356', 'safe', 'SafeCracker', true),
-    game('Jungle Swing', 'Let go in time', '#3FA35A', 'vines', 'JungleSwing', true),
-    game('Potion Mix', 'Three taps at once', '#7A4BC9', 'potion', 'PotionMix', true),
-    game('Arm Wrestling', 'Hit the sweet spot', '#F2B93B', 'arm', 'ArmWrestling', true),
-    game('Brick Buster', 'Break through', '#24408F', 'bricks', 'BrickBuster', true),
-    game('Xiangqi', 'Chinese chess', '#C98A4B', 'xiangqi', 'Xiangqi'),
-    game('Matchsticks', "Don't take the last", '#1FA39A', 'nim', 'Matchsticks'),
-    game('Tigers & Goats', 'Hunt or trap', '#7CB84E', 'tigers', 'TigersGoats'),
+    game('Kite Fight', 'Cut the string', '#4FB4FF', 'kites', 'KiteFight', true),
+    game('Log Roll', 'Stay on the log', '#B97A47', 'logroll', 'LogRoll', true),
+    game('Fire Crew', 'Put it all out', '#E8404F', 'fire', 'FireCrew', true),
+    game('High Dive', 'Spin, then straight', '#3FB4E8', 'dive', 'HighDive', true),
+    game('Stone Skip', 'Tap every bounce', '#2A7FC9', 'skip', 'StoneSkip', true),
+    game('Busy Bees', 'Draw the flight', '#F0B64C', 'bees', 'BusyBees', true),
+    game('Mirror Duel', 'Bend the beam', '#4A3AA8', 'lasers', 'MirrorDuel', true),
+    game('Hare & Hounds', 'Trap it or slip by', '#C9803F', 'hounds', 'HareHounds'),
+    game('Mini Shogi', 'Drop what you take', '#A8632F', 'shogi', 'MiniShogi'),
+    game('Yut Nori', 'Throw the sticks', '#D9576B', 'yut', 'YutNori'),
   ]],
   ['Arcade', [
+    game('Spinning Tops', 'Spin and clash', '#F2803B', 'tops', 'SpinningTops', true),
+    game('Sushi Belt', 'Grab your order', '#A8323F', 'sushi', 'SushiBelt', true),
+    game('Jungle Swing', 'Let go in time', '#3FA35A', 'vines', 'JungleSwing', true),
+    game('Brick Buster', 'Break through', '#24408F', 'bricks', 'BrickBuster', true),
     game('Capture the Flag', 'Steal it, run home', '#4FAE57', 'flag', 'CaptureFlag', true),
     game('Claw Machine', 'Grab the toys', '#8A5CC9', 'claw', 'ClawMachine', true),
     game('Ghost Light', 'Light up the dark', '#4A3486', 'ghosts', 'GhostLight', true),
@@ -56,6 +60,7 @@ const SECTIONS = [
     game('Tightrope', 'Keep your balance', '#E0564F', 'tightrope', 'Tightrope', true),
   ]],
   ['Sports', [
+    game('Arm Wrestling', 'Hit the sweet spot', '#F2B93B', 'arm', 'ArmWrestling', true),
     game('Soccer', 'First to 5', C.green, 'soccer', 'Soccer', true),
     game('Basketball', 'One court', C.orange, 'basketball', 'Basketball', true),
     game('Beach Volley', 'First to 7', '#E8A83A', 'volley', 'BeachVolley', true),
@@ -81,6 +86,8 @@ const SECTIONS = [
     game('Gone Fishing', 'One pond', '#2F9BC9', 'fishing', 'GoneFishing', true),
   ]],
   ['Wits', [
+    game('Safe Cracker', 'Feel the click', '#4FA356', 'safe', 'SafeCracker', true),
+    game('Potion Mix', 'Three taps at once', '#7A4BC9', 'potion', 'PotionMix', true),
     game('Pipe Rush', 'Bring the water', '#1FA39A', 'pipes', 'PipeRush', true),
     game('Train Yard', 'Work the switches', '#5DA84B', 'trains', 'TrainYard', true),
     game('Candy Sort', 'Left or right?', '#FF7FA8', 'sort', 'CandySort', true),
@@ -98,6 +105,9 @@ const SECTIONS = [
     game('Seven Rush', 'Cards, no turns', '#FF6F91', 'rush', 'SevenRush', true),
   ]],
   ['Board games', [
+    game('Xiangqi', 'Chinese chess', '#C98A4B', 'xiangqi', 'Xiangqi'),
+    game('Matchsticks', "Don't take the last", '#1FA39A', 'nim', 'Matchsticks'),
+    game('Tigers & Goats', 'Hunt or trap', '#7CB84E', 'tigers', 'TigersGoats'),
     game('Dominoes', 'Match the ends', '#E8503F', 'dominoes', 'Dominoes'),
     game('Color Flood', 'Spread your color', '#24407F', 'flood', 'ColorFlood'),
     game('Fanorona', 'Rush and retreat', '#D9A04E', 'fanorona', 'Fanorona'),
@@ -162,7 +172,7 @@ function buildMenu() {
   for (const [name, games] of SECTIONS) {
     const title = document.createElement('h2')
     title.className = 'section'
-    title.textContent = name
+    title.innerHTML = `<img src="img/sections/${name.split(' ')[0].toLowerCase()}.webp" alt="" draggable="false"><span>${name}<small>${games.length} games</small></span>`
     const grid = document.createElement('div')
     grid.className = 'grid'
     $('#sections').append(title, grid)

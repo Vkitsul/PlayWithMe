@@ -60,6 +60,7 @@ export const HATS = [
   { id: 'beanie', name: 'Woolly hat', at: 40 }, { id: 'chef', name: "Chef's hat", at: 50 }, { id: 'wizard', name: 'Wizard hat', at: 65 },
   { id: 'prop', name: 'Propeller', at: 80 }, { id: 'viking', name: 'Viking helmet', at: 95 }, { id: 'pirate', name: 'Pirate hat', at: 110 },
   { id: 'phones', name: 'Headphones', at: 130 }, { id: 'wreath', name: 'Flower wreath', at: 150 },
+  { id: 'cowboy', name: 'Cowboy hat', at: 170 }, { id: 'fireman', name: 'Fire helmet', at: 190 }, { id: 'bee', name: 'Bee feelers', at: 215 }, { id: 'halo', name: 'Halo', at: 250 },
 ]
 export const unlocked = plays => HATS.filter(h => h.at <= plays)
 export const nextHat = plays => HATS.find(h => h.at > plays) ?? null

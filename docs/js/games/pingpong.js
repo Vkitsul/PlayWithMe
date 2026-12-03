@@ -3,7 +3,7 @@
 
 import { Scene, PLAYERS, other, buzz } from '../engine.js'
 import { C, PLAYER_COLOR, box, seg } from '../draw.js'
-import { View3D, ball, block } from '../three-kit.js'
+import { THREE, View3D, ball, block, outline, toon } from '../three-kit.js'
 
 const WIN = 7, PAD_W = 92, PAD_H = 14, PAD_Y = 46, BALL_R = 8, SERVE = 380, MAX = 1100
 
@@ -34,17 +34,60 @@ export class PingPong extends Scene {
     this.ground(ctx, 'dojo')
     box(ctx, f.x - 5, f.y - 2, f.w + 10, f.h + 10, 'rgba(36,33,59,0.3)', { r: 10 })
     box(ctx, f.x - 5, f.y - 5, f.w + 10, f.h + 10, C.ink, { r: 10 })
-    box(ctx, f.x, f.y, f.w, f.h, '#2F7FC0', { stroke: C.white, line: 4, r: 6 })
+    box(ctx, f.x, f.y, f.w, f.h, '#2F7FC0', { r: 6 })
+    for (const pl of PLAYERS) this.local(ctx, pl, () => {
+      const g = ctx.createLinearGradient(0, 0, 0, this.H)
+      g.addColorStop(0, 'rgba(255,255,255,0.22)')
+      g.addColorStop(1, 'rgba(20,50,120,0.14)')
+      ctx.fillStyle = g
+      ctx.fillRect(0, 0, this.W, this.H)
+      for (const [x, w] of [[this.W * 0.16, 34], [this.W * 0.3, 14]]) {
+        ctx.beginPath()
+        ctx.moveTo(x, 0)
+        ctx.lineTo(x + w, 0)
+        ctx.lineTo(x + w + this.H * 0.4, this.H)
+        ctx.lineTo(x + this.H * 0.4, this.H)
+        ctx.fillStyle = 'rgba(255,255,255,0.07)'
+        ctx.fill()
+      }
+      box(ctx, this.W * 0.2, 5, this.W * 0.6, 5, PLAYER_COLOR[pl], { r: 3 })
+    })
+    box(ctx, f.x + 1, f.y + 1, f.w - 2, f.h - 2, null, { stroke: C.white, line: 4, r: 6 })
     seg(ctx, f.x + f.w / 2, f.y, f.x + f.w / 2, f.y + f.h, 'rgba(255,255,255,0.6)', 2)
     // The net across the middle.
     box(ctx, f.x - 6, this.midY - 4, f.w + 12, 8, C.white, { stroke: C.ink, line: 2.5, r: 3 })
     for (let x = f.x + 6; x < f.x + f.w; x += 12) seg(ctx, x, this.midY - 3, x, this.midY + 3, 'rgba(36,33,59,0.35)', 1.5)
   }
 
+  /** A bat lying on its edge: wide rubber, a wooden rim and a handle towards its player. */
+  racket(pl) {
+    const g = new THREE.Group(), part = (geo, color, y, z, grow) => {
+      const m = outline(new THREE.Mesh(geo, toon(color)), grow)
+      m.position.set(0, y, z)
+      m.castShadow = true
+      g.add(m)
+      return m
+    }
+    const oval = (w, d, h) => {
+      const geo = new THREE.CylinderGeometry(1, 1, h, 40)
+      geo.scale(w / 2, 1, d / 2)
+      return geo
+    }
+    part(new THREE.BoxGeometry(15, 10, 30), '#C98A55', 8, 24, [1.22, 1.2, 1.08])
+    part(oval(PAD_W, PAD_H + 22, 8), '#E8B878', 8, 8, [1.05, 1.2, 1.12])
+    part(oval(PAD_W - 8, PAD_H + 14, 4), PLAYER_COLOR[pl], 13, 8, [1, 1, 1])
+    const gleam = new THREE.Mesh(oval(PAD_W * 0.4, 5, 1), new THREE.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.5 }))
+    gleam.position.set(-PAD_W * 0.16, 16, 2)
+    g.add(gleam)
+    g.rotation.y = this.angle(pl)
+    return g
+  }
+
   build3D() {
     const v = new View3D(this)
     v.add(v.at(block('#FFFFFF', this.W + 12, 16, 6), { x: this.field.x + this.W / 2, y: this.midY }))
-    this.paddles3 = PLAYERS.map(pl => v.add(block(PLAYER_COLOR[pl], PAD_W, 14, PAD_H)))
+    for (const k of [-1, 1]) v.add(v.at(block('#3B3F5C', 10, 26, 14), { x: this.field.x + this.W / 2 + k * (this.W / 2 + 4), y: this.midY }))
+    this.paddles3 = PLAYERS.map(pl => v.add(this.racket(pl)))
     this.ball3 = v.add(ball('#FFF6E0', BALL_R))
     this.trail3 = v.trail('#FFE27A', BALL_R)
     return v

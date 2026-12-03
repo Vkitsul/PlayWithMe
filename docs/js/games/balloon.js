@@ -38,6 +38,40 @@ export class BalloonPump extends Scene {
     const { w, h } = this
     this.ground(ctx, 'sky')
     for (const pl of PLAYERS) this.local(ctx, pl, () => {
+      // Far hills, trees and a string of flags.
+      for (const [x, y, rx, ry, c] of [[this.W * 0.12, -10, this.W * 0.5, 130, '#8FD3C4'], [this.W * 0.92, -14, this.W * 0.46, 112, '#7CC4B4'], [this.W * 0.5, -20, this.W * 0.6, 96, '#9BDCAE']]) {
+        ctx.beginPath()
+        ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2)
+        ctx.fillStyle = c
+        ctx.fill()
+      }
+      for (const x of [26, this.W - 30]) {
+        box(ctx, x - 4, 34, 8, 34, '#9C6A3B', { stroke: C.ink, line: 3, r: 3 })
+        ctx.beginPath()
+        ctx.arc(x, 84, 24, 0, Math.PI * 2)
+        ctx.fillStyle = '#4FAE57'
+        ctx.fill()
+        ctx.lineWidth = 4
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+      }
+      ctx.beginPath()
+      ctx.moveTo(-14, this.H - 8)
+      ctx.quadraticCurveTo(this.W / 2, this.H - 44, this.W + 14, this.H - 8)
+      ctx.lineWidth = 3
+      ctx.stroke()
+      for (let i = 0; i < 12; i++) {
+        const u = (i + 0.5) / 12, x = -14 + u * (this.W + 28), y = this.H - 8 - 72 * u * (1 - u)
+        ctx.beginPath()
+        ctx.moveTo(x - 10, y)
+        ctx.lineTo(x + 10, y)
+        ctx.lineTo(x, y - 17)
+        ctx.closePath()
+        ctx.fillStyle = ['#FF6B7A', '#FFC93D', '#6CCB86', '#B98CFF'][i % 4]
+        ctx.fill()
+        ctx.lineWidth = 2.5
+        ctx.stroke()
+      }
       ctx.beginPath()
       ctx.ellipse(this.W / 2, -this.field.y, this.W * 0.75, this.field.y + 70, 0, 0, Math.PI * 2)
       ctx.fillStyle = '#7CCB6A'

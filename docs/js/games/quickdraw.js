@@ -25,7 +25,7 @@ export class QuickDraw extends Scene {
   }
 
   // High noon in the desert.
-  drawStatic(ctx) { this.ground(ctx, 'desert') }
+  drawStatic(ctx) { this.ground(ctx, 'western') }
 
   draw(ctx) {
     const go = this.state === 'go'

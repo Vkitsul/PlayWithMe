@@ -57,7 +57,20 @@ export class MiniGolf extends Scene {
     this.ground(ctx, 'forest')
     for (const pl of PLAYERS) this.local(ctx, pl, () => {
       box(ctx, 0, 0, W, H, '#5DC77D', { stroke: '#8A5A3B', line: 8 })
-      for (let y = 30; y < H; y += 60) box(ctx, 0, y, W, 30, 'rgba(255,255,255,0.06)')
+      // Mown in a checkered pattern, with daisies along the edges.
+      const q = W / 8
+      for (let i = 0; i < 8; i++) for (let j = 0; j * q < H; j++) if ((i + j) % 2) box(ctx, i * q, j * q, q, Math.min(q, H - j * q), 'rgba(255,255,255,0.1)')
+      for (let i = 0; i < 12; i++) {
+        const x = i % 2 ? 10 + ((i * 13) % 14) : W - 10 - ((i * 17) % 14), y = ((i * 83) % (H - 40)) + 20
+        for (let k = 0; k < 5; k++) {
+          circle(ctx, x + Math.cos(k * 1.257) * 3.4, y + Math.sin(k * 1.257) * 3.4, 2.4)
+          ctx.fillStyle = i % 3 ? '#FFFDF7' : '#FFB7C9'
+          ctx.fill()
+        }
+        circle(ctx, x, y, 2.2)
+        ctx.fillStyle = '#FFC93D'
+        ctx.fill()
+      }
       for (const [u, v, w, h] of d.sand || []) box(ctx, u * W, v * H, w * W, h * H, '#F3D9A4', { stroke: '#D8B878', line: 3, r: 18 })
       for (const [u, v, w, h] of d.water || []) {
         box(ctx, u * W, v * H, w * W, h * H, '#4FB3E8', { stroke: '#2E88C0', line: 3, r: 14 })

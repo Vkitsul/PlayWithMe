@@ -38,8 +38,9 @@ export class PaintParty extends Scene {
     const f = this.field
     this.ground(ctx, 'candy')
     box(ctx, f.x - 5, f.y - 5, f.w + 10, f.h + 10, '#FBF4E6', { stroke: C.ink, line: 5, r: 16 })
-    ctx.fillStyle = 'rgba(36,33,59,0.05)'
-    for (let x = 0, i = 0; x < f.w; x += 40, i++) for (let y = (i % 2) * 40; y < f.h; y += 80) ctx.fillRect(f.x + x, f.y + y, Math.min(40, f.w - x), Math.min(40, f.h - y))
+    // White floor tiles with rounded corners, waiting for paint.
+    const n = Math.round(f.w / 47), s = f.w / n
+    for (let i = 0; i < n; i++) for (let y = 0, j = 0; y < f.h - 6; y += s, j++) box(ctx, f.x + i * s + 2, f.y + y + 2, s - 4, Math.min(s - 4, f.h - y - 4), (i + j) % 2 ? '#FFFDF7' : '#F1E6D2', { r: 9 })
   }
 
   build3D() {

@@ -85,11 +85,29 @@ export class MazeRace extends Scene {
       disposeScene(this.hedge3)
     }
     this.hedge3 = new THREE.Group()
+    const leaves = [], buds = [], at = new THREE.Matrix4()
     for (const pl of PLAYERS) for (const [ax, ay, bx, by] of this.walls) {
       const a = this.sp(ax, ay, pl), b = this.sp(bx, by, pl), across = Math.abs(a.x - b.x) > 1
-      const g = v.at(block('#4FA356', across ? Math.abs(a.x - b.x) + THICK : THICK, 17, across ? THICK : Math.abs(a.y - b.y) + THICK), { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
+      const long = across ? Math.abs(a.x - b.x) : Math.abs(a.y - b.y), g = v.at(block('#3F8F4A', across ? long + THICK : THICK, 14, across ? THICK : long + THICK), { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
+      // Round leafy tops, and a flower here and there.
+      const n = Math.max(1, Math.round(long / 13))
+      for (let i = 0; i <= n; i++) {
+        const u = i / n, x = a.x + (b.x - a.x) * u - this.w / 2, z = a.y + (b.y - a.y) * u - this.h / 2
+        leaves.push([x, z, 0.85 + ((i * 7 + Math.round(a.x)) % 5) * 0.07])
+        if ((i * 5 + Math.round(a.x + a.y)) % 11 === 0) buds.push([x, z])
+      }
       this.hedge3.add(g)
     }
+    const many = (list, geo, color, set) => {
+      const m = new THREE.InstancedMesh(geo, toon(color), Math.max(1, list.length))
+      list.forEach((q, i) => m.setMatrixAt(i, set(q)))
+      m.count = list.length
+      m.frustumCulled = false
+      this.hedge3.add(m)
+      return m
+    }
+    many(leaves, new THREE.SphereGeometry(6.2, 10, 8), '#62BC5C', ([x, z, k]) => at.makeScale(k, k * 0.75, k).setPosition(x, 14, z)).castShadow = true
+    many(buds, new THREE.SphereGeometry(2.6, 8, 6), '#FFB7C9', ([x, z]) => at.makeScale(1, 1, 1).setPosition(x, 19, z))
     v.add(this.hedge3)
     this.stale = false
   }
