@@ -94,6 +94,38 @@ export function label(ctx, str, x, y, size, { fill = C.white, outline = C.ink, a
   ctx.restore()
 }
 
+/** A cartoon ribbon banner centered on (0, 0), with folded tails, for a text `w` wide and `h` tall. */
+export function ribbon(ctx, w, h, fill) {
+  const a = w / 2, b = h / 2, tail = h * 0.62, dip = h * 0.2
+  ctx.lineJoin = 'round'
+  ctx.lineWidth = 4
+  ctx.strokeStyle = C.ink
+  for (const k of [-1, 1]) {
+    ctx.beginPath()
+    ctx.moveTo(k * (a - 10), -b + dip)
+    ctx.lineTo(k * (a + tail), -b + dip)
+    ctx.lineTo(k * (a + tail * 0.62), dip)
+    ctx.lineTo(k * (a + tail), b + dip)
+    ctx.lineTo(k * (a - 10), b + dip)
+    ctx.closePath()
+    ctx.fillStyle = fill
+    ctx.fill()
+    ctx.fillStyle = 'rgba(36,33,59,0.28)'
+    ctx.fill()
+    ctx.stroke()
+    // The fold behind the front piece.
+    ctx.beginPath()
+    ctx.moveTo(k * a, b)
+    ctx.lineTo(k * (a - 13), b)
+    ctx.lineTo(k * (a - 13), b + dip)
+    ctx.closePath()
+    ctx.fillStyle = C.ink
+    ctx.fill()
+  }
+  box(ctx, -a, -b, w, h, fill, { stroke: C.ink, line: 4, r: 7 })
+  box(ctx, -a + 7, -b + 5, w - 14, h * 0.16, 'rgba(255,255,255,0.35)', { r: 3 })
+}
+
 export function wrapLines(ctx, str, size, maxWidth) {
   ctx.font = `900 ${size}px ${FONT}`
   const lines = []

@@ -54,7 +54,7 @@ export class TurboLoop extends Scene {
   }
 
   drawStatic(ctx) {
-    this.ground(ctx, 'meadow')
+    this.ground(ctx, 'railway')
     // Bushes outside the road.
     for (let i = 0; i < 40; i++) {
       const x = ((i * 97) % 100) / 100 * this.w, y = ((i * 61) % 100) / 100 * this.h

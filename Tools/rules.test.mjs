@@ -703,6 +703,94 @@ for (let g = 0; g < 400; g++) {
 }
 console.log(`Bocce, Surakarta (${Math.round(suraMoves / 300)} moves, ${Object.values(suraWins).join('/')}) and Domineering (${domWins.join('/')}) checks passed`)
 
+import * as pipes from '../docs/js/rules/pipes.js'
+import * as domino from '../docs/js/rules/dominoes.js'
+import * as flood from '../docs/js/rules/flood.js'
+import * as fan from '../docs/js/rules/fanorona.js'
+{
+  assert.equal(pipes.turn(1), 2)
+  assert.equal(pipes.turn(8), 1)
+  // A straight row of pipes carries the water across.
+  const grid = Array(pipes.SIZE).fill(0)
+  for (let x = 0; x < pipes.COLS; x++) grid[x] = 10
+  assert.ok(pipes.flow({ grid, from: 0, to: 0 }).solved)
+  grid[2] = 5
+  assert.equal(pipes.flow({ grid, from: 0, to: 0 }).dist.size, 2)
+  for (let i = 0; i < 100; i++) assert.ok(!pipes.flow(pipes.make()).solved, 'a puzzle never starts solved')
+}
+{
+  assert.equal(domino.tiles().length, 28)
+  assert.equal(domino.pips(domino.tiles()), 168)
+  const s = { hands: [[[1, 2], [3, 3]], [[2, 5], [0, 0]]], stock: [], line: [], ends: [null, null], turn: 0, over: false, won: null }
+  domino.play(s, 0, 1)
+  assert.deepEqual(s.ends, [1, 2])
+  assert.deepEqual(domino.fits(s, [2, 5]), [1])
+  assert.equal(domino.play(s, 1, 0), null, 'a tile that does not fit')
+  assert.equal(domino.draw(s), null, 'no drawing with a move in hand')
+  domino.play(s, 0, 1)
+  assert.ok(s.over && s.won === 1, 'blocked: 6 pips against 0')
+}
+const domiWins = { 0: 0, 1: 0, null: 0 }
+for (let g = 0; g < 400; g++) {
+  const s = domino.deal()
+  for (let n = 0; !s.over; n++) {
+    assert.ok(n < 200)
+    const ms = s.hands[s.turn].flatMap((t, i) => domino.fits(s, t).map(e => [i, e]))
+    if (ms.length) domino.play(s, ...ms[Math.floor(Math.random() * ms.length)])
+    else if (!domino.draw(s)) domino.pass(s)
+    assert.equal(s.hands[0].length + s.hands[1].length + s.stock.length + s.line.length, 28)
+  }
+  domiWins[s.won]++
+}
+const floodWins = { 0: 0, 1: 0, null: 0 }
+let floodMoves = 0
+for (let g = 0; g < 300; g++) {
+  const s = flood.create()
+  for (let i = 0; i < flood.SIZE; i++) if (i !== (flood.SIZE - 1) / 2) assert.equal(s.grid[flood.SIZE - 1 - i], flood.mirror(s.grid[i]))
+  s.turn = g % 2
+  while (!s.over) {
+    floodMoves++
+    const cs = [0, 1, 2, 3, 4, 5].filter(c => flood.allowed(s, c)), best = cs.map(c => [flood.gain(s, s.turn, c).length + Math.random(), c]).sort((a, b) => b[0] - a[0])[0][1]
+    const pl = s.turn, n = flood.count(s, pl), got = flood.play(s, best)
+    assert.equal(flood.count(s, pl), n + got.length)
+    assert.equal(flood.color(s, pl), best)
+  }
+  floodWins[s.won]++
+}
+{
+  const s = fan.create(), n = pl => s.board.filter(p => p === pl).length
+  assert.ok(n(0) === 22 && n(1) === 22)
+  const put = (pieces, turn = 0) => ({ ...fan.create(), board: Array.from({ length: fan.SIZE }, (_, i) => pieces[i] ?? null), turn })
+  // Blue at (1,2) goes right and meets two of Red's; a third one stands behind a gap.
+  let p = put({ 19: 0, 21: 1, 22: 1, 24: 1 })
+  let m = fan.moves(p).find(m => m.to === 20)
+  assert.deepEqual([m.how, m.take], ['approach', [21, 22]])
+  p = put({ 20: 0, 19: 1, 18: 1 })
+  m = fan.moves(p).find(m => m.to === 21)
+  assert.deepEqual([m.how, m.take], ['withdraw', [19, 18]])
+  assert.ok(fan.moves(put({ 19: 0, 21: 1, 40: 0 })).every(m => m.take.length), 'capturing is compulsory')
+  assert.equal(fan.step(1, 5), null, 'no diagonals from a weak point')
+  assert.equal(fan.step(0, 5), 10)
+  p = put({ 19: 0, 21: 1 })
+  fan.play(p, fan.moves(p)[0])
+  assert.ok(p.over && p.won === 0)
+}
+const fanWins = { 0: 0, 1: 0, null: 0 }
+let fanMoves = 0
+for (let g = 0; g < 300; g++) {
+  const s = fan.create()
+  s.turn = g % 2
+  while (!s.over) {
+    fanMoves++
+    const ms = fan.moves(s)
+    assert.ok(ms.length)
+    if (s.chain && Math.random() < 0.1) fan.end(s)
+    else fan.play(s, ms[Math.floor(Math.random() * ms.length)])
+  }
+  fanWins[s.won]++
+}
+console.log(`Pipe Rush, Dominoes (${Object.values(domiWins).join('/')}), Color Flood (${Math.round(floodMoves / 300)} moves, ${Object.values(floodWins).join('/')}) and Fanorona (${Math.round(fanMoves / 300)} moves, ${Object.values(fanWins).join('/')}) checks passed`)
+
 // Every script must be in the service worker's offline list, or the installed app breaks offline.
 import { readFileSync, readdirSync } from 'node:fs'
 const sw = readFileSync(new URL('../docs/sw.js', import.meta.url), 'utf8')

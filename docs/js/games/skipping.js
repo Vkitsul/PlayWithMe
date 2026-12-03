@@ -30,7 +30,7 @@ export class JumpRope extends Scene {
   get crowd() { return [[44, this.W]] }
 
   drawStatic(ctx) {
-    this.ground(ctx, 'meadow')
+    this.ground(ctx, 'gym')
     const c = { x: this.w / 2, y: this.midY }, R = this.spot + 46
     for (const [r, fill] of [[R + 5, C.ink], [R, '#F6D79A'], [R - 16, '#FBE7BE']]) {
       ctx.beginPath()

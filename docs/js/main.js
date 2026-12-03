@@ -18,18 +18,24 @@ const game = (title, blurb, tint, file, cls, cup = false) => ({ title, blurb, ti
 /** Action games are played at the same time; the others take turns. */
 const SECTIONS = [
   ['New', [
+    game('Robot Boxing', 'Punch and guard', '#F2A93B', 'boxing', 'RobotBoxing', true),
+    game('Capture the Flag', 'Steal it, run home', '#4FAE57', 'flag', 'CaptureFlag', true),
+    game('Claw Machine', 'Grab the toys', '#8A5CC9', 'claw', 'ClawMachine', true),
+    game('Pipe Rush', 'Bring the water', '#1FA39A', 'pipes', 'PipeRush', true),
+    game('Ghost Light', 'Light up the dark', '#4A3486', 'ghosts', 'GhostLight', true),
+    game('Train Yard', 'Work the switches', '#5DA84B', 'trains', 'TrainYard', true),
+    game('Candy Sort', 'Left or right?', '#FF7FA8', 'sort', 'CandySort', true),
+    game('Dominoes', 'Match the ends', '#E8503F', 'dominoes', 'Dominoes'),
+    game('Color Flood', 'Spread your color', '#24407F', 'flood', 'ColorFlood'),
+    game('Fanorona', 'Rush and retreat', '#D9A04E', 'fanorona', 'Fanorona'),
+  ]],
+  ['Action', [
     game('Snowball Fight', 'Dodge and throw', '#5FB4E0', 'snowball', 'SnowballFight', true),
     game('Joust', 'Lance on the shield', '#C9475B', 'joust', 'Joust', true),
     game('Slide Puzzle', 'Same shuffle', '#8A5CC9', 'slide', 'SlidePuzzle', true),
     game('Moon Landing', 'Land softly', '#5B4FA8', 'lander', 'MoonLanding', true),
     game('Burger Rush', 'Stack the order', '#E8903A', 'burger', 'BurgerRush', true),
     game('Tightrope', 'Keep your balance', '#E0564F', 'tightrope', 'Tightrope', true),
-    game('Bocce', 'Closest to the jack', '#C9A25B', 'bocce', 'Bocce'),
-    game('Marbles', 'Knock 5 out', '#2F9BC9', 'marbles', 'Marbles'),
-    game('Surakarta', 'Capture by loop', '#D99A55', 'surakarta', 'Surakarta'),
-    game('Domineering', 'Upright or sideways', '#3F8A5E', 'domineer', 'Domineering'),
-  ]],
-  ['Action', [
     game('Sling Puck', 'Clear your side', '#C98A4B', 'sling', 'SlingPuck', true),
     game('Table Football', 'Slide and kick', '#37A862', 'foosball', 'TableFootball', true),
     game('Sky Duel', 'First to 7 hits', '#3F9FE8', 'dogfight', 'SkyDuel', true),
@@ -78,6 +84,10 @@ const SECTIONS = [
     game('Quick Draw', 'Fastest tap', '#E25555', 'quickdraw', 'QuickDraw', true),
   ]],
   ['Turn by turn', [
+    game('Bocce', 'Closest to the jack', '#C9A25B', 'bocce', 'Bocce'),
+    game('Marbles', 'Knock 5 out', '#2F9BC9', 'marbles', 'Marbles'),
+    game('Surakarta', 'Capture by loop', '#D99A55', 'surakarta', 'Surakarta'),
+    game('Domineering', 'Upright or sideways', '#3F8A5E', 'domineer', 'Domineering'),
     game('Game of Ur', '4,500 years old', '#27509F', 'ur', 'RoyalUr'),
     game('Konane', 'Jump or lose', '#6E6879', 'konane', 'Konane'),
     game('Shut the Box', 'Roll and flip', '#2F7D55', 'shut', 'ShutTheBox', true),
@@ -367,7 +377,7 @@ function finished(winner) {
       ? `<button class="pill" data-act="${cup ? 'newcup' : 'rematch'}">${cup ? 'New cup' : 'Rematch'}</button>${cup ? '' : '<button class="pill mint" data-act="random">Random</button>'}<button class="pill white" data-act="menu">Menu</button>`
       : '<button class="pill" data-act="cupnext">Next game</button>'
     const party = won ? `<div class="rays"></div>${Array.from({ length: 22 }, (_, i) => `<i class="bit" style="--x:${(i * 37) % 100}%;--d:${(i * 0.23) % 2.2}s;--c:${[C.yellow, C.blue, C.red, '#8FE0A8', '#fff'][i % 5]};--r:${(i * 67) % 360}deg"></i>`).join('')}` : ''
-    const art = champion === pl ? '<img class="trophy" src="img/cup.jpg" alt="">' : `<div class="mascot${won ? ' dance' : ''}">${won && store.hats[pl] !== 'crown' ? '<svg class="prize" viewBox="0 0 24 20"><path d="M2 17h20l1.5-12-6 5L12 2 6.5 10l-6-5z"/></svg>' : ''}${blobSVG(pl, { mood: w === other(pl) ? 'sad' : 'happy' })}</div>`
+    const art = champion === pl ? '<img class="trophy" src="img/cup.jpg" alt="">' : podium(pl, w)
     return `${party}${art}
       <div class="title${title.length > 10 ? ' small' : ''}">${title}</div>${score}${gift}<div class="row">${buttons}</div>`
   })
@@ -377,6 +387,15 @@ function finished(winner) {
 
 function cupScore(pl) {
   return `<div class="cupscore"><b style="color:${PLAYER_COLOR[pl]}">${cup.score[pl]}</b> : <b style="color:${PLAYER_COLOR[other(pl)]}">${cup.score[other(pl)]}</b><small>first to ${cup.target}</small></div>`
+}
+
+/** Both mascots on their steps, the player's own one on the left; a draw puts them on the same height. */
+function podium(pl, winner) {
+  return `<div class="podium">${[pl, other(pl)].map(who => {
+    const won = winner === who
+    const crown = won && store.hats[who] !== 'crown' ? '<svg class="prize" viewBox="0 0 24 20"><path d="M2 17h20l1.5-12-6 5L12 2 6.5 10l-6-5z"/></svg>' : ''
+    return `<div class="stand${won ? ' first' : winner === null ? ' even' : ''}"><div class="mascot${won ? ' dance' : ''}">${crown}${blobSVG(who, { mood: winner === other(who) ? 'sad' : 'happy' })}</div><i>${won ? 1 : winner === null ? '=' : 2}</i></div>`
+  }).join('')}</div>`
 }
 
 /** Announces the next game of the Cup, then starts it on a tap. */

@@ -43,7 +43,7 @@ export class SlingPuck extends Scene {
 
   drawStatic(ctx) {
     const f = this.field
-    this.ground(ctx, 'carnival')
+    this.ground(ctx, 'arcade')
     box(ctx, f.x - 9, f.y - 9, f.w + 18, f.h + 18, '#8A5230', { stroke: C.ink, line: 5, r: 24 })
     for (const pl of PLAYERS) this.local(ctx, pl, () => {
       box(ctx, 0, 0, this.W, this.H, '#EBC07E')

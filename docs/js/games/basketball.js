@@ -41,10 +41,7 @@ export class Basketball extends Scene {
 
   drawStatic(ctx) {
     const { W, H, field: f } = this
-    for (let x = 0, k = 0; x < this.w; x += 22, k++) {
-      ctx.fillStyle = k % 2 ? '#E8A866' : '#E0A05E'
-      ctx.fillRect(x, 0, 22, this.h)
-    }
+    this.ground(ctx, 'gym')
     const chalk = 'rgba(255,255,255,0.9)'
     box(ctx, f.x, f.y, f.w, f.h, null, { stroke: chalk, line: 4, r: 8 })
     seg(ctx, f.x, this.midY, f.x + f.w, this.midY, chalk, 4)

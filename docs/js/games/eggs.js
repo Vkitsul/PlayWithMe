@@ -25,7 +25,7 @@ export class EggCatch extends Scene {
   begin() { this.running = true }
 
   drawStatic(ctx) {
-    this.ground(ctx, 'meadow')
+    this.ground(ctx, 'railway')
     for (const pl of PLAYERS) this.local(ctx, pl, () => {
       // Straw where the basket runs.
       box(ctx, -20, BASKET_Y - 34, this.W + 40, 62, '#F2D489', { stroke: C.ink, line: 4 })

@@ -46,7 +46,7 @@ export class TableFootball extends Scene {
 
   drawStatic(ctx) {
     const { W, H, field: f } = this, chalk = 'rgba(255,255,255,0.85)'
-    this.ground(ctx, 'carnival')
+    this.ground(ctx, 'arcade')
     box(ctx, f.x - 10, f.y - 10, f.w + 20, f.h + 20, '#7A4A2A', { stroke: C.ink, line: 5, r: 26 })
     box(ctx, f.x, f.y, f.w, f.h, '#37A862', { r: 16 })
     const n = 12, sh = f.h / n

@@ -24,9 +24,7 @@ export class Darts extends Scene {
   center(pl) { return this.sp(this.W / 2, this.boardY, pl) }
 
   drawStatic(ctx) {
-    ctx.fillStyle = '#2C6B4C'
-    ctx.fillRect(0, 0, this.w, this.h)
-    for (let y = 0, row = 0; y < this.h; y += 26, row++) for (let x = row % 2 ? -30 : 0; x < this.w; x += 60) box(ctx, x + 1.5, y + 1.5, 57, 23, row % 3 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.06)', { r: 4 })
+    this.ground(ctx, 'arcade')
     const { R } = this, k = rules.RINGS
     for (const pl of PLAYERS) {
       const c = this.center(pl), up = pl ? Math.PI / 2 : -Math.PI / 2

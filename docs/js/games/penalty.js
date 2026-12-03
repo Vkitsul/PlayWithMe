@@ -40,11 +40,15 @@ export class PenaltyKicks extends Scene {
   }
 
   drawStatic(ctx) {
-    const n = 14, sh = this.h / n
-    for (let i = 0; i < n; i++) {
-      ctx.fillStyle = i % 2 ? '#3FAE62' : '#37A257'
-      ctx.fillRect(0, i * sh, this.w, sh + 1)
-    }
+    this.ground(ctx, 'meadow')
+    const f = this.field, n = 14, sh = (f.h + 8) / n
+    box(ctx, f.x - 5, f.y - 4, f.w + 10, f.h + 8, '#3FAE62', { stroke: C.ink, line: 5, r: 22 })
+    ctx.save()
+    ctx.beginPath()
+    ctx.roundRect(f.x - 5, f.y - 4, f.w + 10, f.h + 8, 22)
+    ctx.clip()
+    for (let i = 0; i < n; i += 2) box(ctx, f.x - 5, f.y - 4 + i * sh, f.w + 10, sh, '#37A257')
+    ctx.restore()
     const chalk = 'rgba(255,255,255,0.85)'
     for (const pl of PLAYERS) this.local(ctx, pl, () => {
       const { W, H, goal: g } = this

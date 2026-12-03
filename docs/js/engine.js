@@ -6,7 +6,7 @@
 
 import { World } from './physics.js'
 import { disposeScene } from './three-kit.js'
-import { C, PLAYER_COLOR, blinking, box, label, wrapLines } from './draw.js'
+import { C, FONT, PLAYER_COLOR, blinking, box, label, ribbon, wrapLines } from './draw.js'
 import { sfx } from './sound.js'
 import { store } from './store.js'
 import { drawAmbience } from './ambience.js'
@@ -32,7 +32,7 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 /** Illustrated scenery: each picture is one player's end, and the color shows until it loads. */
 const SCENERY = {
   tables: { picnic: '#CFE6D0', cafe: '#A4663C', beach: '#F8D58C', room: '#26307F' },
-  grounds: { meadow: '#8BC63F', desert: '#FF9F4F', sea: '#3FD3DE', stage: '#2C2478', sky: '#4FB4FF', carnival: '#FFE3C4', forest: '#3E8F6B', dojo: '#E6D3A6', snow: '#E3F0FC', space: '#1C2A64', kitchen: '#D8E6CF', courtyard: '#B5ABB4' },
+  grounds: { meadow: '#8BC63F', desert: '#FF9F4F', sea: '#3FD3DE', stage: '#2C2478', sky: '#4FB4FF', carnival: '#FFE3C4', forest: '#3E8F6B', dojo: '#E6D3A6', snow: '#E3F0FC', space: '#1C2A64', kitchen: '#D8E6CF', courtyard: '#B5ABB4', gym: '#F0B860', haunted: '#33234A', candy: '#FCC5D4', arcade: '#085A6B', railway: '#B5DA77' },
 }
 const pictures = {}
 const CROWD = ['#FFC93D', '#6CCB86', '#FF9E5E', '#B98CFF', '#FF9EB8', '#6FD3E0']
@@ -509,6 +509,9 @@ export class Scene {
         ctx.globalAlpha = 1
       },
     })
+    // A tap on your own mascot sends the other side a face.
+    const m = this.faces && this.sp(this.W - 26, 12, pl)
+    if (m && Math.hypot(m.x - x, m.y - y) < 27) this.emote(pl)
     this.touchDown(id, x, y, pl, t)
   }
 
@@ -687,6 +690,108 @@ export class Scene {
     }
   }
 
+  /** A speech bubble with a face by a mascot, the right way up for both players. */
+  emote(pl) {
+    const kind = (this.mood2 = ((this.mood2 ?? -1) + 1) % 5)
+    this.fx = this.fx.filter(f => f.emote !== pl)
+    sfx('pop')
+    this.fx.push({
+      t0: this.time,
+      dur: 1.8,
+      emote: pl,
+      draw: (ctx, t) => {
+        const k = t < 0.18 ? easeOut(t / 0.18) * 1.12 : t > 1.6 ? (1.8 - t) / 0.2 : 1, p = this.sp(this.W - 70, 74, pl)
+        ctx.save()
+        ctx.translate(p.x, p.y)
+        ctx.rotate(this.angle(pl))
+        ctx.scale(k, k)
+        ctx.rotate(Math.sin(t * 8) * 0.06)
+        ctx.lineJoin = 'round'
+        ctx.lineWidth = 4
+        ctx.strokeStyle = C.ink
+        ctx.fillStyle = C.white
+        ctx.beginPath()
+        ctx.moveTo(10, 24)
+        ctx.lineTo(34, 42)
+        ctx.lineTo(26, 14)
+        ctx.closePath()
+        ctx.fill()
+        ctx.stroke()
+        box(ctx, -38, -32, 76, 62, C.white, { stroke: C.ink, line: 4, r: 26 })
+        ctx.fillRect(12, 12, 14, 13)
+        // The face is meant for the other player.
+        ctx.rotate(Math.PI)
+        this.drawFace(ctx, kind, t)
+        ctx.restore()
+      },
+    })
+  }
+
+  /** Laughing, in love, angry, crying or cool. */
+  drawFace(ctx, kind, t) {
+    const R = 22, dot = (x, y, rx, ry, fill = C.ink) => {
+      ctx.beginPath()
+      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2)
+      ctx.fillStyle = fill
+      ctx.fill()
+    }
+    dot(0, 0, R, R, ['#FFD84D', '#FF9EB8', '#FF7A5C', '#7FC4FF', '#8FE0A8'][kind])
+    ctx.lineWidth = 3.5
+    ctx.lineCap = 'round'
+    ctx.stroke()
+    const arc = (x, y, r, a, b) => {
+      ctx.beginPath()
+      ctx.arc(x, y, r, a, b)
+      ctx.stroke()
+    }
+    if (kind === 0) {
+      for (const k of [-1, 1]) arc(k * 8, -3, 4.5, Math.PI * 1.1, Math.PI * 1.9)
+      ctx.beginPath()
+      ctx.arc(0, 4, 10, 0, Math.PI)
+      ctx.closePath()
+      ctx.fillStyle = '#C93A4E'
+      ctx.fill()
+      ctx.stroke()
+      dot(-17, 4 + Math.sin(t * 12) * 2, 3.5, 5, '#8FD8FF')
+      dot(17, 4 + Math.cos(t * 12) * 2, 3.5, 5, '#8FD8FF')
+    } else if (kind === 1) {
+      const s = 1 + Math.sin(t * 9) * 0.12
+      for (const k of [-1, 1]) {
+        ctx.beginPath()
+        ctx.moveTo(k * 8, 3 * s)
+        ctx.bezierCurveTo(k * 8 - 13 * s, -6 * s, k * 8 - 5 * s, -15 * s, k * 8, -7 * s)
+        ctx.bezierCurveTo(k * 8 + 5 * s, -15 * s, k * 8 + 13 * s, -6 * s, k * 8, 3 * s)
+        ctx.fillStyle = '#E8314F'
+        ctx.fill()
+        ctx.lineWidth = 2.5
+        ctx.stroke()
+      }
+      arc(0, 5, 7, Math.PI * 0.12, Math.PI * 0.88)
+    } else if (kind === 2) {
+      for (const k of [-1, 1]) {
+        dot(k * 8, -1, 2.8, 3.6)
+        ctx.beginPath()
+        ctx.moveTo(k * 3, -6)
+        ctx.lineTo(k * 13, -11)
+        ctx.stroke()
+      }
+      arc(0, 14, 7, Math.PI * 1.15, Math.PI * 1.85)
+    } else if (kind === 3) {
+      for (const k of [-1, 1]) {
+        arc(k * 8, -4, 4.5, Math.PI * 0.1, Math.PI * 0.9)
+        dot(k * 10, 4 + ((t * 26 + (k + 1) * 4) % 12), 2.6, 4, '#FFFFFF')
+      }
+      arc(0, 14, 6, Math.PI * 1.15, Math.PI * 1.85)
+    } else {
+      box(ctx, -17, -10, 15, 11, C.ink, { r: 4 })
+      box(ctx, 2, -10, 15, 11, C.ink, { r: 4 })
+      box(ctx, -18, -10, 36, 4, C.ink, { r: 2 })
+      dot(-12, -6, 2.5, 1.5, C.white)
+      dot(7, -6, 2.5, 1.5, C.white)
+      arc(2, 4, 8, Math.PI * 0.1, Math.PI * 0.75)
+    }
+  }
+
   // MARK: Effects
 
   /** Big text that pops in, in the middle of each listed half (both by default). `at` is local; `burst` is the color of a comic star behind it. */
@@ -729,7 +834,21 @@ export class Scene {
             }
             ctx.restore()
           }
-          label(ctx, str, p.x, p.y, size, { fill: color, angle, alpha, scale })
+          // Good news comes on a ribbon in the player's color.
+          const proud = color === C.yellow && !burst && size >= 34 && players.length === 1
+          if (proud) {
+            ctx.save()
+            ctx.translate(p.x, p.y)
+            ctx.rotate(angle)
+            ctx.globalAlpha = alpha
+            ctx.font = `900 ${size}px ${FONT}`
+            const w = Math.min(this.W - 84, ctx.measureText(str).width + size * 0.8)
+            // The ribbon unrolls from the middle.
+            ctx.scale(scale * (0.25 + 0.75 * easeOut(Math.min(1, t / 0.2))), scale)
+            ribbon(ctx, w, size * 1.28, PLAYER_COLOR[pl])
+            ctx.restore()
+          }
+          label(ctx, str, p.x, p.y, size, { fill: proud ? C.white : color, angle, alpha, scale })
         },
       })
     }

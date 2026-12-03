@@ -8,7 +8,7 @@ touch the screen at the same time; every finger is tracked on its own.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 80 games: plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 90 games: plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -97,17 +97,27 @@ There are two versions:
 | Marbles | Knock marbles out of the ring; a hit gives another shot, two per turn | First to 5 of 9 |
 | Surakarta | Step one square any way, capture only by riding at least one corner loop | Capture all, or more pieces after 40 quiet moves |
 | Domineering | One side lays dominoes upright, the other sideways | Opponent has no room |
+| Robot Boxing | Tap a side to punch with that glove, hold both to guard | Best of 3 knockouts |
+| Capture the Flag | Steal the other flag and run it home; tag runners on your side | First to 3 |
+| Claw Machine | Two taps aim the claw over the shared pit of toys | Most points in 60 s |
+| Pipe Rush | Turn the same broken pipes until the water gets across | First to 3 |
+| Ghost Light | Find the ghosts in the dark with your torch, leave the cats alone | First to 10 |
+| Train Yard | Set the switches so that every train reaches its color | Most trains in 60 s |
+| Candy Sort | Send each candy to its jar; the jars keep changing | First to 30 |
+| Dominoes | Match an open end of the line, draw when stuck | Empty hand, or fewer pips |
+| Color Flood | Pick a color and swallow every square it touches | Bigger land |
+| Fanorona | Capture whole rows by rushing at them or backing away | Takes all the pieces |
 
 ## Around the games
 
 - **Cup**: random quick games one after the other, first to 2, 3 or 5 wins.
 - **Random**: opens any quick game.
 - **Game of the day**: one game picked by the date, at the top of the menu.
-- Board games lie on illustrated tables (picnic, café, beach, playroom), action games are played on illustrated grounds (meadow, desert, sea, stage, sky, carnival, forest, dojo, snow, space, kitchen, courtyard), and fans cheer at both ends. Celebrated points fly to the scoreboards as stars.
-- Every game has an illustrated cover, shown on its tile and in the VS intro; the deciding moment plays in slow motion and a crown drops on the winner. The menu turns to night after 8 pm and to snow from December to February. Three points in a row set your scoreboard on fire.
+- Board games lie on illustrated tables (picnic, café, beach, playroom), action games are played on illustrated grounds (meadow, desert, sea, stage, sky, carnival, forest, dojo, snow, space, kitchen, courtyard, gym, haunted house, candy land, arcade, railway), and fans cheer at both ends. Celebrated points fly to the scoreboards as stars.
+- Every game has an illustrated cover, shown on its tile and in the VS intro; the deciding moment plays in slow motion and a crown drops on the winner, who takes the top step of the podium. The menu turns to night after 8 pm and to snow from December to February, northern lights included. Good news comes on a ribbon in your color. Three points in a row set your scoreboard on fire.
 - **Hats**: playing unlocks hats for the two mascots, worn in the menu and in the 3D games.
 - **Settings**: sounds (all synthesized, no audio files), vibration, 3D quality, erase scores.
-- Every game has its own ambience, impact sparks and puffs; the turn-based ones have mascots that hop, doze and cheer. *No shadows* in Settings turns the ambience off too.
+- Every game has its own ambience, impact sparks and puffs; the turn-based ones have mascots that hop, doze and cheer; tap yours to pull a face at your opponent. *No shadows* in Settings turns the ambience off too.
 - Scores are saved on the phone, games pause when you leave the app, and the screen stays on while playing.
 
 Seven Rush and Dice Push are our own designs; the board games are traditional ones.
