@@ -1,5 +1,5 @@
 /* Offline support: network first so updates show up at once, cache as the fallback. */
-const VERSION = 'pwm-v20'
+const VERSION = 'pwm-v21'
 const SHELL = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'js/main.js', 'js/engine.js', 'js/screen.js', 'js/physics.js',
   'js/draw.js', 'js/rules.js', 'js/games/soccer.js', 'js/games/basketball.js', 'js/games/bowling.js', 'js/games/pool.js',
   'js/games/board.js', 'js/games/chess.js', 'js/games/checkers.js', 'js/games/rush.js', 'js/games/push.js', 'js/games/minigolf.js',

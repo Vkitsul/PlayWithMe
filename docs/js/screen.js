@@ -11,9 +11,9 @@ const NOTCHED = 812, TOP = 62, BOTTOM = 34
 export function fit({ w, h, sw, sh, app, top, bottom }) {
   if (!app || w !== sw || h > sh) return { w, h, top, bottom }
   const notch = sh >= NOTCHED
-  // A safe area at the top means the page starts at the very top of the screen. A window shorter than the screen then
-  // stops above the bottom edge (iOS draws nothing below it), so the home bar no longer gets in the way.
-  if (top > 0) return { w, h, top, bottom: h < sh ? Math.max(0, bottom - (sh - h)) : bottom || (notch ? BOTTOM : 0) }
+  // A safe area at the top means the page starts at the very top of the screen. A window shorter than the screen still
+  // lays out the whole screen, keeping clear of the part it does not show, so the game is centered on the glass.
+  if (top > 0) return { w, h: sh, top, bottom: Math.max(bottom, sh - h) || (notch ? BOTTOM : 0) }
   // No safe area where there must be one: stay clear of the notch on both sides.
   return notch ? { w, h, top: TOP, bottom: bottom || BOTTOM } : { w, h, top, bottom }
 }

@@ -389,7 +389,12 @@ async function startGame(g, ready = null) {
   scene = new Game()
   scene.mood = MOOD[g.file]
   survey()
-  scene.start(room.w, room.h, room, devicePixelRatio || 1)
+  // Under a notch the pause buttons go below the status bar, which takes no taps, so the field leaves room for them.
+  const pad = room.top > 44 ? 36 : 0
+  scene.start(room.w, room.h, { top: room.top + pad, bottom: room.bottom + pad }, devicePixelRatio || 1)
+  // iOS may show the page background below a window that stops short of the screen: make it the ground the game ends on.
+  const [cr, cg, cb] = scene.bg.getContext('2d').getImageData(scene.bg.width >> 1, scene.bg.height - 1, 1, 1).data
+  document.documentElement.style.setProperty('--under', `rgb(${cr},${cg},${cb})`)
   scene.onFinish = finished
   resize()
   keepAwake(true)
@@ -511,8 +516,8 @@ function resize() {
   const edge = scene.field.y * s
   const [blue, red] = document.querySelectorAll('.pause')
   blue.style.left = `${view.ox + 14}px`
-  // Under a notch the corner belongs to the clock and the battery, so the buttons come down to its edge.
-  const down = Math.max(edge / 2 - 18, edge - 30)
+  // Under a notch the corner belongs to the clock and the battery, so the buttons come down just below it.
+  const down = room.top > 44 ? room.top + 4 : Math.max(edge / 2 - 18, edge - 30)
   blue.style.top = `${view.oy + scene.h * s - down - 36}px`
   red.style.left = `${view.ox + scene.w * s - 50}px`
   red.style.top = `${view.oy + down}px`

@@ -350,7 +350,6 @@ export class Scene {
     this.draw(ctx)
     if (this.crowd) this.drawCrowd(ctx)
     if (this.mood && store.shadows !== 'off') drawAmbience(ctx, this.mood, this.w, this.h, this.time)
-    if (this.notch) this.drawFrame(ctx)
     this.fx = this.fx.filter(f => this.time - f.t0 < f.dur)
     for (const f of this.fx) f.draw(ctx, this.time - f.t0)
     ctx.restore()
@@ -708,34 +707,12 @@ export class Scene {
 
   /** Pulsing bar along the screen edge of the player whose turn it is. */
   drawTurnBar(ctx, turn) {
-    // Under a notch the bars go on the frame, which is drawn later.
-    if (this.notch) this.turnBar = turn
-    else this.turnBars(ctx, turn)
-    for (const pl of PLAYERS) this.drawMascot(ctx, pl, pl === turn && !this.over)
-  }
-
-  turnBars(ctx, turn) {
     for (const pl of PLAYERS) this.local(ctx, pl, () => {
       ctx.globalAlpha = pl === turn && !this.over ? 0.75 + 0.25 * Math.sin(this.time * 5) : 0.15
       box(ctx, this.W * 0.25, this.notch ? -14 : -this.field.y + 6, this.W * 0.5, 8, PLAYER_COLOR[pl], { r: 4 })
       ctx.globalAlpha = 1
     })
-  }
-
-  /** A dark frame round the field, so the notch at one end melts into it and both ends look the same. */
-  drawFrame(ctx) {
-    const f = this.field
-    ctx.beginPath()
-    ctx.rect(-40, -40, this.w + 80, this.h + 80)
-    ctx.roundRect(f.x, f.y, f.w, f.h, 18)
-    ctx.fillStyle = C.ink
-    ctx.fill('evenodd')
-    ctx.beginPath()
-    ctx.roundRect(f.x - 1.5, f.y - 1.5, f.w + 3, f.h + 3, 19)
-    ctx.lineWidth = 3
-    ctx.strokeStyle = 'rgba(255,255,255,0.22)'
-    ctx.stroke()
-    if (this.turnBar !== undefined) this.turnBars(ctx, this.turnBar)
+    for (const pl of PLAYERS) this.drawMascot(ctx, pl, pl === turn && !this.over)
   }
 
   /** Each player's mascot by their right edge: it hops on its turn, dozes while waiting and cheers or sulks at the end. */
