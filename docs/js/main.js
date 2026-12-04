@@ -7,6 +7,7 @@ import { UI, blobSVG } from './icons.js'
 import { sfx, unlock } from './sound.js'
 import { store, save, record, resetStats, HATS, unlocked, nextHat } from './store.js'
 import { MOOD } from './ambience.js'
+import { formatScore, lowerIsBetter } from './solo.js'
 import * as cups from './rules/cup.js'
 
 const BLUE = 0, RED = 1
@@ -15,6 +16,8 @@ const NAMES = ['Blue', 'Red']
 
 /** [title, blurb, tint, file in games/ and cover in img/covers/, class]. `cup` marks the quick ones the Cup can pick. */
 const game = (title, blurb, tint, file, cls, cup = false) => ({ title, blurb, tint, file, cls, cup })
+/** A game for one player; `unit` says what its score counts (see solo.js). */
+const solo = (title, blurb, tint, file, cls, unit = 'pts') => ({ ...game(title, blurb, tint, file, cls), solo: true, unit })
 
 /** Action games are played at the same time; the others take turns. */
 const SECTIONS = [
@@ -29,6 +32,28 @@ const SECTIONS = [
     game('Hare & Hounds', 'Trap it or slip by', '#C9803F', 'hounds', 'HareHounds'),
     game('Mini Shogi', 'Drop what you take', '#A8632F', 'shogi', 'MiniShogi'),
     game('Yut Nori', 'Throw the sticks', '#D9576B', 'yut', 'YutNori'),
+  ]],
+  ['Solo', [
+    solo('Block Garden', 'Fill a row, clear it', '#5DB548', 'blocks', 'BlockGarden'),
+    solo('Maze Run', 'Race the clock', '#3FA35A', 'mazerun', 'MazeRun'),
+    solo('Fruit Merge', 'Slide, merge, grow', '#FF8F3A', 'merge', 'FruitMerge'),
+    solo('Bubble Shooter', 'Pop three alike', '#4FB4FF', 'shooter', 'BubbleShooter'),
+    solo('Candy Swap', 'Three in a row', '#FF5FA2', 'swap', 'CandySwap'),
+    solo('Hop Up', 'Bounce ever higher', '#58C4F0', 'hopup', 'HopUp'),
+    solo('Sky Stack', 'Drop it right on top', '#F2A93B', 'stack', 'SkyStack'),
+    solo('Chick Cross', 'Mind the traffic', '#F5B82E', 'chick', 'ChickCross'),
+    solo('Balloon Float', 'Hold to rise', '#FF7FA8', 'float', 'BalloonFloat'),
+    solo('Hungry Snake', 'Eat and grow', '#3B9F5A', 'worm', 'HungrySnake'),
+    solo('Golf Solitaire', 'One up or one down', '#2F8F5A', 'golf', 'GolfSolitaire'),
+    solo('Color Tubes', 'One color per tube', '#8A5CC9', 'tubes', 'ColorTubes', 'moves'),
+    solo('Pipe Turn', 'Water the flowers', '#1FA39A', 'plumber', 'PipeTurn', 'time'),
+    solo('Flower Field', "Don't wake the bees", '#6DB53F', 'sweeper', 'FlowerField', 'time'),
+    solo('Sudoku', 'Every row, every box', '#5B6FD0', 'sudoku', 'Sudoku', 'time'),
+    solo('Nonogram', 'Paint by the clues', '#E86A4F', 'nonogram', 'Nonogram', 'time'),
+    solo('Fifteen', 'Slide them in order', '#8A5CC9', 'fifteen', 'Fifteen', 'time'),
+    solo('Lantern Flip', 'Light them all', '#3A3486', 'lanterns', 'LanternFlip', 'moves'),
+    solo('Peg Solitaire', 'Jump down to one', '#B97A47', 'pegs', 'PegSolitaire', 'left'),
+    solo('Code Breaker', 'Crack the colors', '#D9934B', 'code', 'CodeBreaker', 'moves'),
   ]],
   ['Arcade', [
     game('Spinning Tops', 'Spin and clash', '#F2803B', 'tops', 'SpinningTops', true),
@@ -220,6 +245,13 @@ function refreshMenu() {
   $('#winsBlue').textContent = store.wins[BLUE]
   $('#winsRed').textContent = store.wins[RED]
   for (const g of ALL) {
+    if (g.solo) {
+      const b = best(g), badge = g.tile.querySelector('.score')
+      badge.hidden = b === undefined
+      g.tile.querySelector('.fresh').hidden = b !== undefined
+      if (b !== undefined) badge.innerHTML = `<span style="color:${C.yellow}">★</span> ${formatScore(b, g.unit)}`
+      continue
+    }
     const w = store.games[g.title], badge = g.tile.querySelector('.score')
     badge.hidden = !w
     g.tile.querySelector('.fresh').hidden = !!w || !SECTIONS[0][1].includes(g)
@@ -350,7 +382,9 @@ async function launch(g, from = null) {
   wipe.style.setProperty('--x', `${r ? r.left + r.width / 2 : innerWidth / 2}px`)
   wipe.style.setProperty('--y', `${r ? r.top + r.height / 2 : innerHeight / 2}px`)
   // Both players see the game's cover and who they are up against.
-  wipe.innerHTML = [RED, BLUE].map(pl => `<div><span class="art">${cover(g)}</span><b>${g.title}</b>
+  wipe.innerHTML = g.solo
+    ? `<div class="one"><span class="art">${cover(g)}</span><b>${g.title}</b><span class="versus"><span class="mascot">${blobSVG(BLUE, { look: 1 })}</span></span>${best(g) === undefined ? '' : `<em>Best ${formatScore(best(g), g.unit)}</em>`}</div>`
+    : [RED, BLUE].map(pl => `<div><span class="art">${cover(g)}</span><b>${g.title}</b>
     <span class="versus"><span class="mascot">${blobSVG(pl, { look: 1 })}</span><i>VS</i><span class="mascot late">${blobSVG(other(pl), { look: -1 })}</span></span></div>`).join('')
   wipe.className = 'in'
   wipe.hidden = false
@@ -388,6 +422,8 @@ async function startGame(g, ready = null) {
   paused = false
   scene = new Game()
   scene.mood = MOOD[g.file]
+  scene.best = best(g)
+  $('#game').classList.toggle('solo', !!g.solo)
   survey()
   // Under a notch the pause buttons go below the status bar, which takes no taps, so the field leaves room for them.
   const pad = room.top > 44 ? 36 : 0
@@ -400,7 +436,26 @@ async function startGame(g, ready = null) {
   keepAwake(true)
 }
 
+const best = g => store.best[g.title]
+
+/** A run alone is over: a new best is celebrated. `score` is null when the run failed. */
+function soloFinished(score) {
+  const g = current, before = unlocked(store.plays).length, old = best(g)
+  store.plays++
+  const fresh = unlocked(store.plays).slice(before)
+  const record = score !== null && (old === undefined || (lowerIsBetter(g.unit) ? score < old : score > old))
+  if (record) store.best[g.title] = score
+  save()
+  const gift = fresh.length ? `<div class="gift">New hat: ${fresh.map(h => h.name).join(', ')}</div>` : ''
+  const party = record ? `<div class="rays"></div>${Array.from({ length: 22 }, (_, i) => `<i class="bit" style="--x:${(i * 37) % 100}%;--d:${(i * 0.23) % 2.2}s;--c:${[C.yellow, C.blue, C.red, '#8FE0A8', '#fff'][i % 5]};--r:${(i * 67) % 360}deg"></i>`).join('')}` : ''
+  const title = score === null ? 'TRY AGAIN!' : record ? 'NEW BEST!' : 'WELL DONE!'
+  showOverlay(() => `${party}<span class="art">${cover(g)}</span><div class="title">${title}</div>
+    <div class="cupscore"><b style="color:${C.yellow}">${formatScore(score, g.unit)}</b><small>${record || best(g) === undefined ? 'your best' : `best ${formatScore(best(g), g.unit)}`}</small></div>${gift}
+    <div class="row"><button class="pill" data-act="rematch">Play again</button><button class="pill white" data-act="menu">Menu</button></div>`)
+}
+
 function finished(winner) {
+  if (current.solo) return soloFinished(winner)
   const before = unlocked(store.plays).length
   record(store, current.title, winner)
   const fresh = unlocked(store.plays).slice(before)

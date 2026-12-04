@@ -2,7 +2,7 @@
 // the game then simply runs with what is in memory.
 
 const KEY = 'play-with-me'
-export const DEFAULTS = { sound: true, vibration: true, shadows: 'high', hats: ['none', 'none'], plays: 0, wins: [0, 0], cups: [0, 0], games: {} }
+export const DEFAULTS = { sound: true, vibration: true, shadows: 'high', hats: ['none', 'none'], plays: 0, wins: [0, 0], cups: [0, 0], games: {}, best: {} }
 
 /** Merges saved data over the defaults, ignoring anything with the wrong shape. */
 export function clean(saved) {
@@ -15,6 +15,7 @@ export function clean(saved) {
   if (Number.isInteger(saved.plays) && saved.plays >= 0) out.plays = saved.plays
   for (const k of ['wins', 'cups']) if (pair(saved[k])) out[k] = [...saved[k]]
   for (const [name, w] of Object.entries(saved.games ?? {})) if (pair(w)) out.games[name] = [...w]
+  for (const [name, v] of Object.entries(saved.best ?? {})) if (Number.isFinite(v) && v >= 0) out.best[name] = v
   return out
 }
 
@@ -50,6 +51,7 @@ export function resetStats(s) {
   s.wins = [0, 0]
   s.cups = [0, 0]
   s.games = {}
+  s.best = {}
 }
 
 /** Hats unlock as games are played, so there is always a next one to look forward to. */

@@ -2,13 +2,14 @@
 
 A two-player party game for one phone. Lay the phone flat between you: Blue plays from the bottom half,
 Red from the top half (everything on Red's side is drawn upside down so it faces them). Both players
-touch the screen at the same time; every finger is tracked on its own.
+touch the screen at the same time; every finger is tracked on its own. A Solo section has 20 more games for one
+player, each keeping your best score.
 
 **Play it:** https://vkitsul.github.io/PlayWithMe/
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 110 games: plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 130 games (110 for two, 20 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -128,13 +129,40 @@ There are two versions:
 | Mini Shogi | Japanese chess on 5×5; drop what you capture | Checkmate |
 | Yut Nori | Throw four sticks; corners are shortcuts, catch and ride together | Four pieces home |
 
+## Solo games
+
+The whole screen is yours; each game remembers your best.
+
+| Game | How it plays | Best |
+|---|---|---|
+| Block Garden | Drag pieces onto an 8×8 bed; full rows and columns clear, combos pay more | Points |
+| Maze Run | Swipe through growing mazes, every star adds time | Points |
+| Fruit Merge | Slide the board; two equal fruits make a bigger one | Points |
+| Bubble Shooter | Aim and bounce bubbles, three of a color pop, loose ones fall | Points |
+| Candy Swap | Swap neighbours to line up three, 30 moves | Points |
+| Hop Up | Bounce from cloud to cloud, steer with a finger | Height |
+| Sky Stack | Drop the swinging block; what hangs over is cut off | Floors |
+| Chick Cross | Hop across roads and rivers | Steps |
+| Balloon Float | Hold to rise through the gaps in the branches | Gaps |
+| Hungry Snake | Swipe to turn, eat to grow | Points |
+| Golf Solitaire | Clear cards one higher or one lower than the pile | Points |
+| Color Tubes | Pour until every tube holds one color; every deal can be solved | Fewest moves |
+| Pipe Turn | Turn pipes until the water reaches every flower | Time |
+| Flower Field | Open the field without waking the 18 bees; hold to flag | Time |
+| Sudoku | Classic 9×9 with one answer and three mistakes allowed | Time |
+| Nonogram | Paint the picture from the row and column clues | Time |
+| Fifteen | The sliding puzzle, 1 to 15 in order | Time |
+| Lantern Flip | A tap flips a lantern and its neighbours; light them all | Fewest taps |
+| Peg Solitaire | Jump pegs on the 33-hole cross until one is left | Fewest left |
+| Code Breaker | Guess four hidden colors in ten tries | Fewest guesses |
+
 ## Around the games
 
 - **Cup**: random quick games one after the other, first to 2, 3 or 5 wins.
 - **Random**: opens any quick game.
 - **Game of the day**: one game picked by the date, at the top of the menu.
 - Board games lie on illustrated tables (picnic, café, beach, playroom, tea house), action games are played on illustrated grounds (meadow, desert, sea, stage, sky, carnival, forest, dojo, snow, space, kitchen, courtyard, gym, haunted house, candy land, arcade, railway, jungle, laboratory, night festival, vault, garden, western town, lake, city, pool), and fans cheer at both ends. Celebrated points fly to the scoreboards as stars.
-- Turn-based games start with a coin toss. The menu has five sections, each under its own illustrated banner, and new games wear a ribbon until you have played them.
+- Turn-based games start with a coin toss. The menu has six sections, each under its own illustrated banner, and new games wear a ribbon until you have played them.
 - Every game has an illustrated cover, shown on its tile and in the VS intro; the deciding moment plays in slow motion and a crown drops on the winner, who takes the top step of the podium. The menu turns to night after 8 pm and to snow from December to February, northern lights included. Good news comes on a ribbon in your color. Three points in a row set your scoreboard on fire.
 - **Hats**: playing unlocks hats for the two mascots, worn in the menu and in the 3D games.
 - **Settings**: sounds (all synthesized, no audio files), vibration, 3D quality, erase scores.
@@ -165,10 +193,11 @@ they were in 2D (touches and 2D text still line up). Bowling instead shows each 
 
 Code map: `docs/js/engine.js` (split field, touch routing, countdown, effects), `docs/js/physics.js`
 (circles and walls), `docs/js/stick.js` (joysticks), `docs/js/ambience.js` (floating leaves, petals, snow…), `docs/js/sound.js`, `docs/js/store.js` (saved scores, settings
-and hats), `docs/js/icons.js`, `docs/js/dice3.js` (3D dice shared by Dice Push and Backgammon), `docs/js/draw.js` (colors and shapes), `docs/js/games/*.js` (one file per game;
+and hats), `docs/js/icons.js`, `docs/js/dice3.js` (3D dice shared by Dice Push and Backgammon), `docs/js/draw.js` (colors and shapes), `docs/js/solo.js` (shared base, score
+formats and drawing helpers for the solo games), `docs/js/games/*.js` (one file per game;
 `board.js` is the shared base for chess and checkers), `docs/js/rules.js` and `docs/js/rules/*.js`
 (rules with no UI for the turn-based games). The rules test also runs chess perft
-counts against known positions, and checks that every script and cover is in `sw.js`'s offline list. `window.playWithMe.step(n)` advances a game by
+counts against known positions, checks that tube deals can be solved and that every sudoku has one answer, and checks that every script and cover is in `sw.js`'s offline list. `window.playWithMe.step(n)` advances a game by
 `n` frames from the console, for testing without a visible window.
 
 ## iOS app

@@ -32,7 +32,7 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 /** Illustrated scenery: each picture is one player's end, and the color shows until it loads. */
 /** Seconds the coin toss takes. */
 const COIN = 1.5
-const SCENERY = {
+export const SCENERY = {
   tables: { picnic: '#CFE6D0', cafe: '#A4663C', beach: '#F8D58C', room: '#26307F', tea: '#A0AB7E' },
   grounds: { meadow: '#8BC63F', desert: '#FF9F4F', sea: '#3FD3DE', stage: '#2C2478', sky: '#4FB4FF', carnival: '#FFE3C4', forest: '#3E8F6B', dojo: '#E6D3A6', snow: '#E3F0FC', space: '#1C2A64', kitchen: '#D8E6CF', courtyard: '#B5ABB4', gym: '#F0B860', haunted: '#33234A', candy: '#FCC5D4', arcade: '#085A6B', railway: '#B5DA77', jungle: '#AAC433', lab: '#C5C4ED', festival: '#173073', vault: '#768374', garden: '#9FDC96', western: '#F7BE82', lake: '#4CADE6', city: '#C2B8AF', pool: '#A1E1FD' },
 }
@@ -532,7 +532,7 @@ export class Scene {
     const lh = size * 1.25
     const width = Math.max(...lines.map(l => ctx.measureText(l).width)) + 34
     const height = lines.length * lh + 20
-    for (const pl of PLAYERS) {
+    for (const pl of this.solo ? [BLUE] : PLAYERS) {
       const c = this.sp(this.W / 2, this.H * 0.22, pl)
       ctx.save()
       ctx.globalAlpha = this.hintAlpha
@@ -547,7 +547,7 @@ export class Scene {
   // MARK: Touches, routed to whoever's half the finger landed in
 
   pointerDown(id, x, y, t) {
-    const pl = y > this.midY ? BLUE : RED
+    const pl = this.solo || y > this.midY ? BLUE : RED
     this.owner.set(id, pl)
     if (!this.live) return
     this.fx.push({

@@ -1060,6 +1060,22 @@ const scripts = readdirSync(new URL('../docs/js', import.meta.url), { recursive:
 for (const f of scripts) assert.ok(sw.includes(`'js/${f}'`), `sw.js SHELL is missing js/${f}`)
 console.log(`Offline list covers all ${scripts.length} scripts`)
 const covers = readdirSync(new URL('../docs/img/covers', import.meta.url)).map(f => f.replace('.webp', ''))
-const listed = [...readFileSync(new URL('../docs/js/main.js', import.meta.url), 'utf8').matchAll(/game\('.*?'(\w+)', '\w+'(?:, true)?\)/g)].map(m => m[1])
+const listed = [...readFileSync(new URL('../docs/js/main.js', import.meta.url), 'utf8').matchAll(/(?:game|solo)\('.*?'(\w+)', '\w+'(?:, true|, '\w+')?\)/g)].map(m => m[1])
 for (const g of listed) assert.ok(covers.includes(g) && sw.includes(`'${g}'`), `cover of ${g} missing`)
 console.log(`${listed.length} games, each with its cover`)
+
+// Solo puzzles: every deal can be won, every sudoku has one answer, and the code clues count right.
+{
+  const tubes = await import('../docs/js/games/tubes.js')
+  for (let k = 0; k < 10; k++) assert.ok(tubes.solvable(tubes.deal()), 'a tubes deal that cannot be solved')
+  const sudoku = await import('../docs/js/games/sudoku.js')
+  for (let k = 0; k < 3; k++) assert.equal(sudoku.solve(sudoku.make().puzzle), 1, 'a sudoku with more than one answer')
+  const { score } = await import('../docs/js/games/code.js')
+  assert.deepEqual(score([0, 1, 2, 3], [0, 1, 2, 3]), [4, 0])
+  assert.deepEqual(score([0, 1, 2, 3], [3, 2, 1, 0]), [0, 4])
+  assert.deepEqual(score([0, 0, 1, 1], [1, 1, 2, 2]), [0, 2], 'a repeated color only counts as often as it is hidden')
+  const pegs = await import('../docs/js/games/pegs.js')
+  assert.equal(pegs.HOLES.length, 33)
+  assert.equal(pegs.jumps(new Set(pegs.HOLES.filter(h => h !== 24))).length, 4, 'four opening jumps into the middle')
+  console.log('Solo puzzle checks passed')
+}

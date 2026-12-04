@@ -380,3 +380,9 @@ html:has(#game:not([hidden])), html:has(#game:not([hidden])) body { background: 
 @media (max-height: 720px) { .podium { zoom: 0.72; } }
 @media (max-height: 720px) { .half:has(.gift, .cupscore) .podium { zoom: 0.56; } }
 @media (max-height: 720px) { .half:has(.gift):has(.cupscore) .podium { display: none; } }
+
+/* Games alone: the whole screen faces one player, with one pause button in the top corner. */
+#game.solo .pause:not(.red), #game.solo .half.top, #game.solo .divider { display: none; }
+#game.solo .pause.red { transform: none; }
+#wipe div.one { rotate: none; }
+#wipe em { font-style: normal; font-weight: 900; font-size: 18px; color: #fff; background: rgba(36, 33, 59, .55); padding: 6px 16px; border-radius: 99px; }
