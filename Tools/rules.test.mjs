@@ -1043,8 +1043,8 @@ import { fit } from '../docs/js/screen.js'
 {
   const phone = { w: 402, h: 874, sw: 402, sh: 874, app: true, top: 62, bottom: 34 }
   assert.deepEqual(fit(phone), { w: 402, h: 874, top: 62, bottom: 34 })
-  // A window that stops short of the bottom, under the notch.
-  assert.deepEqual(fit({ ...phone, h: 812 }), { w: 402, h: 874, top: 62, bottom: 34 })
+  // A window that stops short of the bottom of the screen (iOS 26 and later): nothing can be drawn below it.
+  assert.deepEqual(fit({ ...phone, h: 812 }), { w: 402, h: 812, top: 62, bottom: 0 })
   // Safe areas reported as zero.
   assert.deepEqual(fit({ ...phone, top: 0, bottom: 0 }), { w: 402, h: 874, top: 62, bottom: 34 })
   assert.deepEqual(fit({ ...phone, h: 812, top: 0 }), { w: 402, h: 812, top: 62, bottom: 34 })

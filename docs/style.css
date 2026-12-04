@@ -259,6 +259,8 @@ h1 { font-size: 31px; font-weight: 900; text-align: center; line-height: .98; }
 
 /* Game */
 
+/* iOS may leave a strip below the app; during a game it should match the dark frame. */
+html:has(#game:not([hidden])), html:has(#game:not([hidden])) body { background: var(--ink); }
 #game { position: fixed; inset: 0 0 auto; height: var(--full, 100%); background: var(--ink); }
 #canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 
