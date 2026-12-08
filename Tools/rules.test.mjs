@@ -1294,3 +1294,42 @@ console.log(`${listed.length} games, each with its cover`)
   assert.ok(ff.inside(sq, { x: 50, y: 50 }) && !ff.inside(sq, { x: 150, y: 50 }), 'Firefly Jar loop test')
   console.log(`Breakthrough (${wins}), FreeCell, Crate Push, Light Up, Word Scramble, Batter Up, Number Hunt and Firefly Jar checks passed`)
 }
+
+// Lines of Action games end and move by the line count; Box Split and Futoshiki puzzles have answers (Futoshiki
+// exactly one); the Slot Cars track has slow bends and fast straights.
+{
+  const loa = await import('../docs/js/rules/loa.js')
+  const s0 = loa.initial(0)
+  assert.deepEqual(loa.moves(s0, 1).sort((a, b) => a - b), [7, 17, 19], 'Lines of Action: moves as far as the pieces on the line')
+  assert.ok(!loa.joined(s0.board, 0) && loa.biggest(s0.board, 0) === 6, 'Lines of Action starts split')
+  const wins = [0, 0]
+  for (let g = 0; g < 60; g++) {
+    let s = loa.initial(g % 2), n = 0
+    while (loa.winner(s) === null) {
+      const ms = loa.movers(s), from = ms[Math.floor(Math.random() * ms.length)], tos = loa.moves(s, from)
+      s = loa.play(s, from, tos[Math.floor(Math.random() * tos.length)])
+      if (++n > 3000) break
+    }
+    if (loa.winner(s) !== null) wins[loa.winner(s)]++
+  }
+  assert.ok(wins[0] + wins[1] >= 50, 'Lines of Action games end')
+
+  const bs = await import('../docs/js/games/boxsplit.js')
+  for (let g = 0; g < 100; g++) {
+    const p = bs.makeSplit()
+    assert.ok(bs.solved(p.clues, p.rects) && p.clues.size === p.rects.length, 'Box Split: the cut it was made from solves it')
+  }
+  const fu = await import('../docs/js/games/futoshiki.js')
+  for (let g = 0; g < 20; g++) {
+    const p = fu.makePuzzle()
+    assert.equal(fu.count(p), 1, 'Futoshiki has exactly one answer')
+    assert.equal(fu.clashes(p, p.sol).size, 0, 'Futoshiki answer breaks no rule')
+  }
+  const sc = await import('../docs/js/games/slotcars.js')
+  const tr = sc.track([[0.14, 0.3], [0.14, 0.7], [0.3, 0.9], [0.62, 0.9], [0.86, 0.72], [0.86, 0.62], [0.66, 0.5], [0.86, 0.38], [0.86, 0.28], [0.7, 0.1], [0.38, 0.1]].map(([u, v]) => [12 + u * 351, 32 + v * 603]))
+  const safe = tr.pts.map(p => p.safe)
+  assert.ok(Math.min(...safe) > 120 && Math.max(...safe) > 600, 'Slot Cars: bends slow you, straights let you fly')
+  const fw = await import('../docs/js/games/fireworks.js')
+  assert.ok(fw.value(20) === 3 && fw.value(-300) === 1, 'Fireworks: triple at the top of the climb')
+  console.log(`Lines of Action (${wins}), Box Split, Futoshiki, Slot Cars and Fireworks checks passed`)
+}

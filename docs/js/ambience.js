@@ -19,6 +19,7 @@ export const MOOD = {
   tops: 'dust', sushi: 'petals', safe: 'glow', vines: 'leaves', potion: 'bubbles', arm: 'stars', bricks: 'stars', xiangqi: 'petals', nim: 'glow', tigers: 'leaves',
   blocks: 'butterflies', mazerun: 'leaves', merge: 'petals', shooter: 'clouds', swap: 'petals', chick: 'butterflies', float: 'leaves', worm: 'butterflies', golf: 'glow', tubes: 'bubbles',
   plumber: 'butterflies', sweeper: 'butterflies', sudoku: 'glow', nonogram: 'glow', fifteen: 'glow', lanterns: 'stars', pegs: 'leaves', code: 'glow',
+  slotcars: 'dust', flysnack: 'ripples', fencing: 'petals', flashgrid: 'glow', loa: 'leaves', boxsplit: 'petals', futoshiki: 'leaves', pegdrop: 'stars', wallclimb: 'leaves', fireworks: 'stars',
   tag: 'butterflies', batter: 'clouds', numberhunt: 'stars', scramble: 'petals', breakthrough: 'glow', freecell: 'leaves', cratepush: 'dust', lightup: 'glow', beattap: 'stars', fireflies: 'glow',
   hurdles: 'butterflies', pancake: 'bubbles', colorclash: 'stars', headcount: 'petals', amazons: 'leaves', bridges: 'bubbles', iceslide: 'snow', blobrun: 'butterflies', starshooter: 'stars', keepyup: 'leaves',
   rodeo: 'dust', hammer: 'butterflies', water: 'bubbles', dara: 'glow', sim: 'stars', pyramid: 'leaves', balloonwords: 'clouds', hoopshot: 'stars', knighthop: 'petals', jigsaw: 'glow',

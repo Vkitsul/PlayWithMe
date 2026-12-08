@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 170 games (130 for two, 40 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 180 games (135 for two, 45 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -148,6 +148,11 @@ There are two versions:
 | Number Hunt | The same 25 numbers on both halves: tap the one called before your rival | Most numbers found |
 | Word Scramble | Tap the jumbled letters in order to spell the word | First to 5 |
 | Breakthrough | Pawns step forward, straight or slanting, and take slanting | First pawn on the far row |
+| Slot Cars | Hold to speed round a toy track, let go before the bends or fly off | First to five laps |
+| Fly Snack | Frogs flick their tongues at flies and golden bugs, wasps sting | First to 15 |
+| Fencing | Step back, parry or lunge; a parry in time turns the thrust into your touch | First to five touches |
+| Flash Grid | Squares light up, then tap them all from memory, one wrong tap and you sit out | First to five rounds |
+| Lines of Action | Move as many squares as there are pieces on the line, join all yours | First to link every piece |
 
 ## Solo games
 
@@ -195,6 +200,11 @@ The whole screen is yours; each game remembers your best.
 | Light Up | Place lanterns to light every square, none shining on another, numbers count neighbours | Time |
 | Beat Tap | Tap each lane as a drummer lands on the line, five misses end the show | Points |
 | Firefly Jar | Draw loops around fireflies, more in one loop scores more, keep the bees out | Points |
+| Box Split | Draw boxes so each holds one number equal to its size | Time |
+| Futoshiki | Fill 1 to 5 once in every row and column, keeping every sign true | Time |
+| Peg Drop | Drop ten balls through the pegs into the cups, golden pegs and a sliding x2 cup | Points |
+| Wall Climb | Leap between two jungle walls, dodge thorns and birds, grab berries | Points |
+| Fireworks | Tap rockets at the top of their climb, bursts chain into nearby rockets | Points |
 
 ## Around the games
 

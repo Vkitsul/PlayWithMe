@@ -22,13 +22,18 @@ const solo = (title, blurb, tint, file, cls, unit = 'pts') => ({ ...game(title, 
 /** Action games are played at the same time; the others take turns. */
 const SECTIONS = [
   ['New', [
-    game('Tag', "You're it!", '#6CB54A', 'tag', 'Tag', true),
-    game('Batter Up', 'Pitch and swing', '#D98E48', 'batter', 'BatterUp', true),
-    game('Number Hunt', 'Find it first', '#B957D9', 'numberhunt', 'NumberHunt', true),
-    game('Word Scramble', 'Unjumble the word', '#4FA84A', 'scramble', 'WordScramble'),
-    game('Breakthrough', 'Reach the far row', '#B5763F', 'breakthrough', 'Breakthrough'),
+    game('Slot Cars', 'Brake before the bends', '#E8603F', 'slotcars', 'SlotCars', true),
+    game('Fly Snack', 'Tongues out!', '#6CB54A', 'flysnack', 'FlySnack', true),
+    game('Fencing', 'Lunge, parry, touché', '#5B6FD0', 'fencing', 'Fencing', true),
+    game('Flash Grid', 'Remember the squares', '#B957D9', 'flashgrid', 'FlashGrid', true),
+    game('Lines of Action', 'Join up your pieces', '#4F7F5A', 'loa', 'LinesOfAction'),
   ]],
   ['Solo', [
+    solo('Box Split', 'One number per box', '#E88FA8', 'boxsplit', 'BoxSplit', 'time'),
+    solo('Futoshiki', 'Mind the signs', '#5DBB8E', 'futoshiki', 'Futoshiki', 'time'),
+    solo('Peg Drop', 'Aim for the big cup', '#7A6FB8', 'pegdrop', 'PegDrop'),
+    solo('Wall Climb', 'Leap from wall to wall', '#3FA35A', 'wallclimb', 'WallClimb'),
+    solo('Fireworks', 'Burst them at the top', '#2C2478', 'fireworks', 'Fireworks'),
     solo('FreeCell', 'Every card face up', '#2F8F5A', 'freecell', 'FreeCell', 'time'),
     solo('Crate Push', 'Crates onto flowers', '#D98E48', 'cratepush', 'CratePush', 'moves'),
     solo('Light Up', 'Light every square', '#4A3F78', 'lightup', 'LightUp', 'time'),
@@ -71,6 +76,7 @@ const SECTIONS = [
     solo('Code Breaker', 'Crack the colors', '#D9934B', 'code', 'CodeBreaker', 'moves'),
   ]],
   ['Arcade', [
+    game('Tag', "You're it!", '#6CB54A', 'tag', 'Tag', true),
     game('Pancake Flip', 'Toss and catch', '#E9A13B', 'pancake', 'PancakeFlip', true),
     game('Color Clash', 'Does the ink match?', '#B957D9', 'colorclash', 'ColorClash', true),
     game('Water Race', 'Fill the balloon', '#3FB6E0', 'water', 'WaterRace', true),
@@ -112,6 +118,7 @@ const SECTIONS = [
     game('Tightrope', 'Keep your balance', '#E0564F', 'tightrope', 'Tightrope', true),
   ]],
   ['Sports', [
+    game('Batter Up', 'Pitch and swing', '#D98E48', 'batter', 'BatterUp', true),
     game('Hurdles', 'Run and jump', '#E0704F', 'hurdles', 'Hurdles', true),
     game('Hammer Throw', 'Spin and let go', '#4FA84A', 'hammer', 'HammerThrow', true),
     game('Log Roll', 'Stay on the log', '#B97A47', 'logroll', 'LogRoll', true),
@@ -143,6 +150,8 @@ const SECTIONS = [
     game('Gone Fishing', 'One pond', '#2F9BC9', 'fishing', 'GoneFishing', true),
   ]],
   ['Wits', [
+    game('Number Hunt', 'Find it first', '#B957D9', 'numberhunt', 'NumberHunt', true),
+    game('Word Scramble', 'Unjumble the word', '#4FA84A', 'scramble', 'WordScramble'),
     game('Head Count', 'How many went by?', '#6CB54A', 'headcount', 'HeadCount', true),
     game('Sim', 'No triangles!', '#E8603F', 'sim', 'Sim'),
     game('Safe Cracker', 'Feel the click', '#4FA356', 'safe', 'SafeCracker', true),
@@ -164,6 +173,7 @@ const SECTIONS = [
     game('Seven Rush', 'Cards, no turns', '#FF6F91', 'rush', 'SevenRush', true),
   ]],
   ['Board games', [
+    game('Breakthrough', 'Reach the far row', '#B5763F', 'breakthrough', 'Breakthrough'),
     game('Amazons', 'Move, then shoot', '#3E8F6B', 'amazons', 'Amazons'),
     game('Dara', 'Make three, take one', '#7A5A9E', 'dara', 'Dara'),
     game('Alquerque', 'Jump to take', '#A8632F', 'alquerque', 'Alquerque'),
