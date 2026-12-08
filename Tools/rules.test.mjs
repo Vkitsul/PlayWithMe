@@ -1211,3 +1211,86 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log(`Amazons (${wins}), Bridges and Ice Slide checks passed`)
 }
+
+// Breakthrough always ends; FreeCell deals and moves keep all 52 cards; Crate Push yards have the stated best
+// route; Light Up puzzles have an answer; the jumble, the swing, the scatter and the loop behave.
+{
+  const bt = await import('../docs/js/rules/breakthrough.js')
+  const wins = [0, 0]
+  for (let g = 0; g < 100; g++) {
+    let s = bt.initial(g % 2), n = 0
+    while (bt.winner(s) === null) {
+      const from = bt.movers(s)[Math.floor(Math.random() * bt.movers(s).length)], tos = bt.moves(s, from)
+      s = bt.play(s, from, tos[Math.floor(Math.random() * tos.length)])
+      assert.ok(++n < 400, 'Breakthrough ends')
+    }
+    wins[bt.winner(s)]++
+  }
+  assert.deepEqual(bt.moves({ board: Object.assign(Array(64).fill(-1), { 36: 0, 28: 1, 27: 1 }), turn: 0 }, 36), [27, 29], 'Breakthrough: no straight capture, slanting capture allowed')
+
+  const fc = await import('../docs/js/games/freecell.js')
+  for (let g = 0; g < 30; g++) {
+    const s = fc.deal()
+    for (let k = 0; k < 300; k++) {
+      const srcs = [...s.cols.flatMap((col, c) => col.map((_, i) => ({ col: c, i }))), ...s.cells.flatMap((card, cell) => (card ? [{ cell }] : []))]
+      const src = srcs[Math.floor(Math.random() * srcs.length)], to = src && fc.target(s, src)
+      if (to) fc.move(s, src, to)
+      const auto = fc.safeHome(s)
+      if (auto) fc.move(s, auto, fc.target(s, auto))
+    }
+    const all = [...s.cols.flat(), ...s.cells.filter(Boolean), ...s.homes.flat()]
+    assert.equal(new Set(all.map(c => c.suit * 13 + c.rank)).size, 52, 'FreeCell keeps every card once')
+    s.homes.forEach((p, h) => p.forEach((c, i) => assert.ok(c.rank === i && c.suit === h, 'FreeCell suit piles go up by one, each under its suit')))
+  }
+  assert.equal(fc.capacity({ cells: [null, null, 1, 1], cols: [[], [1], [], [1], [1], [1], [1], [1]] }, false), 12, 'FreeCell: (free cells + 1) × 2^empty columns')
+
+  const cp = await import('../docs/js/games/cratepush.js')
+  for (const { par, rows } of cp.LEVELS) {
+    const L = cp.parse(rows), { w, walls, goals } = L, D = [1, -1, w, -w]
+    assert.equal(L.crates.length, goals.size, 'Crate Push: one spot per crate')
+    const key = (me, cr) => me + ':' + [...cr].sort((a, b) => a - b).join(',')
+    const seen = new Map([[key(L.me, L.crates), 0]]), q = [[L.me, L.crates]]
+    let best = null
+    while (q.length && best === null) {
+      const [me, cr] = q.shift(), d = seen.get(key(me, cr))
+      if (cr.every(c => goals.has(c))) best = d
+      for (const k of D) {
+        const to = me + k
+        if (walls.has(to)) continue
+        let n = cr
+        if (cr.includes(to)) {
+          if (walls.has(to + k) || cr.includes(to + k)) continue
+          n = cr.map(c => (c === to ? to + k : c))
+        }
+        if (!seen.has(key(to, n))) { seen.set(key(to, n), d + 1); q.push([to, n]) }
+      }
+    }
+    assert.equal(best, par, `Crate Push yard par ${par}`)
+  }
+
+  const lu = await import('../docs/js/games/lightup.js')
+  for (let g = 0; g < 100; g++) {
+    const p = lu.makePuzzle()
+    assert.ok(lu.solved(p, p.lamps), 'Light Up: the lanterns it was built from solve it')
+    assert.ok(!lu.solved(p, new Set()), 'Light Up: no lanterns is not an answer')
+  }
+
+  const sc = await import('../docs/js/games/scramble.js')
+  const known = new Set(sc.WORDS.map(w => w.word))
+  for (const { word } of sc.WORDS) {
+    const j = sc.jumble(word)
+    assert.ok(!known.has(j) && [...j].sort().join('') === [...word].sort().join(''), `Word Scramble jumbles ${word}`)
+  }
+  const ba = await import('../docs/js/games/batter.js')
+  assert.ok(ba.judge(0, 5) === 'homer' && ba.judge(10, -25) === 'hit' && ba.judge(0, 45) === 'foul' && ba.judge(0, 80) === 'miss' && ba.judge(90, 0) === 'miss', 'Batter Up swing timing')
+  const nh = await import('../docs/js/games/numberhunt.js')
+  for (let g = 0; g < 20; g++) {
+    const { spots, r } = nh.scatter(354, 270, 24)
+    assert.ok(spots.length === 25 && r >= 18, 'Number Hunt fits 25 buttons')
+    for (const a of spots) for (const b of spots) if (a !== b) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > 2 * r, 'Number Hunt buttons never overlap')
+  }
+  const ff = await import('../docs/js/games/fireflies.js')
+  const sq = [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }, { x: 0, y: 100 }]
+  assert.ok(ff.inside(sq, { x: 50, y: 50 }) && !ff.inside(sq, { x: 150, y: 50 }), 'Firefly Jar loop test')
+  console.log(`Breakthrough (${wins}), FreeCell, Crate Push, Light Up, Word Scramble, Batter Up, Number Hunt and Firefly Jar checks passed`)
+}

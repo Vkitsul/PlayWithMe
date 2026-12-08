@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 160 games (125 for two, 35 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 170 games (130 for two, 40 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -143,6 +143,11 @@ There are two versions:
 | Color Clash | A color word appears: tap only when its ink matches the word, a wrong tap freezes you | First to 7 |
 | Head Count | Critters parade past, then answer how many of one kind went by | First to 10 |
 | Amazons | Move a queen like in chess, then shoot an arrow that blocks a square for good | The player who can't move loses |
+| Tag | Drag to run round the bushes; touch the other blob to pass on "it" | Less time as "it" after 60 s |
+| Batter Up | Take turns: flick to pitch fast, slow or wide, tap to swing on time | Most runs after four turns |
+| Number Hunt | The same 25 numbers on both halves: tap the one called before your rival | Most numbers found |
+| Word Scramble | Tap the jumbled letters in order to spell the word | First to 5 |
+| Breakthrough | Pawns step forward, straight or slanting, and take slanting | First pawn on the far row |
 
 ## Solo games
 
@@ -185,6 +190,11 @@ The whole screen is yours; each game remembers your best.
 | Blob Run | Tap to jump and double jump over spikes and gaps as the run speeds up | Points |
 | Star Shooter | Drag to steer a saucer that fires by itself, split rocks and grab stars for triple shot | Points |
 | Keepy Up | Tap under the ball to keep it in the air, off-center kicks send it sideways, wind comes later | Points |
+| FreeCell | Every card face up in eight columns, four free cells: build the suits from the ace | Time |
+| Crate Push | Push every crate onto a flower spot in six yards | Steps |
+| Light Up | Place lanterns to light every square, none shining on another, numbers count neighbours | Time |
+| Beat Tap | Tap each lane as a drummer lands on the line, five misses end the show | Points |
+| Firefly Jar | Draw loops around fireflies, more in one loop scores more, keep the bees out | Points |
 
 ## Around the games
 
