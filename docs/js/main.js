@@ -22,13 +22,18 @@ const solo = (title, blurb, tint, file, cls, unit = 'pts') => ({ ...game(title, 
 /** Action games are played at the same time; the others take turns. */
 const SECTIONS = [
   ['New', [
-    game('Hand Slap', 'Slap or dodge', '#E8735A', 'handslap', 'HandSlap', true),
-    game('Pick-up Sticks', 'Steady now…', '#C9A13F', 'sticks', 'PickUpSticks'),
-    game('Shove Penny', 'Fill every bed', '#B9803F', 'shovepenny', 'ShovePenny'),
-    game('Pig Dice', 'Roll or hold?', '#F08FB0', 'pig', 'PigDice'),
-    game('Clobber', 'Last move wins', '#E0A85A', 'clobber', 'Clobber'),
+    game('Animal Chess', 'Rat beats elephant', '#5FA35A', 'animals', 'AnimalChess'),
+    game('Super Tic-Tac-Toe', 'Nine boards in one', '#4F5BD5', 'supertic', 'SuperTicTacToe'),
+    game('Tiddlywinks', 'Flip into the pot', '#E85A8A', 'tiddlywinks', 'Tiddlywinks'),
+    game('Thumb War', 'One, two, three, four…', '#E8A05A', 'thumbwar', 'ThumbWar', true),
+    game('Snap!', 'Tap when they match', '#4FB4C8', 'snap', 'Snap', true),
   ]],
   ['Solo', [
+    solo('Cross Sums', 'Add up every run', '#5A62C9', 'crosssums', 'CrossSums', 'time'),
+    solo('Make 24', 'Four numbers, one answer', '#C9803F', 'make24', 'Make24'),
+    solo('Star Garden', 'One star per bed', '#6CB54A', 'stargarden', 'StarGarden', 'time'),
+    solo('Slalom', 'Between the flags', '#4FB4FF', 'slalom', 'Slalom'),
+    solo('Comet Dodge', 'Grab stars, dodge rocks', '#1C2A64', 'comets', 'CometDodge'),
     solo('Camp Out', 'A tent for every tree', '#4E9A5B', 'campout', 'CampOut', 'time'),
     solo('Shade Out', 'Shade the repeats', '#3A3456', 'shadeout', 'ShadeOut', 'time'),
     solo('Untangle', 'No strings crossed', '#6A5ACD', 'untangle', 'Untangle', 'time'),
@@ -81,6 +86,8 @@ const SECTIONS = [
     solo('Code Breaker', 'Crack the colors', '#D9934B', 'code', 'CodeBreaker', 'moves'),
   ]],
   ['Arcade', [
+    game('Hand Slap', 'Slap or dodge', '#E8735A', 'handslap', 'HandSlap', true),
+    game('Pick-up Sticks', 'Steady now…', '#C9A13F', 'sticks', 'PickUpSticks'),
     game('Fly Snack', 'Tongues out!', '#6CB54A', 'flysnack', 'FlySnack', true),
     game('Tag', "You're it!", '#6CB54A', 'tag', 'Tag', true),
     game('Pancake Flip', 'Toss and catch', '#E9A13B', 'pancake', 'PancakeFlip', true),
@@ -124,6 +131,7 @@ const SECTIONS = [
     game('Tightrope', 'Keep your balance', '#E0564F', 'tightrope', 'Tightrope', true),
   ]],
   ['Sports', [
+    game('Shove Penny', 'Fill every bed', '#B9803F', 'shovepenny', 'ShovePenny'),
     game('Slot Cars', 'Brake before the bends', '#E8603F', 'slotcars', 'SlotCars', true),
     game('Fencing', 'Lunge, parry, touché', '#5B6FD0', 'fencing', 'Fencing', true),
     game('Batter Up', 'Pitch and swing', '#D98E48', 'batter', 'BatterUp', true),
@@ -158,6 +166,7 @@ const SECTIONS = [
     game('Gone Fishing', 'One pond', '#2F9BC9', 'fishing', 'GoneFishing', true),
   ]],
   ['Wits', [
+    game('Pig Dice', 'Roll or hold?', '#F08FB0', 'pig', 'PigDice'),
     game('Flash Grid', 'Remember the squares', '#B957D9', 'flashgrid', 'FlashGrid', true),
     game('Number Hunt', 'Find it first', '#B957D9', 'numberhunt', 'NumberHunt', true),
     game('Word Scramble', 'Unjumble the word', '#4FA84A', 'scramble', 'WordScramble'),
@@ -182,6 +191,7 @@ const SECTIONS = [
     game('Seven Rush', 'Cards, no turns', '#FF6F91', 'rush', 'SevenRush', true),
   ]],
   ['Board games', [
+    game('Clobber', 'Last move wins', '#E0A85A', 'clobber', 'Clobber'),
     game('Lines of Action', 'Join up your pieces', '#4F7F5A', 'loa', 'LinesOfAction'),
     game('Breakthrough', 'Reach the far row', '#B5763F', 'breakthrough', 'Breakthrough'),
     game('Amazons', 'Move, then shoot', '#3E8F6B', 'amazons', 'Amazons'),

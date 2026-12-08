@@ -1366,3 +1366,52 @@ console.log(`${listed.length} games, each with its cover`)
   assert.ok(sp.bedOf(375, 400, 50) === 1 && sp.bedOf(351, 400, 50) === -1, 'Shove Penny: a coin on a line does not count')
   console.log(`Clobber (${clWins}), Shade Out, Camp Out, Untangle, Pick-up Sticks and Shove Penny checks passed`)
 }
+
+{
+  const an = await import('../docs/js/rules/animals.js')
+  const empty = turn => ({ board: Array(an.SIZE).fill(null), turn, quiet: 0 })
+  let s = empty(0)
+  s.board[56] = { pl: 0, rank: 1 }
+  s.board[49] = { pl: 1, rank: 8 }
+  assert.ok(an.moves(s, 56).includes(49) && !an.moves({ ...s, turn: 1 }, 49).includes(56), 'Animal Chess: the rat takes the elephant, not the other way')
+  s = empty(0)
+  s.board[15] = { pl: 0, rank: 7 }
+  assert.ok(an.moves(s, 15).includes(43), 'Animal Chess: the lion leaps the lake')
+  s.board[29] = { pl: 1, rank: 1 }
+  assert.ok(!an.moves(s, 15).includes(43), 'Animal Chess: a rat in the water blocks the leap')
+  const anEnds = [0, 0, 0]
+  for (let g = 0; g < 50; g++) {
+    let st = an.initial(g % 2), n = 0
+    while (an.winner(st) === null && n++ < 5000) {
+      const from = an.movers(st)[Math.floor(Math.random() * an.movers(st).length)], tos = an.moves(st, from)
+      st = an.play(st, from, tos[Math.floor(Math.random() * tos.length)])
+    }
+    anEnds[an.winner(st) + 1]++
+  }
+  assert.equal(anEnds[0] + anEnds[1] + anEnds[2], 50, 'Animal Chess games always end')
+  const su = await import('../docs/js/rules/supertic.js')
+  for (let g = 0; g < 100; g++) {
+    let st = su.initial(g % 2), n = 0
+    while (su.winner(st) === null && n++ < 81) { const ms = su.moves(st); st = su.play(st, ms[Math.floor(Math.random() * ms.length)]) }
+    assert.ok(su.winner(st) !== null, 'Super Tic-Tac-Toe games always end')
+  }
+  const sn = await import('../docs/js/games/snap.js')
+  let snaps = 0
+  for (let k = 0, top = sn.nextCard(null); k < 2000; k++) { const c = sn.nextCard(top); snaps += sn.same(c, top); top = c }
+  assert.ok(snaps > 300 && snaps < 800, 'Snap!: about one flip in four matches')
+  const cs = await import('../docs/js/games/crosssums.js')
+  for (let g = 0; g < 100; g++) {
+    const p = cs.makePuzzle()
+    assert.ok(cs.solved(p, p.sol) && !cs.solved(p, p.sol.map(v => (v ? (v % 9) + 1 : 0))), 'Cross Sums: the filling it was made from solves it')
+  }
+  const m24 = await import('../docs/js/games/make24.js')
+  assert.ok(m24.solvable([[8, 1], [3, 1], [8, 1], [3, 1]]) && !m24.solvable([[1, 1], [1, 1], [1, 1], [1, 1]]), 'Make 24: 8 3 8 3 works through a fraction, 1 1 1 1 cannot')
+  for (let g = 0; g < 50; g++) assert.ok(m24.solvable(m24.deal()), 'Make 24: every hand can be done')
+  const sg = await import('../docs/js/games/stargarden.js')
+  for (let g = 0; g < 50; g++) {
+    const p = sg.makePuzzle(), grid = Array(sg.N * sg.N).fill(0)
+    p.stars.forEach((c, r) => (grid[r * sg.N + c] = 1))
+    assert.ok(sg.solved(p.beds, grid) && !sg.solved(p.beds, grid.map(() => 0)), 'Star Garden: the stars it grew from solve it')
+  }
+  console.log(`Animal Chess (draws/blue/red ${anEnds}), Super Tic-Tac-Toe, Snap!, Cross Sums, Make 24 and Star Garden checks passed`)
+}

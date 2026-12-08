@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 190 games (140 for two, 50 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 200 games (145 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -158,6 +158,11 @@ There are two versions:
 | Shove Penny | Flick coins into four beds, clear of the lines, until every bed has two marks | Fill every bed, or most marks after eight rounds |
 | Pig Dice | Roll to grow your pot, hold to bank it, a 1 loses the pot | First to 50 |
 | Clobber | The board starts full; move onto a next-door enemy stone to take it | Last player able to move |
+| Animal Chess | Eight animals each; bigger takes smaller, but the rat takes the elephant; lions and tigers leap the lake | Reach the other den, or take every animal |
+| Super Tic-Tac-Toe | Nine small boards; where you play sends the other player to that board | Three small boards in a row |
+| Tiddlywinks | Pull back and flick your winks into the pot; land on another wink to pin it | Pot all four first, or most after 25 shots |
+| Thumb War | Steer your thumb around the ring, tap to slam down on the other one | First to three pins |
+| Snap! | Cards flip in turn; tap your side when the top two match, a wrong snap freezes you | First to five snaps |
 
 ## Solo games
 
@@ -215,6 +220,11 @@ The whole screen is yours; each game remembers your best.
 | Untangle | Drag the knots until no strings cross | Time |
 | Petal Words | Guess the word letter by letter; each wrong letter blows a petal away | Points |
 | Orbit Hop | Let go of one planet's orbit at the right moment to be caught by the next | Points |
+| Cross Sums | Fill the white squares with 1 to 9 so every run adds up to its clue, no repeats | Time |
+| Make 24 | Combine four numbers with + − × ÷ to reach 24, as many hands as you can in two minutes | Points |
+| Star Garden | One star in every row, column and flower bed, and no two stars touching | Time |
+| Slalom | Hold left or right to carve between the flags; three missed gates end the run | Points |
+| Comet Dodge | Fly your blob around to grab stars while comets streak past; one hit ends the run | Points |
 
 ## Around the games
 
