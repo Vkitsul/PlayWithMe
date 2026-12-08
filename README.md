@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 150 games (120 for two, 30 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 160 games (125 for two, 35 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -138,6 +138,11 @@ There are two versions:
 | Water Race | A fairground water gun each: hold and slide to spray your duck along its rail; ducks speed up and duck under | First full balloon |
 | Dara | From Nigeria: place twelve stones without three in a row, then step to make exactly three and take any stone | Opponent down to two stones, or stuck |
 | Sim | Six dots, fifteen lines: drag dot to dot in your color, and whoever closes a triangle of their own color loses | First to 2 rounds |
+| Hurdles | Tap left and right feet in turn to sprint, jump each hurdle on time | First over the line after 100 m |
+| Pancake Flip | Flick the pan to toss the pancake, tap to catch it flat side down: more flips, more points | Most points in 40 s |
+| Color Clash | A color word appears: tap only when its ink matches the word, a wrong tap freezes you | First to 7 |
+| Head Count | Critters parade past, then answer how many of one kind went by | First to 10 |
+| Amazons | Move a queen like in chess, then shoot an arrow that blocks a square for good | The player who can't move loses |
 
 ## Solo games
 
@@ -175,6 +180,11 @@ The whole screen is yours; each game remembers your best.
 | Hoop Shot | Flick the ball up into the hoop; streaks score 3, a clean swish one more, and the hoop starts sliding | Points in 60 s |
 | Knight Hop | Hop like a chess knight and visit all 36 squares exactly once; Undo takes hops back | Time |
 | Jigsaw | Twenty pieces of one of four pictures: drag each to its place on the board | Time |
+| Bridges | Join numbered islands with straight bridges, one or two per pair, none crossing | Time |
+| Ice Slide | Swipe to slide on ice until a rock stops you, and stop right on the star in five ponds | Moves |
+| Blob Run | Tap to jump and double jump over spikes and gaps as the run speeds up | Points |
+| Star Shooter | Drag to steer a saucer that fires by itself, split rocks and grab stars for triple shot | Points |
+| Keepy Up | Tap under the ball to keep it in the air, off-center kicks send it sideways, wind comes later | Points |
 
 ## Around the games
 

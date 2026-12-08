@@ -1175,3 +1175,39 @@ console.log(`${listed.length} games, each with its cover`)
   assert.ok(meters(300) < meters(900) && meters(5000) < 85, 'Hammer Throw distance grows and tops out')
   console.log('Pyramid, Jigsaw, Knight Hop and Hammer Throw checks passed')
 }
+
+// Amazons always ends with someone stuck; Bridges and Ice Slide puzzles can be solved.
+{
+  const amz = await import('../docs/js/rules/amazons.js')
+  const wins = [0, 0]
+  for (let g = 0; g < 60; g++) {
+    let s = amz.initial(g % 2), n = 0
+    while (amz.winner(s) === null) {
+      const from = amz.movers(s)[Math.floor(Math.random() * amz.movers(s).length)]
+      const tos = amz.reach(s.board, from), to = tos[Math.floor(Math.random() * tos.length)]
+      const b = [...s.board]
+      b[from] = -1
+      b[to] = s.turn
+      const shots = amz.reach(b, to)
+      assert.ok(shots.includes(from), 'an Amazon can always shoot back where it came from')
+      s = amz.play(s, { from, to, shot: shots[Math.floor(Math.random() * shots.length)] })
+      assert.ok(++n <= 56, 'Amazons ends before the board fills')
+    }
+    wins[amz.winner(s)]++
+  }
+  const br = await import('../docs/js/games/bridges.js')
+  for (let g = 0; g < 50; g++) {
+    const { islands, links } = br.makeBridges()
+    const answer = new Map(links.map(l => [l.a < l.b ? `${l.a}-${l.b}` : `${l.b}-${l.a}`, l.n]))
+    assert.ok(br.solved(islands, answer), 'the Bridges answer solves its puzzle')
+    for (const l of links) assert.ok(br.neighbours(islands, l.a).includes(l.b), 'Bridges answer links neighbours')
+    for (const [k] of answer) { const [a, b] = k.split('-').map(Number); assert.ok(!br.crosses(islands, answer, a, b), 'Bridges answer never crosses') }
+  }
+  const ice = await import('../docs/js/games/iceslide.js')
+  for (let lvl = 3; lvl <= 7; lvl++) {
+    const p = ice.makePond(lvl)
+    assert.equal(ice.depths(p.rocks, p.start).get(p.goal), p.par, 'Ice Slide par is the shortest route')
+    assert.ok(p.par >= lvl, 'Ice Slide ponds get harder')
+  }
+  console.log(`Amazons (${wins}), Bridges and Ice Slide checks passed`)
+}
