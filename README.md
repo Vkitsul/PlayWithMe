@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 200 games (145 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 205 games (150 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -163,6 +163,11 @@ There are two versions:
 | Tiddlywinks | Pull back and flick your winks into the pot; land on another wink to pin it | Pot all four first, or most after 25 shots |
 | Thumb War | Steer your thumb around the ring, tap to slam down on the other one | First to three pins |
 | Snap! | Cards flip in turn; tap your side when the top two match, a wrong snap freezes you | First to five snaps |
+| Air Hockey | Drag your mallet around your half and hit the puck into the other goal | First to seven |
+| Carrom | Slide the striker along your line and flick it to knock your coins into the corner pockets | First to clear all nine coins |
+| Speed | No turns: play cards one higher or lower onto the middle piles as fast as you can | First to run out of cards |
+| Hasami Shogi | Slide pieces like rooks and sandwich enemy pieces between two of yours | First to take five |
+| Mu Torere | Four pieces each on an eight-pointed star; move into the empty spot and leave the other player stuck | Last player able to move |
 
 ## Solo games
 

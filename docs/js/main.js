@@ -22,11 +22,11 @@ const solo = (title, blurb, tint, file, cls, unit = 'pts') => ({ ...game(title, 
 /** Action games are played at the same time; the others take turns. */
 const SECTIONS = [
   ['New', [
-    game('Animal Chess', 'Rat beats elephant', '#5FA35A', 'animals', 'AnimalChess'),
-    game('Super Tic-Tac-Toe', 'Nine boards in one', '#4F5BD5', 'supertic', 'SuperTicTacToe'),
-    game('Tiddlywinks', 'Flip into the pot', '#E85A8A', 'tiddlywinks', 'Tiddlywinks'),
-    game('Thumb War', 'One, two, three, four…', '#E8A05A', 'thumbwar', 'ThumbWar', true),
-    game('Snap!', 'Tap when they match', '#4FB4C8', 'snap', 'Snap', true),
+    game('Air Hockey', 'Smash it in', '#3FA9F5', 'airhockey', 'AirHockey', true),
+    game('Carrom', 'Flick into the corners', '#C98B4F', 'carrom', 'Carrom'),
+    game('Speed', 'No turns, just cards', '#E8603F', 'speed', 'Speed', true),
+    game('Hasami Shogi', 'Sandwich to capture', '#D9A441', 'hasami', 'HasamiShogi'),
+    game('Mu Torere', 'Leave them stuck', '#7A4A26', 'mutorere', 'MuTorere'),
   ]],
   ['Solo', [
     solo('Cross Sums', 'Add up every run', '#5A62C9', 'crosssums', 'CrossSums', 'time'),
@@ -86,6 +86,7 @@ const SECTIONS = [
     solo('Code Breaker', 'Crack the colors', '#D9934B', 'code', 'CodeBreaker', 'moves'),
   ]],
   ['Arcade', [
+    game('Thumb War', 'One, two, three, four…', '#E8A05A', 'thumbwar', 'ThumbWar', true),
     game('Hand Slap', 'Slap or dodge', '#E8735A', 'handslap', 'HandSlap', true),
     game('Pick-up Sticks', 'Steady now…', '#C9A13F', 'sticks', 'PickUpSticks'),
     game('Fly Snack', 'Tongues out!', '#6CB54A', 'flysnack', 'FlySnack', true),
@@ -131,6 +132,7 @@ const SECTIONS = [
     game('Tightrope', 'Keep your balance', '#E0564F', 'tightrope', 'Tightrope', true),
   ]],
   ['Sports', [
+    game('Tiddlywinks', 'Flip into the pot', '#E85A8A', 'tiddlywinks', 'Tiddlywinks'),
     game('Shove Penny', 'Fill every bed', '#B9803F', 'shovepenny', 'ShovePenny'),
     game('Slot Cars', 'Brake before the bends', '#E8603F', 'slotcars', 'SlotCars', true),
     game('Fencing', 'Lunge, parry, touché', '#5B6FD0', 'fencing', 'Fencing', true),
@@ -166,6 +168,7 @@ const SECTIONS = [
     game('Gone Fishing', 'One pond', '#2F9BC9', 'fishing', 'GoneFishing', true),
   ]],
   ['Wits', [
+    game('Snap!', 'Tap when they match', '#4FB4C8', 'snap', 'Snap', true),
     game('Pig Dice', 'Roll or hold?', '#F08FB0', 'pig', 'PigDice'),
     game('Flash Grid', 'Remember the squares', '#B957D9', 'flashgrid', 'FlashGrid', true),
     game('Number Hunt', 'Find it first', '#B957D9', 'numberhunt', 'NumberHunt', true),
@@ -191,6 +194,8 @@ const SECTIONS = [
     game('Seven Rush', 'Cards, no turns', '#FF6F91', 'rush', 'SevenRush', true),
   ]],
   ['Board games', [
+    game('Animal Chess', 'Rat beats elephant', '#5FA35A', 'animals', 'AnimalChess'),
+    game('Super Tic-Tac-Toe', 'Nine boards in one', '#4F5BD5', 'supertic', 'SuperTicTacToe'),
     game('Clobber', 'Last move wins', '#E0A85A', 'clobber', 'Clobber'),
     game('Lines of Action', 'Join up your pieces', '#4F7F5A', 'loa', 'LinesOfAction'),
     game('Breakthrough', 'Reach the far row', '#B5763F', 'breakthrough', 'Breakthrough'),

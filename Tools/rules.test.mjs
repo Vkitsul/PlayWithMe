@@ -1415,3 +1415,42 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log(`Animal Chess (draws/blue/red ${anEnds}), Super Tic-Tac-Toe, Snap!, Cross Sums, Make 24 and Star Garden checks passed`)
 }
+
+{
+  const hs = await import('../docs/js/rules/hasami.js')
+  const at = (r, c) => r * hs.N + c, empty = turn => ({ board: Array(hs.SIZE).fill(-1), turn, taken: [0, 0], quiet: 0 })
+  let s = empty(0)
+  s.board[at(4, 1)] = 0; s.board[at(4, 2)] = 1; s.board[at(4, 3)] = 1; s.board[at(8, 4)] = 0
+  s = hs.play(s, at(8, 4), at(4, 4))
+  assert.ok(s.board[at(4, 2)] < 0 && s.board[at(4, 3)] < 0 && s.taken[0] === 2, 'Hasami Shogi: a line of two is sandwiched')
+  s = empty(1)
+  s.board[at(4, 1)] = 0; s.board[at(4, 3)] = 0; s.board[at(0, 2)] = 1
+  assert.equal(hs.play(s, at(0, 2), at(4, 2)).board[at(4, 2)], 1, 'Hasami Shogi: moving between two enemies is safe')
+  s = empty(0)
+  s.board[0] = 1; s.board[1] = 0; s.board[at(5, 0)] = 0
+  assert.ok(hs.play(s, at(5, 0), at(1, 0)).board[0] < 0, 'Hasami Shogi: a corner piece is taken by blocking both exits')
+  const hsEnds = [0, 0, 0]
+  for (let g = 0; g < 100; g++) {
+    let st = hs.initial(g % 2), n = 0
+    while (hs.winner(st) === null && n++ < 5000) { const ms = hs.movers(st), f = ms[Math.floor(Math.random() * ms.length)], ts = hs.moves(st, f); st = hs.play(st, f, ts[Math.floor(Math.random() * ts.length)]) }
+    hsEnds[hs.winner(st) + 1]++
+  }
+  assert.equal(hsEnds[0] + hsEnds[1] + hsEnds[2], 100, 'Hasami Shogi games always end')
+  const mt = await import('../docs/js/rules/mutorere.js')
+  assert.deepEqual(mt.moves(mt.initial(0), 0), [8], 'Mu Torere: an edge piece next to an enemy may go to the center')
+  assert.deepEqual(mt.moves(mt.initial(0), 1), [], 'Mu Torere: a piece among friends may not')
+  const stuck = { board: [-1, 1, 0, 0, 0, 0, 1, 1, 1], turn: 1, plies: 3 }
+  assert.ok(mt.movers(stuck).length > 0, 'Mu Torere: red still has a move')
+  const mtEnds = [0, 0, 0]
+  for (let g = 0; g < 200; g++) {
+    let st = mt.initial(g % 2), n = 0
+    while (mt.winner(st) === null && n++ < 100) { const ms = mt.movers(st), f = ms[Math.floor(Math.random() * ms.length)], ts = mt.moves(st, f); st = mt.play(st, f, ts[Math.floor(Math.random() * ts.length)]) }
+    mtEnds[mt.winner(st) + 1]++
+  }
+  assert.equal(mtEnds[0] + mtEnds[1] + mtEnds[2], 200, 'Mu Torere games always end')
+  const sp = await import('../docs/js/games/speed.js')
+  const d = sp.deal(), cards = [...d.piles.flat(), ...d.hands.flat(), ...d.side.flat(), ...d.middle.flat()]
+  assert.ok(cards.length === 52 && new Set(cards.map(c => c.rank * 4 + c.suit)).size === 52 && sp.cardsLeft(d, 0) === 20, 'Speed: the deal uses every card once, 20 each')
+  assert.ok(sp.fits({ rank: 0 }, { rank: 12 }) && !sp.fits({ rank: 4 }, { rank: 4 }), 'Speed: kings and aces wrap')
+  console.log(`Hasami Shogi (draws/blue/red ${hsEnds}), Mu Torere (${mtEnds}) and Speed checks passed`)
+}
