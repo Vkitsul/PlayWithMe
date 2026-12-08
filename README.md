@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 140 games (115 for two, 25 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 150 games (120 for two, 30 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -133,6 +133,11 @@ There are two versions:
 | Treasure Dig | The same beach for both, turned to face each player; empty holes show how close the nearest chest is, crabs pinch | First to dig up both chests, 3 rounds |
 | Alquerque | The Moorish ancestor of checkers: step forward or sideways along the lines, jumps are compulsory and chain | Take them all or leave no move |
 | Seega | From Egypt: place two stones a turn, then step and trap stones between two of yours; the middle is safe | Down to one stone loses |
+| Rodeo | Pull back and let go to throw your lasso into the shared pen; every calf inside the loop is yours, the golden calf counts twice | First to 7 |
+| Hammer Throw | Circle your finger round your thrower faster and faster, then let go; the hammer flies off along the swing, outside the lines is a foul | Longest of three throws |
+| Water Race | A fairground water gun each: hold and slide to spray your duck along its rail; ducks speed up and duck under | First full balloon |
+| Dara | From Nigeria: place twelve stones without three in a row, then step to make exactly three and take any stone | Opponent down to two stones, or stuck |
+| Sim | Six dots, fifteen lines: drag dot to dot in your color, and whoever closes a triangle of their own color loses | First to 2 rounds |
 
 ## Solo games
 
@@ -165,6 +170,11 @@ The whole screen is yours; each game remembers your best.
 | Word Hunt | Eight words of a theme hidden across, down or slanting | Time |
 | Dot Link | Join each pair of dots and fill every square, three boards | Time |
 | Marble Tilt | Hold and slide to tilt the wooden maze, roll to the star past the holes; three marbles | Points |
+| Pyramid | The patience of pairs: take away two open cards that make 13, kings alone; three times through the deck | Points |
+| Balloon Words | Guess the word letter by letter; each wrong letter pops a balloon holding the blob up, a solved word brings one back | Points |
+| Hoop Shot | Flick the ball up into the hoop; streaks score 3, a clean swish one more, and the hoop starts sliding | Points in 60 s |
+| Knight Hop | Hop like a chess knight and visit all 36 squares exactly once; Undo takes hops back | Time |
+| Jigsaw | Twenty pieces of one of four pictures: drag each to its place on the board | Time |
 
 ## Around the games
 

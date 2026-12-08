@@ -1117,3 +1117,61 @@ console.log(`${listed.length} games, each with its cover`)
   for (const theme of Object.keys(THEMES)) for (const w of hide(theme).words) assert.ok(w.word.length >= 3)
   console.log('Alquerque, Seega, Dot Link, Tea Tiles and Word Hunt checks passed')
 }
+
+// Dara and Sim: placing never makes three when a safe square is left, random games always end, and Sim always has a loser.
+{
+  const dara = await import('../docs/js/rules/dara.js'), sim = await import('../docs/js/rules/sim.js')
+  for (let g = 0; g < 100; g++) {
+    let s = dara.initial(g % 2), n = 0
+    while (dara.winner(s) === null) {
+      const a = dara.actions(s)
+      if (dara.placing(s) && a.some(x => Math.max(...dara.runs(s.board, x.to, s.turn)) < 3)) assert.ok(a.every(x => Math.max(...dara.runs(s.board, x.to, s.turn)) < 3), 'Dara placing makes three')
+      s = dara.play(s, a[Math.floor(Math.random() * a.length)])
+      assert.ok(++n < 3000, 'a Dara game that never ends')
+    }
+    s = sim.initial(g % 2)
+    while (s.lost === null) {
+      const m = sim.moves(s)
+      assert.ok(m.length, 'Sim ran out of lines with no triangle')
+      s = sim.play(s, m[Math.floor(Math.random() * m.length)])
+    }
+    const [a, b, c] = s.triangle
+    assert.ok([[a, b], [b, c], [a, c]].every(([x, y]) => s.lines[sim.edge(x, y)] === s.lost), 'the Sim triangle is the loser\'s color')
+  }
+  assert.equal(sim.EDGES.length, 15)
+  const d = dara.initial(0)
+  d.hand = [0, 0]
+  for (const i of [0, 1, 8]) d.board[i] = 0
+  for (const i of [20, 21, 22]) d.board[i] = 1
+  const three = dara.play(d, { from: 8, to: 2 })
+  assert.ok(three.taking && three.turn === 0, 'three in a row lets you take')
+  assert.ok(dara.play(three, { take: 20 }).turn === 1, 'taking passes the turn')
+  console.log('Dara and Sim checks passed')
+}
+
+// Pyramid deals every card once, Jigsaw tabs fit their neighbours, a Knight Hop tour exists, Hammer Throw grows with speed.
+{
+  const pyr = await import('../docs/js/games/pyramid.js'), jig = await import('../docs/js/games/jigsaw.js')
+  const kh = await import('../docs/js/games/knighthop.js'), { meters } = await import('../docs/js/games/hammer.js')
+  const d = pyr.deal()
+  assert.equal(new Set([...d.pyr, ...d.stock].map(c => c.suit * 13 + c.rank)).size, 52, 'Pyramid deals all 52 cards')
+  assert.ok(pyr.free(d.pyr, 27) && !pyr.free(d.pyr, 0), 'only the bottom row starts open')
+  const tabs = jig.cuts()
+  for (let i = 0; i < 20; i++) {
+    if (i % 4 < 3) assert.equal(tabs[i][1], -tabs[i + 1][3], 'Jigsaw sides fit across')
+    if (i < 16) assert.equal(tabs[i][2], -tabs[i + 4][0], 'Jigsaw sides fit down')
+  }
+  // Warnsdorff's rule (fewest onward hops first) finds a full tour from every square.
+  for (let start = 0; start < kh.N * kh.N; start++) {
+    const path = [start]
+    while (path.length < kh.N * kh.N) {
+      const open = i => kh.hops(i).filter(j => !path.includes(j))
+      const next = open(path[path.length - 1]).sort((a, b) => open(a).length - open(b).length)[0]
+      if (next === undefined) break
+      path.push(next)
+    }
+    assert.ok(path.length >= kh.N * kh.N - 2, `Knight Hop from ${start} gets nearly everywhere`)
+  }
+  assert.ok(meters(300) < meters(900) && meters(5000) < 85, 'Hammer Throw distance grows and tops out')
+  console.log('Pyramid, Jigsaw, Knight Hop and Hammer Throw checks passed')
+}

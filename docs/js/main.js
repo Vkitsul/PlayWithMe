@@ -22,13 +22,18 @@ const solo = (title, blurb, tint, file, cls, unit = 'pts') => ({ ...game(title, 
 /** Action games are played at the same time; the others take turns. */
 const SECTIONS = [
   ['New', [
-    game('Big Fish', 'Eat and grow', '#2FB5C9', 'bigfish', 'BigFish', true),
-    game('Bumper Cars', 'Pop their balloon', '#8A5CC9', 'bumper', 'BumperCars', true),
-    game('Treasure Dig', 'Dig up the gold', '#E8A93B', 'dig', 'TreasureDig', true),
-    game('Alquerque', 'Jump to take', '#A8632F', 'alquerque', 'Alquerque'),
-    game('Seega', 'Trap between two', '#D9893B', 'seega', 'Seega'),
+    game('Rodeo', 'Lasso the calves', '#D98A3B', 'rodeo', 'Rodeo', true),
+    game('Hammer Throw', 'Spin and let go', '#4FA84A', 'hammer', 'HammerThrow', true),
+    game('Water Race', 'Fill the balloon', '#3FB6E0', 'water', 'WaterRace', true),
+    game('Dara', 'Make three, take one', '#7A5A9E', 'dara', 'Dara'),
+    game('Sim', 'No triangles!', '#E8603F', 'sim', 'Sim'),
   ]],
   ['Solo', [
+    solo('Pyramid', 'Pairs that make 13', '#3F9F5A', 'pyramid', 'Pyramid'),
+    solo('Balloon Words', 'Guess the word', '#4FB4FF', 'balloonwords', 'BalloonWords'),
+    solo('Hoop Shot', 'Flick it in', '#FF8F3A', 'hoopshot', 'HoopShot'),
+    solo('Knight Hop', 'Every square once', '#8A6A4A', 'knighthop', 'KnightHop', 'time'),
+    solo('Jigsaw', 'Piece it together', '#E8603F', 'jigsaw', 'Jigsaw', 'time'),
     solo('Klondike', 'Build the suits', '#3F9F5A', 'klondike', 'Klondike'),
     solo('Tea Tiles', 'Match the pairs', '#E88FA8', 'teatiles', 'TeaTiles', 'time'),
     solo('Word Hunt', 'Find eight words', '#5DBB8E', 'words', 'WordHunt', 'time'),
@@ -56,6 +61,9 @@ const SECTIONS = [
     solo('Code Breaker', 'Crack the colors', '#D9934B', 'code', 'CodeBreaker', 'moves'),
   ]],
   ['Arcade', [
+    game('Big Fish', 'Eat and grow', '#2FB5C9', 'bigfish', 'BigFish', true),
+    game('Bumper Cars', 'Pop their balloon', '#8A5CC9', 'bumper', 'BumperCars', true),
+    game('Treasure Dig', 'Dig up the gold', '#E8A93B', 'dig', 'TreasureDig', true),
     game('Kite Fight', 'Cut the string', '#4FB4FF', 'kites', 'KiteFight', true),
     game('Fire Crew', 'Put it all out', '#E8404F', 'fire', 'FireCrew', true),
     game('Busy Bees', 'Draw the flight', '#F0B64C', 'bees', 'BusyBees', true),
@@ -138,6 +146,8 @@ const SECTIONS = [
     game('Seven Rush', 'Cards, no turns', '#FF6F91', 'rush', 'SevenRush', true),
   ]],
   ['Board games', [
+    game('Alquerque', 'Jump to take', '#A8632F', 'alquerque', 'Alquerque'),
+    game('Seega', 'Trap between two', '#D9893B', 'seega', 'Seega'),
     game('Hare & Hounds', 'Trap it or slip by', '#C9803F', 'hounds', 'HareHounds'),
     game('Mini Shogi', 'Drop what you take', '#A8632F', 'shogi', 'MiniShogi'),
     game('Yut Nori', 'Throw the sticks', '#D9576B', 'yut', 'YutNori'),
