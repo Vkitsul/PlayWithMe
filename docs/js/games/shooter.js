@@ -12,7 +12,8 @@ export class BubbleShooter extends Solo {
 
   build() {
     const a = this.area
-    this.r = Math.floor((a.w - 8) / (COLS * 2) )
+    // Sized by height too, so a wide screen still fits the starting rows with room to play.
+    this.r = Math.floor(Math.min((a.w - 8) / (COLS * 2), a.h / 22))
     this.left = Math.round(this.w / 2 - this.r * COLS)
     this.right = this.left + this.r * COLS * 2
     this.top = a.y + 4
