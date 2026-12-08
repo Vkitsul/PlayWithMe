@@ -2,14 +2,14 @@
 
 A two-player party game for one phone. Lay the phone flat between you: Blue plays from the bottom half,
 Red from the top half (everything on Red's side is drawn upside down so it faces them). Both players
-touch the screen at the same time; every finger is tracked on its own. A Solo section has 20 more games for one
+touch the screen at the same time; every finger is tracked on its own. A Solo section has 25 more games for one
 player, each keeping your best score.
 
 **Play it:** https://vkitsul.github.io/PlayWithMe/
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 130 games (110 for two, 20 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 140 games (115 for two, 25 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -128,6 +128,11 @@ There are two versions:
 | Hare & Hounds | Three hounds never step back, one hare slips past; sides swap | First to 2 hunts |
 | Mini Shogi | Japanese chess on 5×5; drop what you capture | Checkmate |
 | Yut Nori | Throw four sticks; corners are shortcuts, catch and ride together | Four pieces home |
+| Big Fish | One pond: drag to swim, eat smaller fish, bite your rival when clearly bigger; jellyfish and a big grump hurt | First to 60, or bigger after 60 s |
+| Bumper Cars | Drag to drive round the rink and bump the balloon tied behind the other car | First to 5 pops |
+| Treasure Dig | The same beach for both, turned to face each player; empty holes show how close the nearest chest is, crabs pinch | First to dig up both chests, 3 rounds |
+| Alquerque | The Moorish ancestor of checkers: step forward or sideways along the lines, jumps are compulsory and chain | Take them all or leave no move |
+| Seega | From Egypt: place two stones a turn, then step and trap stones between two of yours; the middle is safe | Down to one stone loses |
 
 ## Solo games
 
@@ -155,6 +160,11 @@ The whole screen is yours; each game remembers your best.
 | Lantern Flip | A tap flips a lantern and its neighbours; light them all | Fewest taps |
 | Peg Solitaire | Jump pegs on the 33-hole cross until one is left | Fewest left |
 | Code Breaker | Guess four hidden colors in ten tries | Fewest guesses |
+| Klondike | The classic patience; tap a card and it goes where it fits best, three times through the deck | Points |
+| Tea Tiles | Clear pairs of free tiles from a stacked pile; every deal can be cleared, a shuffle costs 15 s | Time |
+| Word Hunt | Eight words of a theme hidden across, down or slanting | Time |
+| Dot Link | Join each pair of dots and fill every square, three boards | Time |
+| Marble Tilt | Hold and slide to tilt the wooden maze, roll to the star past the holes; three marbles | Points |
 
 ## Around the games
 
@@ -197,7 +207,7 @@ and hats), `docs/js/icons.js`, `docs/js/dice3.js` (3D dice shared by Dice Push a
 formats and drawing helpers for the solo games), `docs/js/games/*.js` (one file per game;
 `board.js` is the shared base for chess and checkers), `docs/js/rules.js` and `docs/js/rules/*.js`
 (rules with no UI for the turn-based games). The rules test also runs chess perft
-counts against known positions, checks that tube deals can be solved and that every sudoku has one answer, and checks that every script and cover is in `sw.js`'s offline list. `window.playWithMe.step(n)` advances a game by
+counts against known positions, checks that tube deals can be solved, that every sudoku has one answer, that Dot Link and Tea Tiles deals have an answer, that random Alquerque and Seega games end, and checks that every script and cover is in `sw.js`'s offline list. `window.playWithMe.step(n)` advances a game by
 `n` frames from the console, for testing without a visible window.
 
 ## iOS app

@@ -1079,3 +1079,41 @@ console.log(`${listed.length} games, each with its cover`)
   assert.equal(pegs.jumps(new Set(pegs.HOLES.filter(h => h !== 24))).length, 4, 'four opening jumps into the middle')
   console.log('Solo puzzle checks passed')
 }
+
+// Alquerque and Seega: random games always end; Dot Link, Tea Tiles and Word Hunt deals are sound.
+{
+  const alq = await import('../docs/js/rules/alquerque.js'), seega = await import('../docs/js/rules/seega.js')
+  assert.equal(alq.moves(alq.initial()).length, 4, 'Alquerque opens with four moves into the middle')
+  assert.equal(alq.count(alq.initial(), 0), 12)
+  for (let g = 0; g < 100; g++) {
+    let s = alq.initial(g % 2), n = 0
+    while (alq.winner(s) === null) {
+      const m = alq.moves(s)
+      if (m.some(x => x.over !== null)) assert.ok(m.every(x => x.over !== null), 'taking is compulsory')
+      s = alq.play(s, m[Math.floor(Math.random() * m.length)])
+      assert.ok(++n < 2000, 'an Alquerque game that never ends')
+    }
+    s = seega.initial(g % 2)
+    while (s.placing) s = seega.place(s, seega.spots(s)[0])
+    assert.equal(s.board[seega.MID], -1, 'Seega keeps the middle empty')
+    n = 0
+    while (seega.winner(s) === null) {
+      const m = seega.moves(s)
+      s = seega.play(s, m[Math.floor(Math.random() * m.length)])
+      assert.ok(++n < 2000, 'a Seega game that never ends')
+    }
+  }
+  const { makeLinks } = await import('../docs/js/games/dotlink.js')
+  for (const n of [5, 6, 7]) {
+    const { pairs, answer } = makeLinks(n)
+    assert.equal(new Set(pairs.flat()).size, pairs.length * 2, 'Dot Link dots overlap')
+    assert.equal(new Set(answer.flat()).size, n * n, 'the Dot Link answer fills the board')
+    for (const p of answer) for (let k = 1; k < p.length; k++) assert.equal(Math.abs(p[k] % n - p[k - 1] % n) + Math.abs(Math.floor(p[k] / n) - Math.floor(p[k - 1] / n)), 1, 'Dot Link lines step one square')
+  }
+  const { paint, LAYOUT } = await import('../docs/js/games/teatiles.js')
+  const kinds = paint(LAYOUT.map(t => ({ ...t }))).reduce((m, t) => m.set(t.kind, (m.get(t.kind) ?? 0) + 1), new Map())
+  assert.ok([...kinds.values()].every(v => v % 2 === 0), 'Tea Tiles pictures come in pairs')
+  const { hide, THEMES } = await import('../docs/js/games/words.js')
+  for (const theme of Object.keys(THEMES)) for (const w of hide(theme).words) assert.ok(w.word.length >= 3)
+  console.log('Alquerque, Seega, Dot Link, Tea Tiles and Word Hunt checks passed')
+}
