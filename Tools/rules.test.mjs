@@ -1332,4 +1332,37 @@ console.log(`${listed.length} games, each with its cover`)
   const fw = await import('../docs/js/games/fireworks.js')
   assert.ok(fw.value(20) === 3 && fw.value(-300) === 1, 'Fireworks: triple at the top of the climb')
   console.log(`Lines of Action (${wins}), Box Split, Futoshiki, Slot Cars and Fireworks checks passed`)
+
+  const cl = await import('../docs/js/rules/clobber.js')
+  assert.deepEqual(cl.moves(cl.initial(0), 0), [1, 5], 'Clobber: a corner stone can take its two neighbors')
+  const clWins = [0, 0]
+  for (let g = 0; g < 100; g++) {
+    let s = cl.initial(g % 2), n = 0
+    while (cl.winner(s) === null && n++ < 100) {
+      const from = cl.movers(s)[0], tos = cl.moves(s, from)
+      s = cl.play(s, from, tos[Math.floor(Math.random() * tos.length)])
+    }
+    clWins[cl.winner(s)]++
+  }
+  assert.equal(clWins[0] + clWins[1], 100, 'Clobber games always end')
+  const so = await import('../docs/js/games/shadeout.js')
+  for (let g = 0; g < 100; g++) {
+    const p = so.makePuzzle()
+    assert.ok(so.solved(p.grid, p.dark) && !so.solved(p.grid, new Set()), 'Shade Out: the shading it was made from solves it')
+  }
+  const co = await import('../docs/js/games/campout.js')
+  for (let g = 0; g < 100; g++) {
+    const p = co.makeCamp()
+    assert.ok(co.solved(p, p.tents) && !co.solved(p, new Set()), 'Camp Out: the camp it was made from solves it')
+  }
+  const un = await import('../docs/js/games/untangle.js')
+  assert.ok(un.crosses({ x: 0, y: 0 }, { x: 2, y: 2 }, { x: 0, y: 2 }, { x: 2, y: 0 }) && !un.crosses({ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 2, y: 0 }, { x: 3, y: 0 }), 'Untangle: crossing strings, and strings in line')
+  const web = un.makeWeb()
+  assert.ok(web.count === 15 && web.edges.length === 24, 'Untangle: six lines make 15 knots and 24 strings')
+  const st = await import('../docs/js/games/sticks.js')
+  const stick = (a, b, c, d) => ({ p: { x: a, y: b }, q: { x: c, y: d } })
+  assert.ok(st.covered([stick(0, 0, 10, 10), stick(0, 10, 10, 0)], 0) && !st.covered([stick(0, 0, 10, 10), stick(0, 10, 10, 0)], 1), 'Pick-up Sticks: only the top stick is free')
+  const sp = await import('../docs/js/games/shovepenny.js')
+  assert.ok(sp.bedOf(375, 400, 50) === 1 && sp.bedOf(351, 400, 50) === -1, 'Shove Penny: a coin on a line does not count')
+  console.log(`Clobber (${clWins}), Shade Out, Camp Out, Untangle, Pick-up Sticks and Shove Penny checks passed`)
 }

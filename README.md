@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 180 games (135 for two, 45 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 190 games (140 for two, 50 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -153,6 +153,11 @@ There are two versions:
 | Fencing | Step back, parry or lunge; a parry in time turns the thrust into your touch | First to five touches |
 | Flash Grid | Squares light up, then tap them all from memory, one wrong tap and you sit out | First to five rounds |
 | Lines of Action | Move as many squares as there are pieces on the line, join all yours | First to link every piece |
+| Hand Slap | Keep a finger down; the slapper drags forward, the dodger lifts away, pulling back from a feint is a flinch | First to five |
+| Pick-up Sticks | Tap a stick with nothing lying on it to keep it; a wobble ends your turn | Most points |
+| Shove Penny | Flick coins into four beds, clear of the lines, until every bed has two marks | Fill every bed, or most marks after eight rounds |
+| Pig Dice | Roll to grow your pot, hold to bank it, a 1 loses the pot | First to 50 |
+| Clobber | The board starts full; move onto a next-door enemy stone to take it | Last player able to move |
 
 ## Solo games
 
@@ -205,6 +210,11 @@ The whole screen is yours; each game remembers your best.
 | Peg Drop | Drop ten balls through the pegs into the cups, golden pegs and a sliding x2 cup | Points |
 | Wall Climb | Leap between two jungle walls, dodge thorns and birds, grab berries | Points |
 | Fireworks | Tap rockets at the top of their climb, bursts chain into nearby rockets | Points |
+| Camp Out | A tent beside every tree, tents never touch, edge numbers count the tents | Time |
+| Shade Out | Shade squares so no number repeats; shaded squares never touch and the white stay joined | Time |
+| Untangle | Drag the knots until no strings cross | Time |
+| Petal Words | Guess the word letter by letter; each wrong letter blows a petal away | Points |
+| Orbit Hop | Let go of one planet's orbit at the right moment to be caught by the next | Points |
 
 ## Around the games
 
