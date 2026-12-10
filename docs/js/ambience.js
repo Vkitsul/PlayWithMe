@@ -19,6 +19,8 @@ export const MOOD = {
   tops: 'dust', sushi: 'petals', safe: 'glow', vines: 'leaves', potion: 'bubbles', arm: 'stars', bricks: 'stars', xiangqi: 'petals', nim: 'glow', tigers: 'leaves',
   blocks: 'butterflies', mazerun: 'leaves', merge: 'petals', shooter: 'clouds', swap: 'petals', chick: 'butterflies', float: 'leaves', worm: 'butterflies', golf: 'glow', tubes: 'bubbles',
   plumber: 'butterflies', sweeper: 'butterflies', sudoku: 'glow', nonogram: 'glow', fifteen: 'glow', lanterns: 'stars', pegs: 'leaves', code: 'glow',
+  arrows: 'glow', redlight: 'butterflies', bottleflip: 'dust', bagtoss: 'leaves', towers: 'dust',
+  achi: 'leaves', kono: 'petals', kayles: 'dust', queen: 'stars', toads: 'ripples',
   airhockey: 'glow', carrom: 'dust', speed: 'stars', hasami: 'petals', mutorere: 'leaves',
   animals: 'leaves', supertic: 'stars', tiddlywinks: 'petals', thumbwar: 'dust', snap: 'glow', crosssums: 'glow', make24: 'stars', stargarden: 'butterflies', slalom: 'snow', comets: 'stars',
   handslap: 'leaves', sticks: 'butterflies', shovepenny: 'glow', pig: 'glow', clobber: 'petals', campout: 'leaves', shadeout: 'petals', untangle: 'glow', petalwords: 'petals', orbithop: 'stars',

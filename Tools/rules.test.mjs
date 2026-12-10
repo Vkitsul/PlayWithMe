@@ -1454,3 +1454,43 @@ console.log(`${listed.length} games, each with its cover`)
   assert.ok(sp.fits({ rank: 0 }, { rank: 12 }) && !sp.fits({ rank: 4 }, { rank: 4 }), 'Speed: kings and aces wrap')
   console.log(`Hasami Shogi (draws/blue/red ${hsEnds}), Mu Torere (${mtEnds}) and Speed checks passed`)
 }
+
+{
+  // Group one of the fifty: five small board games on the shared TurnBoard, plus the pure helpers of the others.
+  const ends = {}
+  for (const name of ['achi', 'kono', 'kayles', 'queen', 'toads']) {
+    const r = await import(`../docs/js/rules/${name}.js`), e = [0, 0, 0]
+    for (let g = 0; g < 200; g++) {
+      let st = r.initial(g % 2), n = 0
+      while (r.winner(st) === null && n++ < 3000) { const ms = r.moves(st); st = r.play(st, ms[Math.floor(Math.random() * ms.length)]) }
+      e[r.winner(st) + 1]++
+    }
+    assert.equal(e[0] + e[1] + e[2], 200, `${name} games always end`)
+    ends[name] = e
+  }
+  const ac = await import('../docs/js/rules/achi.js')
+  assert.deepEqual([...ac.LINKS[0]].sort(), [1, 3, 4], 'Achi: a corner joins its two sides and the middle')
+  assert.equal(ac.LINKS[4].length, 8, 'Achi: the middle joins every point')
+  const kn = await import('../docs/js/rules/kono.js')
+  const kb = Array(25).fill(-1)
+  kn.HOMES[1].forEach(i => (kb[i] = 0))
+  assert.equal(kn.winner({ board: kb, turn: 1, plies: 9 }), 0, 'Kono: filling the other home wins')
+  const ky = await import('../docs/js/rules/kayles.js')
+  assert.equal(ky.moves({ board: [2, -1, 2, 2], turn: 0 }).length, 5, 'Kayles: one pin alone, two side by side either way round, never across a gap')
+  const qn = await import('../docs/js/rules/queen.js')
+  for (let g = 0; g < 50; g++) assert.notEqual(qn.queen(qn.initial()), 0, 'Corner the Queen never starts in the corner')
+  const tf = await import('../docs/js/rules/toads.js')
+  assert.deepEqual(tf.moves({ board: [0, 1, -1], turn: 0 }), [{ from: 0, to: 2 }], 'Toads & Frogs: a toad hops one frog')
+  assert.deepEqual(tf.moves({ board: [0, 1, 1, -1], turn: 0 }), [], 'Toads & Frogs: but not two')
+  const ar = await import('../docs/js/games/arrows.js')
+  assert.deepEqual([ar.swipeDir(0, 60), ar.swipeDir(60, 0), ar.swipeDir(0, -60), ar.swipeDir(-60, 0), ar.swipeDir(5, 5)], [0, 1, 2, 3, -1], 'Arrow Rush: swipe directions')
+  const bf = await import('../docs/js/games/bottleflip.js')
+  assert.equal(bf.landing(0.1), 'stand', 'Bottle Flip: upright stands')
+  assert.equal(bf.landing(Math.PI), 'cap', 'Bottle Flip: upside down lands on the cap')
+  assert.equal(bf.landing(Math.PI / 2), 'fall', 'Bottle Flip: sideways falls')
+  const bt = await import('../docs/js/games/bagtoss.js'), board = { x: 100, y: 300, w: 150, h: 250, hx: 100, hy: 350, hr: 25 }
+  assert.deepEqual([bt.scoreAt({ x: 100, y: 350 }, board), bt.scoreAt({ x: 100, y: 250 }, board), bt.scoreAt({ x: 0, y: 0 }, board)], [3, 1, 0], 'Bag Toss: hole, board, grass')
+  const tw = await import('../docs/js/games/towers.js')
+  assert.ok(tw.fits([3, 1], 0) && !tw.fits([3, 1], 2) && tw.fits([], 3), 'Tower Race: only smaller discs go on top')
+  console.log(`Achi ${ends.achi}, Kono ${ends.kono}, Kayles ${ends.kayles}, Corner the Queen ${ends.queen}, Toads & Frogs ${ends.toads}, Arrow Rush, Bottle Flip, Bag Toss and Tower Race checks passed`)
+}

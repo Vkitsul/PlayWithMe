@@ -22,11 +22,16 @@ const solo = (title, blurb, tint, file, cls, unit = 'pts') => ({ ...game(title, 
 /** Action games are played at the same time; the others take turns. */
 const SECTIONS = [
   ['New', [
-    game('Air Hockey', 'Smash it in', '#3FA9F5', 'airhockey', 'AirHockey', true),
-    game('Carrom', 'Flick into the corners', '#C98B4F', 'carrom', 'Carrom'),
-    game('Speed', 'No turns, just cards', '#E8603F', 'speed', 'Speed', true),
-    game('Hasami Shogi', 'Sandwich to capture', '#D9A441', 'hasami', 'HasamiShogi'),
-    game('Mu Torere', 'Leave them stuck', '#7A4A26', 'mutorere', 'MuTorere'),
+    game('Arrow Rush', 'Swipe it first', '#E8603F', 'arrows', 'ArrowRush', true),
+    game('Red Light', 'Run, then freeze', '#FF5A6B', 'redlight', 'RedLight', true),
+    game('Bottle Flip', 'Land it standing', '#4FB4FF', 'bottleflip', 'BottleFlip', true),
+    game('Bag Toss', 'Lob it in the hole', '#E9B872', 'bagtoss', 'BagToss'),
+    game('Tower Race', 'Move the tower first', '#FFC93D', 'towers', 'TowerRace', true),
+    game('Achi', 'Three in a row, then slide', '#C98B4F', 'achi', 'Achi'),
+    game('Five Field Kono', 'Swap homes diagonally', '#8A5A30', 'kono', 'FiveFieldKono'),
+    game('Kayles', 'Knock the last pin', '#E85A8A', 'kayles', 'Kayles'),
+    game('Corner the Queen', 'Reach the star first', '#B98CFF', 'queen', 'CornerTheQueen'),
+    game('Toads & Frogs', 'Leave them no move', '#6CB54A', 'toads', 'ToadsAndFrogs'),
   ]],
   ['Solo', [
     solo('Cross Sums', 'Add up every run', '#5A62C9', 'crosssums', 'CrossSums', 'time'),
@@ -86,6 +91,7 @@ const SECTIONS = [
     solo('Code Breaker', 'Crack the colors', '#D9934B', 'code', 'CodeBreaker', 'moves'),
   ]],
   ['Arcade', [
+    game('Speed', 'No turns, just cards', '#E8603F', 'speed', 'Speed', true),
     game('Thumb War', 'One, two, three, four…', '#E8A05A', 'thumbwar', 'ThumbWar', true),
     game('Hand Slap', 'Slap or dodge', '#E8735A', 'handslap', 'HandSlap', true),
     game('Pick-up Sticks', 'Steady now…', '#C9A13F', 'sticks', 'PickUpSticks'),
@@ -132,6 +138,8 @@ const SECTIONS = [
     game('Tightrope', 'Keep your balance', '#E0564F', 'tightrope', 'Tightrope', true),
   ]],
   ['Sports', [
+    game('Air Hockey', 'Smash it in', '#3FA9F5', 'airhockey', 'AirHockey', true),
+    game('Carrom', 'Flick into the corners', '#C98B4F', 'carrom', 'Carrom'),
     game('Tiddlywinks', 'Flip into the pot', '#E85A8A', 'tiddlywinks', 'Tiddlywinks'),
     game('Shove Penny', 'Fill every bed', '#B9803F', 'shovepenny', 'ShovePenny'),
     game('Slot Cars', 'Brake before the bends', '#E8603F', 'slotcars', 'SlotCars', true),
@@ -194,6 +202,8 @@ const SECTIONS = [
     game('Seven Rush', 'Cards, no turns', '#FF6F91', 'rush', 'SevenRush', true),
   ]],
   ['Board games', [
+    game('Hasami Shogi', 'Sandwich to capture', '#D9A441', 'hasami', 'HasamiShogi'),
+    game('Mu Torere', 'Leave them stuck', '#7A4A26', 'mutorere', 'MuTorere'),
     game('Animal Chess', 'Rat beats elephant', '#5FA35A', 'animals', 'AnimalChess'),
     game('Super Tic-Tac-Toe', 'Nine boards in one', '#4F5BD5', 'supertic', 'SuperTicTacToe'),
     game('Clobber', 'Last move wins', '#E0A85A', 'clobber', 'Clobber'),

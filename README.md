@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 205 games (150 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 215 games (160 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -168,6 +168,16 @@ There are two versions:
 | Speed | No turns: play cards one higher or lower onto the middle piles as fast as you can | First to run out of cards |
 | Hasami Shogi | Slide pieces like rooks and sandwich enemy pieces between two of yours | First to take five |
 | Mu Torere | Four pieces each on an eight-pointed star; move into the empty spot and leave the other player stuck | Last player able to move |
+| Arrow Rush | An arrow pops up; swipe the way it points (or the other way if it is red) before the other player | First to seven |
+| Red Light | Tap to run toward the middle on green; tapping on red sends you back | First to the line |
+| Bottle Flip | Flick up to toss your bottle; the right strength lands it standing, a half turn lands it on the cap | First to seven points |
+| Bag Toss | Pull back and lob bean bags at your board: three in the hole, one on the board | Most points after eight bags each |
+| Tower Race | Move the same tower of discs to the last peg, never a big disc on a small one | First to finish |
+| Achi | Place four pieces on a 3 by 3 board, then slide them along the lines | Three in a row |
+| Five Field Kono | Step diagonally with no captures and take over the other player's home spots | Fill their home first |
+| Kayles | Knock down one pin, or two side by side | Take the last pin |
+| Corner the Queen | Move the shared queen straight or diagonally toward the star corner | Put her on the star |
+| Toads & Frogs | Step ahead into the empty square or hop over one enemy | Last player able to move |
 
 ## Solo games
 

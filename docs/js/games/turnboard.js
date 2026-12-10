@@ -1,0 +1,125 @@
+// Shared base for small turn-based board games. The rules module gives initial(turn), moves(s) as a list of
+// { from?, to } (no `from` means placing on `to`), play(s, move) and winner(s): 0, 1, -1 for a draw, or null.
+// A game says where its spots are (spot(i)), how many there are (count), and draws its own board.
+
+import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
+import { C, PLAYER_COLOR, blob, circle, label } from '../draw.js'
+
+const STEP = 0.24
+
+export class TurnBoard extends Scene {
+  get countdown() { return false }
+  /** Seconds a piece takes to walk. */
+  get step() { return STEP }
+  /** False for games where a move does not carry a piece across (knocking pins over). */
+  get slides() { return true }
+  /** True: a piece with one move goes there at the first tap. */
+  get oneTap() { return false }
+  /** Touch radius around a spot. */
+  get reach() { return this.r * 1.5 }
+
+  build() {
+    this.s = this.rules.initial(Math.random() < 0.5 ? 0 : 1)
+    this.pick = null
+    this.walk = null
+    this.setup()
+  }
+
+  /** Sizes and positions; sets this.r, the piece radius. */
+  setup() {}
+
+  legal() { return this.over || this.walk ? [] : this.rules.moves(this.s) }
+
+  near(x, y, ok) {
+    let best = null
+    for (let i = 0; i < this.count; i++) {
+      const p = this.spot(i), d = Math.hypot(p.x - x, p.y - y)
+      if (d < this.reach && ok(i) && (!best || d < best.d)) best = { i, d }
+    }
+    return best?.i ?? null
+  }
+
+  touchDown(id, x, y) {
+    const ms = this.legal()
+    if (!ms.length) return
+    if (this.pick !== null) {
+      const to = this.near(x, y, j => ms.some(m => m.from === this.pick && m.to === j))
+      if (to !== null) return this.go(ms.find(m => m.from === this.pick && m.to === to))
+    }
+    const put = this.near(x, y, j => ms.some(m => m.from === undefined && m.to === j))
+    if (put !== null) return this.go(ms.find(m => m.from === undefined && m.to === put))
+    const from = this.near(x, y, j => ms.some(m => m.from === j))
+    // A piece with a single move goes straight there.
+    const only = ms.filter(m => m.from === from)
+    if (from !== null && only.length === 1 && this.oneTap) return this.go(only[0])
+    this.pick = from === this.pick ? null : from
+    if (from !== null) {
+      sfx('tick')
+      buzz(6)
+    }
+  }
+
+  go(m) {
+    const pl = this.s.turn
+    this.pick = null
+    this.walk = { ...m, pl, t0: this.time }
+    sfx('tap')
+    buzz(8)
+    this.after(m.from === undefined || !this.slides ? 0.08 : this.step, () => {
+      this.walk = null
+      const before = this.s
+      this.s = this.rules.play(this.s, m)
+      this.played?.(m, pl, before)
+      const won = this.rules.winner(this.s)
+      if (won === null) return
+      if (won < 0) {
+        this.pop('Draw', { players: PLAYERS, size: 40, color: C.white, hold: 1 })
+        return this.finish(null)
+      }
+      this.confetti(this.w / 2, this.midY, [PLAYER_COLOR[won], C.white, C.yellow], 34)
+      this.finish(won)
+    })
+  }
+
+  /** A player's piece; games with other pieces override it. `v` is the board value. */
+  piece(ctx, x, y, v, i) {
+    blob(ctx, x, y, this.r, PLAYER_COLOR[v], { angle: this.angle(v), blink: (this.time + i * 0.37) % 4 > 3.88 })
+  }
+
+  /** Text under each player's turn line. */
+  status() { return null }
+
+  turnText() { return this.pick === null ? (this.rules.moves(this.s).some(m => m.from !== undefined) ? 'Pick a piece' : 'Your move') : 'Move it' }
+
+  draw(ctx) {
+    const t = this.time, s = this.s, ms = this.legal()
+    // Dots on every spot the picked piece can reach, or faint ones where a piece can be placed.
+    for (const m of ms) {
+      if (m.from !== undefined ? m.from !== this.pick : this.pick !== null) continue
+      const q = this.spot(m.to)
+      circle(ctx, q.x, q.y, this.r * (m.from !== undefined ? 0.35 : 0.22) + Math.sin(t * 6 + m.to) * 1.2)
+      ctx.fillStyle = m.from !== undefined ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.45)'
+      ctx.fill()
+    }
+    const w = this.walk
+    for (let i = 0; i < this.count; i++) {
+      const v = s.board[i]
+      if (v === undefined || v === null || v < 0 || (w && w.from === i && this.slides)) continue
+      const p = this.spot(i), up = this.pick === i ? 7 + Math.sin(t * 8) * 3 : this.over && this.won === (v.pl ?? v) ? Math.abs(Math.sin(t * 7 + i)) * 8 : 0
+      this.piece(ctx, p.x, p.y - up, v, i)
+    }
+    if (w && w.from !== undefined && this.slides) {
+      const f = Math.min(1, (t - w.t0) / this.step), a = this.spot(w.from), b = this.spot(w.to)
+      this.piece(ctx, a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f - Math.sin(f * Math.PI) * 14, s.board[w.from], w.from)
+    }
+    const turn = this.over ? -1 : s.turn
+    this.drawTurnBar(ctx, turn)
+    this.drawTurnText(ctx, turn, 46, this.turnText())
+    for (const pl of PLAYERS) {
+      const text = this.status(pl)
+      if (!text) continue
+      const p = this.sp(this.W / 2, 82, pl)
+      label(ctx, text, p.x, p.y, 15, { angle: this.angle(pl), alpha: 0.85 })
+    }
+  }
+}
