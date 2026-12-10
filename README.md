@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 275 games (220 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 285 games (230 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -238,6 +238,16 @@ There are two versions:
 | Chopsticks | Add your fingers to their hands or pass one across; five is out | Knock out both hands |
 | Morra | Show 0 to 5 fingers and call the total at the same time | First to five points |
 | Pile Split | Split a heap into two different sizes | Make the last split |
+| Hopscotch | Tap one pad for a single box, both pads for a double; up and back twice | First one home |
+| Hot Air Race | Hold to rise, let go to sink; each height has its own wind | Most soft landings on the pad |
+| Wheelie | Hold to pull the front wheel up; too far and you tip | Most metres with the wheel up |
+| Nail It | Tap on a swinging power meter; the very top bends the nail | First to drive in five nails |
+| Cup & Ball | Flick to toss, slide the cup under the ball | Most points from catches |
+| Hot Dice | Roll six dice, set aside scorers, roll on or bank | First to 4000 |
+| Dice Poker | Up to three rolls of five dice, holding the ones you like | First to three rounds |
+| Turtle Flip | Turn a turtle onto its back, and maybe one nearer the pond | Make the last move |
+| Ming Mang | Rook moves; trap enemy lines between two of yours to turn them | Leave them no move |
+| Four Field Kono | Step, or jump one of your own onto an enemy to take it | Leave them no move |
 
 ## Solo games
 

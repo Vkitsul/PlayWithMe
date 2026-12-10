@@ -1795,3 +1795,42 @@ console.log(`${listed.length} games, each with its cover`)
   assert.equal(vc.toSegment(5, 5, { x: 0, y: 0 }, { x: 10, y: 0 }), 5, 'Veggie Chop: distance to a swipe')
   console.log(`Crosslinks ${ends.crosslinks}, Chopsticks ${ends.chopsticks}, Pile Split ${ends.pilesplit}, Bulls & Cows, Morra, Speed Stack, Derby Race, Veggie Chop and background checks passed`)
 }
+
+{
+  // Group eight of the fifty.
+  const ends = {}
+  for (const name of ['turtleflip', 'mingmang', 'fourkono']) {
+    const r = await import(`../docs/js/rules/${name}.js`), e = [0, 0, 0]
+    for (let g = 0; g < 150; g++) {
+      let st = r.initial(g % 2), n = 0
+      while (r.winner(st) === null && n++ < 5000) { const ms = r.moves(st); st = r.play(st, ms[Math.floor(Math.random() * ms.length)]) }
+      e[r.winner(st) + 1]++
+    }
+    assert.equal(e[0] + e[1] + e[2], 150, `${name} games always end`)
+    ends[name] = e
+  }
+  const mm = await import('../docs/js/rules/mingmang.js'), board = Array(64).fill(-1)
+  board[0] = 0; board[1] = 1; board[2] = 1
+  assert.deepEqual(mm.flips(board, 3, 0).sort(), [1, 2], 'Ming Mang: a trapped line turns')
+  const kono = await import('../docs/js/rules/fourkono.js')
+  assert.ok(kono.moves({ board: [0, 0, 1, ...Array(13).fill(-1)], turn: 0, quiet: 0 }).some(m => m.take && m.to === 2), 'Four Field Kono: jump your own to take')
+  const hd = await import('../docs/js/rules/hotdice.js')
+  assert.deepEqual([[1], [5, 5], [2, 2, 2], [1, 1, 1, 1], [1, 2, 3, 4, 5, 6], [2, 2, 3, 3, 4, 4], [2, 5]].map(hd.score), [100, 100, 200, 2000, 1500, 750, 0], 'Hot Dice: scoring')
+  assert.ok(!hd.scores([2, 3, 4, 6, 6, 2]) && hd.scores([2, 3, 4, 6, 6, 6]), 'Hot Dice: busts')
+  const dp = await import('../docs/js/rules/dicepoker.js')
+  assert.deepEqual([[1, 1, 1, 1, 1], [3, 3, 3, 6, 6], [2, 3, 4, 5, 6], [1, 2, 3, 4, 6]].map(d => dp.hand(d).rank), [7, 5, 4, 0], 'Dice Poker: hands')
+  assert.ok(dp.compare([6, 6, 1, 2, 3], [5, 5, 1, 2, 6]) > 0, 'Dice Poker: higher pair wins')
+  const hop = await import('../docs/js/games/hopscotch.js')
+  assert.ok(hop.fits(2, 2) && !hop.fits(2, 1) && hop.fits(-1, 1), 'Hopscotch: feet must fit the box')
+  const nail = await import('../docs/js/games/nailit.js')
+  assert.ok(nail.strike(0.95).bent && !nail.strike(0.8).bent, 'Nail It: the top of the meter bends')
+  const wh = await import('../docs/js/games/wheelie.js')
+  let bike = { a: 0, v: 0 }
+  for (let i = 0; i < 180; i++) bike = wh.lean(bike.a, bike.v, true, 1 / 60)
+  assert.ok(bike.a > wh.TIP, 'Wheelie: holding on tips you over')
+  const cb = await import('../docs/js/games/cupball.js')
+  assert.ok(cb.caught(10, 0) && !cb.caught(30, 0) && cb.points(400) === 3, 'Cup & Ball: catching and points')
+  const air = await import('../docs/js/games/hotair.js')
+  assert.ok(air.wind(0.1) === 0 && air.wind(0.4) > 0 && air.wind(0.6) < 0, 'Hot Air Race: winds')
+  console.log(`Turtle Flip ${ends.turtleflip}, Ming Mang ${ends.mingmang}, Four Field Kono ${ends.fourkono}, Hot Dice, Dice Poker, Hopscotch, Nail It, Wheelie, Cup & Ball and Hot Air Race checks passed`)
+}
