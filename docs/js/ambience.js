@@ -19,6 +19,8 @@ export const MOOD = {
   tops: 'dust', sushi: 'petals', safe: 'glow', vines: 'leaves', potion: 'bubbles', arm: 'stars', bricks: 'stars', xiangqi: 'petals', nim: 'glow', tigers: 'leaves',
   blocks: 'butterflies', mazerun: 'leaves', merge: 'petals', shooter: 'clouds', swap: 'petals', chick: 'butterflies', float: 'leaves', worm: 'butterflies', golf: 'glow', tubes: 'bubbles',
   plumber: 'butterflies', sweeper: 'butterflies', sudoku: 'glow', nonogram: 'glow', fifteen: 'glow', lanterns: 'stars', pegs: 'leaves', code: 'glow',
+  croquet: 'butterflies', kubb: 'leaves', snowman: 'stars', fieldgoal: 'leaves', nonogram: 'dust',
+  papersoccer: 'dust', vectorrace: 'dust', patolli: 'leaves', crazyeights: 'dust', phutball: 'butterflies',
   hopscotch: 'leaves', hotair: 'clouds', wheelie: 'dust', nailit: 'dust', cupball: 'butterflies',
   hotdice: 'dust', dicepoker: 'dust', turtleflip: 'butterflies', mingmang: 'stars', fourkono: 'leaves',
   veggiechop: 'dust', juggle: 'stars', derby: 'stars', speedstack: 'dust', pearldive: 'bubbles',

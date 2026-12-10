@@ -1834,3 +1834,50 @@ console.log(`${listed.length} games, each with its cover`)
   assert.ok(air.wind(0.1) === 0 && air.wind(0.4) > 0 && air.wind(0.6) < 0, 'Hot Air Race: winds')
   console.log(`Turtle Flip ${ends.turtleflip}, Ming Mang ${ends.mingmang}, Four Field Kono ${ends.fourkono}, Hot Dice, Dice Poker, Hopscotch, Nail It, Wheelie, Cup & Ball and Hot Air Race checks passed`)
 }
+
+{
+  // Group nine of the fifty.
+  const ends = {}
+  for (const name of ['papersoccer', 'phutball', 'vectorrace']) {
+    const r = await import(`../docs/js/rules/${name}.js`), e = [0, 0, 0]
+    for (let g = 0; g < 100; g++) {
+      let st = r.initial(g % 2), n = 0
+      while (r.winner(st) === null && n++ < 5000) { const ms = r.moves(st); st = r.play(st, ms[Math.floor(Math.random() * ms.length)]) }
+      e[r.winner(st) + 1]++
+    }
+    assert.equal(e[0] + e[1] + e[2], 100, `${name} games always end`)
+    ends[name] = e
+  }
+  const pa = await import('../docs/js/rules/patolli.js'), pe = [0, 0, 0]
+  for (let g = 0; g < 100; g++) {
+    let st = pa.initial(g % 2), n = 0
+    while (pa.winner(st) === null && n++ < 5000) { st = { ...st, roll: pa.throwBeans() }; const ms = pa.moves(st); st = ms.length ? pa.play(st, ms[Math.floor(Math.random() * ms.length)]) : pa.pass(st) }
+    pe[pa.winner(st) + 1]++
+  }
+  assert.equal(pe[0], 0, 'Patolli always finishes')
+  const ps = await import('../docs/js/rules/papersoccer.js')
+  let st = ps.initial(0)
+  st = ps.play(st, ps.moves(st)[0])
+  assert.equal(st.turn, 1, 'Paper Soccer: a fresh dot passes the turn')
+  assert.equal(ps.moves(st).length, 7, 'Paper Soccer: the line just drawn cannot be drawn back')
+  const ph = await import('../docs/js/rules/phutball.js'), board = ph.initial(0).board.map(v => (v === ph.BALL ? -1 : v))
+  board[ph.index(4, 6)] = ph.BALL; board[ph.index(4, 5)] = ph.MAN; board[ph.index(4, 4)] = ph.MAN
+  const jump = ph.moves({ board, turn: 0, chain: false, plies: 0 }).find(m => m.from !== undefined && m.to === ph.index(4, 3))
+  assert.ok(jump, 'Phutball: jump a line of men')
+  assert.equal(ph.play({ board, turn: 0, chain: false, plies: 0 }, jump).board.filter(v => v === ph.MAN).length, 0, 'Phutball: jumped men are taken')
+  const vr = await import('../docs/js/rules/vectorrace.js')
+  assert.ok(!vr.clear({ x: 2, y: 7 }, { x: 8, y: 7 }), 'Vector Race: no driving across the infield')
+  const ce = await import('../docs/js/rules/crazyeights.js'), deal = ce.deal()
+  assert.ok(deal.hands.every(h => h.length === ce.HAND) && ce.rank(deal.pile[0]) !== ce.EIGHT, 'Crazy Eights: the deal')
+  assert.ok(ce.fits(ce.EIGHT, 0, 3) && !ce.fits(13 + 2, 4, 0), 'Crazy Eights: eights are wild, others must match')
+  const ng = await import('../docs/js/games/nonogram.js')
+  assert.deepEqual(ng.runs([1, 1, 0, 1, 1]), [2, 2], 'Nonogram Race: runs')
+  assert.deepEqual(ng.runs([0, 0, 0, 0, 0]), [0], 'Nonogram Race: an empty line')
+  const sn = await import('../docs/js/games/snowman.js')
+  assert.deepEqual([0.9, 1.05, 1.2].map(v => sn.stackCheck(v, 0)), ['small', 'stack', 'crack'], 'Snowman Race: stack sizes')
+  const cq = await import('../docs/js/games/croquet.js')
+  assert.ok(cq.through(100, 90, 110, 100, 100) && !cq.through(140, 90, 110, 100, 100), 'Croquet: through the hoop')
+  const kb = await import('../docs/js/games/kubb.js')
+  assert.ok(kb.knocks(10, 10, 0, 0) && !kb.knocks(40, 0, 0, 0), 'Kubb: knocking blocks')
+  console.log(`Paper Soccer ${ends.papersoccer}, Phutball ${ends.phutball}, Vector Race ${ends.vectorrace}, Patolli ${pe}, Crazy Eights, Nonogram Race, Snowman Race, Croquet, Kubb checks passed`)
+}

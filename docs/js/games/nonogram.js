@@ -1,168 +1,91 @@
-// Nonogram: the numbers beside each row and above each column are the runs of painted squares in it, in order.
-// Paint the grid to match every clue and a little picture appears. Drag to paint a line; switch to X to mark
-// squares that stay empty.
+// Nonogram Race: both players solve the same little picture puzzles. The numbers by each row and column give the
+// runs of filled squares in it. Tap a square to fill it; a wrong square costs you a short freeze. First to solve two
+// pictures wins.
 
-import { buzz, sfx } from '../engine.js'
-import { C, box, label } from '../draw.js'
-import { Solo } from '../solo.js'
+import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
+import { C, PLAYER_COLOR, box, label } from '../draw.js'
 
-const N = 8
-const PICTURES = [
-  ['heart', '#FF5A6B', ['.##..##.', '########', '########', '########', '.######.', '..####..', '...##...', '........']],
-  ['star', '#FFC93D', ['...##...', '...##...', '########', '.######.', '..####..', '.######.', '.##..##.', '##....##']],
-  ['cat', '#FF8F3A', ['#......#', '##....##', '########', '#.####.#', '########', '###..###', '.######.', '..####..']],
-  ['mushroom', '#E8404F', ['..####..', '.##..##.', '########', '#.####.#', '########', '..#..#..', '..#..#..', '..####..']],
-  ['house', '#B98CFF', ['...##...', '..####..', '.######.', '########', '.#....#.', '.#.##.#.', '.#.##.#.', '.######.']],
-  ['tree', '#3FA35A', ['...##...', '..####..', '.######.', '..####..', '.######.', '########', '...##...', '..####..']],
-  ['ghost', '#8A5CC9', ['..####..', '.######.', '##.##.##', '########', '########', '########', '########', '#.#..#.#']],
-  ['duck', '#F5B82E', ['..###...', '.##.#...', '.#####..', '..##....', '.######.', '########', '.######.', '..####..']],
-  ['rocket', '#FF5A6B', ['...##...', '..####..', '..#..#..', '..####..', '..####..', '.######.', '##.##.##', '#..##..#']],
-]
+export const N = 5, PUZZLES = 2, FREEZE = 1.2
 
-const runs = cells => {
+/** Runs of filled squares in a line, e.g. [1, 1, 0, 1, 1] → [2, 2]; an empty line is [0]. */
+export function runs(line) {
   const out = []
   let n = 0
-  for (const v of [...cells, 0]) {
-    if (v) n++
-    else if (n) {
-      out.push(n)
-      n = 0
-    }
-  }
+  for (const v of line) if (v) n++
+    else if (n) out.push(n), (n = 0)
+  if (n) out.push(n)
   return out.length ? out : [0]
 }
 
-export class Nonogram extends Solo {
-  get hint() { return 'Paint squares to match the numbers · drag to paint a line' }
-  get unit() { return 'time' }
+/** A random picture with every row and column used at least once. */
+export function picture(random = Math.random) {
+  for (;;) {
+    const g = Array.from({ length: N * N }, () => (random() < 0.55 ? 1 : 0))
+    const rows = [...Array(N).keys()].every(r => g.slice(r * N, r * N + N).some(Boolean))
+    const cols = [...Array(N).keys()].every(c => [...Array(N).keys()].some(r => g[r * N + c]))
+    if (rows && cols) return g
+  }
+}
+
+export class NonogramRace extends Scene {
+  get hint() { return 'Numbers give the runs of filled squares in each row and column · tap to fill · wrong squares freeze you' }
 
   build() {
-    const a = this.area
-    const [name, color, rows] = PICTURES[Math.floor(Math.random() * PICTURES.length)]
-    this.name = name
-    this.color = color
-    this.goal = rows.flatMap(r => [...r.padEnd(N, '.')].map(ch => (ch === '#' ? 1 : 0)))
-    this.rowClues = [...Array(N).keys()].map(r => runs(this.goal.slice(r * N, r * N + N)))
-    this.colClues = [...Array(N).keys()].map(c => runs([...Array(N).keys()].map(r => this.goal[r * N + c])))
-    this.cells = Array(N * N).fill(0)
-    const left = 78, top = 78
-    this.cell = Math.floor(Math.min((a.w - left - 12) / N, (a.h - top - 90) / N))
-    this.gx = Math.round(this.w / 2 - (N * this.cell - left) / 2)
-    this.gy = Math.round(a.y + top + Math.max(0, (a.h - top - 90 - N * this.cell) / 2))
-    this.cross = false
-    this.toggle = { x: this.w / 2, y: this.gy + N * this.cell + 46 }
+    this.pics = Array.from({ length: PUZZLES }, () => picture())
+    this.p = PLAYERS.map(() => ({ k: 0, got: Array(N * N).fill(0), freeze: 0 }))
   }
 
-  rowDone(r) { return runs(this.cells.slice(r * N, r * N + N).map(v => v === 1)).join() === this.rowClues[r].join() }
-  colDone(c) { return runs([...Array(N).keys()].map(r => this.cells[r * N + c] === 1)).join() === this.colClues[c].join() }
+  drawStatic(ctx) { this.tabletop(ctx, 'tea') }
 
-  index(x, y) {
-    const cx = Math.floor((x - this.gx) / this.cell), cy = Math.floor((y - this.gy) / this.cell)
-    return cx >= 0 && cy >= 0 && cx < N && cy < N ? cy * N + cx : -1
-  }
+  get cell() { return Math.min((this.W - 100) / N, (this.H - 190) / N, 52) }
+  /** Square i of the grid, in its player's coordinates; clues sit to the left and beyond the far edge. */
+  sq(i) { const c = this.cell; return { x: this.W / 2 + 30 + ((i % N) - (N - 1) / 2) * c, y: 90 + (N - 1 - Math.floor(i / N)) * c } }
 
-  touchDown(id, x, y) {
-    if (Math.abs(x - this.toggle.x) < 80 && Math.abs(y - this.toggle.y) < 24) {
-      this.cross = !this.cross
-      return sfx('pop')
+  touchDown(id, x, y, pl) {
+    const me = this.p[pl]
+    if (!this.live || this.over || this.time < me.freeze || me.k >= PUZZLES) return
+    const l = this.lp(x, y, pl), c = this.cell, pic = this.pics[me.k]
+    const i = me.got.findIndex((_, j) => Math.abs(this.sq(j).x - l.x) < c / 2 && Math.abs(this.sq(j).y - l.y) < c / 2)
+    if (i < 0 || me.got[i]) return
+    if (!pic[i]) {
+      me.got[i] = -1
+      me.freeze = this.time + FREEZE
+      sfx('thud')
+      return buzz(30)
     }
-    const i = this.index(x, y)
-    if (i < 0) return
-    const want = this.cross ? 2 : 1, to = this.cells[i] === want ? 0 : want
-    // A drag paints the same way along the row or the column it started in.
-    this.stroke = { id, start: i, to, axis: null }
-    this.paint(i)
-  }
-
-  touchMove(id, x, y) {
-    const s = this.stroke
-    if (s?.id !== id) return
-    let i = this.index(x, y)
-    if (i < 0 || i === s.start) return
-    s.axis ??= Math.floor(i / N) === Math.floor(s.start / N) ? 'row' : 'col'
-    i = s.axis === 'row' ? Math.floor(s.start / N) * N + (i % N) : (Math.floor(i / N)) * N + (s.start % N)
-    this.paint(i)
-  }
-
-  touchUp(id) { if (this.stroke?.id === id) this.stroke = null }
-
-  paint(i) {
-    if (this.cells[i] === this.stroke.to) return
-    this.cells[i] = this.stroke.to
-    this.painted = { i, t: this.time }
-    sfx(this.stroke.to === 1 ? 'tap' : 'tick')
-    buzz(6)
-    const r = Math.floor(i / N), c = i % N
-    if (this.rowDone(r) && this.colDone(c)) sfx('pop')
-    if ([...Array(N).keys()].every(k => this.rowDone(k) && this.colDone(k))) {
-      this.live = false
-      this.stopped = this.time
-      this.stroke = null
-      this.reveal = this.time
-      this.confetti(this.w / 2, this.gy + (N * this.cell) / 2, [this.color, C.yellow, C.white], 44)
-      this.say(`A ${this.name}!`, this.w / 2, this.gy + N * this.cell + 46, { size: 40, color: C.yellow, hold: 0.8 })
-      sfx('cheer')
-      this.after(1.6, () => this.finish(Math.round(this.elapsed)))
-    }
-  }
-
-  drawStatic(ctx) {
-    this.backdrop(ctx, 'room', 'tables')
-    const s = N * this.cell
-    box(ctx, this.gx - 84, this.gy - 84, s + 94, s + 94, 'rgba(36,33,59,0.3)', { r: 16 })
-    box(ctx, this.gx - 88, this.gy - 88, s + 96, s + 96, '#FFFDF7', { stroke: C.ink, line: 4, r: 16 })
+    me.got[i] = 1
+    sfx('tick')
+    buzz(4)
+    if (pic.some((v, j) => v && me.got[j] !== 1)) return
+    me.k++
+    me.got = Array(N * N).fill(0)
+    sfx(me.k >= PUZZLES ? 'cheer' : 'pop')
+    if (me.k >= PUZZLES && !this.over) this.finish(pl)
   }
 
   draw(ctx) {
-    const c = this.cell, s = N * c, rev = this.reveal ? Math.min(1, (this.time - this.reveal) / 0.5) : 0
-    for (let k = 0; k < N; k++) {
-      const rd = this.rowDone(k), cd = this.colDone(k)
-      this.rowClues[k].forEach((n, j, all) => label(ctx, String(n), this.gx - 14 - (all.length - 1 - j) * 18, this.gy + (k + 0.5) * c + 1, 17, { fill: rd ? '#9A93A8' : C.ink, outline: null }))
-      this.colClues[k].forEach((n, j, all) => label(ctx, String(n), this.gx + (k + 0.5) * c, this.gy - 14 - (all.length - 1 - j) * 18, 17, { fill: cd ? '#9A93A8' : C.ink, outline: null }))
-    }
-    for (let i = 0; i < N * N; i++) {
-      const x = this.gx + (i % N) * c, y = this.gy + Math.floor(i / N) * c, v = this.cells[i]
-      if (v === 1) {
-        const pop = this.painted?.i === i ? 1 + 0.25 * Math.max(0, 1 - (this.time - this.painted.t) / 0.15) : 1
-        const fill = rev ? this.color : '#3B3F7A'
-        ctx.save()
-        ctx.translate(x + c / 2, y + c / 2)
-        ctx.scale(pop, pop)
-        box(ctx, -c / 2 + 2, -c / 2 + 2, c - 4, c - 4, fill, { r: 5 })
-        if (rev) box(ctx, -c / 2 + 5, -c / 2 + 4, c - 10, 4, 'rgba(255,255,255,0.45)', { r: 2 })
-        ctx.restore()
-      } else if (v === 2 && !rev) {
-        ctx.strokeStyle = '#B5AEC2'
-        ctx.lineWidth = 3
-        ctx.lineCap = 'round'
-        ctx.beginPath()
-        ctx.moveTo(x + c * 0.3, y + c * 0.3)
-        ctx.lineTo(x + c * 0.7, y + c * 0.7)
-        ctx.moveTo(x + c * 0.7, y + c * 0.3)
-        ctx.lineTo(x + c * 0.3, y + c * 0.7)
-        ctx.stroke()
+    for (const pl of PLAYERS) {
+      const me = this.p[pl], a = this.angle(pl), c = this.cell, frozen = this.time < me.freeze
+      if (me.k >= PUZZLES) continue
+      const pic = this.pics[me.k]
+      me.got.forEach((g, i) => {
+        const q = this.sq(i), p = this.sp(q.x, q.y, pl)
+        box(ctx, p.x - c / 2 + 1.5, p.y - c / 2 + 1.5, c - 3, c - 3, g > 0 ? PLAYER_COLOR[pl] : '#FFFDF7', { stroke: C.ink, line: 2, r: 5 })
+        if (g < 0) label(ctx, '✕', p.x, p.y, c * 0.5, { fill: '#E0364F', outline: null })
+      })
+      for (let r = 0; r < N; r++) {
+        const q = this.sq(r * N), p = this.sp(q.x - c * 0.6 - 30, q.y, pl)
+        label(ctx, runs(pic.slice(r * N, r * N + N)).join(' '), p.x, p.y, 15, { angle: a, fill: C.ink, outline: null })
       }
+      for (let col = 0; col < N; col++) {
+        const line = [...Array(N).keys()].map(r => pic[r * N + col]), q = this.sq(col), rs = runs(line)
+        rs.forEach((n, k) => {
+          const p = this.sp(q.x, this.sq(0).y + c * 0.75 + (rs.length - 1 - k) * 17, pl)
+          label(ctx, String(n), p.x, p.y, 15, { angle: a, fill: C.ink, outline: null })
+        })
+      }
+      const t = this.sp(this.W / 2, 34, pl)
+      label(ctx, frozen ? 'Oops!' : `Picture ${me.k + 1} of ${PUZZLES}`, t.x, t.y, 17, { angle: a, fill: frozen ? '#FFB3BB' : C.white })
     }
-    ctx.strokeStyle = C.ink
-    for (let k = 0; k <= N; k++) {
-      ctx.lineWidth = k % 4 ? 1 : 2.5
-      ctx.globalAlpha = (k % 4 ? 0.3 : 1) * (1 - rev)
-      ctx.beginPath()
-      ctx.moveTo(this.gx, this.gy + k * c)
-      ctx.lineTo(this.gx + s, this.gy + k * c)
-      ctx.moveTo(this.gx + k * c, this.gy)
-      ctx.lineTo(this.gx + k * c, this.gy + s)
-      ctx.stroke()
-    }
-    ctx.globalAlpha = 1
-    if (!this.reveal) {
-      const t = this.toggle
-      box(ctx, t.x - 80, t.y - 20, 160, 44, C.ink, { r: 22 })
-      box(ctx, t.x - 80, t.y - 23, 160, 44, C.cream, { stroke: C.ink, line: 3, r: 22 })
-      box(ctx, t.x - 78 + (this.cross ? 78 : 0), t.y - 21, 78, 40, this.cross ? '#9A93A8' : '#3B3F7A', { stroke: C.ink, line: 2, r: 20 })
-      label(ctx, 'Paint', t.x - 39, t.y - 1, 17, { fill: this.cross ? C.ink : C.white, outline: this.cross ? null : C.ink })
-      label(ctx, 'X', t.x + 39, t.y - 1, 19, { fill: this.cross ? C.white : C.ink, outline: this.cross ? C.ink : null })
-    }
-    this.drawHud(ctx, this.clock, { title: 'TIME' })
   }
 }

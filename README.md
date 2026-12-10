@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 285 games (230 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 295 games (240 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -248,6 +248,16 @@ There are two versions:
 | Turtle Flip | Turn a turtle onto its back, and maybe one nearer the pond | Make the last move |
 | Ming Mang | Rook moves; trap enemy lines between two of yours to turn them | Leave them no move |
 | Four Field Kono | Step, or jump one of your own onto an enemy to take it | Leave them no move |
+| Croquet | Flick your ball through two hoops in order, then hit the peg | First to the peg |
+| Kubb | Flick batons at four blocks, then the king; the king too early loses | Topple the king |
+| Snowman Race | Rub to roll each snowball, stack it once it fills the ring | First snowman done |
+| Field Goal | Flick the ball through the posts against the wind; goals narrow them | Most goals |
+| Nonogram Race | Fill the same picture puzzles from their row and column numbers | First to two pictures |
+| Paper Soccer | Draw the ball dot to dot; land on a used dot to go again | Score in their goal |
+| Vector Race | Keep your speed, change it one step a turn, stay on the track | First round the infield |
+| Patolli | Throw five beans, race three stones round the cross | All three home first |
+| Crazy Eights | Match suit or rank; eights are wild | Empty your hand first |
+| Phutball | Place a man, or jump the ball over men and take them | Ball onto their goal line |
 
 ## Solo games
 
