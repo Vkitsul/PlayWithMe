@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 225 games (170 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 235 games (180 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -188,6 +188,16 @@ There are two versions:
 | Shisima | Three pieces each on an octagon; step along the lines | Three in a row through the middle |
 | Notakto | Crosses only, on three boards; three in a row kills a board | Don't kill the last board |
 | Northcott's Game | One piece each in six lanes; slide toward the other piece, back away at most five times | Last player able to move |
+| Hula Hoop | Circle your finger around your blob; keep the spin inside the moving green band | Last hoop up |
+| Egg & Spoon | Drag up your side to walk; rush or wave sideways and the egg falls | First to the finish |
+| Beetle Drive | Tap to roll and draw a beetle part by part: body first, head before eyes and feelers | First finished beetle |
+| Ship, Captain & Crew | Three rolls of five dice; keep a 6, then a 5, then a 4, and the other two are your cargo | First to three rounds |
+| Yote | Place, step, or jump an enemy to take it; every capture takes one more piece of your choice | Take every enemy piece |
+| Jeson Mor | Nine knights each, moving and taking like chess knights | Land on the middle, then leave it |
+| Order & Chaos | Both place X or O on a 6 by 6 board; Order wants five alike in a row, Chaos wants none | Five alike, or a full board |
+| Cube Four | Tic-tac-toe in a 4 by 4 by 4 cube shown as four layers | Four in a line, any direction |
+| Hackenbush | Snip a stem; anything cut off from the ground falls | Snip the last stem |
+| Pong Hau K'i | Two pieces each on five points joined by lines | Last player able to move |
 
 ## Solo games
 

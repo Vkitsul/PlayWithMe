@@ -1539,3 +1539,63 @@ console.log(`${listed.length} games, each with its cover`)
   for (const [a, b] of Object.entries(sl.SNAKES)) assert.ok(+a > b, 'snakes go down')
   console.log(`Northcott ${ends.northcott}, Notakto ${ends.notakto}, Shisima ${ends.shisima}, Atom Burst ${ends.atoms}, Dodgem ${ends.dodgem}, Blob Spread ${ends.blobspread} and Snakes & Ladders checks passed`)
 }
+
+{
+  // Group three of the fifty.
+  const ends = {}
+  for (const name of ['ponghauki', 'jesonmor', 'orderchaos', 'cubefour', 'hackenbush', 'yote']) {
+    const r = await import(`../docs/js/rules/${name}.js`), e = [0, 0, 0]
+    for (let g = 0; g < 150; g++) {
+      let st = r.initial(g % 2), n = 0
+      while (r.winner(st) === null && n++ < 5000) { const ms = r.moves(st); st = r.play(st, ms[Math.floor(Math.random() * ms.length)]) }
+      e[r.winner(st) + 1]++
+    }
+    assert.equal(e[0] + e[1] + e[2], 150, `${name} games always end`)
+    ends[name] = e
+  }
+  const ph = await import('../docs/js/rules/ponghauki.js')
+  assert.equal(ph.winner({ board: [0, -1, 1, 1, 0], turn: 1, plies: 3 }), null, "Pong Hau K'i: red can still move")
+  assert.equal(ph.winner({ board: [-1, 0, 1, 1, 0], turn: 0, plies: 3 }), 1, "Pong Hau K'i: blue blocked loses")
+  const jm = await import('../docs/js/rules/jesonmor.js')
+  const center = { board: Array(81).fill(-1), turn: 0, plies: 9, left: -1 }
+  center.board[jm.MID] = 0
+  center.board[80] = 1
+  assert.equal(jm.winner(jm.play(center, { from: jm.MID, to: jm.MID + 19 })), 0, 'Jeson Mor: leaving the middle wins')
+  const oc = await import('../docs/js/rules/orderchaos.js')
+  const row = { board: Array(36).fill(-1), turn: 1, order: 1 }
+  for (let c = 1; c < 6; c++) row.board[c] = oc.O
+  assert.equal(oc.winner(row), 1, 'Order & Chaos: five alike is a win for Order')
+  const cf = await import('../docs/js/rules/cubefour.js')
+  assert.equal(cf.LINES.length, 76, 'Cube Four: a 4x4x4 cube has 76 lines')
+  const down = { board: Array(64).fill(-1), turn: 1 }
+  for (let z = 0; z < 4; z++) down.board[z * 16 + 5] = 0
+  assert.equal(cf.winner(down), 0, 'Cube Four: straight through the layers wins')
+  const hb = await import('../docs/js/rules/hackenbush.js')
+  const g = { nodes: [{ x: 0, y: 0 }, { x: 0.5, y: 0, side: 0 }, { x: 0.5, y: 0.3, side: 0 }, { x: 0.5, y: 0.6, side: 0 }], edges: [[1, 2], [2, 3]] }
+  const cut = hb.play(hb.initial(0, g), { to: 0 })
+  assert.deepEqual(cut.alive, [false, false], 'Hackenbush: snipping the bottom stem drops the one above')
+  const yt = await import('../docs/js/rules/yote.js')
+  let st = yt.initial(0)
+  st.board[0] = 0
+  st.board[1] = 1
+  st.board[20] = 1
+  st = yt.play(st, { from: 0, to: 2, hit: 1 })
+  assert.ok(st.take && st.turn === 0 && st.board[1] === -1, 'Yote: a capture earns a second pick')
+  st = yt.play(st, { to: 20 })
+  assert.ok(!st.take && st.turn === 1 && st.board[20] === -1, 'Yote: the second pick takes any piece')
+  const sc = await import('../docs/js/games/shipcaptain.js')
+  assert.deepEqual(sc.keep(0, [4, 5, 6, 2, 3]).kept, [6, 5, 4], 'Ship, Captain & Crew: all three at once')
+  assert.deepEqual(sc.keep(0, [5, 4, 2, 2, 1]).kept, [], 'Ship, Captain & Crew: no ship, keep nothing')
+  const bd = await import('../docs/js/games/beetle.js')
+  assert.equal(bd.add(bd.empty(), 5).head, 0, 'Beetle Drive: no head before the body')
+  let bug = bd.empty()
+  for (let k = 0; k < 2000 && !bd.done(bug); k++) bug = bd.add(bug, 1 + (k % 6))
+  assert.ok(bd.done(bug), 'Beetle Drive: a beetle can be finished')
+  const hh = await import('../docs/js/games/hulahoop.js')
+  assert.ok(hh.inBand(8, 8) && !hh.inBand(3, 8), 'Hula Hoop: the band')
+  const es = await import('../docs/js/games/eggspoon.js')
+  let w = 0.5, v = 0
+  for (let k = 0; k < 240; k++) [w, v] = es.wobble(w, v, 1 / 60)
+  assert.ok(Math.abs(w) < 0.1, 'Egg & Spoon: a wobble settles on its own')
+  console.log(`Pong Hau K'i ${ends.ponghauki}, Jeson Mor ${ends.jesonmor}, Order & Chaos ${ends.orderchaos}, Cube Four ${ends.cubefour}, Hackenbush ${ends.hackenbush}, Yote ${ends.yote}, Ship Captain & Crew, Beetle Drive, Hula Hoop and Egg & Spoon checks passed`)
+}
