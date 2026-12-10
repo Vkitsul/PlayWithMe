@@ -49,7 +49,7 @@ export class OrderAndChaos extends TurnBoard {
 
   draw(ctx) {
     super.draw(ctx)
-    const win = this.over ? rules.five(this.s) : null
+    const win = this.over ? this.rules.five(this.s) : null
     if (win) for (const i of win) {
       const p = this.spot(i)
       box(ctx, p.x - this.r, p.y - this.r, this.r * 2, this.r * 2, 'rgba(255,201,61,0.35)', { r: 10 })

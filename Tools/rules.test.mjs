@@ -1645,3 +1645,48 @@ console.log(`${listed.length} games, each with its cover`)
   assert.deepEqual(ls.sides([{ y: 10 }, { y: 90 }, { y: 80 }], 50), [2, 1], 'Leaf Sweep: counting the sides')
   console.log(`Neutron ${ends.neutron}, Col ${ends.col}, Senet, Sudoku Race, Marshmallow Roast, Seed Spit, Balloon Toss and Leaf Sweep checks passed`)
 }
+
+{
+  // Group five of the fifty.
+  const ends = {}
+  for (const name of ['wildttt', 'hexapawn', 'foxgeese', 'treblecross', 'tsoro']) {
+    const r = await import(`../docs/js/rules/${name}.js`), e = [0, 0, 0]
+    for (let g = 0; g < 150; g++) {
+      let st = r.initial(g % 2), n = 0
+      while (r.winner(st) === null && n++ < 5000) { const ms = r.moves(st); st = r.play(st, ms[Math.floor(Math.random() * ms.length)]) }
+      e[r.winner(st) + 1]++
+    }
+    assert.equal(e[0] + e[1] + e[2], 150, `${name} games always end`)
+    ends[name] = e
+  }
+  const wt = await import('../docs/js/rules/wildttt.js')
+  let st = wt.initial(0)
+  for (const [to, mark] of [[0, wt.O], [4, wt.X], [1, wt.O], [8, wt.X], [2, wt.O]]) st = wt.play(st, { to, mark })
+  assert.equal(wt.winner(st), 0, 'Wild Tic-Tac-Toe: whoever completes the line wins, whatever the mark')
+  const hp = await import('../docs/js/rules/hexapawn.js')
+  assert.equal(hp.moves(hp.initial(0)).length, 3, 'Hexapawn: three opening moves')
+  const fg = await import('../docs/js/rules/foxgeese.js')
+  const hunt = { board: Array.from({ length: 49 }, (_, i) => (fg.onBoard(i) ? -1 : null)), turn: 0, fox: 0, eaten: 3, plies: 9 }
+  hunt.board[fg.FOX_START] = 0
+  hunt.board[fg.FOX_START - 7] = 1
+  const jump = fg.moves(hunt).find(m => m.over !== undefined)
+  assert.ok(jump && fg.winner(fg.play(hunt, jump)) === 0, 'Fox & Geese: the fourth goose taken wins for the fox')
+  assert.equal(fg.initial(0).board.filter(v => v === 1).length, fg.GEESE, 'Fox & Geese: thirteen geese')
+  const tc = await import('../docs/js/rules/treblecross.js')
+  st = tc.initial(1)
+  for (const to of [3, 4, 5]) st = tc.play(st, { to })
+  assert.equal(tc.winner(st), 1, 'Treblecross: the third X in a row wins for whoever placed it')
+  const ts = await import('../docs/js/rules/tsoro.js')
+  const tri = { board: [0, 1, -1, 1, 0, 1, 0], turn: 0, hand: [0, 0], plies: 6 }
+  assert.ok(ts.moves(tri).some(m => m.from === 0 && m.to === 2) && ts.moves(tri).some(m => m.from === 6 && m.to === 2) === false, 'Tsoro Yematatu: steps along lines only')
+  const sk = await import('../docs/js/games/sackrace.js')
+  const r1 = sk.hop({ n: 0, last: -1, trip: 0 }, 0, 1), r2 = sk.hop(r1, 0, 1.1)
+  assert.ok(r1.n === 1 && r2.n === 1 && r2.trip > 1.1, 'Sack Race: the same foot twice trips')
+  const cn = await import('../docs/js/games/cans.js')
+  assert.equal(cn.knock([true, true, true, true, true, true], cn.CAN).filter(Boolean).length, 3, 'Can Knockdown: cans fall with what holds them up')
+  const pf = await import('../docs/js/games/paperfootball.js')
+  assert.deepEqual([-1, 10, 100, 400].map(pf.points), [0, 3, 1, 0], 'Paper Football: points by where it stops')
+  const dt = await import('../docs/js/games/dunktank.js')
+  assert.ok(dt.hits(100, 300, 400) && !dt.hits(100, 100, 400), 'Dunk Tank: throws cross to the mirrored side')
+  console.log(`Wild Tic-Tac-Toe ${ends.wildttt}, Hexapawn ${ends.hexapawn}, Fox & Geese ${ends.foxgeese}, Treblecross ${ends.treblecross}, Tsoro Yematatu ${ends.tsoro}, Sack Race, Can Knockdown, Paper Football and Dunk Tank checks passed`)
+}

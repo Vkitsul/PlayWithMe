@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 245 games (190 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 255 games (200 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -208,6 +208,16 @@ There are two versions:
 | Senet | Throw four sticks and race five pieces along the S; swap with lone enemies | Bear off all five |
 | Neutron | Slide the shared neutron, then one of your pieces, as far as they go | Neutron on your own row |
 | Col | Color a square, never next to your own color | Color the last square |
+| Sack Race | Tap left and right in turn to hop; the same foot twice trips you | First to the ribbon |
+| Can Knockdown | Swipe to throw at six cans on a sliding shelf | First to clear the shelf |
+| Paper Football | Flick a paper triangle toward the far edge; hanging over it scores 3 | Most points from five |
+| Musical Chairs | When the music stops, tap the chair; too soon and you sit out | First to three chairs |
+| Dunk Tank | Throw at the sliding target beside the other player to dunk them | First to three dunks |
+| Wild Tic-Tac-Toe | Place an X or an O each turn | Complete any line of three |
+| Hexapawn | Three pawns each on a 3 by 3 board | Reach the far row or leave them stuck |
+| Fox & Geese | One fox against thirteen geese on a cross board | Fox: take four · geese: trap the fox |
+| Treblecross | Both place X on one row | Make three X in a row |
+| Tsoro Yematatu | Three pieces each on a seven-point triangle; step or jump | Three in a line |
 
 ## Solo games
 
