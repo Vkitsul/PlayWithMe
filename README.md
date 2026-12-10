@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 215 games (160 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 225 games (170 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -178,6 +178,16 @@ There are two versions:
 | Kayles | Knock down one pin, or two side by side | Take the last pin |
 | Corner the Queen | Move the shared queen straight or diagonally toward the star corner | Put her on the star |
 | Toads & Frogs | Step ahead into the empty square or hop over one enemy | Last player able to move |
+| Steady Hand | Slide the ring along a wavy wire without touching it; a touch sends you back to the last flag | First to the end |
+| Jacks | Toss the ball, grab jacks while it is up, then catch it; a missed catch spills them | First to bank ten |
+| Conkers | Take turns; tap when your swinging conker passes the middle to crack the other one | Six cracks break a conker |
+| Snakes & Ladders | Roll and move; ladders climb, snakes slide down, a roll past 100 bounces back | Land on 100 |
+| Atom Burst | Add atoms; a full cell bursts into its neighbors and takes them over, setting off chains | Wipe out the other color |
+| Blob Spread | Split into a square next door or leap two away; touching enemy blobs change color | More blobs when nobody can move |
+| Dodgem | Blue drives up, Red drives right, three cars each; never leave the other player without a move | First to get every car off |
+| Shisima | Three pieces each on an octagon; step along the lines | Three in a row through the middle |
+| Notakto | Crosses only, on three boards; three in a row kills a board | Don't kill the last board |
+| Northcott's Game | One piece each in six lanes; slide toward the other piece, back away at most five times | Last player able to move |
 
 ## Solo games
 

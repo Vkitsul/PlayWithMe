@@ -28,7 +28,7 @@ export class TurnBoard extends Scene {
   /** Sizes and positions; sets this.r, the piece radius. */
   setup() {}
 
-  legal() { return this.over || this.walk ? [] : this.rules.moves(this.s) }
+  legal() { return !this.live || this.over || this.walk ? [] : this.rules.moves(this.s) }
 
   near(x, y, ok) {
     let best = null

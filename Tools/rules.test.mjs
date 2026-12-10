@@ -1494,3 +1494,48 @@ console.log(`${listed.length} games, each with its cover`)
   assert.ok(tw.fits([3, 1], 0) && !tw.fits([3, 1], 2) && tw.fits([], 3), 'Tower Race: only smaller discs go on top')
   console.log(`Achi ${ends.achi}, Kono ${ends.kono}, Kayles ${ends.kayles}, Corner the Queen ${ends.queen}, Toads & Frogs ${ends.toads}, Arrow Rush, Bottle Flip, Bag Toss and Tower Race checks passed`)
 }
+
+{
+  // Group two of the fifty.
+  const ends = {}
+  for (const name of ['northcott', 'notakto', 'shisima', 'atoms', 'dodgem', 'blobspread']) {
+    const r = await import(`../docs/js/rules/${name}.js`), e = [0, 0, 0]
+    for (let g = 0; g < 150; g++) {
+      let st = r.initial(g % 2), n = 0
+      while (r.winner(st) === null && n++ < 5000) { const ms = r.moves(st); st = r.play(st, ms[Math.floor(Math.random() * ms.length)]) }
+      e[r.winner(st) + 1]++
+    }
+    assert.equal(e[0] + e[1] + e[2], 150, `${name} games always end`)
+    ends[name] = e
+  }
+  const nc = await import('../docs/js/rules/northcott.js')
+  const lane = { board: Array(48).fill(-1), turn: 0, backs: [0, 5] }
+  for (let l = 0; l < 6; l++) (lane.board[l * 8] = 0), (lane.board[l * 8 + 1] = 1)
+  assert.equal(nc.winner(lane), 1, 'Northcott: pieces side by side with no backward moves left means no move')
+  const nk = await import('../docs/js/rules/notakto.js')
+  const dead = { board: Array(27).fill(-1), turn: 0 }
+  for (const i of [0, 1, 2, 9, 10, 11, 18, 19, 20]) dead.board[i] = 2
+  assert.equal(nk.winner(dead), 0, 'Notakto: with every board dead, the player to move wins')
+  const sh = await import('../docs/js/rules/shisima.js')
+  assert.equal(sh.winner({ board: [0, -1, -1, 1, 0, 1, -1, -1, 0], turn: 1, plies: 4 }), 0, 'Shisima: a line through the middle wins')
+  const at = await import('../docs/js/rules/atoms.js')
+  let s = at.play(at.play(at.initial(0), { to: 0 }), { to: 39 })
+  s = at.play(s, { to: 0 })
+  assert.ok(s.board[0] === -1 && s.board[1].pl === 0 && s.board[5].pl === 0, 'Atom Burst: a full corner bursts into both neighbors')
+  const dg = await import('../docs/js/rules/dodgem.js')
+  const out = { board: Array(18).fill(-1), turn: 0, off: [2, 0], plies: 9 }
+  out.board[13] = 0
+  out.board[4] = 1
+  assert.equal(dg.winner(dg.play(out, { from: 13, to: dg.EXIT[0] })), 0, 'Dodgem: the last car off wins')
+  const bs = await import('../docs/js/rules/blobspread.js')
+  const grown = bs.play(bs.initial(0), { from: 0, to: 1 })
+  assert.ok(grown.board[0] === 0 && grown.board[1] === 0, 'Blob Spread: a step next door splits')
+  const leapt = bs.play(bs.initial(0), { from: 0, to: 2 })
+  assert.ok(leapt.board[0] === -1 && leapt.board[2] === 0, 'Blob Spread: a leap moves')
+  const sl = await import('../docs/js/rules/snakes.js')
+  assert.deepEqual(sl.walk(97, 5).path, [98, 99, 100, 99, 98], 'Snakes & Ladders: a roll past 100 bounces back')
+  assert.equal(sl.walk(2, 2).jump, 25, 'Snakes & Ladders: a ladder foot climbs')
+  for (const [a, b] of Object.entries(sl.LADDERS)) assert.ok(+a < b, 'ladders go up')
+  for (const [a, b] of Object.entries(sl.SNAKES)) assert.ok(+a > b, 'snakes go down')
+  console.log(`Northcott ${ends.northcott}, Notakto ${ends.notakto}, Shisima ${ends.shisima}, Atom Burst ${ends.atoms}, Dodgem ${ends.dodgem}, Blob Spread ${ends.blobspread} and Snakes & Ladders checks passed`)
+}
