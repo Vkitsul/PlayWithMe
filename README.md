@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 295 games (240 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 305 games (250 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -258,6 +258,16 @@ There are two versions:
 | Patolli | Throw five beans, race three stones round the cross | All three home first |
 | Crazy Eights | Match suit or rank; eights are wild | Empty your hand first |
 | Phutball | Place a man, or jump the ball over men and take them | Ball onto their goal line |
+| Paper Planes | Hold to climb, let go to dive, fly through the rings | Most rings |
+| Pogo Race | Tap as the pogo lands to bounce higher; mid-air taps wobble | First to the finish |
+| Badminton | Tap the shuttle on your side before it lands; high hits smash | First to seven |
+| Disc Golf | Flick the disc at the basket; it curves and trees block | Fewest throws over three holes |
+| Tetherball | Tap the ball in your half to wind the rope your way | Wind it round the pole |
+| Crokinole | Take turns flicking discs at the round board; centre hole 20 | Most points over three rounds |
+| Ladder Toss | Flick bolas at three rungs worth 1, 2 and 3 | Exactly 21 |
+| Ski Jump | Hold to crouch, let go at the lip, tap to land | Longest total of three |
+| Long Jump | Tap to sprint, hold to set the angle, let go before the board | Best of three |
+| Gem Duel | Swap gems on a shared board to clear lines of three | Most gems in eight turns |
 
 ## Solo games
 

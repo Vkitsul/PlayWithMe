@@ -1881,3 +1881,35 @@ console.log(`${listed.length} games, each with its cover`)
   assert.ok(kb.knocks(10, 10, 0, 0) && !kb.knocks(40, 0, 0, 0), 'Kubb: knocking blocks')
   console.log(`Paper Soccer ${ends.papersoccer}, Phutball ${ends.phutball}, Vector Race ${ends.vectorrace}, Patolli ${pe}, Crazy Eights, Nonogram Race, Snowman Race, Croquet, Kubb checks passed`)
 }
+
+{
+  // Group ten of the fifty.
+  const gd = await import('../docs/js/rules/gemduel.js'), e = [0, 0, 0]
+  for (let g = 0; g < 100; g++) {
+    let st = gd.initial(g % 2), n = 0
+    while (gd.winner(st) === null && n++ < 100) { const ms = gd.moves(st); st = gd.play(st, ms[Math.floor(Math.random() * ms.length)]) }
+    assert.equal(gd.matches(st.board).size, 0, 'Gem Duel: no lines left standing after a move')
+    e[gd.winner(st) + 1]++
+  }
+  assert.equal(e[0] + e[1] + e[2], 100, 'Gem Duel games always end')
+  const row = [0, 0, 0, 1, 2, 3, ...Array(36).fill(-1)]
+  assert.equal(gd.matches(row).size, 3, 'Gem Duel: three in a row')
+  const bd = await import('../docs/js/games/badminton.js')
+  assert.ok(bd.flight(0.6) < bd.flight(0.95), 'Badminton: high hits fly faster')
+  const tb = await import('../docs/js/games/tetherball.js')
+  assert.ok(tb.spin(2, -1, 0) < 0 && tb.spin(2, 1, 0) > 2, 'Tetherball: a push turns or speeds the ball')
+  const ck = await import('../docs/js/games/crokinole.js')
+  assert.deepEqual([10, 60, 130, 180].map(d => ck.ringPoints(d, 190)), [15, 10, 5, 0], 'Crokinole: ring points')
+  const dg = await import('../docs/js/games/discgolf.js')
+  assert.ok(dg.caught(10, 100) && !dg.caught(10, 600) && !dg.caught(30, 100), 'Disc Golf: the basket catches slow discs')
+  const lt = await import('../docs/js/games/laddertoss.js')
+  assert.ok(lt.rungAt(200, 0.74 * 400, 200, 400) === 1 && lt.rungAt(300, 0.74 * 400, 200, 400) === -1, 'Ladder Toss: rungs')
+  assert.ok(lt.addScore(19, 3) === lt.BUST && lt.addScore(18, 3) === lt.GOAL, 'Ladder Toss: exactly 21')
+  const pg = await import('../docs/js/games/pogo.js')
+  assert.ok(pg.bounce(400, true, false) > 400 && pg.bounce(400, false, true) < 400, 'Pogo Race: timing matters')
+  const sj = await import('../docs/js/games/skijump.js')
+  assert.ok(sj.metres(300, 0, true) > sj.metres(300, 60, true) && sj.metres(300, 0, true) > sj.metres(300, 0, false), 'Ski Jump: take-off and landing')
+  const lj = await import('../docs/js/games/longjump.js')
+  assert.ok(lj.metres(420, Math.PI / 4) > lj.metres(420, 0.2), 'Long Jump: angle matters')
+  console.log(`Gem Duel ${e}, Badminton, Tetherball, Crokinole, Disc Golf, Ladder Toss, Pogo Race, Ski Jump and Long Jump checks passed`)
+}

@@ -1,0 +1,114 @@
+// Disc Golf: flick your disc towards the basket. Every hole the disc curves one way (watch the arrow) and a tree may
+// stand in the path. Play three holes on your own course; fewest throws in all wins.
+
+import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
+import { C, PLAYER_COLOR, disc, label } from '../draw.js'
+
+export const HOLES = 3, MAX = 7, CATCH = 20, SLOW_IN = 450
+const FRICTION = 1.1, STOP = 25, CURVE = 0.35, TREE = 26
+
+/** Whether a disc at speed `speed` and distance `d` from the basket is caught. */
+export const caught = (d, speed) => d < CATCH && speed < SLOW_IN
+
+export class DiscGolf extends Scene {
+  get hint() { return 'Flick the disc at the basket · it curves the way the arrow shows · fewest throws over three holes' }
+
+  build() {
+    this.course = Array.from({ length: HOLES }, () => ({
+      basket: { x: 0.2 + Math.random() * 0.6, y: 0.82 + Math.random() * 0.08 },
+      tree: { x: 0.3 + Math.random() * 0.4, y: 0.45 + Math.random() * 0.15 },
+      fade: Math.random() < 0.5 ? -1 : 1,
+    }))
+    this.g = PLAYERS.map(() => ({ hole: 0, throws: 0, d: null, x: this.W / 2, y: 50 }))
+    this.swipe = new Map()
+  }
+
+  spotOf(f) { return { x: f.x * this.W, y: f.y * this.H } }
+
+  drawStatic(ctx) { this.ground(ctx, 'forest') }
+
+  touchDown(id, x, y, pl) { this.swipe.set(id, { pl, x, y, t: this.time }) }
+
+  touchUp(id, x, y) {
+    const s = this.swipe.get(id)
+    this.swipe.delete(id)
+    const me = s && this.g[s.pl]
+    if (!s || !this.live || this.over || me.d || me.hole >= HOLES) return
+    const a = this.lp(s.x, s.y, s.pl), b = this.lp(x, y, s.pl), dt = Math.max(0.05, this.time - s.t), vx = (b.x - a.x) / dt, vy = (b.y - a.y) / dt, sp = Math.hypot(vx, vy)
+    if (sp < 50) return
+    const k = Math.min(1, 900 / sp)
+    me.d = { x: me.x, y: me.y, vx: vx * k, vy: vy * k }
+    me.throws++
+    sfx('shoot')
+    buzz(6)
+  }
+
+  holeOut(pl) {
+    const me = this.g[pl]
+    me.hole++
+    me.x = this.W / 2
+    me.y = 50
+    if (this.g.every(g => g.hole >= HOLES) && !this.over) {
+      const [a, b] = this.g.map(g => g.throws)
+      this.finish(a === b ? null : a < b ? 0 : 1)
+    }
+  }
+
+  tick(dt) {
+    for (const pl of PLAYERS) {
+      const me = this.g[pl], d = me.d
+      if (!d) continue
+      const hole = this.course[me.hole], basket = this.spotOf(hole.basket), tree = this.spotOf(hole.tree)
+      // The fade turns the disc's path steadily one way.
+      const turn = hole.fade * CURVE * dt, c = Math.cos(turn), s2 = Math.sin(turn)
+      ;[d.vx, d.vy] = [d.vx * c - d.vy * s2, d.vx * s2 + d.vy * c]
+      d.x += d.vx * dt
+      d.y += d.vy * dt
+      const f = Math.exp(-FRICTION * dt)
+      d.vx *= f
+      d.vy *= f
+      // The tree knocks the disc back and slows it.
+      const tx = d.x - tree.x, ty = d.y - tree.y, td = Math.hypot(tx, ty)
+      if (td < TREE + 6 && td > 0) {
+        const nx = tx / td, ny = ty / td, dot = d.vx * nx + d.vy * ny
+        if (dot < 0) (d.vx = (d.vx - 2 * dot * nx) * 0.4), (d.vy = (d.vy - 2 * dot * ny) * 0.4), sfx('thud')
+        d.x = tree.x + nx * (TREE + 6)
+        d.y = tree.y + ny * (TREE + 6)
+      }
+      const stopped = Math.hypot(d.vx, d.vy) < STOP, out = d.x < 0 || d.x > this.W || d.y < 0 || d.y > this.H
+      if (caught(Math.hypot(d.x - basket.x, d.y - basket.y), Math.hypot(d.vx, d.vy))) {
+        me.d = null
+        sfx('cheer')
+        buzz(15)
+        this.pop('In!', { players: [pl], size: 30, color: C.yellow, hold: 0.3, at: { x: this.W / 2, y: 140 } })
+        this.holeOut(pl)
+        continue
+      }
+      if (!stopped && !out) continue
+      me.d = null
+      if (!out) (me.x = Math.max(12, Math.min(this.W - 12, d.x))), (me.y = Math.max(12, Math.min(this.H - 12, d.y)))
+      if (me.throws >= MAX * (me.hole + 1)) {
+        this.pop('Picked up', { players: [pl], size: 22, color: C.white, hold: 0.3, at: { x: this.W / 2, y: 140 } })
+        this.holeOut(pl)
+      }
+    }
+  }
+
+  draw(ctx) {
+    for (const pl of PLAYERS) {
+      const me = this.g[pl], a = this.angle(pl)
+      if (me.hole < HOLES) {
+        const hole = this.course[me.hole], b = this.spotOf(hole.basket), t = this.spotOf(hole.tree), bp = this.sp(b.x, b.y, pl), tp = this.sp(t.x, t.y, pl)
+        disc(ctx, tp.x, tp.y, TREE, '#3F8F4E', 3)
+        disc(ctx, bp.x, bp.y, CATCH, '#C9C4DA', 3)
+        disc(ctx, bp.x, bp.y, CATCH * 0.5, '#5C6370', 2)
+        const arrow = this.sp(this.W / 2, 110, pl)
+        label(ctx, hole.fade > 0 ? 'Curves →' : '← Curves', arrow.x, arrow.y, 16, { angle: a, fill: C.white })
+        const p = me.d ? this.sp(me.d.x, me.d.y, pl) : this.sp(me.x, me.y, pl)
+        disc(ctx, p.x, p.y, 10, PLAYER_COLOR[pl], 3)
+      }
+      const s = this.sp(this.W / 2, 22, pl)
+      label(ctx, me.hole < HOLES ? `Hole ${me.hole + 1} · ${me.throws} throws` : `Done in ${me.throws} · waiting`, s.x, s.y, 15, { angle: a, alpha: 0.9 })
+    }
+  }
+}
