@@ -23,7 +23,7 @@ export class CoinSlide extends TurnBoard {
   }
 
   drawStatic(ctx) {
-    this.tabletop(ctx, 'vault')
+    this.ground(ctx, 'vault')
     const k = this.cell, a = this.spot(0)
     box(ctx, a.x - k / 2 - 8, a.y - k / 2 - 8, k + 16, SQUARES * k + 16, '#2E6B4F', { stroke: C.ink, line: 5, r: 12 })
     for (let i = 0; i < SQUARES; i++) {

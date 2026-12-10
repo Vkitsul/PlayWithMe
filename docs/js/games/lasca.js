@@ -19,7 +19,7 @@ export class Lasca extends TurnBoard {
   spot(i) { return { x: this.w / 2 + ((i % N) - 3) * this.cell, y: this.midY + (3 - Math.floor(i / N)) * this.cell } }
 
   drawStatic(ctx) {
-    this.tabletop(ctx, 'courtyard')
+    this.ground(ctx, 'courtyard')
     const k = this.cell, a = this.spot(N * (N - 1))
     box(ctx, a.x - k / 2 - 10, a.y - k / 2 - 10, N * k + 20, N * k + 20, '#7A4A26', { stroke: C.ink, line: 5, r: 14 })
     for (let i = 0; i < N * N; i++) {

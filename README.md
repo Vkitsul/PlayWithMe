@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 265 games (210 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 275 games (220 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -228,6 +228,16 @@ There are two versions:
 | Coin Slide | Slide coins toward the purse, never over another | Drop in the gold coin |
 | Cram | Lay dominoes either way round | Lay the last domino |
 | Pick Fifteen | Take numbers 1 to 9 in turn | Three of yours that make 15 |
+| Veggie Chop | Swipe through vegetables; golden pumpkins are 3, stones cost 2 | Most points in 40 s |
+| Juggle Off | Tap falling balls to bump them up; more balls join | Last one with hearts |
+| Derby Race | Flick balls into holes worth 1, 2 or 3 to move your horse | First horse home |
+| Speed Stack | Tap three cup groups left to right to stack, then unstack, twice | First done |
+| Pearl Dive | Hold to dive, steer, let go to rise; pearls count at the surface | Most pearls banked |
+| Crosslinks | Lay planks between your posts; Blue joins bottom to top, Red side to side | Join your sides |
+| Bulls & Cows | Each cracks their own four-digit code from bulls and cows | First to crack it |
+| Chopsticks | Add your fingers to their hands or pass one across; five is out | Knock out both hands |
+| Morra | Show 0 to 5 fingers and call the total at the same time | First to five points |
+| Pile Split | Split a heap into two different sizes | Make the last split |
 
 ## Solo games
 

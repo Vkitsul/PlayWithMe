@@ -1745,3 +1745,53 @@ console.log(`${listed.length} games, each with its cover`)
   assert.equal(ds.target([{ x: 100, down: 0 }, { x: 130, down: 0 }], 120)?.x, 130, 'Duck Shoot: the nearest duck is hit')
   console.log(`Lasca ${ends.lasca}, Game of Y ${ends.gamey}, Coin Slide ${ends.coinslide}, Cram ${ends.cram}, Pick Fifteen ${ends.fifteen}, Seesaw ${ends.seesaw}, Spin Darts, Snail Race, Swing Set and Duck Shoot checks passed`)
 }
+
+{
+  // Group seven of the fifty, and a check that every game asks for a background that exists.
+  const { readdirSync, readFileSync } = await import('node:fs')
+  const dir = new URL('../docs/js/games/', import.meta.url), img = kind => new Set(readdirSync(new URL(`../docs/img/${kind}/`, import.meta.url)).map(f => f.replace('.webp', '')))
+  const grounds = img('grounds'), tables = img('tables')
+  for (const f of readdirSync(dir)) {
+    const src = readFileSync(new URL(f, dir), 'utf8')
+    for (const [, kind, theme] of src.matchAll(/(ground|tabletop)\(ctx, '([a-z]+)'\)/g))
+      assert.ok((kind === 'ground' ? grounds : tables).has(theme), `${f}: ${kind} '${theme}' has no picture`)
+  }
+  const ends = {}
+  for (const name of ['crosslinks', 'chopsticks', 'pilesplit']) {
+    const r = await import(`../docs/js/rules/${name}.js`), e = [0, 0, 0]
+    for (let g = 0; g < 150; g++) {
+      let st = r.initial(g % 2), n = 0
+      while (r.winner(st) === null && n++ < 5000) { const ms = r.moves(st); st = r.play(st, ms[Math.floor(Math.random() * ms.length)]) }
+      e[r.winner(st) + 1]++
+    }
+    assert.equal(e[0] + e[1] + e[2], 150, `${name} games always end`)
+    ends[name] = e
+  }
+  const cl = await import('../docs/js/rules/crosslinks.js')
+  for (let g = 0; g < 50; g++) {
+    let st = cl.initial(0)
+    for (const i of [...cl.CELLS.keys()].sort(() => Math.random() - 0.5)) st = cl.play(st, { to: i })
+    assert.notEqual(cl.joined(st, 0), cl.joined(st, 1), 'Crosslinks: a full board joins exactly one side')
+  }
+  const ch = await import('../docs/js/rules/chopsticks.js')
+  let st = { board: [{ pl: 0, n: 4 }, { pl: 0, n: 1 }, { pl: 1, n: 1 }, { pl: 1, n: 0 }], turn: 0, plies: 0 }
+  st = ch.play(st, { from: 0, to: 2 })
+  assert.equal(ch.winner(st), 0, 'Chopsticks: five fingers knock out the last hand')
+  const ps = await import('../docs/js/rules/pilesplit.js')
+  assert.equal(ps.moves({ piles: [4], turn: 0 }).length, 2, 'Pile Split: 4 splits as 1+3 or 3+1, never 2+2')
+  assert.equal(ps.winner({ piles: [1, 2, 2, 1], turn: 1 }), 0, 'Pile Split: no split left loses')
+  const bc = await import('../docs/js/games/bulls.js')
+  assert.deepEqual(bc.grade([1, 2, 3, 4], [1, 3, 2, 6]), { bulls: 1, cows: 2 }, 'Bulls & Cows: grading')
+  assert.equal(new Set(bc.makeCode()).size, bc.LEN, 'Bulls & Cows: codes use different digits')
+  const mo = await import('../docs/js/games/morra.js')
+  assert.ok(mo.judge([2, 3], [5, 4]) === 0 && mo.judge([2, 3], [5, 5]) === null, 'Morra: only a lone right call scores')
+  const sk = await import('../docs/js/games/speedstack.js')
+  let race = { step: 0, taps: 0, fumble: 0 }
+  race = sk.tapGroup(race, 1, 0)
+  assert.ok(race.fumble > 0 && race.step === 0, 'Speed Stack: the wrong group fumbles')
+  const dr = await import('../docs/js/games/derby.js')
+  assert.equal(dr.holeAt(0.5 * 300, 0.8 * 400, 300, 400)?.v, 3, 'Derby Race: the far hole is worth 3')
+  const vc = await import('../docs/js/games/veggiechop.js')
+  assert.equal(vc.toSegment(5, 5, { x: 0, y: 0 }, { x: 10, y: 0 }), 5, 'Veggie Chop: distance to a swipe')
+  console.log(`Crosslinks ${ends.crosslinks}, Chopsticks ${ends.chopsticks}, Pile Split ${ends.pilesplit}, Bulls & Cows, Morra, Speed Stack, Derby Race, Veggie Chop and background checks passed`)
+}
