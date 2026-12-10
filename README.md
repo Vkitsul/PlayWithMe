@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 255 games (200 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 265 games (210 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -218,6 +218,16 @@ There are two versions:
 | Fox & Geese | One fox against thirteen geese on a cross board | Fox: take four · geese: trap the fox |
 | Treblecross | Both place X on one row | Make three X in a row |
 | Tsoro Yematatu | Three pieces each on a seven-point triangle; step or jump | Three in a line |
+| Seesaw | Set each weight (1 to 3) on a balanced plank, two to a slot | Whoever tips it loses |
+| Spin Darts | Take turns throwing darts into a spinning log | Whoever hits a dart loses |
+| Duck Shoot | Squirt water at tin ducks riding past; aim ahead; gold 3, skunks −2 | Most points in 45 s |
+| Snail Race | Tap a steady beat; too fast and your snail hides | First to the lettuce |
+| Swing Set | Tap as the swing stops at each end to pump higher | First as high as the bar |
+| Lasca | Draughts on 7 by 7 where jumped pieces are carried under the jumper | Leave them no move |
+| Game of Y | Place stones on a triangle of hexagons | One group touching all three sides |
+| Coin Slide | Slide coins toward the purse, never over another | Drop in the gold coin |
+| Cram | Lay dominoes either way round | Lay the last domino |
+| Pick Fifteen | Take numbers 1 to 9 in turn | Three of yours that make 15 |
 
 ## Solo games
 

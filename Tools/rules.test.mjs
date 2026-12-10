@@ -1690,3 +1690,58 @@ console.log(`${listed.length} games, each with its cover`)
   assert.ok(dt.hits(100, 300, 400) && !dt.hits(100, 100, 400), 'Dunk Tank: throws cross to the mirrored side')
   console.log(`Wild Tic-Tac-Toe ${ends.wildttt}, Hexapawn ${ends.hexapawn}, Fox & Geese ${ends.foxgeese}, Treblecross ${ends.treblecross}, Tsoro Yematatu ${ends.tsoro}, Sack Race, Can Knockdown, Paper Football and Dunk Tank checks passed`)
 }
+
+{
+  // Group six of the fifty.
+  const ends = {}
+  for (const name of ['lasca', 'gamey', 'coinslide', 'cram', 'fifteen', 'seesaw']) {
+    const r = await import(`../docs/js/rules/${name}.js`), e = [0, 0, 0]
+    for (let g = 0; g < 150; g++) {
+      let st = r.initial(g % 2), n = 0
+      while (r.winner(st) === null && n++ < 5000) { const ms = r.moves(st); st = r.play(st, ms[Math.floor(Math.random() * ms.length)]) }
+      e[r.winner(st) + 1]++
+    }
+    assert.equal(e[0] + e[1] + e[2], 150, `${name} games always end`)
+    ends[name] = e
+  }
+  const ls = await import('../docs/js/rules/lasca.js')
+  const empty = () => Array.from({ length: 49 }, (_, i) => (ls.dark(i) ? -1 : null))
+  const col = (...pieces) => Object.assign(pieces, { pl: pieces[0].pl })
+  const jump = { board: empty(), turn: 0, chain: null, quiet: 0 }
+  jump.board[16] = col({ pl: 0, up: false })
+  jump.board[22] = col({ pl: 1, up: false }, { pl: 0, up: false })
+  jump.board[8] = col({ pl: 0, up: false })
+  assert.ok(ls.moves(jump).every(m => m.over !== undefined), 'Lasca: capturing is compulsory')
+  const after = ls.play(jump, ls.moves(jump)[0])
+  assert.ok(after.board[22].pl === 0 && after.board[28].length === 2, 'Lasca: the top piece is taken prisoner and the one under it is freed')
+  const y = await import('../docs/js/rules/gamey.js')
+  const full = { board: y.CELLS.map(() => 0), turn: 1 }
+  assert.equal(y.winner(full), 0, 'Game of Y: one colour everywhere joins all sides')
+  for (let g = 0; g < 50; g++) {
+    let st = y.initial(0)
+    for (const i of [...y.CELLS.keys()].sort(() => Math.random() - 0.5)) st = y.play(st, { to: i })
+    assert.notEqual(y.winner(st), null, 'Game of Y: a full board always has a winner')
+  }
+  const cs = await import('../docs/js/rules/coinslide.js')
+  const purse = { board: [cs.GOLD, -1, cs.SILVER, -1, -1, -1, -1, -1, -1, -1], turn: 1, gold: false }
+  assert.deepEqual(cs.moves(purse).map(m => m.to), [cs.PURSE, 1], 'Coin Slide: only into the purse or left without jumping')
+  assert.equal(cs.winner(cs.play(purse, { from: 0, to: cs.PURSE })), 1, 'Coin Slide: dropping the gold coin wins')
+  const fi = await import('../docs/js/rules/fifteen.js')
+  assert.deepEqual(fi.trio({ board: [0, -1, -1, 0, -1, -1, -1, -1, 0], turn: 1 }, 0), null, 'Pick Fifteen: 1 + 4 + 9 is not 15')
+  assert.ok(fi.trio({ board: [-1, 0, -1, -1, 0, -1, -1, 0, -1], turn: 1 }, 0), 'Pick Fifteen: 2 + 5 + 8 is 15')
+  const sw = await import('../docs/js/rules/seesaw.js')
+  let st = sw.initial(0, () => 0.99)
+  st = sw.play(st, { to: 0 })
+  st = sw.play(st, { to: 0 })
+  assert.equal(sw.winner(st), 0, 'Seesaw: whoever tips the plank loses')
+  const sd = await import('../docs/js/games/spindarts.js')
+  assert.ok(sd.clash([{ a: 0 }], 0.1) && !sd.clash([{ a: 0 }], 0.3) && sd.clash([{ a: Math.PI * 2 - 0.05 }], 0.05), 'Spin Darts: clashes wrap around the log')
+  const sn = await import('../docs/js/games/snailrace.js')
+  const a1 = sn.creep({ n: 0, last: -9, hide: 0 }, 1), a2 = sn.creep(a1, 1.1)
+  assert.ok(a1.n === 1 && a2.n === 1 && a2.hide > 1.1, 'Snail Race: tapping too soon hides the snail')
+  const ss = await import('../docs/js/games/swingset.js')
+  assert.ok(ss.pump(0.5, 0) > 0.5 && ss.pump(0.5, 1) < 0.5, 'Swing Set: pump at the ends, not in the middle')
+  const ds = await import('../docs/js/games/duckshoot.js')
+  assert.equal(ds.target([{ x: 100, down: 0 }, { x: 130, down: 0 }], 120)?.x, 130, 'Duck Shoot: the nearest duck is hit')
+  console.log(`Lasca ${ends.lasca}, Game of Y ${ends.gamey}, Coin Slide ${ends.coinslide}, Cram ${ends.cram}, Pick Fifteen ${ends.fifteen}, Seesaw ${ends.seesaw}, Spin Darts, Snail Race, Swing Set and Duck Shoot checks passed`)
+}
