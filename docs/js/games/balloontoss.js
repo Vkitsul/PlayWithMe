@@ -1,0 +1,121 @@
+// Balloon Toss: a water balloon flies back and forth. Drag along your side to move your hands under its shadow
+// and catch it; then swipe toward the other player to throw it back, aiming away from their hands. Every catch
+// makes the next throw faster and the catch harder. Whoever drops it gets soaked and loses.
+
+import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
+import { C, PLAYER_COLOR, blob, box, circle, disc, label } from '../draw.js'
+
+const HANDS = 74, AUTO = 3
+
+/** How close the hands must be to catch, shrinking with every catch. */
+export const reach = catches => Math.max(20, 56 - catches * 3)
+
+export class BalloonToss extends Scene {
+  get hint() { return 'Drag to move your hands under the balloon · swipe to throw it back' }
+
+  build() {
+    this.hands = [this.W / 2, this.W / 2]
+    this.catches = 0
+    this.ball = null
+    this.holder = Math.random() < 0.5 ? 0 : 1
+    this.swipe = new Map()
+    this.since = 0
+  }
+
+  begin() { this.since = this.time }
+
+  drawStatic(ctx) { this.ground(ctx, 'pool') }
+
+  touchDown(id, x, y, pl) {
+    this.swipe.set(id, { pl, x, y, t: this.time })
+    this.moveHands(pl, x, y)
+  }
+
+  touchMove(id, x, y) {
+    const s = this.swipe.get(id)
+    if (s) this.moveHands(s.pl, x, y)
+  }
+
+  moveHands(pl, x, y) {
+    if (this.over) return
+    this.hands[pl] = Math.max(30, Math.min(this.W - 30, this.lp(x, y, pl).x))
+  }
+
+  touchUp(id, x, y) {
+    const s = this.swipe.get(id)
+    this.swipe.delete(id)
+    if (!s || !this.live || this.over || this.ball || s.pl !== this.holder) return
+    const a = this.lp(s.x, s.y, s.pl), b = this.lp(x, y, s.pl), dy = b.y - a.y, dx = b.x - a.x
+    if (dy < 30) return
+    this.throw(s.pl, this.W / 2 + (dx / dy) * this.H * 1.2)
+  }
+
+  /** Throw toward a spot in the thrower's own coordinates; the catcher sees it mirrored. */
+  throw(pl, x) {
+    const land = Math.max(30, Math.min(this.W - 30, x)) + (Math.random() - 0.5) * 30
+    this.ball = { from: pl, to: 1 - pl, x: this.W - land, t0: this.time, T: Math.max(0.75, 1.5 - this.catches * 0.06), sx: this.hands[pl] }
+    sfx('shoot')
+    buzz(8)
+  }
+
+  tick() {
+    const b = this.ball
+    if (!b) {
+      // A holder who waits too long throws anyway, straight at the other player.
+      if (this.time - this.since > AUTO) this.throw(this.holder, this.W / 2 + (Math.random() - 0.5) * this.W * 0.6)
+      return
+    }
+    if (this.time - b.t0 < b.T) return
+    this.ball = null
+    if (Math.abs(this.hands[b.to] - b.x) <= reach(this.catches)) {
+      this.catches++
+      this.holder = b.to
+      this.since = this.time
+      sfx('pop')
+      buzz(12)
+      this.pop(`Caught! ${this.catches}`, { players: [b.to], size: 28, color: C.white, hold: 0.15, at: { x: this.W / 2, y: this.H * 0.45 } })
+    } else {
+      const p = this.sp(b.x, HANDS, b.to)
+      this.puff(p.x, p.y, '#7CC4F0', 16, 10)
+      this.shake(6)
+      sfx('splash')
+      buzz(50)
+      this.finish(b.from)
+    }
+  }
+
+  draw(ctx) {
+    const b = this.ball
+    for (const pl of PLAYERS) {
+      const me = this.sp(this.W / 2, 34, pl), a = this.angle(pl)
+      blob(ctx, me.x, me.y + (pl ? 14 : -14), 26, PLAYER_COLOR[pl], { angle: a, mood: b?.to === pl ? 'wow' : 'happy' })
+      const h = this.sp(this.hands[pl], HANDS, pl)
+      box(ctx, h.x - 28, h.y - 9, 56, 18, '#FFD8B0', { stroke: C.ink, line: 3, r: 9 })
+      if (b?.to === pl) {
+        // The shadow shows where it will land, and the catch zone around the hands.
+        const s = this.sp(b.x, HANDS, pl), k = Math.min(1, (this.time - b.t0) / b.T)
+        circle(ctx, s.x, s.y, 8 + k * 10)
+        ctx.fillStyle = 'rgba(36,33,59,0.3)'
+        ctx.fill()
+        circle(ctx, h.x, h.y, reach(this.catches))
+        ctx.lineWidth = 2
+        ctx.strokeStyle = 'rgba(255,255,255,0.5)'
+        ctx.stroke()
+      }
+      const t = this.sp(this.W / 2, 112, pl)
+      label(ctx, !b && this.holder === pl ? 'Swipe to throw!' : b?.to === pl ? 'Catch it!' : '', t.x, t.y, 18, { angle: a, fill: C.white })
+    }
+    // The balloon on its arc: from the thrower's hands to the landing spot, bigger at the top of the arc.
+    const at = b ? (() => {
+      const k = Math.min(1, (this.time - b.t0) / b.T), p = this.sp(b.sx, HANDS, b.from), q = this.sp(b.x, HANDS, b.to)
+      return { x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k, s: 1 + Math.sin(k * Math.PI) * 0.8 }
+    })() : this.over ? null : { ...this.sp(this.hands[this.holder], HANDS + 18, this.holder), s: 1 }
+    if (at) {
+      disc(ctx, at.x, at.y, 16 * at.s, '#7CC4F0', 3)
+      circle(ctx, at.x - 5 * at.s, at.y - 5 * at.s, 4 * at.s)
+      ctx.fillStyle = 'rgba(255,255,255,0.7)'
+      ctx.fill()
+    }
+    label(ctx, `${this.catches}`, this.w - 30, this.midY, 24, { fill: C.white })
+  }
+}

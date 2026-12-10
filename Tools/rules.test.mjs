@@ -1599,3 +1599,49 @@ console.log(`${listed.length} games, each with its cover`)
   assert.ok(Math.abs(w) < 0.1, 'Egg & Spoon: a wobble settles on its own')
   console.log(`Pong Hau K'i ${ends.ponghauki}, Jeson Mor ${ends.jesonmor}, Order & Chaos ${ends.orderchaos}, Cube Four ${ends.cubefour}, Hackenbush ${ends.hackenbush}, Yote ${ends.yote}, Ship Captain & Crew, Beetle Drive, Hula Hoop and Egg & Spoon checks passed`)
 }
+
+{
+  // Group four of the fifty.
+  const ends = {}
+  for (const name of ['neutron', 'col']) {
+    const r = await import(`../docs/js/rules/${name}.js`), e = [0, 0, 0]
+    for (let g = 0; g < 150; g++) {
+      let st = r.initial(g % 2), n = 0
+      while (r.winner(st) === null && n++ < 5000) { const ms = r.moves(st); st = r.play(st, ms[Math.floor(Math.random() * ms.length)]) }
+      e[r.winner(st) + 1]++
+    }
+    assert.equal(e[0] + e[1] + e[2], 150, `${name} games always end`)
+    ends[name] = e
+  }
+  const nt = await import('../docs/js/rules/neutron.js')
+  const first = nt.initial(0)
+  assert.ok(nt.moves(first).every(m => first.board[m.from] === 0), 'Neutron: the first turn moves a piece, not the neutron')
+  const home = { board: Array(25).fill(-1), turn: 1, phase: 'piece', plies: 9 }
+  home.board[2] = nt.NEUTRON
+  assert.equal(nt.winner(home), 0, 'Neutron: the neutron on your own row wins')
+  const cl = await import('../docs/js/rules/col.js')
+  const one = cl.play(cl.initial(0), { to: 0 })
+  assert.ok(!cl.moves({ ...one, turn: 0 }).some(m => m.to === 1 || m.to === cl.COLS), 'Col: never beside your own color')
+  const sn = await import('../docs/js/rules/senet.js')
+  let st = sn.initial(0), n = 0
+  while (sn.winner(st) === null && n++ < 5000) { st = { ...st, roll: sn.throwSticks() }; const ms = sn.moves(st); st = ms.length ? sn.play(st, ms[Math.floor(Math.random() * ms.length)]) : sn.pass(st) }
+  assert.notEqual(sn.winner(st), null, 'Senet: a race ends')
+  const swap = { board: Array(31).fill(-1), turn: 0, roll: 2, off: [0, 0] }
+  swap.board[3] = 0
+  swap.board[5] = 1
+  const after = sn.play(swap, { from: 3, to: 5 })
+  assert.ok(after.board[5] === 0 && after.board[3] === 1, 'Senet: landing on a lone enemy swaps places')
+  swap.board[6] = 1
+  assert.equal(sn.moves(swap).length, 0, 'Senet: two enemies side by side are safe')
+  const su = await import('../docs/js/rules/sudoku4.js')
+  for (let k = 0; k < 50; k++) assert.equal(su.solutions([...su.makePuzzle().puzzle]), 1, 'Sudoku Race: one solution')
+  const mr = await import('../docs/js/games/marshmallow.js')
+  assert.deepEqual([0.3, 0.7, 0.95, 1].map(mr.points), [0, 3, 1, 0], 'Marshmallow Roast: points by toast')
+  const ss = await import('../docs/js/games/seedspit.js')
+  assert.ok(ss.power(0) === 0 && Math.abs(ss.power(1.3) - 1) < 1e-9 && ss.power(2.6) === 0, 'Seed Spit: power swings up and down')
+  const bt = await import('../docs/js/games/balloontoss.js')
+  assert.ok(bt.reach(0) > bt.reach(10) && bt.reach(99) === 20, 'Balloon Toss: catches get harder')
+  const ls = await import('../docs/js/games/leafsweep.js')
+  assert.deepEqual(ls.sides([{ y: 10 }, { y: 90 }, { y: 80 }], 50), [2, 1], 'Leaf Sweep: counting the sides')
+  console.log(`Neutron ${ends.neutron}, Col ${ends.col}, Senet, Sudoku Race, Marshmallow Roast, Seed Spit, Balloon Toss and Leaf Sweep checks passed`)
+}

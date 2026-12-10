@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 235 games (180 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 245 games (190 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -198,6 +198,16 @@ There are two versions:
 | Cube Four | Tic-tac-toe in a 4 by 4 by 4 cube shown as four layers | Four in a line, any direction |
 | Hackenbush | Snip a stem; anything cut off from the ground falls | Snip the last stem |
 | Pong Hau K'i | Two pieces each on five points joined by lines | Last player able to move |
+| Piñata | Whack it while it swings over your side, then tap the candy that spills | Most candy |
+| Finger Hold | Keep your finger on your pad while it wanders faster and faster | Last finger on |
+| Leaf Sweep | Swipe to blow the leaves onto the other side | Fewer leaves when time is up |
+| Balloon Toss | Move your hands under the water balloon, then swipe to throw it back | The other player drops it |
+| Marshmallow Roast | Hold to roast, let go to pull out, serve when golden | Most points from five |
+| Seed Spit | Hold to puff up, let go to spit; past the edge is out | Longest spit of three |
+| Sudoku Race | The same 4 by 4 sudoku on both sides | First to three solved |
+| Senet | Throw four sticks and race five pieces along the S; swap with lone enemies | Bear off all five |
+| Neutron | Slide the shared neutron, then one of your pieces, as far as they go | Neutron on your own row |
+| Col | Color a square, never next to your own color | Color the last square |
 
 ## Solo games
 
