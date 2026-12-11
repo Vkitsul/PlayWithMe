@@ -1,0 +1,81 @@
+// High Striker: the fairground hammer. Hold to lift the mallet; the power gauge swings up and down, a little faster
+// on every swing. Let go at the top to send the puck up the tower; ring the bell for a bonus. Five swings each;
+// the best total wins.
+
+import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
+import { C, PLAYER_COLOR, box, disc, label } from '../draw.js'
+
+export const SWINGS = 5, BELL = 0.95, BONUS = 50
+
+/** The gauge, 0..1, `held` seconds into swing k: up and down, quicker each swing. */
+export const gauge = (held, k) => (1 - Math.cos((held * Math.PI * 2) / (1.3 - 0.15 * k))) / 2
+export const points = power => Math.round(power * 100) + (power >= BELL ? BONUS : 0)
+
+export class HighStriker extends Scene {
+  get hint() { return 'Hold to lift the mallet, let go at the top of the gauge · ring the bell for a bonus · five swings' }
+
+  build() { this.p = PLAYERS.map(() => ({ hits: [], id: null, t0: 0, puck: null })) }
+
+  drawStatic(ctx) { this.ground(ctx, 'festival') }
+
+  touchDown(id, x, y, pl) {
+    const me = this.p[pl]
+    if (!this.live || this.over || me.id !== null || me.puck || me.hits.length >= SWINGS) return
+    Object.assign(me, { id, t0: this.time })
+  }
+
+  touchUp(id, x, y, pl) {
+    const me = this.p[pl]
+    if (me.id !== id) return
+    me.id = null
+    const power = gauge(this.time - me.t0, me.hits.length)
+    me.puck = { power, t0: this.time }
+    sfx('hit')
+    buzz(15)
+  }
+
+  tick() {
+    for (const pl of PLAYERS) {
+      const me = this.p[pl]
+      if (!me.puck || this.time - me.puck.t0 < 1.1) continue
+      const got = points(me.puck.power)
+      me.hits.push(got)
+      if (me.puck.power >= BELL) sfx('cheer')
+      this.pop(me.puck.power >= BELL ? `Ding! +${got}` : `+${got}`, { players: [pl], size: 32, color: PLAYER_COLOR[pl], hold: 0.3 })
+      me.puck = null
+    }
+    if (!this.over && this.p.every(me => me.hits.length >= SWINGS && !me.puck)) {
+      const [a, b] = this.p.map(me => me.hits.reduce((s, v) => s + v, 0))
+      this.finish(a === b ? null : a > b ? 0 : 1)
+    }
+  }
+
+  draw(ctx) {
+    for (const pl of PLAYERS) {
+      const me = this.p[pl], a = this.angle(pl), base = 80, top = this.H - 40
+      // The tower: a striped pole from the pad to the bell.
+      const b0 = this.sp(this.W / 2 - 14, base, pl), b1 = this.sp(this.W / 2 + 14, top, pl)
+      box(ctx, Math.min(b0.x, b1.x), Math.min(b0.y, b1.y), 28, Math.abs(b1.y - b0.y), '#FFF4DE', { stroke: C.ink, line: 3, r: 8 })
+      for (let k = 1; k < 10; k++) {
+        const q = this.sp(this.W / 2, base + ((top - base) * k) / 10, pl)
+        box(ctx, q.x - 14, q.y - 2, 28, 4, k % 2 ? '#E0364F' : '#3F7FE0', { r: 2 })
+      }
+      const bell = this.sp(this.W / 2, top + 12, pl)
+      disc(ctx, bell.x, bell.y, 16, '#FFC93D', 3)
+      if (me.puck) {
+        // Up and back down along the tower.
+        const k = Math.min(1, (this.time - me.puck.t0) / 1.1), h = me.puck.power * Math.sin(k * Math.PI)
+        const q = this.sp(this.W / 2, base + (top - base) * h, pl)
+        disc(ctx, q.x, q.y, 11, '#24213B', 2.5)
+      }
+      // The power gauge beside the tower while the mallet is up.
+      const g = this.sp(this.W / 2 + 80, base, pl), hg = 160, v = me.id !== null ? gauge(this.time - me.t0, me.hits.length) : 0
+      box(ctx, g.x - 10, pl ? g.y : g.y - hg, 20, hg, 'rgba(36,33,59,0.45)', { r: 8 })
+      box(ctx, g.x - 10, pl ? g.y : g.y - hg * v, 20, hg * v, v >= BELL ? '#3FBF5A' : '#FFC93D', { r: 8 })
+      const m = this.sp(this.W / 2 - 70, base + (me.id !== null ? 40 : 0), pl)
+      box(ctx, m.x - 26, m.y - 12, 52, 24, '#8A5A2B', { stroke: C.ink, line: 3, r: 8 })
+      const t = this.sp(this.W / 2, 30, pl), total = me.hits.reduce((s, x) => s + x, 0)
+      label(ctx, `Swing ${Math.min(SWINGS, me.hits.length + 1)} of ${SWINGS} · ${total} points · them ${this.p[1 - pl].hits.reduce((s, x) => s + x, 0)}`, t.x, t.y, 15, { angle: a })
+    }
+  }
+}

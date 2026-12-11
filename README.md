@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 345 games (290 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 355 games (300 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -308,6 +308,16 @@ There are two versions:
 | Bobsled | Hold left or right to stay in the middle of the run | First to the bottom |
 | Trampoline | Tap as you land to go higher, tap in the air to flip | Most points in 40 seconds |
 | Parachute Drop | Steer through the wind onto the target | Closest over three jumps |
+| Racing Kings | Chess without pawns; no move may give check | First king to the far row |
+| Giveaway Checkers | Italian checkers backwards; captures still compulsory | Lose all your pieces |
+| First Capture | Go on a 9 by 9 board | Take one stone |
+| Binary Race | Fill the same grid with suns and moons by the rules | First to finish |
+| High Striker | Hold to lift the mallet, let go at the top of the gauge | Best five swings |
+| Water Gun Race | Squirt the sliding duck; the water lands a moment late | First balloon to burst |
+| Sail Race | Tack up the channel; no sailing into the wind | First to the finish |
+| Discus | Draw circles to spin, let go heading down the field | Best of three throws |
+| Axe Throw | Flick so the spinning axe lands blade first | Most points in five throws |
+| Crossroads | Switch the green between two roads without crashes | Most cars in 45 seconds |
 
 ## Solo games
 

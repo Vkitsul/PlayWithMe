@@ -2059,3 +2059,35 @@ console.log(`${listed.length} games, each with its cover`)
   assert.ok(ff.lit({ rate: 1, phase: Math.PI / 2 }, 0) && !ff.lit({ rate: 1, phase: -Math.PI / 2 }, 0), 'Firefly Catch: flies blink on and off')
   console.log('Gale, Lau Kata Kati, Black Path, Crate Race, Five Changes, Javelin, Firefly Catch, Bobsled, Trampoline and Parachute Drop checks passed')
 }
+
+// Group fifteen: three variants built on chess, checkers and go, a logic puzzle, and the action games' helpers.
+{
+  const rk = await import('../docs/js/rules/racingkings.js'), ch = await import('../docs/js/rules/chess.js')
+  assert.equal(rk.legal(rk.initial()).length, 21, 'Racing Kings: 21 first moves, as in the books')
+  for (let g = 0; g < 20; g++) {
+    let s = rk.initial(), st, n = 0
+    while ((st = rk.status(s)).moves && n++ < 500) {
+      const m = st.moves[Math.floor(Math.random() * st.moves.length)]
+      s = ch.play(s, m)
+      assert.ok(!ch.inCheck(s), 'Racing Kings: nobody is ever in check')
+    }
+  }
+  const nearly = { ...rk.initial(), board: Array(64).fill('') }
+  nearly.board[3] = 'K'; nearly.board[62] = 'k'
+  assert.deepEqual(rk.status({ ...nearly, turn: 1, seen: {} }), { winner: 0 }, 'Racing Kings: Blue home and Red cannot follow, Blue wins')
+  const br = await import('../docs/js/games/binaryrace.js'), pz = br.puzzle()
+  assert.ok(br.answers([...pz.given]) === 1 && br.fits(pz.answer, true) && pz.given.every((v, i) => v < 0 || v === pz.answer[i]), 'Binary Race: one answer, matching the given squares')
+  const hs = await import('../docs/js/games/highstriker.js')
+  assert.ok(hs.gauge(0.65, 0) > 0.99 && hs.points(1) === 150 && hs.points(0.5) === 50, 'High Striker: the top of the first swing rings the bell')
+  const wg = await import('../docs/js/games/watergun.js')
+  assert.ok(Math.abs(wg.duckX([1, 0, 2, 0], 400, 0) - 200) < 1e-9, 'Water Gun Race: the duck starts its waves from the middle')
+  const sr = await import('../docs/js/games/sailrace.js')
+  assert.ok(sr.polar(0.2) === 0 && sr.polar(1.4) > sr.polar(0.8) && Math.cos(0.8) * sr.polar(0.8) > Math.cos(1.4) * sr.polar(1.4), 'Sail Race: no sailing into the wind, and close-hauled gains most ground')
+  const dc = await import('../docs/js/games/discus.js')
+  assert.ok(dc.metres(12, 0) > dc.metres(12, 0.4) && dc.metres(12, 0.7) === 0, 'Discus: straight down the field flies furthest, outside the sector fouls')
+  const at = await import('../docs/js/games/axethrow.js')
+  assert.ok(at.sticks(1 / at.SPIN) && !at.sticks(0.5 / at.SPIN) && at.ring(10) === 5 && at.ring(80) === 0, 'Axe Throw: whole turns stick, half turns bounce')
+  const cr = await import('../docs/js/games/crossroads.js'), mid = [100, 200]
+  assert.ok(cr.crash([{ road: 0, s: 100 }, { road: 1, s: 205 }], mid) && !cr.crash([{ road: 0, s: 100 }, { road: 1, s: 120 }], mid), 'Crossroads: cars of both roads in the middle crash')
+  console.log('Racing Kings, Giveaway Checkers, First Capture, Binary Race, High Striker, Water Gun Race, Sail Race, Discus, Axe Throw and Crossroads checks passed')
+}
