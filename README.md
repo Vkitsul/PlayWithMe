@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 315 games (260 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 325 games (270 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -278,6 +278,16 @@ There are two versions:
 | Log Saw | Drag back and forth to saw; too fast and the saw sticks | Three logs first |
 | Lane Dash | Tap left or right to change lanes and dodge crates on a road that speeds up | Last runner left |
 | Lantern Race | Tapping a lantern switches it and its neighbours | Three puzzles first |
+| Leapfrog | Jump any pebble over the next one and take it | Make the last jump |
+| Dama | Turkish draughts: step forward or sideways, take by jumping, kings fly | Take or block every piece |
+| Twenty-One | Every card face up; take a card or stand, over 21 is bust | First to five rounds |
+| Letter Hunt | Pick letters of a shared hidden word; a hit scores per copy and goes again | Most points over three words |
+| Kaooa | Seven crows against a vulture on a five-pointed star | Vulture: four crows; crows: trap it |
+| Weightlift | Tap to heave the bar up, then tap the rising side to hold it level | Three lifts first |
+| Ten Seconds | Tap when you think ten seconds have gone; the clock hides after three | First to three rounds |
+| Goldfish Scoop | Dip the paper scoop ahead of a fish and lift; the paper soaks through | Most fish in 45 seconds |
+| Pizza Spin | Circle your finger to stretch the dough; too fast and it tears | Three pizzas first |
+| Rope Climb | Tap left and right in turn; the same side twice slips | First to the top |
 
 ## Solo games
 

@@ -75,7 +75,7 @@ export class LogSaw extends Scene {
       const c = this.sp(this.W / 2, cy, pl)
       disc(ctx, c.x, c.y, R, '#A8632F', 4)
       disc(ctx, c.x, c.y, R * 0.8, '#E9C78F', 0, false)
-      for (const f of [0.55, 0.3]) disc(ctx, c.x, c.y, R * f, 'rgba(0,0,0,0)', 2)
+      for (const f of [0.55, 0.3]) disc(ctx, c.x, c.y, R * f, 'rgba(0,0,0,0)', 2, false)
       const depth = Math.min(1, me.depth / 100) * 2 * R, top = this.sp(this.W / 2, cy + R, pl), bot = this.sp(this.W / 2, cy + R - depth, pl)
       seg(ctx, top.x, top.y, bot.x, bot.y, '#3B2A1E', 6)
       // The saw follows the finger along the cut.

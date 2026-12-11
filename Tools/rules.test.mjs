@@ -1953,3 +1953,36 @@ console.log(`${listed.length} games, each with its cover`)
   assert.ok(Array.from({ length: 50 }, () => lr.puzzle()).every(p => !p.every(Boolean)), 'Lantern Race: a puzzle is never already solved')
   console.log('Sounds, Isolation, Coin Line, Mine Hunt, Ninuki, Three Musketeers, Fetch, Log Saw, Lane Dash, Cap Race and Lantern Race checks passed')
 }
+
+{
+  // Group twelve.
+  for (const name of ['leapfrog', 'dama', 'twentyone', 'letterhunt', 'kaooa']) {
+    const r = await import(`../docs/js/rules/${name}.js`)
+    for (let g = 0; g < 100; g++) {
+      let s = r.initial(g % 2), n = 0
+      while (r.winner(s) === null && n++ < 3000) { const ms = r.moves(s); s = r.play(s, ms[Math.floor(Math.random() * ms.length)]) }
+      assert.notEqual(r.winner(s), null, `${name} games always end`)
+    }
+  }
+  const dm = await import('../docs/js/rules/dama.js'), board = Array(64).fill(-1)
+  board[0] = { pl: 0, king: false }; board[8] = { pl: 1, king: false }; board[24] = { pl: 1, king: false }; board[1] = { pl: 1, king: false }
+  const dmv = dm.moves({ board, turn: 0, quiet: 0 })
+  assert.ok(dmv.length === 1 && dmv[0].to === 32 && dmv[0].taken.length === 2, 'Dama: the longest capture is compulsory')
+  const tw = await import('../docs/js/rules/twentyone.js')
+  assert.deepEqual([tw.total([1, 13]), tw.total([1, 1, 9]), tw.total([10, 9, 5])], [21, 21, 24], 'Twenty-One: aces count 11 or 1')
+  const ka = await import('../docs/js/rules/kaooa.js')
+  assert.ok(ka.LINES.every(l => l.length === 4) && [5, 6, 7, 8, 9].every(i => ka.LINES.filter(l => l.includes(i)).length === 2), 'Kaooa: the star has five lines of four points')
+  const lh = await import('../docs/js/rules/letterhunt.js'), hit = lh.play({ ...lh.initial(0), word: 'APPLE' }, { ch: 'P' })
+  assert.ok(hit.points[0] === 2 && hit.turn === 0 && lh.play(hit, { ch: 'Z' }).turn === 1, 'Letter Hunt: hits score per copy and go again')
+  const wl = await import('../docs/js/games/weightlift.js')
+  assert.ok([0, 1, 2].every(k => 7 * wl.HEAVE > wl.sink(k) && 4 * wl.PUSH > wl.wobble(k)), 'Weightlift: every lift can be done at seven taps a second')
+  const ts = await import('../docs/js/games/tenseconds.js')
+  assert.deepEqual([ts.judge(9.9, 10.3), ts.judge(null, 12), ts.judge(10.1, 9.9)], [0, 1, -1], 'Ten Seconds: nearer ten wins')
+  const gf = await import('../docs/js/games/goldfish.js')
+  assert.ok(gf.soak(1, 1, 0) > gf.soak(1, 1, 600), 'Goldfish Scoop: sweeping soaks the paper faster')
+  const pz = await import('../docs/js/games/pizzaspin.js')
+  assert.ok(pz.stretch(60, 1, 8) > 60 && pz.stretch(60, 1, 30) < 60, 'Pizza Spin: gentle turns stretch, fast ones tear')
+  const rc = await import('../docs/js/games/ropeclimb.js')
+  assert.ok(rc.climb(5, 1, 0) === 6 && rc.climb(5, 1, 1) < 5, 'Rope Climb: hand over hand, never the same hand twice')
+  console.log('Leapfrog, Dama, Twenty-One, Letter Hunt, Kaooa, Weightlift, Ten Seconds, Goldfish Scoop, Pizza Spin and Rope Climb checks passed')
+}
