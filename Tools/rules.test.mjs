@@ -2091,3 +2091,40 @@ console.log(`${listed.length} games, each with its cover`)
   assert.ok(cr.crash([{ road: 0, s: 100 }, { road: 1, s: 205 }], mid) && !cr.crash([{ road: 0, s: 100 }, { road: 1, s: 120 }], mid), 'Crossroads: cars of both roads in the middle crash')
   console.log('Racing Kings, Giveaway Checkers, First Capture, Binary Race, High Striker, Water Gun Race, Sail Race, Discus, Axe Throw and Crossroads checks passed')
 }
+
+// Group sixteen: Togyz Kumalak and Liar's Dice rules, and the action games' helpers.
+{
+  const tg = await import('../docs/js/rules/togyz.js')
+  assert.deepEqual(tg.play(tg.initial(), { to: 0 }).board.slice(0, 10), [1, 10, 10, 10, 10, 10, 10, 10, 10, 9], 'Togyz Kumalak: sowing starts in the pit itself')
+  const even = { ...tg.initial(), board: [2, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0] }
+  even.board[8] = 2
+  assert.equal(tg.play(even, { to: 8 }).store[0], 2, 'Togyz Kumalak: ending on an even enemy pile takes it')
+  const three = { ...tg.initial(), board: Array(18).fill(0) }
+  three.board[8] = 2; three.board[9] = 2
+  const t3 = tg.play(three, { to: 8 })
+  assert.ok(t3.tuz[0] === 9 && t3.store[0] === 3, 'Togyz Kumalak: making a three claims a tuzdyk')
+  for (let g = 0; g < 30; g++) {
+    let s = tg.initial(g % 2)
+    while (tg.winner(s) === null) { const ms = tg.moves(s); s = tg.play(s, ms[Math.floor(Math.random() * ms.length)]) }
+    assert.equal(s.store[0] + s.store[1] + s.board.reduce((a, b) => a + b, 0), 162, 'Togyz Kumalak: no stone is lost')
+  }
+  const ld = await import('../docs/js/rules/liarsdice.js')
+  assert.equal(ld.count([[1, 3, 3], [5, 1]], 3), 4, 'Liar’s Dice: ones are wild')
+  const bid = { hands: [[3, 3, 2, 2, 2], [1, 4, 4, 4, 4]], turn: 1, bid: { qty: 4, face: 3 }, by: 0, last: null }
+  assert.equal(ld.play(bid, { call: true }).last.loser, 0, 'Liar’s Dice: a bid short of the count loses the bidder a die')
+  assert.equal(ld.play({ ...bid, bid: { qty: 3, face: 3 } }, { call: true }).last.loser, 1, 'Liar’s Dice: a true bid loses the caller a die')
+  assert.ok(!ld.higher({ qty: 4, face: 2 }, { qty: 4, face: 3 }) && ld.higher({ qty: 5, face: 2 }, { qty: 4, face: 6 }), 'Liar’s Dice: bids only go up')
+  const vd = await import('../docs/js/games/velodrome.js')
+  assert.ok(vd.accel(200, false, true) > vd.accel(200, false, false), 'Velodrome: the slipstream helps')
+  const bi = await import('../docs/js/games/biathlon.js')
+  assert.ok(bi.stride(100, 0, 1) > 100 && bi.stride(100, 1, 1) < 100, 'Biathlon: alternate sides push, the same side slips')
+  const po = await import('../docs/js/games/pottery.js'), goal = po.model()
+  assert.ok(po.match(goal, goal) === 100 && po.match(goal.map(() => 1), goal) < 70, 'Pottery: a perfect pot matches fully, raw clay does not')
+  const ms = await import('../docs/js/games/mailsort.js')
+  assert.ok(ms.aim(-50, 5) === 0 && ms.aim(50, 0) === 1 && ms.aim(0, 60) === 2 && ms.aim(5, 5) === null && ms.aim(0, -60) === null, 'Mail Sort: swipes pick a bin')
+  const lh = await import('../docs/js/games/lighthouse.js')
+  assert.ok(lh.lit(0, 100, 0, 0, Math.PI / 2) && !lh.lit(100, 0, 0, 0, Math.PI / 2), 'Lighthouse: only the beam lights boats')
+  const ar = await import('../docs/js/games/alleyroll.js')
+  assert.ok(ar.points(0, 0, []) === 50 && ar.points(90, 0, []) === 0 && ar.points(50, 50, [[50, 50]]) === 100, 'Alley Roll: rings and cups score')
+  console.log('Three Checks, Togyz Kumalak, Liar’s Dice, Word Hunt Race, Lighthouse, Mail Sort, Velodrome, Biathlon, Pottery and Alley Roll checks passed')
+}

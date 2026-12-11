@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 355 games (300 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 365 games (310 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -318,6 +318,16 @@ There are two versions:
 | Discus | Draw circles to spin, let go heading down the field | Best of three throws |
 | Axe Throw | Flick so the spinning axe lands blade first | Most points in five throws |
 | Crossroads | Switch the green between two roads without crashes | Most cars in 45 seconds |
+| Three Checks | Chess where giving check for the third time also wins | Checkmate or three checks |
+| Togyz Kumalak | Nine pits each; take even piles, claim a tuzdyk with a three | 82 stones |
+| Liar’s Dice | Bid on both cups together, ones wild, or call the last bid a lie | Last with dice |
+| Word Hunt Race | The same grid for both; drag across each hidden word | First to find all eight |
+| Lighthouse | Swing the beam to turn boats away from the rocks | Saved minus wrecked in 45 seconds |
+| Mail Sort | Swipe each letter to the bin of its colour | First to sort 25 |
+| Velodrome | Sprint, rest your legs and ride in the slipstream | First over three laps |
+| Biathlon | Ski with alternate taps, then shoot five targets; misses add loops | First to the finish |
+| Pottery | Press the spinning clay to match the model pot | Closest match in 25 seconds |
+| Alley Roll | Flick the ball off the ramp into the rings and cups | Most points in nine balls |
 
 ## Solo games
 
