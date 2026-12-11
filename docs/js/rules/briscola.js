@@ -43,6 +43,10 @@ export function play(s, c) {
   return n
 }
 
+/** Cards the player to move may play: any. */
+export const legal = s => s.hands[s.turn]
+export const score = s => s.won.map(sum)
+
 export const winner = s => {
   if (!s.done) return null
   const a = sum(s.won[0])

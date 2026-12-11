@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 425 games (370 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 435 games (380 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -388,6 +388,16 @@ There are two versions:
 | Prime Pick | Tap the one prime number | First to seven |
 | Weekday | Which day is it, so many days on or back | First to seven |
 | Read the Gauge | Read the needle, minding the marks | First to seven |
+| Tressette | Italian cards, no trumps: follow suit, threes are high | Most points |
+| Old Maid | Draw from their hand, pairs go away | Don’t keep the lone king, best of three |
+| Jelly Jar | Slide to guess the beans, then lock it | Closest over five jars |
+| Goalkeeper | Drag your keeper to save the curling shots | Most saves of twenty |
+| Umbrella | Hold the umbrella upwind of your blob | Drier after 40 seconds |
+| High Jump | Tap to take off on the mark; the bar keeps rising | Last one over |
+| Fraction Pie | How much of the pie is filled | First to seven |
+| Angle Guess | How many degrees is the angle | First to seven |
+| Tally Marks | Count the marks in bundles of five | First to seven |
+| Sale Price | The price after the discount | First to seven |
 
 ## Solo games
 

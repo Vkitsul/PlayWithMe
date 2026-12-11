@@ -8,10 +8,11 @@ import { SUITS, suitOf } from '../rules/scopa.js'
 import * as rules from '../rules/briscola.js'
 
 export class Briscola extends Scopa {
+  get rules() { return rules }
   get hint() { return 'Play a card · the higher trump takes the trick, else the higher card of the suit led · over 60 points wins' }
 
   build() {
-    this.s = rules.deal(Math.random() < 0.5 ? 0 : 1)
+    this.s = this.rules.deal(Math.random() < 0.5 ? 0 : 1)
     this.turn = this.s.turn
     this.hold = null
   }
@@ -20,9 +21,13 @@ export class Briscola extends Scopa {
     const s = this.s
     if (!this.live || this.over || this.hold || pl !== s.turn) return
     const l = this.lp(x, y, pl), hand = s.hands[pl]
-    const k = hand.findIndex((_, j) => { const p = this.handAt(j, hand.length); return Math.abs(p.x - l.x) < 29 && Math.abs(p.y - l.y) < 36 })
+    const k = hand.findLastIndex((_, j) => { const p = this.handAt(j, hand.length); return Math.abs(p.x - l.x) < 29 && Math.abs(p.y - l.y) < 36 })
     if (k < 0) return
-    this.s = rules.play(s, hand[k])
+    if (!this.rules.legal(s).includes(hand[k])) {
+      buzz(15)
+      return sfx('tick')
+    }
+    this.s = this.rules.play(s, hand[k])
     sfx('tap')
     buzz(6)
     if (!this.s.last || this.s.last === s.last) return (this.turn = this.s.turn)
@@ -32,10 +37,10 @@ export class Briscola extends Scopa {
     this.turn = -1
     this.after(1.1, () => {
       this.hold = null
-      sfx(rules.sum(trick.map(t => t.c)) >= 10 ? 'cheer' : 'pop')
-      const won = rules.winner(this.s)
+      sfx(this.rules.sum(trick.map(t => t.c)) >= 10 ? 'cheer' : 'pop')
+      const won = this.rules.winner(this.s)
       if (won === null) return (this.turn = this.s.turn)
-      const pts = this.s.won.map(rules.sum)
+      const pts = this.rules.score(this.s)
       this.pop(`${pts[0]} – ${pts[1]}`, { players: PLAYERS, size: 40, color: C.yellow, hold: 1 })
       this.finish(won < 0 ? null : won)
     })
@@ -47,13 +52,7 @@ export class Briscola extends Scopa {
       const p = { x: this.w / 2 + (k ? 30 : -30), y: this.midY + (t.pl ? -12 : 12) }
       this.card(ctx, p.x, p.y, t.c, this.angle(t.pl), true, this.hold && this.hold.w === t.pl)
     })
-    // The trump card, and the deck on it.
-    const tx = this.w / 2 - 130, ty = this.midY
-    if (s.deck.length) {
-      this.card(ctx, tx + 14, ty, s.trump, Math.PI / 2, true)
-      if (s.deck.length > 1) this.card(ctx, tx - 14, ty, 0, a, false)
-      label(ctx, String(s.deck.length), tx - 14, ty, 18, {})
-    } else label(ctx, `Trump: ${SUITS[suitOf(s.trump)]}`, tx, ty, 14, { angle: a })
+    this.drawDeck(ctx, a)
     for (const pl of PLAYERS) {
       const ang = this.angle(pl), hand = s.hands[pl], mine = pl === s.turn && !this.hold && !this.over
       hand.forEach((c, k) => {
@@ -61,8 +60,20 @@ export class Briscola extends Scopa {
         this.card(ctx, q.x, q.y, c, ang, mine || this.over)
       })
       const t = this.sp(this.W / 2, 22, pl)
-      label(ctx, `${s.won[pl].length / 2} tricks · trump ${SUITS[suitOf(s.trump)]}`, t.x, t.y, 15, { angle: ang })
+      label(ctx, this.status(pl), t.x, t.y, 15, { angle: ang })
     }
     this.drawTurnBar(ctx, this.over || this.hold ? -1 : s.turn)
+  }
+
+  status(pl) { return `${this.s.won[pl].length / 2} tricks · trump ${SUITS[suitOf(this.s.trump)]}` }
+
+  /** The trump card, and the deck on it. */
+  drawDeck(ctx, a) {
+    const s = this.s, tx = this.w / 2 - 130, ty = this.midY
+    if (s.deck.length) {
+      this.card(ctx, tx + 14, ty, s.trump, Math.PI / 2, true)
+      if (s.deck.length > 1) this.card(ctx, tx - 14, ty, 0, a, false)
+      label(ctx, String(s.deck.length), tx - 14, ty, 18, {})
+    } else label(ctx, `Trump: ${SUITS[suitOf(s.trump)]}`, tx, ty, 14, { angle: a })
   }
 }

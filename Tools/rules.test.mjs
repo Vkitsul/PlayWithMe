@@ -2341,3 +2341,42 @@ console.log(`${listed.length} games, each with its cover`)
   assert.ok(pk.bays().every(y => y > pk.WALL + 20 && y < pk.START - 100), 'Park It: every line is between the wall and the start')
   console.log('Race Walk, Apple Bob, Pin the Tail, Warmer Colder, Window Wash, Park It, Time Gap, Prime Pick, Weekday and Read the Gauge checks passed')
 }
+
+// Group twenty-three: Tressette and Old Maid rules, four quizzes, and the helpers of the action games.
+{
+  const ts = await import('../docs/js/rules/tressette.js'), om = await import('../docs/js/rules/oldmaid.js'), { card, suitOf, valueOf } = await import('../docs/js/rules/scopa.js')
+  assert.ok(ts.beats(card(1, 1), card(1, 3)) && !ts.beats(card(1, 3), card(1, 1)) && !ts.beats(card(1, 4), card(2, 3)), 'Tressette: three over ace, and only the suit led counts')
+  const lead = { hands: [[card(0, 5)], [card(0, 1), card(2, 3)]], trick: [{ pl: 0, c: card(0, 4) }], turn: 1 }
+  assert.deepEqual(ts.legal(lead), [card(0, 1)], 'Tressette: follow suit when you can')
+  for (let g = 0; g < 200; g++) {
+    let s = ts.deal(g % 2)
+    while (!s.done) { const L = ts.legal(s); s = ts.play(s, L[Math.floor(Math.random() * L.length)]) }
+    const t = ts.thirds(s)
+    assert.ok(t[0] + t[1] === 35 && ts.winner(s) === (t[0] > t[1] ? 0 : 1), 'Tressette: 11 points and two thirds in all, never a tie')
+  }
+  assert.deepEqual(om.unpaired([card(0, 3), card(1, 3), card(2, 5), card(0, 1), card(3, 3)]), [card(2, 5), card(0, 1), card(3, 3)], 'Old Maid: pairs go away')
+  for (let g = 0; g < 200; g++) {
+    let s = om.deal(), n = 0
+    for (const h of s.hands) assert.equal(new Set(h.map(valueOf)).size, h.length, 'Old Maid: no pairs left in a hand')
+    while (om.winner(s) === null && n++ < 200) s = om.pick(s, Math.floor(Math.random() * s.hands[1 - s.turn].length))
+    const left = s.hands.flat()
+    assert.ok(left.length === 1 && valueOf(left[0]) === 10 && suitOf(left[0]) > 0, 'Old Maid: the lone king is all that is left')
+  }
+  const fp = await import('../docs/js/games/fractionpie.js'), ag = await import('../docs/js/games/angleguess.js'), tm = await import('../docs/js/games/tallymarks.js'), sp = await import('../docs/js/games/saleprice.js')
+  for (let i = 0; i < 300; i++) {
+    let q = fp.question(); const val = c => c.split('/').reduce((a, b) => a / b)
+    assert.ok(q.choices.filter(c => Math.abs(val(c) - q.n / q.d) < 1e-9).length === 1 && q.choices[q.answer] === `${q.n}/${q.d}`, 'Fraction Pie: one choice is worth the filled part')
+    q = ag.question(); assert.ok(new Set(q.choices).size === 4 && q.choices[q.answer] === `${q.deg}°`, 'Angle Guess: the right angle once')
+    q = tm.question(); assert.ok(new Set(q.choices).size === 4 && q.choices[q.answer] === String(q.total), 'Tally Marks: the right count once')
+    q = sp.question(); assert.ok(new Set(q.choices).size === 4 && +q.choices[q.answer] === (q.price * (100 - q.off)) / 100, 'Sale Price: the price after the discount')
+  }
+  const jj = await import('../docs/js/games/jellyjar.js'), beans = jj.fill(120)
+  assert.ok(beans.length === 120 && beans.every((b, i) => beans.every((o, j) => i === j || Math.hypot(o.x - b.x, o.y - b.y) > 11.5)), 'Jelly Jar: the beans fit without overlapping')
+  const gk = await import('../docs/js/games/goalkeeper.js'), s1 = gk.shot(0)
+  assert.ok(Math.abs(gk.at(s1, 1, 400).x - s1.x1) < 1e-9 && gk.at(s1, 1, 400).y === gk.LINE && gk.at(s1, 0, 400).y === 400, 'Goalkeeper: a shot ends where it is aimed, on the line')
+  const um = await import('../docs/js/games/umbrella.js')
+  assert.ok(um.dropX(100, 400, 400, 0.5) === 100 && um.dropX(100, 400, 200, 0.5) === 200, 'Umbrella: the wind carries the rain sideways')
+  const hj = await import('../docs/js/games/highjump.js')
+  assert.ok(hj.jump(0) === hj.BEST && hj.jump(hj.TOL) === 0 && hj.settle([{ out: true, knocks: 3 }, { over: true }]) === 1 && hj.settle([{ out: true, knocks: 3 }, { out: true, knocks: 3 }]) === null && hj.settle([{ over: true }, { over: true }]) === 'next', 'High Jump: jumps and who lasts')
+  console.log('Tressette, Old Maid, Jelly Jar, Goalkeeper, Umbrella, High Jump, Fraction Pie, Angle Guess, Tally Marks and Sale Price checks passed')
+}
