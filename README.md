@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 325 games (270 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 335 games (280 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -288,6 +288,16 @@ There are two versions:
 | Goldfish Scoop | Dip the paper scoop ahead of a fish and lift; the paper soaks through | Most fish in 45 seconds |
 | Pizza Spin | Circle your finger to stretch the dough; too fast and it tears | Three pizzas first |
 | Rope Climb | Tap left and right in turn; the same side twice slips | First to the top |
+| Traffic Lights | Place a green, or turn a green yellow or a yellow red | Three in a row of one colour |
+| Cutcake | Blue cuts pieces top to bottom, Red side to side | Last to cut |
+| Oware | Sow seeds round twelve pits; 2s and 3s on their side are taken | 25 seeds |
+| Six Stones | Place two stones a turn | Six in a row |
+| Untangle Race | Drag the knots of the same web until no strings cross | First untangled |
+| Patience Race | Move cards one up or one down onto the pile, same deal for both | First to clear the columns |
+| Canoe Race | Stroke left or right to steer round the rocks | First to the finish |
+| Lava Hop | Tap the stones of the next row; lava stuns | First across |
+| Long Drive | Three-tap swing: start, power, aim | Longest three drives |
+| Pour It | Hold to pour, let go at the line | Best five glasses |
 
 ## Solo games
 

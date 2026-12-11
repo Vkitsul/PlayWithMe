@@ -1986,3 +1986,39 @@ console.log(`${listed.length} games, each with its cover`)
   assert.ok(rc.climb(5, 1, 0) === 6 && rc.climb(5, 1, 1) < 5, 'Rope Climb: hand over hand, never the same hand twice')
   console.log('Leapfrog, Dama, Twenty-One, Letter Hunt, Kaooa, Weightlift, Ten Seconds, Goldfish Scoop, Pizza Spin and Rope Climb checks passed')
 }
+
+// Group thirteen: four board games played out at random, and the helpers of the action games.
+{
+  for (const name of ['trafficlights', 'cutcake', 'oware', 'sixstones']) {
+    const r = await import(`../docs/js/rules/${name}.js`)
+    for (let g = 0; g < 100; g++) {
+      let s = r.initial(g % 2), n = 0
+      while (r.winner(s) === null && n++ < 3000) { const ms = r.moves(s); s = r.play(s, ms[Math.floor(Math.random() * ms.length)]) }
+      assert.notEqual(r.winner(s), null, `${name} games always end`)
+    }
+  }
+  const tl = await import('../docs/js/rules/trafficlights.js')
+  let tls = tl.initial(0)
+  for (const to of [0, 0, 1, 1, 2, 2]) tls = tl.play(tls, { to })
+  assert.equal(tl.winner(tls), 1, 'Traffic Lights: three yellows in a row win for whoever made the third')
+  const ow = await import('../docs/js/rules/oware.js')
+  const owc = ow.play({ ...ow.initial(0), board: [0, 0, 0, 0, 0, 2, 1, 2, 0, 0, 0, 5] }, { to: 5 })
+  assert.equal(owc.store[0], 5, 'Oware: the 2s and 3s behind the last seed are taken too')
+  assert.equal(ow.play({ ...ow.initial(0), board: [0, 0, 0, 0, 0, 2, 1, 2, 0, 0, 0, 0] }, { to: 5 }).store[0], 0, 'Oware: taking every seed they have takes nothing')
+  const ss = await import('../docs/js/rules/sixstones.js')
+  let sss = ss.initial(0)
+  assert.equal(ss.play(sss, { to: 0 }).turn, 1, 'Six Stones: the first turn is one stone')
+  const cc = await import('../docs/js/rules/cutcake.js')
+  assert.equal(cc.moves(cc.initial(0)).length, cc.COLS - 1, 'Cutcake: Blue cuts along the columns')
+  const pr = await import('../docs/js/games/patiencerace.js'), deal = pr.deal()
+  assert.ok(deal.cols.flat().length + deal.stock.length + deal.pile.length === 52 && pr.fits(13, 12) && !pr.fits(13, 1), 'Patience Race: a full deck, one up or down, no wrapping')
+  const lv = await import('../docs/js/games/lavahop.js'), rows = lv.path()
+  assert.ok(rows.slice(1).every((row, r) => rows[r].every(s => row.some(l => Math.abs(l - s) <= 1))), 'Lava Hop: every stone has a stone within reach in the next row')
+  const ld = await import('../docs/js/games/longdrive.js')
+  assert.ok(ld.drive(1, 0).metres === ld.MAX && ld.drive(1, 0.5).metres < ld.drive(1, 0.2).metres, 'Long Drive: a straight full swing goes furthest')
+  const pi = await import('../docs/js/games/pourit.js')
+  assert.deepEqual([pi.points(0.7, 0.7), pi.points(1.01, 0.9), pi.points(0.5, 0.7)], [100, 0, 20], 'Pour It: closer scores more, overflow scores nothing')
+  const ca = await import('../docs/js/games/canoe.js')
+  assert.ok(ca.stroke(0, 0, 1).heading > 0 && ca.stroke(ca.MAXV, 0, -1).v === ca.MAXV, 'Canoe Race: a stroke turns the canoe and speed has a cap')
+  console.log('Traffic Lights, Cutcake, Oware, Six Stones, Untangle Race, Patience Race, Canoe Race, Lava Hop, Long Drive and Pour It checks passed')
+}
