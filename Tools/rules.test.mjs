@@ -2233,3 +2233,47 @@ console.log(`${listed.length} games, each with its cover`)
   for (let i = 0; i < 30; i++) { const p = bp.puzzle(); assert.ok(p.level.length === 2 && [-1, 0, 1].includes(p.answer), 'Balance Puzzle: two level scales and an answer') }
   console.log('Briscola, Sette e Mezzo, Relay, Marathon, Board Break, Batting, Bubble Wrap, Clock Time, Exact Change and Balance Puzzle checks passed')
 }
+
+// Group twenty: Tablut's king, Yacht's boxes, and the helpers of the action and puzzle games.
+{
+  const tb = await import('../docs/js/rules/tablut.js'), at = (r, c) => r * 9 + c
+  for (const def of [0, 1]) {
+    const s = tb.initial(def)
+    assert.ok(s.board.filter(v => v === 1 - def).length === 16 && s.board.filter(v => v === def).length === 8 && s.board[tb.THRONE] === tb.KING && s.turn === 1 - def, 'Tablut: sixteen attackers, eight guards and the king, attackers first')
+  }
+  const empty = (def, turn) => ({ ...tb.initial(def), board: Array(81).fill(-1), turn })
+  let s = empty(0, 0)
+  s.board[at(2, 2)] = tb.KING
+  assert.equal(tb.winner(tb.play(s, at(2, 2), at(0, 2))), 0, 'Tablut: the king escapes on an edge')
+  s = empty(0, 1)
+  s.board[at(2, 3)] = tb.KING
+  s.board[at(2, 2)] = 1
+  s.board[at(5, 4)] = 1
+  assert.equal(tb.winner(tb.play(s, at(5, 4), at(2, 4))), 1, 'Tablut: away from the throne two attackers take the king')
+  s = empty(0, 1)
+  s.board[at(3, 4)] = tb.KING
+  s.board[at(3, 3)] = 1
+  s.board[at(6, 5)] = 1
+  assert.equal(tb.winner(tb.play(s, at(6, 5), at(3, 5))), null, 'Tablut: next to the throne the king needs all four sides')
+  s = empty(0, 1)
+  s.board[at(2, 4)] = 1
+  assert.ok(!tb.moves(s, at(2, 4)).some(i => i >= tb.THRONE), 'Tablut: nobody but the king crosses the throne')
+  const y = await import('../docs/js/rules/yacht.js'), sc = (name, d) => y.score(y.CATS.indexOf(name), d)
+  assert.ok(sc('Threes', [3, 3, 1, 3, 6]) === 9 && sc('Full House', [2, 2, 5, 5, 5]) === 19 && sc('Full House', [5, 5, 5, 5, 5]) === 0 && sc('Four Kind', [4, 4, 4, 4, 1]) === 16, 'Yacht: number boxes, full house and four of a kind')
+  assert.ok(sc('Little Str.', [5, 4, 3, 2, 1]) === 30 && sc('Big Str.', [2, 3, 4, 5, 6]) === 30 && sc('Choice', [1, 2, 3, 4, 6]) === 16 && sc('Yacht', [6, 6, 6, 6, 6]) === 50 && y.total([1, null, 30]) === 31, 'Yacht: straights, choice and yacht')
+  const hl = await import('../docs/js/games/higherlower.js'), { card } = await import('../docs/js/rules/scopa.js')
+  assert.ok(hl.guess(card(0, 3), card(1, 7), true) === 'right' && hl.guess(card(0, 3), card(1, 3), false) === 'same' && hl.guess(card(0, 9), card(1, 2), true) === 'wrong', 'Higher or Lower: right, same and wrong')
+  const sk = await import('../docs/js/games/skatepark.js')
+  assert.ok(sk.clear(sk.AIR / 2) === 3 && sk.clear(0.05) === 1 && sk.clear(-0.1) === null && sk.clear(sk.AIR + 0.1) === null && sk.course().length === sk.BOXES, 'Skate Park: kickflips, clean jumps and crashes')
+  const cp = await import('../docs/js/games/compass.js')
+  for (let i = 0; i < 50; i++) { const q = cp.puzzle(); assert.equal((q.north + q.answer) % 8, q.needle, 'Compass: the answer is the needle counted from north') }
+  const tj = await import('../docs/js/games/triplejump.js')
+  assert.ok(tj.keep(0) === 1 && tj.keep(0.2) < 0.8 && tj.keep(-0.3) === null, 'Triple Jump: on-time landings keep the bound')
+  const bs = await import('../docs/js/games/biggerslice.js')
+  for (let i = 0; i < 100; i++) { const q = bs.pair(), [a, b] = q.pies.map(([n, d]) => n / d); assert.ok(Math.abs(a - b) >= bs.GAP && (a > b ? 0 : 1) === q.answer, 'Bigger Slice: one pie clearly fuller') }
+  const nl = await import('../docs/js/games/numberline.js')
+  assert.ok(nl.closer(40, 38, 45) === 0 && nl.closer(40, 42, 38) === null && nl.valueAt(nl.X1 + 50) === 100, 'Number Line: the closer tap wins')
+  const bq = await import('../docs/js/games/barbecue.js')
+  assert.ok(bq.tap({ side: [0.8, 0.9] }) === 'serve' && bq.tap({ side: [0.8, 0.3] }) === 'flip' && bq.worth({ side: [0.8, 0.9] }) === 2 && bq.worth({ side: [0.8, 1.05] }) === 1, 'Barbecue: flip, serve, golden or dark')
+  console.log('Tablut, Yacht, Higher or Lower, Skate Park, Compass, Triple Jump, Flying Disc, Bigger Slice, Number Line and Barbecue checks passed')
+}

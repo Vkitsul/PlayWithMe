@@ -10,9 +10,12 @@ const { N, SIZE, GOAL } = rules, STEP = 0.22
 export class HasamiShogi extends Scene {
   get countdown() { return false }
   get hint() { return 'Slide like a rook · trap enemy pieces between two of yours' }
+  get rules() { return rules }
+
+  status(pl) { return `Taken ${this.s.taken[pl]} of ${GOAL}` }
 
   build() {
-    this.s = rules.initial(Math.random() < 0.5 ? 0 : 1)
+    this.s = this.rules.initial(Math.random() < 0.5 ? 0 : 1)
     this.cell = Math.min((this.W - 20) / N, (this.field.h - 220) / N)
     this.pick = null
     this.walk = null
@@ -39,7 +42,7 @@ export class HasamiShogi extends Scene {
 
   draw(ctx) {
     const t = this.time, k = this.cell, s = this.s, busy = this.walk || this.over
-    if (!busy && this.pick !== null) for (const i of rules.moves(s, this.pick)) {
+    if (!busy && this.pick !== null) for (const i of this.rules.moves(s, this.pick)) {
       const q = this.at(i)
       circle(ctx, q.x, q.y, k * 0.13 + Math.sin(t * 6 + i) * 1.2)
       ctx.fillStyle = 'rgba(255,255,255,0.9)'
@@ -60,7 +63,7 @@ export class HasamiShogi extends Scene {
     this.drawTurnText(ctx, turn, 46, this.pick === null ? 'Pick a piece' : 'Slide it')
     for (const pl of PLAYERS) {
       const p = this.sp(this.W / 2, 82, pl)
-      label(ctx, `Taken ${s.taken[pl]} of ${GOAL}`, p.x, p.y, 16, { angle: this.angle(pl), alpha: 0.9, fill: s.taken[pl] >= GOAL - 1 ? C.yellow : C.white })
+      label(ctx, this.status(pl), p.x, p.y, 16, { angle: this.angle(pl), alpha: 0.9, fill: s.taken?.[pl] >= GOAL - 1 ? C.yellow : C.white })
     }
   }
 
@@ -81,10 +84,10 @@ export class HasamiShogi extends Scene {
     if (this.over || this.walk) return
     const s = this.s
     if (this.pick !== null) {
-      const to = this.near(x, y, j => rules.moves(s, this.pick).includes(j))
+      const to = this.near(x, y, j => this.rules.moves(s, this.pick).includes(j))
       if (to !== null) return this.move(this.pick, to)
     }
-    const mine = this.near(x, y, j => s.board[j] === s.turn && rules.moves(s, j).length > 0)
+    const mine = this.near(x, y, j => this.rules.moves(s, j).length > 0)
     this.pick = mine === this.pick ? null : mine
     if (mine !== null) {
       sfx('tick')
@@ -95,11 +98,11 @@ export class HasamiShogi extends Scene {
   move(from, to) {
     const pl = this.s.turn
     this.pick = null
-    this.walk = { pl, from, to, t0: this.time }
+    this.walk = { pl: this.s.board[from], from, to, t0: this.time }
     sfx('tap')
     this.after(STEP, () => {
       this.walk = null
-      this.s = rules.play(this.s, from, to)
+      this.s = this.rules.play(this.s, from, to)
       for (const k of this.s.hit) {
         const p = this.at(k)
         this.puff(p.x, p.y, PLAYER_COLOR[1 - pl], 10, 5)
@@ -109,7 +112,7 @@ export class HasamiShogi extends Scene {
         buzz(18)
         this.pop(this.s.hit.length > 1 ? `Sandwich ×${this.s.hit.length}!` : 'Sandwich!', { players: [pl], size: 30, color: C.yellow, hold: 0.3 })
       }
-      const won = rules.winner(this.s)
+      const won = this.rules.winner(this.s)
       if (won === null) return
       if (won < 0) {
         this.pop('Draw', { players: PLAYERS, size: 40, color: C.white, hold: 1 })

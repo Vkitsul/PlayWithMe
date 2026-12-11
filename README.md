@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 395 games (340 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 405 games (350 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -358,6 +358,16 @@ There are two versions:
 | Clock Time | Tap the time the clock shows | First to seven |
 | Exact Change | Pay the exact price in coins | First to five |
 | Balance Puzzle | Two level scales tell you how the third one tips | First to five |
+| Tablut | The king slips out to any edge; the attackers try to trap him | King out, or king taken |
+| Yacht | Five dice, three rolls, twelve boxes to fill once each | Highest total |
+| Higher or Lower | Guess the next card; bank the pot before a wrong guess | First to 15 |
+| Skate Park | Ollie over the boxes; at the top of the jump is a kickflip | Most points |
+| Compass | North is turned; say which way the needle points | First to seven |
+| Triple Jump | Take off at the board, tap on each landing | Best of three jumps |
+| Flying Disc | Swipe to throw, tap to catch in your half | First to seven |
+| Bigger Slice | Tap the pie with more filling | First to seven |
+| Number Line | Tap where the number goes on the line | First to five |
+| Barbecue | Turn the sausages and serve them golden | Most points in 45 seconds |
 
 ## Solo games
 
