@@ -2499,3 +2499,34 @@ console.log(`${listed.length} games, each with its cover`)
   for (let i = 0; i < 300; i++) { const q = wq.rhymeQuestion(), w = q.text.match(/“(.*)”/)[1], fam = wq.RHYMES.find(f => f.includes(w)); assert.ok(fam.includes(q.choices[q.answer]) && q.choices.filter(c => fam.includes(c)).length === 1, 'Rhymes: just one rhyme') }
   console.log('Hook a Duck, Splat the Rat, Bubble Wand, Paper Boat, Space Walk, Flags, Plurals, Past Tense, Animal Sounds and Rhymes checks passed')
 }
+
+// Group twenty-seven: Lasso, Pinwheel, Snorkel, Night Owl, Sandcastle and five quizzes.
+{
+  const la = await import('../docs/js/games/lasso.js')
+  assert.ok(la.loop(0) === la.SMALL && Math.abs(la.loop(la.SWING / 2) - la.WIDE) < 1e-9 && Math.abs(la.loop(la.SWING) - la.SMALL) < 1e-9, 'Lasso: the loop swells and shrinks once a swing')
+  const pts = la.path(378)
+  for (let t = 0; t < 100; t += 0.37) { const c = la.calfAt(pts, t); assert.ok(c.x >= 40 && c.x <= 338 && c.y >= 170 && c.y <= 360, 'Lasso: the calf stays in its field') }
+  const pw = await import('../docs/js/games/pinwheel.js')
+  assert.ok(pw.bands().every(b => b >= 2 && b + pw.BAND <= pw.TOP - 1), 'Pinwheel: the band always fits under the top speed')
+  const sk = await import('../docs/js/games/snorkel.js')
+  assert.ok(sk.dive(sk.SHELLS[3][0]) < sk.BREATH && sk.dive(sk.SHELLS[3][0]) > sk.BREATH - 1.5, 'Snorkel: the deepest shell takes almost a whole breath')
+  const no = await import('../docs/js/games/nightowl.js')
+  assert.equal(no.spots(378, 405).length, no.GOAL, 'Night Owl: an owl for every point')
+  const sc = await import('../docs/js/games/sandcastle.js')
+  let h = 0, wet = 0, slumps = 0
+  for (let i = 0; i < 300; i++) { let s; [h, wet, s] = sc.drip(h, wet, true, 0.01); slumps += s }
+  assert.ok(slumps === 1 && h < 3 * sc.GROW, 'Sandcastle: dripping nonstop slumps the tower')
+  ;[h, wet] = sc.drip(100, 0.9, false, 1)
+  assert.ok(h === 100 && Math.abs(wet - 0.6) < 1e-9, 'Sandcastle: resting dries it and keeps the height')
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js'), cm = await import('../docs/js/games/colourmix.js')
+  assert.equal(new Set(wq.SYNONYMS.flat()).size, wq.SYNONYMS.length * 2, 'Synonyms: no word in two pairs')
+  for (const [w, at] of wq.MISSING) assert.ok('aeiou'.includes(w[at]), 'Missing Letter: the gap is a vowel')
+  for (let i = 0; i < 300; i++) {
+    for (const q of [wq.pairQuestion(wq.SYNONYMS, w => w), wq.continentQuestion(), wq.missingQuestion(), nq.timesQuestion(), cm.question()]) assert.ok(new Set(q.choices).size === 4 && q.choices[q.answer] !== undefined && q.choices.every(c => c.length <= 10), 'Quizzes: four short, different choices')
+    const t = nq.timesQuestion(), [a, , b] = t.text.split(' ')
+    assert.equal(+t.choices[t.answer], a * b, 'Times Tables: the product')
+    const c = cm.question()
+    assert.equal(c.choices[c.answer], cm.MIXES.find(m => m.includes(c.pots[0]) && m.includes(c.pots[1]) && m[2] !== c.pots[0])[2], 'Colour Mix: the colour they make')
+  }
+  console.log('Lasso, Pinwheel, Snorkel, Night Owl, Sandcastle, Synonyms, Colour Mix, Continents, Times Tables and Missing Letter checks passed')
+}

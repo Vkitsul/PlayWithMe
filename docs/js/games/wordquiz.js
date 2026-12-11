@@ -19,6 +19,14 @@ export const PAST = [['go', 'went', 'goed', 'wented', 'goned'], ['eat', 'ate', '
 
 export const SOUNDS = [['cow', 'moo'], ['pig', 'oink'], ['sheep', 'baa'], ['horse', 'neigh'], ['dog', 'woof'], ['cat', 'meow'], ['duck', 'quack'], ['snake', 'hiss'], ['lion', 'roar'], ['bee', 'buzz'], ['owl', 'hoot'], ['hen', 'cluck'], ['frog', 'ribbit'], ['mouse', 'squeak'], ['wolf', 'howl'], ['donkey', 'hee-haw'], ['turkey', 'gobble'], ['elephant', 'trumpet'], ['bird', 'tweet']]
 
+/** Pairs with the same meaning; no two pairs mean the same thing. */
+export const SYNONYMS = [['big', 'large'], ['tiny', 'small'], ['glad', 'happy'], ['fast', 'quick'], ['begin', 'start'], ['end', 'finish'], ['clever', 'smart'], ['afraid', 'scared'], ['yell', 'shout'], ['wealthy', 'rich'], ['silent', 'quiet'], ['simple', 'easy'], ['difficult', 'hard'], ['pick', 'choose'], ['gift', 'present'], ['shut', 'close'], ['speak', 'talk'], ['leap', 'jump'], ['chilly', 'cold'], ['damp', 'wet'], ['rush', 'hurry'], ['sleepy', 'tired'], ['correct', 'right'], ['enormous', 'huge'], ['cry', 'weep'], ['grin', 'smile']]
+
+export const CONTINENTS = [['Kenya', 'Africa'], ['Egypt', 'Africa'], ['Nigeria', 'Africa'], ['Morocco', 'Africa'], ['Ghana', 'Africa'], ['Ethiopia', 'Africa'], ['Japan', 'Asia'], ['India', 'Asia'], ['Thailand', 'Asia'], ['Vietnam', 'Asia'], ['Nepal', 'Asia'], ['Mongolia', 'Asia'], ['France', 'Europe'], ['Poland', 'Europe'], ['Norway', 'Europe'], ['Portugal', 'Europe'], ['Greece', 'Europe'], ['Ireland', 'Europe'], ['Canada', 'N. America'], ['Mexico', 'N. America'], ['Cuba', 'N. America'], ['Jamaica', 'N. America'], ['Panama', 'N. America'], ['Brazil', 'S. America'], ['Peru', 'S. America'], ['Chile', 'S. America'], ['Argentina', 'S. America'], ['Colombia', 'S. America'], ['Australia', 'Oceania'], ['New Zealand', 'Oceania'], ['Fiji', 'Oceania'], ['Samoa', 'Oceania']]
+
+/** Words with one letter missing; only the right letter makes a word. */
+export const MISSING = [['banana', 1], ['elephant', 2], ['giraffe', 1], ['rabbit', 1], ['monkey', 1], ['pencil', 1], ['window', 1], ['garden', 1], ['yellow', 1], ['purple', 1], ['orange', 0], ['school', 4], ['castle', 1], ['rocket', 4], ['button', 1], ['candle', 1], ['dragon', 4], ['jungle', 5], ['planet', 2], ['turtle', 1], ['spider', 2], ['tomato', 1], ['carrot', 1], ['kitten', 1], ['basket', 1], ['pirate', 1], ['wizard', 1], ['pocket', 4], ['dinner', 1], ['lemon', 1]]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -46,6 +54,18 @@ export function formQuestion(list, ask, random = Math.random) {
 export function rhymeQuestion(random = Math.random) {
   const families = shuffle([...RHYMES], random), [w, right] = shuffle([...families[0]], random)
   return { text: `What rhymes with “${w}”?`, ...four(right, families.slice(1, 4).map(f => f[Math.floor(random() * f.length)]), random) }
+}
+
+/** A country's continent; the four answers are four different continents. */
+export function continentQuestion(random = Math.random) {
+  const [c, right] = CONTINENTS[Math.floor(random() * CONTINENTS.length)]
+  return { text: `Where is ${c}?`, ...four(right, [...new Set(CONTINENTS.map(p => p[1]))].filter(x => x !== right), random) }
+}
+
+export function missingQuestion(random = Math.random) {
+  const [word, at] = MISSING[Math.floor(random() * MISSING.length)], right = word[at].toUpperCase()
+  const text = [...word.toUpperCase()].map((ch, i) => (i === at ? '_' : ch)).join(' ')
+  return { text, ...four(right, [...'AEIOU'].filter(v => v !== right), random) }
 }
 
 export function spellingQuestion(random = Math.random) {
@@ -103,4 +123,22 @@ export class Rhymes extends Capitals {
   get hint() { return 'Tap the word that rhymes · first to seven' }
   ask() { return rhymeQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'forest') }
+}
+
+export class Synonyms extends Capitals {
+  get hint() { return 'Tap the word that means the same · first to seven' }
+  ask() { return pairQuestion(SYNONYMS, w => `Same meaning as “${w}”?`) }
+  drawStatic(ctx) { this.ground(ctx, 'garden') }
+}
+
+export class Continents extends Capitals {
+  get hint() { return 'Which continent is the country in? · first to seven' }
+  ask() { return continentQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'sky') }
+}
+
+export class MissingLetter extends Capitals {
+  get hint() { return 'Tap the letter that fills the gap · first to seven' }
+  ask() { return missingQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'courtyard') }
 }

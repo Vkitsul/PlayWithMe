@@ -27,6 +27,15 @@ export function roundQuestion(random = Math.random) {
   return { choices: choices.map(String), answer, text: `${n} to the nearest ${to}?` }
 }
 
+export function timesQuestion(random = Math.random) {
+  const a = 2 + Math.floor(random() * 11), b = 2 + Math.floor(random() * 11), right = a * b
+  const pool = [right + a, right - a, right + b, right - b, (a + 1) * (b + 1), right + 10, right - 1, right + 1]
+  const wrong = [...new Set(pool)].filter(v => v > 0 && v !== right).sort(() => random() - 0.5).slice(0, 3)
+  const answer = Math.floor(random() * 4)
+  wrong.splice(answer, 0, right)
+  return { choices: wrong.map(String), answer, text: `${a} × ${b} = ?` }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -41,4 +50,10 @@ export class RoundIt extends LargestFraction {
   get hint() { return 'Round to the nearest ten or hundred · first to seven' }
   ask() { return roundQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'lab') }
+}
+
+export class TimesTables extends LargestFraction {
+  get hint() { return 'Times tables up to twelve · first to seven' }
+  ask() { return timesQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'courtyard') }
 }

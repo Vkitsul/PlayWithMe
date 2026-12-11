@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 465 games (410 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 475 games (420 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -428,6 +428,16 @@ There are two versions:
 | Past Tense | Today I go, yesterday I…? | First to seven |
 | Animal Sounds | Tap the sound the animal makes | First to seven |
 | Rhymes | Tap the word that rhymes | First to seven |
+| Lasso | Hold to swing, throw where the calf will be | First to five calves |
+| Pinwheel | Rub to spin it, keep the speed in the moving green band | First to fill the meter |
+| Snorkel | Hold to dive for shells, come up before your breath runs out | Most points in 45 s |
+| Night Owl | Drag your torch to find the owl; its eyes glint now and then | First to seven owls |
+| Sandcastle | Hold to drip sand; too wet and it slumps | Tallest tower in 30 s |
+| Synonyms | Tap the word that means the same | First to seven |
+| Colour Mix | Which colour do the two paints make? | First to seven |
+| Continents | Which continent is the country in? | First to seven |
+| Times Tables | Times tables up to twelve | First to seven |
+| Missing Letter | Tap the letter that fills the gap | First to seven |
 
 ## Solo games
 
