@@ -1870,7 +1870,7 @@ console.log(`${listed.length} games, each with its cover`)
   const ce = await import('../docs/js/rules/crazyeights.js'), deal = ce.deal()
   assert.ok(deal.hands.every(h => h.length === ce.HAND) && ce.rank(deal.pile[0]) !== ce.EIGHT, 'Crazy Eights: the deal')
   assert.ok(ce.fits(ce.EIGHT, 0, 3) && !ce.fits(13 + 2, 4, 0), 'Crazy Eights: eights are wild, others must match')
-  const ng = await import('../docs/js/games/nonogram.js')
+  const ng = await import('../docs/js/games/nonogramrace.js')
   assert.deepEqual(ng.runs([1, 1, 0, 1, 1]), [2, 2], 'Nonogram Race: runs')
   assert.deepEqual(ng.runs([0, 0, 0, 0, 0]), [0], 'Nonogram Race: an empty line')
   const sn = await import('../docs/js/games/snowman.js')
@@ -2021,4 +2021,41 @@ console.log(`${listed.length} games, each with its cover`)
   const ca = await import('../docs/js/games/canoe.js')
   assert.ok(ca.stroke(0, 0, 1).heading > 0 && ca.stroke(ca.MAXV, 0, -1).v === ca.MAXV, 'Canoe Race: a stroke turns the canoe and speed has a cap')
   console.log('Traffic Lights, Cutcake, Oware, Six Stones, Untangle Race, Patience Race, Canoe Race, Lava Hop, Long Drive and Pour It checks passed')
+}
+
+// Group fourteen, and a guard: no two games, for two or solo, may share a file.
+{
+  assert.equal(new Set(listed).size, listed.length, `every game has its own file: ${listed.filter((f, i) => listed.indexOf(f) !== i)}`)
+  for (const name of ['gale', 'laukatakati', 'blackpath']) {
+    const r = await import(`../docs/js/rules/${name}.js`)
+    for (let g = 0; g < 100; g++) {
+      let s = r.initial(g % 2), n = 0
+      while (r.winner(s) === null && n++ < 3000) { const ms = r.moves(s); s = r.play(s, ms[Math.floor(Math.random() * ms.length)]) }
+      assert.notEqual(r.winner(s), null, `${name} games always end`)
+    }
+  }
+  const ga = await import('../docs/js/rules/gale.js'), row = Array(ga.K * ga.K).fill(-1)
+  for (const c of [1, 3, 5, 7, 9]) row[ga.K + c] = 0
+  assert.ok(ga.joined(row, 0) && !ga.joined(row, 1), 'Gale: a row of bridges joins Blue left to right')
+  const lk = await import('../docs/js/rules/laukatakati.js')
+  assert.equal(lk.moves(lk.initial(0)).length, 3, 'Lau Kata Kati: the first moves are the three steps into the middle')
+  const bp = await import('../docs/js/rules/blackpath.js')
+  assert.ok([0, 1, 2].every(type => !bp.play(bp.initial(0), { type, to: bp.START.cell }).out), 'Black Path: no first tile loses at once')
+  const corner = bp.play({ ...bp.initial(0), at: { cell: 0, enter: 3 } }, { type: 1, to: 0 })
+  assert.ok(corner.out && bp.winner(corner) === 1, 'Black Path: running the path off the board loses')
+  const cr = await import('../docs/js/games/craterace.js')
+  for (let g = 0; g < 5; g++) assert.ok(cr.steps(cr.level()) >= cr.HARD && cr.steps(cr.level()) < Infinity, 'Crate Race: every level can be solved, and not too quickly')
+  const fc = await import('../docs/js/games/fivechanges.js'), pic = fc.pictures()
+  assert.equal(pic.a.filter((x, i) => JSON.stringify(x) !== JSON.stringify(pic.b[i])).length, fc.CHANGES, 'Five Changes: exactly five things differ')
+  const jv = await import('../docs/js/games/javelin.js')
+  assert.ok(jv.metres(10, 45) > jv.metres(10, 30) && jv.metres(10, 45) > jv.metres(8, 45), 'Javelin: speed and 45° fly furthest')
+  const tr = await import('../docs/js/games/trampoline.js')
+  assert.ok(tr.next(100, true) > 100 && tr.next(100, false) < 100 && tr.air(tr.MIN) > tr.FLIP, 'Trampoline: timed bounces climb, and even the lowest leaves time for a flip')
+  const bs = await import('../docs/js/games/bobsled.js')
+  assert.equal(bs.bend([[10, 100, 0]], 0), 0, 'Bobsled: the bend is a sum of waves')
+  const pd = await import('../docs/js/games/parachute.js')
+  assert.ok(Math.abs(pd.wind([1, 0, 1, 0], 1)) <= pd.WIND, 'Parachute Drop: gusts stay within the wind limit')
+  const ff = await import('../docs/js/games/firefly.js')
+  assert.ok(ff.lit({ rate: 1, phase: Math.PI / 2 }, 0) && !ff.lit({ rate: 1, phase: -Math.PI / 2 }, 0), 'Firefly Catch: flies blink on and off')
+  console.log('Gale, Lau Kata Kati, Black Path, Crate Race, Five Changes, Javelin, Firefly Catch, Bobsled, Trampoline and Parachute Drop checks passed')
 }

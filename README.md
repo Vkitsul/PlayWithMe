@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 335 games (280 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 345 games (290 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -298,6 +298,16 @@ There are two versions:
 | Lava Hop | Tap the stones of the next row; lava stuns | First across |
 | Long Drive | Three-tap swing: start, power, aim | Longest three drives |
 | Pour It | Hold to pour, let go at the line | Best five glasses |
+| Gale | Bridge two of your dots; a bridge blocks the one across it | Link your two edges |
+| Lau Kata Kati | Step along the bow-tie lines, jump to take (compulsory, in chains) | Take them all |
+| Black Path | Lay a tile where the path points; it runs on through | Do not run it off the board |
+| Crate Race | Push crates onto their spots, same warehouse for both | First with every crate home |
+| Five Changes | Find the five differences between two pictures | First to five |
+| Javelin | Tap to run, hold to raise, let go before the line | Best of three throws |
+| Firefly Catch | Tap the glowing fireflies on your side | First to fifteen |
+| Bobsled | Hold left or right to stay in the middle of the run | First to the bottom |
+| Trampoline | Tap as you land to go higher, tap in the air to flip | Most points in 40 seconds |
+| Parachute Drop | Steer through the wind onto the target | Closest over three jumps |
 
 ## Solo games
 
