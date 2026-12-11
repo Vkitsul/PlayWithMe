@@ -2380,3 +2380,43 @@ console.log(`${listed.length} games, each with its cover`)
   assert.ok(hj.jump(0) === hj.BEST && hj.jump(hj.TOL) === 0 && hj.settle([{ out: true, knocks: 3 }, { over: true }]) === 1 && hj.settle([{ out: true, knocks: 3 }, { out: true, knocks: 3 }]) === null && hj.settle([{ over: true }, { over: true }]) === 'next', 'High Jump: jumps and who lasts')
   console.log('Tressette, Old Maid, Jelly Jar, Goalkeeper, Umbrella, High Jump, Fraction Pie, Angle Guess, Tally Marks and Sale Price checks passed')
 }
+
+// Group twenty-four: Snort and Rubamazzo rules, four quizzes, and the helpers of the action games.
+{
+  const sn = await import('../docs/js/rules/snort.js')
+  const s0 = { board: Array(sn.SIZE).fill(null), turn: 1 }
+  s0.board[7] = 0
+  assert.ok(!sn.moves(s0).includes(1) && !sn.moves(s0).includes(6) && !sn.moves(s0).includes(8) && !sn.moves(s0).includes(13) && sn.moves(s0).includes(14), 'Snort: never next to theirs, diagonals are fine')
+  assert.ok(sn.moves({ ...s0, turn: 0 }).includes(8), 'Snort: next to your own is fine')
+  for (let g = 0; g < 200; g++) {
+    let s = sn.initial(g % 2)
+    while (sn.winner(s) === null) { const m = sn.moves(s); s = sn.play(s, m[Math.floor(Math.random() * m.length)]) }
+    assert.equal(sn.winner(s), 1 - s.turn, 'Snort: whoever is stuck loses')
+  }
+  const rb = await import('../docs/js/rules/rubamazzo.js'), { card } = await import('../docs/js/rules/scopa.js')
+  const r0 = { deck: [], table: [card(1, 4)], hands: [[card(0, 4), card(0, 6)], [card(2, 9)]], piles: [[], [card(3, 9), card(3, 6)]], turn: 0 }
+  assert.ok(rb.effect(r0, card(0, 6)) === 'steal' && rb.effect(r0, card(0, 4)) === 'take' && rb.effect({ ...r0, table: [] }, card(0, 4)) === 'lay', 'Rubamazzo: steal, take or lay')
+  const stolen = rb.play(r0, card(0, 6))
+  assert.ok(stolen.piles[0].length === 3 && !stolen.piles[1].length && stolen.piles[0].at(-1) === card(0, 6), 'Rubamazzo: a steal takes the whole pile, your card on top')
+  for (let g = 0; g < 200; g++) {
+    let s = rb.deal(g % 2)
+    while (!s.done) { const h = s.hands[s.turn]; s = rb.play(s, h[Math.floor(Math.random() * h.length)]) }
+    assert.equal(s.piles[0].length + s.piles[1].length + s.table.length, 40, 'Rubamazzo: no card lost')
+  }
+  const dt = await import('../docs/js/games/dicetotal.js'), bs = await import('../docs/js/games/biggestsum.js'), mi = await import('../docs/js/games/measureit.js'), cs = await import('../docs/js/games/countsides.js')
+  for (let i = 0; i < 300; i++) {
+    let q = dt.question(); assert.ok(new Set(q.choices).size === 4 && +q.choices[q.answer] === q.dice.reduce((a, b) => a + b, 0), 'Dice Total: the right total once')
+    q = bs.question(); assert.ok(new Set(q.totals).size === 4 && Math.max(...q.totals) === q.totals[q.answer] && q.choices.every((c, k) => c.split(' + ').reduce((a, b) => +a + +b, 0) === q.totals[k]), 'Biggest Sum: one biggest, sums add up')
+    q = mi.question(); assert.ok(new Set(q.choices).size === 4 && q.from + q.len <= 100 && Math.round(parseFloat(q.choices[q.answer]) * 10) === q.len, 'Measure It: the ribbon fits the ruler')
+    q = cs.question(); assert.ok(new Set(q.choices).size === 4 && q.corners.length === q.n && +q.choices[q.answer] === q.n, 'Count the Sides: as many corners as sides')
+  }
+  const fs = await import('../docs/js/games/fairshare.js'), sq = [{ x: -1, y: -1 }, { x: 1, y: -1 }, { x: 1, y: 1 }, { x: -1, y: 1 }]
+  assert.ok(fs.area(sq) === 4 && fs.judge(sq, { x: 0, y: -5 }, { x: 0, y: 5 }) === 100 && fs.judge(sq, { x: 0.5, y: -5 }, { x: 0.5, y: 5 }) === 50 && fs.judge(sq, { x: 5, y: -5 }, { x: 5, y: 5 }) === 0, 'Fair Share: halves score 100, a miss 0')
+  const lm = await import('../docs/js/games/lawnmower.js')
+  assert.ok(lm.steer(0, 1, 0.1) === 0.1 && lm.steer(0, -1, 0.1) === -0.1 && lm.steer(0, 0.05, 0.1) === 0.05, 'Lawn Mower: it turns at most so far towards the finger')
+  const mt = await import('../docs/js/games/mirrortrace.js'), path = mt.path(378), whole = mt.nearest(path, path[0]).total
+  assert.ok(mt.nearest(path, mt.pointAt(path, whole / 3)).off < 1e-9 && Math.abs(mt.nearest(path, mt.pointAt(path, whole / 3)).along - whole / 3) < 1e-6, 'Mirror Trace: points along the path are on it')
+  const fw = await import('../docs/js/games/ferriswheel.js')
+  assert.ok(fw.offset(0, 0) === 0 && Math.abs(Math.abs(fw.offset(0, fw.CARS / 2)) - Math.PI) < 1e-9, 'Ferris Wheel: car 0 starts at the platform, the opposite car at the top')
+  console.log('Snort, Rubamazzo, Fair Share, Lawn Mower, Mirror Trace, Ferris Wheel, Dice Total, Biggest Sum, Measure It and Count the Sides checks passed')
+}

@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 435 games (380 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 445 games (390 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -398,6 +398,16 @@ There are two versions:
 | Angle Guess | How many degrees is the angle | First to seven |
 | Tally Marks | Count the marks in bundles of five | First to seven |
 | Sale Price | The price after the discount | First to seven |
+| Snort | Put animals in fields, never next to theirs | Last one with a field |
+| Rubamazzo | Italian cards: match their top card to steal their pile | The bigger pile |
+| Fair Share | One straight cut through a lumpy cake | Closest to halves over five |
+| Lawn Mower | Steer the mower round the flowerbeds | Most lawn mown in 45 seconds |
+| Mirror Trace | Lead the dot along the path, left and right swapped | First to the end |
+| Ferris Wheel | Board riders as empty cars reach you | Most riders in 40 seconds |
+| Dice Total | Add up the dice | First to seven |
+| Biggest Sum | Tap the sum that comes to the most | First to seven |
+| Measure It | Read the ribbon's length off the ruler | First to seven |
+| Count the Sides | How many straight sides | First to seven |
 
 ## Solo games
 
