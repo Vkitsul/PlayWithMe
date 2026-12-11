@@ -33,7 +33,8 @@ export class GinRummy extends Scopa {
 
   touchDown(id, x, y, pl) {
     const s = this.s
-    if (!this.live || this.over || this.show || pl !== s.turn) return
+    if (!this.live || this.over || this.show) return
+    // The deck and the pile sit across the middle: a tap on them counts from either half.
     if (s.phase === 'draw') {
       for (const which of ['stock', 'pile']) {
         const p = this.heap(which)
@@ -45,6 +46,7 @@ export class GinRummy extends Scopa {
       }
       return
     }
+    if (pl !== s.turn) return
     const l = this.lp(x, y, pl)
     if (s.phase === 'knock') {
       if (Math.abs(l.y - 200) > 24) return

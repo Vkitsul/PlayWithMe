@@ -31,7 +31,8 @@ export class Snort extends Scene {
 
   touchDown(id, x, y, pl) {
     const s = this.s
-    if (!this.live || this.over || pl !== s.turn) return
+    // The board spans both halves, so a tap anywhere on it counts for the player to move.
+    if (!this.live || this.over) return
     const i = [...Array(rules.SIZE).keys()].find(j => { const p = this.at(j); return Math.abs(p.x - x) < this.cell / 2 && Math.abs(p.y - y) < this.cell / 2 })
     if (i === undefined) return
     if (!rules.moves(s).includes(i)) {
