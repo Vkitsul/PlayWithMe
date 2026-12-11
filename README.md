@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 385 games (330 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 395 games (340 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -348,6 +348,16 @@ There are two versions:
 | Shot Put | Lock the power, then the angle | Longest of three throws |
 | Speed Skating | Push left and right in rhythm | First over 500 metres |
 | Horseshoes | Flick the shoe round the stake | Most points in six shoes |
+| Briscola | Italian cards: trumps take the trick, else the higher card of the suit led | Over 60 points |
+| Sette e Mezzo | Take cards to get close to seven and a half; faces count a half | First to three hands |
+| Relay | Tap to run, swipe to pass the baton late in the zone | First team home |
+| Marathon | Hold to run fast, let go to rest, drink at the stations | First over 42 km |
+| Board Break | Hold to focus, let go in the gold band | Last to break the boards |
+| Batting | Swing as the pitch reaches the plate | Most runs in ten pitches |
+| Bubble Wrap | The same sheet for both; pop every bubble | First to pop them all |
+| Clock Time | Tap the time the clock shows | First to seven |
+| Exact Change | Pay the exact price in coins | First to five |
+| Balance Puzzle | Two level scales tell you how the third one tips | First to five |
 
 ## Solo games
 

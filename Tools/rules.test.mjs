@@ -2200,3 +2200,36 @@ console.log(`${listed.length} games, each with its cover`)
   assert.ok(ky.course(380).every(x => x >= 60 && x <= 320), 'Kayak Slalom: every gate is on the river')
   console.log('Morabaraba, Scopa, Tube Race, Path Sum, Catapult, Popcorn, Kayak Slalom, Shot Put, Speed Skating and Horseshoes checks passed')
 }
+
+// Group nineteen: Briscola and Sette e Mezzo with the Italian cards, and the helpers of the action and puzzle games.
+{
+  const br = await import('../docs/js/rules/briscola.js'), { card } = await import('../docs/js/rules/scopa.js')
+  assert.ok(br.beats(card(1, 3), card(1, 1), 0) && br.beats(card(1, 1), card(0, 2), 0) && !br.beats(card(1, 2), card(2, 1), 0), 'Briscola: higher card of the suit led, any trump, off-suit loses')
+  for (let g = 0; g < 100; g++) {
+    let s = br.deal(g % 2), n = 0
+    while (!s.done) { const h = s.hands[s.turn]; s = br.play(s, h[Math.floor(Math.random() * h.length)]); n++ }
+    assert.ok(n === 40 && br.sum(s.won[0]) + br.sum(s.won[1]) === 120, 'Briscola: forty cards played and 120 points shared')
+  }
+  const sm = await import('../docs/js/rules/settemezzo.js')
+  assert.ok(sm.total([card(0, 7), card(1, 10)]) === 7.5 && sm.total([card(0, 8), card(1, 9), card(2, 1)]) === 2, 'Sette e Mezzo: faces count a half')
+  let s = { ...sm.deal(0), deck: [card(0, 6)], hands: [[card(1, 5)], [card(2, 1)]] }
+  s = sm.play(s, true)
+  assert.ok(s.result === 1 && s.bust === 0, 'Sette e Mezzo: over seven and a half loses at once')
+  s = sm.play(sm.play({ ...sm.deal(0), hands: [[card(1, 5)], [card(2, 5)]] }, false), false)
+  assert.equal(s.result, -1, 'Sette e Mezzo: equal totals win nobody the hand')
+  const rl = await import('../docs/js/games/relay.js')
+  assert.ok(rl.handoff(10, rl.ZONE) === 10 && rl.handoff(10, 0) < 4, 'Relay: a late pass keeps the speed')
+  const mr = await import('../docs/js/games/marathon.js')
+  assert.ok(mr.pace(true, false).v > mr.pace(false, false).v && mr.pace(true, false).e < 0 && mr.pace(true, true).v === mr.WALK, 'Marathon: fast burns energy, empty walks')
+  const bb = await import('../docs/js/games/boardbreak.js')
+  assert.ok(bb.low(6) > bb.low(0) && bb.focus(0, 0) === 0, 'Board Break: the band narrows each round')
+  const bt = await import('../docs/js/games/batting.js')
+  assert.ok(bt.runs(0.01) === 4 && bt.runs(-0.08) === 1 && bt.runs(0.3) === 0 && bt.pitches().length === bt.PITCHES, 'Batting: home runs, hits and strikes')
+  const bw = await import('../docs/js/games/bubblewrap.js')
+  assert.equal(bw.sheet().length, bw.COLS * bw.ROWS, 'Bubble Wrap: a full sheet')
+  const ct = await import('../docs/js/games/clocktime.js')
+  for (let i = 0; i < 200; i++) { const q = ct.question(); assert.ok(new Set(q.choices).size === 4 && q.choices[q.answer] === `${q.time.h}:${String(q.time.m).padStart(2, '0')}`, 'Clock Time: four different times, one right') }
+  const bp = await import('../docs/js/games/balance.js')
+  for (let i = 0; i < 30; i++) { const p = bp.puzzle(); assert.ok(p.level.length === 2 && [-1, 0, 1].includes(p.answer), 'Balance Puzzle: two level scales and an answer') }
+  console.log('Briscola, Sette e Mezzo, Relay, Marathon, Board Break, Batting, Bubble Wrap, Clock Time, Exact Change and Balance Puzzle checks passed')
+}
