@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 415 games (360 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 425 games (370 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -378,6 +378,16 @@ There are two versions:
 | Next in Line | Find the rule, tap the next number | First to seven |
 | Roman Numerals | Read the numeral, tap its value | First to seven |
 | Grid Spot | Tap the square that is called, like C4 | First to ten |
+| Race Walk | Tap left and right to walk, but never run | First over 100 metres |
+| Apple Bob | Tap the apples when they bob up to the top | First to ten |
+| Pin the Tail | Remember the star, then tap it in the dark | Closest over five rounds |
+| Warmer Colder | Dig, and follow warmer and colder to the treasure | First to find three |
+| Window Wash | Rub every window shiny, pigeons or not | First to finish |
+| Park It | Hold to drive, let go to brake on the line | Closest over three cars |
+| Time Gap | How long from one clock to the other | First to seven |
+| Prime Pick | Tap the one prime number | First to seven |
+| Weekday | Which day is it, so many days on or back | First to seven |
+| Read the Gauge | Read the needle, minding the marks | First to seven |
 
 ## Solo games
 

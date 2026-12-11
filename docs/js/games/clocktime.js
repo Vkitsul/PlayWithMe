@@ -57,8 +57,11 @@ export class ClockTime extends Scene {
   }
 
   /** The clock, in the player's half. */
-  prompt(ctx, pl, a) {
-    const { h, m } = this.q.time, c = this.sp(this.W / 2, 270, pl), r = 78
+  prompt(ctx, pl, a) { this.clock(ctx, pl, a, this.q.time, this.W / 2, 270, 78) }
+
+  /** A clock face showing h:m at local (x, ly) with radius r, twelve towards the middle. */
+  clock(ctx, pl, a, { h, m }, x, ly, r) {
+    const c = this.sp(x, ly, pl)
     disc(ctx, c.x, c.y, r, '#FFFDF7', 4)
     for (let k = 0; k < 12; k++) {
       // Hour marks, rotated with the player so twelve is at the top of their view.

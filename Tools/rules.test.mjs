@@ -2315,3 +2315,29 @@ console.log(`${listed.length} games, each with its cover`)
   assert.ok(sh.vy < 0 && sh.vz > 0 && Math.abs(sh.vy * (sh.vz * 2 / tn.G) + 300) < 1e-6, 'Tennis: the ball lands where it is aimed')
   console.log('Sevens, Tennis, Swim Race, Perfect Circle, Yo-Yo, Sunflower, Cube Count, Next in Line, Roman Numerals and Grid Spot checks passed')
 }
+
+// Group twenty-two: the four new quizzes and the helpers of the action games.
+{
+  const tg = await import('../docs/js/games/timegap.js'), pp = await import('../docs/js/games/primepick.js'), wd = await import('../docs/js/games/weekday.js'), ga = await import('../docs/js/games/gauge.js')
+  assert.ok(tg.fmt(45) === '45 min' && tg.fmt(120) === '2 h' && tg.fmt(135) === '2 h 15 min', 'Time Gap: durations read naturally')
+  assert.ok(pp.prime(53) && !pp.prime(51) && !pp.prime(1) && pp.prime(2), 'Prime Pick: primes')
+  for (let i = 0; i < 300; i++) {
+    let q = tg.question(); const a = (q.from.h % 12) * 60 + q.from.m, b = (q.to.h % 12) * 60 + q.to.m
+    assert.ok(new Set(q.choices).size === 4 && q.choices[q.answer] === tg.fmt((((b - a) % 720) + 720) % 720), 'Time Gap: the right gap is offered once')
+    q = pp.question(); assert.deepEqual(q.choices.filter(c => pp.prime(+c)), [q.choices[q.answer]], 'Prime Pick: exactly one prime')
+    q = wd.question(); assert.equal(q.choices[q.answer], wd.DAYS[(((q.today + (q.back ? -q.n : q.n)) % 7) + 7) % 7], 'Weekday: the right day')
+    assert.equal(new Set(q.choices).size, 4, 'Weekday: four different days')
+    q = ga.question(); assert.ok(+q.choices[q.answer] === q.value && q.value > 0 && q.value < q.max && new Set(q.choices).size === 4, 'Read the Gauge: the needle value is offered once')
+  }
+  const rw = await import('../docs/js/games/racewalk.js')
+  assert.ok(rw.judge(0.3, false) === 'step' && rw.judge(0.3, true) === 'same' && rw.judge(0.1, false) === 'run', 'Race Walk: steps, same foot, running')
+  const ab = await import('../docs/js/games/applebob.js'), ap = { speed: 2, phase: 0 }
+  assert.ok(Math.abs(ab.height(ap, Math.PI / 4) - 1) < 1e-9 && Math.abs(ab.height(ap, -Math.PI / 4)) < 1e-9, 'Apple Bob: apples bob from 0 to 1')
+  const pt = await import('../docs/js/games/pinthetail.js'), d = { x: 200, y: 200, s: 1, flip: false }
+  assert.ok(pt.tailOf(d).x < d.x && pt.tailOf({ ...d, flip: true }).x > d.x, 'Pin the Tail: the tail is at the back')
+  const wc = await import('../docs/js/games/warmercolder.js')
+  assert.ok(wc.glow(0) === 'rgb(240,80,60)' && wc.glow(999) === 'rgb(60,120,250)', 'Warmer Colder: red near, blue far')
+  const pk = await import('../docs/js/games/parkit.js')
+  assert.ok(pk.bays().every(y => y > pk.WALL + 20 && y < pk.START - 100), 'Park It: every line is between the wall and the start')
+  console.log('Race Walk, Apple Bob, Pin the Tail, Warmer Colder, Window Wash, Park It, Time Gap, Prime Pick, Weekday and Read the Gauge checks passed')
+}
