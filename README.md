@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 405 games (350 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 415 games (360 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -368,6 +368,16 @@ There are two versions:
 | Bigger Slice | Tap the pie with more filling | First to seven |
 | Number Line | Tap where the number goes on the line | First to five |
 | Barbecue | Turn the sausages and serve them golden | Most points in 45 seconds |
+| Sevens | Italian cards: build each suit up and down from its seven | First to empty your hand |
+| Tennis | Let it bounce, then swipe it back into their court | First to seven |
+| Swim Race | Left, right, left, right, and breathe in time | First over 50 metres |
+| Perfect Circle | Draw a circle round the dot in one stroke | Roundest over three |
+| Yo-Yo | Tug it at the bottom, throw it as it comes back | Most points in 40 seconds |
+| Sunflower | Water it, but keep the soil in the green band | Tallest after 40 seconds |
+| Cube Count | Count the cubes, hidden ones too | First to seven |
+| Next in Line | Find the rule, tap the next number | First to seven |
+| Roman Numerals | Read the numeral, tap its value | First to seven |
+| Grid Spot | Tap the square that is called, like C4 | First to ten |
 
 ## Solo games
 

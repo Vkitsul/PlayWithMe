@@ -2277,3 +2277,41 @@ console.log(`${listed.length} games, each with its cover`)
   assert.ok(bq.tap({ side: [0.8, 0.9] }) === 'serve' && bq.tap({ side: [0.8, 0.3] }) === 'flip' && bq.worth({ side: [0.8, 0.9] }) === 2 && bq.worth({ side: [0.8, 1.05] }) === 1, 'Barbecue: flip, serve, golden or dark')
   console.log('Tablut, Yacht, Higher or Lower, Skate Park, Compass, Triple Jump, Flying Disc, Bigger Slice, Number Line and Barbecue checks passed')
 }
+
+// Group twenty-one: Sevens, the quiz generators, and the helpers of the action games.
+{
+  const sv = await import('../docs/js/rules/sevens.js'), { card } = await import('../docs/js/rules/scopa.js')
+  for (let g = 0; g < 100; g++) {
+    let s = sv.deal(), n = 0
+    assert.deepEqual(sv.moves(s), [sv.OPEN], 'Sevens: the seven of coins opens')
+    while (sv.winner(s) === null && n++ < 200) { const m = sv.moves(s); s = sv.play(s, m.length ? m[Math.floor(Math.random() * m.length)] : null) }
+    assert.ok(sv.winner(s) !== null, 'Sevens: every game ends')
+  }
+  const s = { hands: [[card(1, 7), card(1, 9), card(0, 6), card(2, 5)], [card(3, 1)]], rows: [{ lo: 7, hi: 7 }, null, null, null], turn: 0 }
+  assert.deepEqual(sv.moves(s).sort(), [card(0, 6), card(1, 7)].sort(), 'Sevens: next to a row, or a new seven')
+  assert.throws(() => sv.play(s, null), 'Sevens: no passing with a card to play')
+  const rn = await import('../docs/js/games/romannumerals.js')
+  assert.ok(rn.roman(44) === 'XLIV' && rn.roman(149) === 'CXLIX' && rn.additive('XLIV') === 66, 'Roman Numerals: numerals and the adding slip')
+  for (let i = 0; i < 200; i++) { const q = rn.question(); assert.ok(new Set(q.choices).size === 4 && rn.roman(+q.choices[q.answer]) === q.numeral, 'Roman Numerals: four values, one right') }
+  const nx = await import('../docs/js/games/nextinline.js')
+  for (let i = 0; i < 200; i++) { const q = nx.question(); assert.ok(new Set(q.choices).size === 4 && q.shown.length === 4, 'Next in Line: four terms and four choices') }
+  const cc = await import('../docs/js/games/cubecount.js')
+  for (let i = 0; i < 200; i++) {
+    const q = cc.question(), h = q.h
+    assert.equal(+q.choices[q.answer], h.reduce((a, b) => a + b, 0), 'Cube Count: the answer is every cube')
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) assert.ok((!r || h[r * 3 + c] <= h[(r - 1) * 3 + c]) && (!c || h[r * 3 + c] <= h[r * 3 + c - 1]), 'Cube Count: no column hides behind a taller one')
+  }
+  const gs = await import('../docs/js/games/gridspot.js')
+  assert.ok(gs.name({ c: 2, r: 3 }) === 'C4', 'Grid Spot: column letter then row number')
+  const pc = await import('../docs/js/games/perfectcircle.js'), ring = (r, wob, turns = 2.02) => Array.from({ length: 80 }, (_, i) => { const t = (i / 79) * Math.PI * turns, rr = r * (1 + wob * Math.sin(t * 3)); return { x: Math.cos(t) * rr, y: Math.sin(t) * rr } })
+  assert.ok(pc.judge(ring(100, 0), 0, 0).score === 100 && pc.judge(ring(100, 0.1), 0, 0).score < 80 && pc.judge(ring(100, 0, 1), 0, 0).score === 0 && pc.judge(ring(20, 0), 0, 0).score === 0, 'Perfect Circle: round scores high, wobbly lower, half or tiny nothing')
+  const yy = await import('../docs/js/games/yoyo.js')
+  assert.ok(yy.tug(0.01) === 2 && yy.tug(-0.08) === 1 && yy.tug(0.2) === null, 'Yo-Yo: spot on, near, tangled')
+  const sw = await import('../docs/js/games/swimrace.js')
+  assert.ok(sw.stroke(1, false) === sw.KICK && sw.stroke(0.1, false) === sw.KICK / 2 && sw.stroke(0, false) === 0 && sw.stroke(1, true) === 0, 'Swim Race: strokes weaken without air')
+  const sf = await import('../docs/js/games/sunflower.js')
+  assert.ok(sf.growth(0.6) === 1 && sf.growth(0.3) < 1 && sf.growth(0.05) === 0 && sf.growth(0.97) === 0 && sf.forecast().every(w => w.at < sf.TIME), 'Sunflower: the green band grows fastest')
+  const tn = await import('../docs/js/games/tennis.js'), sh = tn.shot(0, 0, 0, -300)
+  assert.ok(sh.vy < 0 && sh.vz > 0 && Math.abs(sh.vy * (sh.vz * 2 / tn.G) + 300) < 1e-6, 'Tennis: the ball lands where it is aimed')
+  console.log('Sevens, Tennis, Swim Race, Perfect Circle, Yo-Yo, Sunflower, Cube Count, Next in Line, Roman Numerals and Grid Spot checks passed')
+}

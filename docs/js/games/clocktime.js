@@ -26,8 +26,11 @@ export class ClockTime extends Scene {
   build() {
     this.score = [0, 0]
     this.frozen = [-9, -9]
-    this.q = question()
+    this.q = this.ask()
   }
+
+  /** The next question: { choices, answer } plus whatever `prompt` draws. */
+  ask() { return question() }
 
   drawStatic(ctx) { this.ground(ctx, 'courtyard') }
 
@@ -49,25 +52,30 @@ export class ClockTime extends Scene {
     this.wait = true
     this.after(0.9, () => {
       this.wait = false
-      this.q = question()
+      this.q = this.ask()
     })
   }
 
+  /** The clock, in the player's half. */
+  prompt(ctx, pl, a) {
+    const { h, m } = this.q.time, c = this.sp(this.W / 2, 270, pl), r = 78
+    disc(ctx, c.x, c.y, r, '#FFFDF7', 4)
+    for (let k = 0; k < 12; k++) {
+      // Hour marks, rotated with the player so twelve is at the top of their view.
+      const ang = a - Math.PI / 2 + (k / 12) * Math.PI * 2
+      const p0 = { x: c.x + Math.cos(ang) * (r - 6), y: c.y + Math.sin(ang) * (r - 6) }, p1 = { x: c.x + Math.cos(ang) * (r - (k % 3 ? 12 : 18)), y: c.y + Math.sin(ang) * (r - (k % 3 ? 12 : 18)) }
+      seg(ctx, p0.x, p0.y, p1.x, p1.y, C.ink, k % 3 ? 2 : 4)
+    }
+    const hourAng = a - Math.PI / 2 + (((h % 12) + m / 60) / 12) * Math.PI * 2, minAng = a - Math.PI / 2 + (m / 60) * Math.PI * 2
+    seg(ctx, c.x, c.y, c.x + Math.cos(hourAng) * r * 0.5, c.y + Math.sin(hourAng) * r * 0.5, C.ink, 7)
+    seg(ctx, c.x, c.y, c.x + Math.cos(minAng) * r * 0.8, c.y + Math.sin(minAng) * r * 0.8, PLAYER_COLOR[pl], 4)
+    disc(ctx, c.x, c.y, 6, C.ink, 0, false)
+  }
+
   draw(ctx) {
-    const { h, m } = this.q.time
     for (const pl of PLAYERS) {
-      const a = this.angle(pl), c = this.sp(this.W / 2, 270, pl), r = 78
-      disc(ctx, c.x, c.y, r, '#FFFDF7', 4)
-      for (let k = 0; k < 12; k++) {
-        // Hour marks, rotated with the player so twelve is at the top of their view.
-        const ang = a - Math.PI / 2 + (k / 12) * Math.PI * 2
-        const p0 = { x: c.x + Math.cos(ang) * (r - 6), y: c.y + Math.sin(ang) * (r - 6) }, p1 = { x: c.x + Math.cos(ang) * (r - (k % 3 ? 12 : 18)), y: c.y + Math.sin(ang) * (r - (k % 3 ? 12 : 18)) }
-        seg(ctx, p0.x, p0.y, p1.x, p1.y, C.ink, k % 3 ? 2 : 4)
-      }
-      const hourAng = a - Math.PI / 2 + (((h % 12) + m / 60) / 12) * Math.PI * 2, minAng = a - Math.PI / 2 + (m / 60) * Math.PI * 2
-      seg(ctx, c.x, c.y, c.x + Math.cos(hourAng) * r * 0.5, c.y + Math.sin(hourAng) * r * 0.5, C.ink, 7)
-      seg(ctx, c.x, c.y, c.x + Math.cos(minAng) * r * 0.8, c.y + Math.sin(minAng) * r * 0.8, PLAYER_COLOR[pl], 4)
-      disc(ctx, c.x, c.y, 6, C.ink, 0, false)
+      const a = this.angle(pl)
+      this.prompt(ctx, pl, a)
       const frozen = this.time - this.frozen[pl] < FREEZE
       this.q.choices.forEach((txt, k) => this.button(ctx, txt, this.slot(k), pl, this.wait && k === this.q.answer ? '#9BD37E' : frozen ? '#E8B0B8' : '#FFFDF7', 130))
       const t = this.sp(this.W / 2, 22, pl)
