@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 375 games (320 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 385 games (330 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -338,6 +338,16 @@ There are two versions:
 | Surf Ride | Carve left and right to stay in the wave's pocket | Most points in 40 seconds |
 | Limbo | Hold to lean back under the bar without running out of strength | Last one standing |
 | Hot Potato | Grab the potato and swipe it over before it bursts | Last with hearts |
+| Morabaraba | The mill board with diagonals and twelve men each | Leave them two men or no move |
+| Scopa | Italian cards: take by value or by sum, sweep the table | First to 11 |
+| Tube Race | The same colour tubes for both; pour to sort them | First to sort all |
+| Path Sum | Drag through neighbouring digits that add up to the target | First to five |
+| Catapult | Hold to wind, let go to fling at the tower | Most hits in five throws |
+| Popcorn | Catch the white popcorn, dodge the burnt pieces | Most points in 40 seconds |
+| Kayak Slalom | Paddle left and right through every gate | Lowest time with penalties |
+| Shot Put | Lock the power, then the angle | Longest of three throws |
+| Speed Skating | Push left and right in rhythm | First over 500 metres |
+| Horseshoes | Flick the shoe round the stake | Most points in six shoes |
 
 ## Solo games
 

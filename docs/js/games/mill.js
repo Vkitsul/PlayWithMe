@@ -10,6 +10,7 @@ import * as rules from '../rules/mill.js'
 const DIRS = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]]
 
 export class Mill extends Scene {
+  get rules() { return rules }
   get countdown() { return false }
   get hint() { return 'Place your men · three in a line takes one of theirs' }
 
@@ -17,7 +18,7 @@ export class Mill extends Scene {
     this.size = Math.min(this.W - 24, this.field.h * 0.54)
     this.cx = this.field.x + this.W / 2
     this.step = (this.size - 46) / 6
-    this.state = rules.initial()
+    this.state = this.rules.initial()
     this.state.turn = Math.random() < 0.5 ? 0 : 1
     this.selected = -1
     this.anim = null
@@ -37,7 +38,7 @@ export class Mill extends Scene {
     box(ctx, this.cx - s / 2, this.midY - s / 2 + 8, s, s, 'rgba(36,33,59,0.35)', { r: 26 })
     box(ctx, this.cx - s / 2, this.midY - s / 2, s, s, '#E8B577', { stroke: C.ink, line: 5, r: 26 })
     for (let i = -2; i <= 2; i++) seg(ctx, this.cx - s / 2 + 14, this.midY + i * s * 0.18, this.cx + s / 2 - 14, this.midY + i * s * 0.18, 'rgba(160,100,40,0.16)', 5)
-    rules.NEXT.forEach((ns, i) => ns.forEach(n => {
+    this.rules.NEXT.forEach((ns, i) => ns.forEach(n => {
       if (n < i) return
       const a = this.point(i), b = this.point(n)
       seg(ctx, a.x, a.y, b.x, b.y, '#7A4B2A', 6)
@@ -52,9 +53,9 @@ export class Mill extends Scene {
       const m = puck(PLAYER_COLOR[pl], r, 13, topSticker(PLAYER_COLOR[pl], ''))
       return m
     })
-    const acts = this.over ? [] : rules.actions(s)
+    const acts = this.over ? [] : this.rules.actions(s)
     // Where the player may tap: points to fill, men to move, or men to take.
-    const marks = s.taking ? acts.map(a => a.take) : this.selected >= 0 ? rules.targets(s, this.selected) : s.hand[s.turn] ? acts.map(a => a.to) : [...new Set(acts.map(a => a.from))]
+    const marks = s.taking ? acts.map(a => a.take) : this.selected >= 0 ? this.rules.targets(s, this.selected) : s.hand[s.turn] ? acts.map(a => a.to) : [...new Set(acts.map(a => a.from))]
     for (const i of marks) {
       const p = this.point(i), mine = s.board[i] !== -1
       circle(ctx, p.x, p.y, mine ? r + 7 : 10)
@@ -79,10 +80,10 @@ export class Mill extends Scene {
     for (const pl of PLAYERS) for (let k = 0; k < s.hand[pl]; k++) this.pool3.put(pl, this.sp(this.W / 2 + (k - (s.hand[pl] - 1) / 2) * 27, infoY - 30, pl), 0, 0.6)
     this.v3.draw(ctx)
     this.drawTurnBar(ctx, s.turn)
-    this.drawTurnText(ctx, s.turn, infoY + 14, s.taking ? 'Take one of theirs!' : s.hand[s.turn] ? 'Place a man' : rules.flying(s) ? 'Fly anywhere!' : 'Move a man')
+    this.drawTurnText(ctx, s.turn, infoY + 14, s.taking ? 'Take one of theirs!' : s.hand[s.turn] ? 'Place a man' : this.rules.flying(s) ? 'Fly anywhere!' : 'Move a man')
     if (!this.over) for (const pl of PLAYERS) if (!s.hand[pl]) {
       const p = this.sp(this.W / 2, infoY - 30, pl)
-      label(ctx, `${rules.men(s, pl)} men left`, p.x, p.y, 17, { angle: this.angle(pl), outline: null, fill: 'rgba(255,255,255,0.8)' })
+      label(ctx, `${this.rules.men(s, pl)} men left`, p.x, p.y, 17, { angle: this.angle(pl), outline: null, fill: 'rgba(255,255,255,0.8)' })
     }
   }
 
@@ -90,7 +91,7 @@ export class Mill extends Scene {
     if (this.over || (this.anim && this.time - this.anim.t0 < 0.28)) return
     const near = [...Array(24).keys()].map(i => [Math.hypot(this.point(i).x - x, this.point(i).y - y), i]).sort((a, b) => a[0] - b[0])[0]
     if (near[0] > this.step * 0.55) return
-    const i = near[1], s = this.state, acts = rules.actions(s)
+    const i = near[1], s = this.state, acts = this.rules.actions(s)
     if (s.taking) return this.act(acts.find(a => a.take === i))
     if (s.hand[s.turn]) return this.act(acts.find(a => a.to === i))
     if (s.board[i] === s.turn) {
@@ -101,7 +102,7 @@ export class Mill extends Scene {
 
   act(a) {
     if (!a) return
-    const s = this.state, pl = s.turn, next = rules.play(s, a)
+    const s = this.state, pl = s.turn, next = this.rules.play(s, a)
     if (a.take !== undefined) {
       this.gone.push({ i: a.take, pl: 1 - pl, t0: this.time })
       const p = this.point(a.take)
@@ -115,10 +116,10 @@ export class Mill extends Scene {
     this.selected = -1
     this.state = next
     if (next.taking) {
-      this.lit = { cells: rules.MILLS.filter(m => m.includes(a.to) && m.every(k => next.board[k] === pl)).flat(), t0: this.time + 0.28 }
+      this.lit = { cells: this.rules.MILLS.filter(m => m.includes(a.to) && m.every(k => next.board[k] === pl)).flat(), t0: this.time + 0.28 }
       this.pop('Mill!', { players: [pl], size: 46, color: C.yellow, hold: 0.4 })
     }
-    const end = rules.outcome(next)
+    const end = this.rules.outcome(next)
     if (!end) return
     if (end.draw) this.pop('Draw', { size: 40, hold: 1 })
     this.finish(end.draw ? null : end.winner)

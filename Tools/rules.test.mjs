@@ -2162,3 +2162,41 @@ console.log(`${listed.length} games, each with its cover`)
   for (let t = 0; t < 60; t += 0.5) { const x = sr.pocket(t, 380, ph); assert.ok(x > 40 && x < 340, 'Surf Ride: the pocket stays on the wave') }
   console.log('King of the Hill, Four Not Three, Pole Vault, Ice Fishing, Cannon Duel, Echo Pads, Shadow Match, Surf Ride, Limbo and Hot Potato checks passed')
 }
+
+// Group eighteen: Morabaraba's board, Scopa's takes and scoring, and the helpers of the action and puzzle games.
+{
+  const mb = await import('../docs/js/rules/morabaraba.js'), nine = await import('../docs/js/rules/mill.js')
+  assert.ok(mb.MEN === 12 && mb.MILLS.length === nine.MILLS.length + 4 && mb.NEXT[0].includes(8) && !nine.NEXT[0].includes(8), 'Morabaraba: twelve men and diagonal lines')
+  for (let g = 0; g < 30; g++) {
+    let s = mb.initial(), n = 0
+    while (!mb.outcome(s) && n++ < 3000) { const a = mb.actions(s); s = mb.play(s, a[Math.floor(Math.random() * a.length)]) }
+  }
+  const sc = await import('../docs/js/rules/scopa.js'), c = sc.card
+  assert.deepEqual(sc.options([c(1, 3), c(2, 1), c(0, 2)], c(3, 3)), [[c(1, 3)]], 'Scopa: a card of the same value must be taken on its own')
+  assert.equal(sc.options([c(1, 4), c(2, 1), c(0, 2), c(0, 3)], c(3, 5)).length, 2, 'Scopa: every sum that matches can be taken')
+  const sweep = { deck: [c(0, 1), c(0, 2), c(0, 3), c(0, 4), c(0, 5), c(0, 6)], table: [c(1, 7)], hands: [[c(2, 7)], [c(3, 1)]], taken: [[], []], scope: [0, 0], turn: 0, last: null }
+  const after = sc.play(sweep, c(2, 7), [c(1, 7)])
+  assert.ok(after.scope[0] === 1 && !after.table.length, 'Scopa: clearing the table is a scopa')
+  assert.throws(() => sc.play(sweep, c(2, 7), []), 'Scopa: you cannot leave a card you must take')
+  for (let g = 0; g < 50; g++) {
+    let s = sc.round(g % 2)
+    while (!s.done) { const h = s.hands[s.turn], card = h[Math.floor(Math.random() * h.length)], o = sc.options(s.table, card); s = sc.play(s, card, o.length ? o[0] : []) }
+    assert.equal(s.taken[0].length + s.taken[1].length, 40, 'Scopa: every card ends up taken')
+    const pts = sc.score(s).points
+    assert.ok(pts[0] + pts[1] <= 4 + s.scope[0] + s.scope[1], 'Scopa: at most four points plus the scope')
+  }
+  assert.ok(sc.primiera([c(0, 7), c(1, 7), c(2, 7), c(3, 7)]) === 84 && sc.winner([11, 11]) === null && sc.winner([12, 9]) === 0, 'Scopa: primiera, and a tie at the top plays on')
+  const ps = await import('../docs/js/games/pathsum.js'), q = { grid: [1, 2, 3, 4, 5, 6, 7, 8, 9, 1, ...Array(15).fill(1)], target: 10 }
+  assert.ok(ps.good(q, [0, 1, 2, 3]) && !ps.good(q, [4, 5]) && ps.good(q, [3, 4, 9]), 'Path Sum: side-by-side squares only, no jumping rows')
+  const cp = await import('../docs/js/games/catapult.js')
+  assert.ok(cp.power(cp.WIND * 0.99) > 0.98 && cp.power(cp.WIND * 1.01) < 0.02, 'Catapult: past full power the rope slips back')
+  const sp = await import('../docs/js/games/shotput.js')
+  assert.ok(sp.metres(1, 41) > sp.metres(1, 30) && sp.metres(1, 41) > sp.metres(1, 55) && sp.metres(1, 41) > sp.metres(0.5, 41), 'Shot Put: about 40 degrees and full power fly furthest')
+  const sk = await import('../docs/js/games/speedskating.js')
+  assert.ok(sk.push(sk.BEST) === 1 && sk.push(0.1) < 0.3 && sk.push(1) < 0.3, 'Speed Skating: pushes in rhythm count most')
+  const hs = await import('../docs/js/games/horseshoes.js')
+  assert.ok(hs.points(3) === 3 && hs.points(20) === 1 && hs.points(60) === 0, 'Horseshoes: ringers, close shoes and misses')
+  const ky = await import('../docs/js/games/kayak.js')
+  assert.ok(ky.course(380).every(x => x >= 60 && x <= 320), 'Kayak Slalom: every gate is on the river')
+  console.log('Morabaraba, Scopa, Tube Race, Path Sum, Catapult, Popcorn, Kayak Slalom, Shot Put, Speed Skating and Horseshoes checks passed')
+}
