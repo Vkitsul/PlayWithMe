@@ -1913,3 +1913,43 @@ console.log(`${listed.length} games, each with its cover`)
   assert.ok(lj.metres(420, Math.PI / 4) > lj.metres(420, 0.2), 'Long Jump: angle matters')
   console.log(`Gem Duel ${e}, Badminton, Tetherball, Crokinole, Disc Golf, Ladder Toss, Pogo Race, Ski Jump and Long Jump checks passed`)
 }
+
+{
+  // Group eleven, and every sound a game plays must exist (a missing name is silently skipped).
+  const { readFileSync, readdirSync } = await import('node:fs')
+  const known = new Set([...readFileSync(new URL('../docs/js/sound.js', import.meta.url), 'utf8').matchAll(/^  (\w+): \(\) =>/gm)].map(m => m[1]))
+  for (const f of readdirSync(new URL('../docs/js/games/', import.meta.url))) {
+    for (const m of readFileSync(new URL(`../docs/js/games/${f}`, import.meta.url), 'utf8').matchAll(/sfx\('(\w+)'\)/g)) assert.ok(known.has(m[1]), `${f} plays a sound that does not exist: ${m[1]}`)
+  }
+  for (const name of ['isolation', 'coinline', 'minehunt', 'ninuki', 'musketeers']) {
+    const r = await import(`../docs/js/rules/${name}.js`)
+    for (let g = 0; g < 100; g++) {
+      let s = r.initial(g % 2), n = 0
+      while (r.winner(s) === null && n++ < 2000) { const ms = r.moves(s); s = r.play(s, ms[Math.floor(Math.random() * ms.length)]) }
+      assert.notEqual(r.winner(s), null, `${name} games always end`)
+    }
+  }
+  const nk = await import('../docs/js/rules/ninuki.js'), ns = nk.initial(0)
+  ns.board[0] = 0; ns.board[1] = 1; ns.board[2] = 1
+  const nt = nk.play(ns, { to: 3 })
+  assert.ok(nt.board[1] < 0 && nt.board[2] < 0 && nt.taken[0] === 1, 'Ninuki: a trapped pair is taken')
+  const mk = await import('../docs/js/rules/musketeers.js'), ms = mk.initial(0)
+  assert.equal(mk.winner(ms), null, 'Three Musketeers: the start is open')
+  assert.equal(mk.winner({ ...ms, board: ms.board.map((v, i) => ([0, 1, 2].includes(i) ? 0 : i < 5 ? -1 : 1)) }), 1, 'Three Musketeers: a line of musketeers is a win for the guards')
+  const mh = await import('../docs/js/rules/minehunt.js'), mz = mh.initial(0)
+  const open = mh.play({ ...mz, mine: mz.mine.map(() => false) }, { to: 0 })
+  assert.ok(open.board.every(v => v === mh.NUM) && open.turn === 1, 'Mine Hunt: an empty field opens out at once')
+  const cl = await import('../docs/js/rules/coinline.js')
+  assert.deepEqual(cl.moves(cl.initial(0)).map(m => m.to), [0, cl.COINS - 1], 'Coin Line: only the ends')
+  const fe = await import('../docs/js/games/fetch.js')
+  assert.ok(fe.catches(10, 100) && !fe.catches(10, 600) && !fe.catches(60, 100), 'Fetch: catch slow discs near the dog')
+  const ls = await import('../docs/js/games/logsaw.js')
+  assert.ok(ls.cut(200, 0.25) > 0 && ls.cut(200, 0.05) < 0 && ls.cut(20, 0.1) === 0, 'Log Saw: long steady strokes cut')
+  const ld = await import('../docs/js/games/lanedash.js')
+  assert.ok(ld.rows(500).every(r => r.lanes.some(l => !l) && r.lanes.some(Boolean)), 'Lane Dash: every row leaves a lane open')
+  const cr = await import('../docs/js/games/caprace.js')
+  assert.deepEqual([cr.ahead(150, 5), cr.ahead(5, 150), cr.ahead(10, 20)], [15, -15, 10], 'Cap Race: progress wraps round the loop')
+  const lr = await import('../docs/js/games/lanternrace.js')
+  assert.ok(Array.from({ length: 50 }, () => lr.puzzle()).every(p => !p.every(Boolean)), 'Lantern Race: a puzzle is never already solved')
+  console.log('Sounds, Isolation, Coin Line, Mine Hunt, Ninuki, Three Musketeers, Fetch, Log Saw, Lane Dash, Cap Race and Lantern Race checks passed')
+}

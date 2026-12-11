@@ -77,6 +77,8 @@ const SOUNDS = {
   note3: () => tone(523, 523, 0.34, { type: 'triangle', vol: 0.3 }),
   beat: () => noise(0.03, 6000, 0.06),
   splash: () => { noise(0.3, 900, 0.22); tone(500, 180, 0.15, { vol: 0.12 }) },
+  thud: () => { tone(150, 60, 0.16, { vol: 0.4 }); noise(0.08, 400, 0.2) },
+  roll: () => { for (let k = 0; k < 4; k++) noise(0.03, 2500, 0.1, k * 0.045) },
   splat: () => { tone(260, 120, 0.1, { vol: 0.2 }); noise(0.08, 1300, 0.14) },
   shoot: () => { tone(700, 180, 0.12, { type: 'square', vol: 0.1 }); noise(0.05, 1600, 0.1) },
 }

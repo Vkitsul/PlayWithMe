@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 305 games (250 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 315 games (260 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -268,6 +268,16 @@ There are two versions:
 | Ski Jump | Hold to crouch, let go at the lip, tap to land | Longest total of three |
 | Long Jump | Tap to sprint, hold to set the angle, let go before the board | Best of three |
 | Gem Duel | Swap gems on a shared board to clear lines of three | Most gems in eight turns |
+| Isolation | Slide like a queen; the square you leave falls away | Leave them no move |
+| Coin Line | Take a coin from either end of the line | Bigger total |
+| Mine Hunt | Open squares on a shared minefield; a mine is yours and you go again | First to ten mines |
+| Ninuki | Place stones; two trapped between yours are taken | Five in a row or five pairs |
+| Three Musketeers | Three musketeers must take guards; guards step to empty squares | Musketeers: no guard to take; guards: line them up |
+| Fetch | Drag your dog about, flick the disc into their half, catch it once it slows | First to seven |
+| Cap Race | Flick your bottle cap round a winding track; off the track goes back | First round the lap |
+| Log Saw | Drag back and forth to saw; too fast and the saw sticks | Three logs first |
+| Lane Dash | Tap left or right to change lanes and dodge crates on a road that speeds up | Last runner left |
+| Lantern Race | Tapping a lantern switches it and its neighbours | Three puzzles first |
 
 ## Solo games
 
