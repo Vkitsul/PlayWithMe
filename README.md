@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 475 games (420 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 485 games (430 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -438,6 +438,16 @@ There are two versions:
 | Continents | Which continent is the country in? | First to seven |
 | Times Tables | Times tables up to twelve | First to seven |
 | Missing Letter | Tap the letter that fills the gap | First to seven |
+| Rocket Launch | Hold to fire, let go so it coasts to a stop on the orbit line | Smallest total miss over five launches |
+| Windsurf | Slide to turn your sail into the changing wind | First to the finish |
+| Pump Track | Hold going down a hump, let go going up | First to the end |
+| Spider Drop | Hold to drop, let go to climb; catch flies, dodge wasps | First to eight flies |
+| Months | Which month comes before or after? | First to seven |
+| Jobs | Who does that job? | First to seven |
+| Animal Groups | A pride of lions, a pack of…? | First to seven |
+| Recycling | Tap the right bin | First to seven |
+| Half It | Tap half of the number | First to seven |
+| Square Numbers | A number times itself | First to seven |
 
 ## Solo games
 

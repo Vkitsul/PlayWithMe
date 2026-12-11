@@ -27,6 +27,15 @@ export const CONTINENTS = [['Kenya', 'Africa'], ['Egypt', 'Africa'], ['Nigeria',
 /** Words with one letter missing; only the right letter makes a word. */
 export const MISSING = [['banana', 1], ['elephant', 2], ['giraffe', 1], ['rabbit', 1], ['monkey', 1], ['pencil', 1], ['window', 1], ['garden', 1], ['yellow', 1], ['purple', 1], ['orange', 0], ['school', 4], ['castle', 1], ['rocket', 4], ['button', 1], ['candle', 1], ['dragon', 4], ['jungle', 5], ['planet', 2], ['turtle', 1], ['spider', 2], ['tomato', 1], ['carrot', 1], ['kitten', 1], ['basket', 1], ['pirate', 1], ['wizard', 1], ['pocket', 4], ['dinner', 1], ['lemon', 1]]
 
+export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+
+export const JOBS = [['fixes teeth', 'Dentist'], ['flies planes', 'Pilot'], ['bakes bread', 'Baker'], ['grows crops', 'Farmer'], ['teaches a class', 'Teacher'], ['treats sick pets', 'Vet'], ['fixes leaky pipes', 'Plumber'], ['cuts hair', 'Barber'], ['cooks in a restaurant', 'Chef'], ['builds houses', 'Builder'], ['sells flowers', 'Florist'], ['nurses the sick', 'Nurse'], ['writes books', 'Author'], ['fixes cars', 'Mechanic'], ['runs a library', 'Librarian'], ['makes things of wood', 'Carpenter'], ['studies the stars', 'Astronomer'], ['flies into space', 'Astronaut'], ['sells meat', 'Butcher']]
+
+/** Group names that belong to one animal only (no "pod" of whales, which can also be a school). */
+export const GROUPS = [['lions', 'pride'], ['wolves', 'pack'], ['fish', 'school'], ['geese', 'gaggle'], ['crows', 'murder'], ['owls', 'parliament'], ['puppies', 'litter'], ['monkeys', 'troop'], ['cows', 'herd'], ['ants', 'colony']]
+
+export const BINS = [['a newspaper', 'Paper'], ['a cardboard box', 'Paper'], ['a cereal box', 'Paper'], ['a magazine', 'Paper'], ['a water bottle', 'Plastic'], ['a yoghurt pot', 'Plastic'], ['a shampoo bottle', 'Plastic'], ['a jam jar', 'Glass'], ['a glass bottle', 'Glass'], ['a drink can', 'Metal'], ['a food tin', 'Metal'], ['a foil tray', 'Metal'], ['an apple core', 'Compost'], ['a banana peel', 'Compost'], ['tea leaves', 'Compost'], ['eggshells', 'Compost']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -68,6 +77,17 @@ export function missingQuestion(random = Math.random) {
   return { text, ...four(right, [...'AEIOU'].filter(v => v !== right), random) }
 }
 
+export function monthQuestion(random = Math.random) {
+  const k = Math.floor(random() * 12), after = random() < 0.5, right = MONTHS[(k + (after ? 1 : 11)) % 12]
+  return { text: `Which month comes ${after ? 'after' : 'before'} ${MONTHS[k]}?`, ...four(right, MONTHS.filter(m => m !== right && m !== MONTHS[k]), random) }
+}
+
+/** The bin for a thing; the four answers are four different bins. */
+export function binQuestion(random = Math.random) {
+  const [thing, right] = BINS[Math.floor(random() * BINS.length)]
+  return { text: `Which bin for ${thing}?`, ...four(right, [...new Set(BINS.map(b => b[1]))].filter(b => b !== right), random) }
+}
+
 export function spellingQuestion(random = Math.random) {
   const [right, ...wrong] = SPELLING[Math.floor(random() * SPELLING.length)]
   return { text: 'Which is spelled right?', ...four(right, wrong, random) }
@@ -79,7 +99,7 @@ export class Capitals extends ClockTime {
   drawStatic(ctx) { this.ground(ctx, 'city') }
   prompt(ctx, pl, a) {
     const p = this.sp(this.W / 2, 280, pl)
-    label(ctx, this.q.text, p.x, p.y, this.q.text.length > 22 ? 22 : 28, { angle: a, fill: C.yellow })
+    label(ctx, this.q.text, p.x, p.y, Math.min(28, Math.floor(620 / this.q.text.length)), { angle: a, fill: C.yellow })
   }
 }
 
@@ -141,4 +161,28 @@ export class MissingLetter extends Capitals {
   get hint() { return 'Tap the letter that fills the gap · first to seven' }
   ask() { return missingQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'courtyard') }
+}
+
+export class Months extends Capitals {
+  get hint() { return 'Which month comes before or after? · first to seven' }
+  ask() { return monthQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'garden') }
+}
+
+export class Jobs extends Capitals {
+  get hint() { return 'Who does that job? · first to seven' }
+  ask() { return pairQuestion(JOBS, w => `Who ${w}?`) }
+  drawStatic(ctx) { this.ground(ctx, 'city') }
+}
+
+export class AnimalGroups extends Capitals {
+  get hint() { return 'A pride of lions, a pack of…? · first to seven' }
+  ask() { return pairQuestion(GROUPS, w => `A group of ${w} is a…`) }
+  drawStatic(ctx) { this.ground(ctx, 'jungle') }
+}
+
+export class Recycling extends Capitals {
+  get hint() { return 'Tap the right bin · first to seven' }
+  ask() { return binQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'city') }
 }

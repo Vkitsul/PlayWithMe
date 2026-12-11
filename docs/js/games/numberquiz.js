@@ -36,6 +36,23 @@ export function timesQuestion(random = Math.random) {
   return { choices: wrong.map(String), answer, text: `${a} × ${b} = ?` }
 }
 
+/** Four different positive numbers, the right one at a random place. */
+function numbers(right, pool, random) {
+  const wrong = [...new Set(pool)].filter(v => v > 0 && v !== right).sort(() => random() - 0.5).slice(0, 3), answer = Math.floor(random() * 4)
+  wrong.splice(answer, 0, right)
+  return { choices: wrong.map(String), answer }
+}
+
+export function halfQuestion(random = Math.random) {
+  const n = 2 * (5 + Math.floor(random() * 95)), h = n / 2
+  return { text: `Half of ${n}?`, ...numbers(h, [h + 1, h - 1, h + 10, h - 10, h + 5, n - 2], random) }
+}
+
+export function squareQuestion(random = Math.random) {
+  const n = 2 + Math.floor(random() * 14), sq = n * n
+  return { text: `${n} × ${n} = ?`, ...numbers(sq, [n * 2, (n + 1) * (n + 1), (n - 1) * (n - 1), sq + n, sq - n, sq + 1], random) }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -56,4 +73,16 @@ export class TimesTables extends LargestFraction {
   get hint() { return 'Times tables up to twelve · first to seven' }
   ask() { return timesQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'courtyard') }
+}
+
+export class HalfIt extends LargestFraction {
+  get hint() { return 'Tap half of the number · first to seven' }
+  ask() { return halfQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'kitchen') }
+}
+
+export class SquareNumbers extends LargestFraction {
+  get hint() { return 'A number times itself · first to seven' }
+  ask() { return squareQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'lab') }
 }

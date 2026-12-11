@@ -2530,3 +2530,28 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Lasso, Pinwheel, Snorkel, Night Owl, Sandcastle, Synonyms, Colour Mix, Continents, Times Tables and Missing Letter checks passed')
 }
+
+// Group twenty-eight: Rocket Launch, Windsurf, Pump Track, Spider Drop and six quizzes.
+{
+  const rl = await import('../docs/js/games/rocketlaunch.js')
+  assert.equal(rl.apex(40, 200), 140, 'Rocket Launch: a rocket coasts up v² / 2g further')
+  const ws = await import('../docs/js/games/windsurf.js')
+  assert.ok(ws.speed(0.3, 0.3) === ws.TOP && ws.speed(0, Math.PI / 2) < 1e-9 && ws.speed(0, 0.5) < ws.TOP * 0.7, 'Windsurf: full speed only with the sail in the wind')
+  const pt = await import('../docs/js/games/pumptrack.js')
+  const race = pump => { let v = pt.START, x = 0, t = 0; while (x < pt.LENGTH && t < 200) { v = pt.ride(v, x, pump(x), 1 / 60); x += v / 60; t += 1 / 60 } return t }
+  assert.ok(race(x => pt.slope(x) < 0) * 2 < race(() => true) && race(x => pt.slope(x) < 0) * 2 < race(() => false), 'Pump Track: pumping on the way down is much faster')
+  const sd = await import('../docs/js/games/spiderdrop.js')
+  const bugs = sd.bugs(378)
+  assert.ok(bugs.every((b, i) => i === 0 || b.t > bugs[i - 1].t) && bugs.every(b => b.y >= sd.BOTTOM && b.y <= sd.TOPY), 'Spider Drop: bugs come one after another, within reach')
+  assert.ok(sd.bugX({ t: 1, v: 100 }, 0.5, 378) === null && sd.bugX({ t: 1, v: 100 }, 2, 378) === 80 && sd.bugX({ t: 1, v: -100 }, 2, 378) === 298, 'Spider Drop: bugs fly in from either side')
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  for (const list of [wq.JOBS, wq.GROUPS]) assert.equal(new Set(list.map(p => p[1])).size, list.length, 'Jobs and Animal Groups: no answer twice')
+  for (let i = 0; i < 300; i++) {
+    for (const q of [wq.monthQuestion(), wq.pairQuestion(wq.JOBS, w => w), wq.pairQuestion(wq.GROUPS, w => w), wq.binQuestion(), nq.halfQuestion(), nq.squareQuestion()]) assert.ok(new Set(q.choices).size === 4 && q.choices[q.answer] !== undefined && q.choices.every(c => c.length <= 10), 'Quizzes: four short, different choices')
+    const m = wq.monthQuestion(), [, , , dir, month] = m.text.replace('?', '').split(' '), k = wq.MONTHS.indexOf(month)
+    assert.equal(m.choices[m.answer], wq.MONTHS[(k + (dir === 'after' ? 1 : 11)) % 12], 'Months: the next or the last month')
+    const h = nq.halfQuestion(), s = nq.squareQuestion(), n = +s.text.split(' ')[0]
+    assert.ok(+h.choices[h.answer] * 2 === +h.text.match(/\d+/)[0] && +s.choices[s.answer] === n * n, 'Half It and Square Numbers: right answers')
+  }
+  console.log('Rocket Launch, Windsurf, Pump Track, Spider Drop, Months, Jobs, Animal Groups, Recycling, Half It and Square Numbers checks passed')
+}
