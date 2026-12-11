@@ -2465,3 +2465,37 @@ console.log(`${listed.length} games, each with its cover`)
   for (const [right, ...wrong] of wq.SPELLING) assert.ok(!wrong.includes(right) && new Set(wrong).size === 3, 'Spelling Bee: three different misspellings')
   console.log('Mak-yek, Gin Rummy, Simon Says, Pillow Fight, Capitals, Opposites, Baby Animals, Spelling Bee, Largest Fraction and Round It checks passed')
 }
+
+// Group twenty-six: Hook a Duck, Splat the Rat, Bubble Wand, Paper Boat, Space Walk, Flags and four word quizzes.
+{
+  const hd = await import('../docs/js/games/hookaduck.js')
+  const list = hd.ducks()
+  assert.ok(list.length > 20 && list.every((d, i) => i === 0 || d.t > list[i - 1].t), 'Hook a Duck: ducks keep coming, one after another')
+  assert.equal(hd.duckX({ t: 1, v: 100 }, 0.5), null, 'Hook a Duck: no duck before it sets off')
+  assert.equal(hd.duckX({ t: 1, v: 100 }, 2), 70, 'Hook a Duck: a duck drifts at its own speed')
+  const sr = await import('../docs/js/games/splattherat.js')
+  for (let i = 0; i < 200; i++) { const d = sr.drop(10); assert.ok(d.out > 11 && d.fakes.every(t => t > 10 && t < d.out), 'Splat the Rat: rattles come before the rat') }
+  assert.ok(sr.ratY(5, 4.9) === null && sr.ratY(5, 5) === sr.EXIT && sr.ratY(5, 5 + sr.SLIDE + 0.01) === null, 'Splat the Rat: the rat is on the mat only for a moment')
+  const bw = await import('../docs/js/games/bubblewand.js')
+  assert.ok(bw.wobble(50, 100) === 0 && bw.wobble(100, 100) === 1 && bw.wobble(90, 100) > 0, 'Bubble Wand: it wobbles only near its breaking point')
+  const pb = await import('../docs/js/games/paperboat.js')
+  for (let g = 0; g < 50; g++) {
+    const rs = pb.rocks(378)
+    assert.ok(rs.every(r => r.x - r.r >= pb.BANK && r.x + r.r <= 378 - pb.BANK), 'Paper Boat: rocks stay in the stream')
+    assert.ok(rs.every((r, i) => i === 0 || r.d - rs[i - 1].d >= 120), 'Paper Boat: one rock at a time, so there is always a way round')
+  }
+  assert.ok(pb.bumps(100, 500, { d: 500, x: 110, r: 20 }) && !pb.bumps(100, 500, { d: 500, x: 200, r: 20 }), 'Paper Boat: bumps only touching rocks')
+  const sw = await import('../docs/js/games/spacewalk.js')
+  assert.deepEqual(sw.puff(0, 0, 0, 0, 10, 0), [sw.PUFF, 0], 'Space Walk: a puff pushes towards the finger')
+  assert.ok(Math.hypot(...sw.puff(sw.MAX, 0, 0, 0, 10, 0)) <= sw.MAX + 1e-9, 'Space Walk: never faster than the top speed')
+  const fl = await import('../docs/js/games/flags.js')
+  assert.equal(new Set(fl.FLAGS.map(f => f[1] + f[2].join())).size, fl.FLAGS.length, 'Flags: no two flags look alike')
+  for (let i = 0; i < 300; i++) { const q = fl.question(); assert.ok(new Set(q.choices).size === 4 && q.choices[q.answer] === q.flag[0], 'Flags: four countries, one right') }
+  const wq = await import('../docs/js/games/wordquiz.js')
+  assert.equal(new Set(wq.RHYMES.flat()).size, wq.RHYMES.flat().length, 'Rhymes: no word in two families')
+  assert.equal(new Set(wq.SOUNDS.map(p => p[1])).size, wq.SOUNDS.length, 'Animal Sounds: no sound twice')
+  for (const l of [wq.PLURALS, wq.PAST]) for (const [, right, ...wrong] of l) assert.ok(!wrong.includes(right) && new Set(wrong).size === 3, 'Plurals and Past Tense: three different wrong forms')
+  for (let i = 0; i < 300; i++) for (const q of [wq.formQuestion(wq.PLURALS, w => w), wq.formQuestion(wq.PAST, w => w), wq.pairQuestion(wq.SOUNDS, w => w), wq.rhymeQuestion()]) assert.ok(new Set(q.choices).size === 4 && q.choices[q.answer] !== undefined && q.choices.every(c => c.length <= 10), 'Word quizzes: four short, different choices')
+  for (let i = 0; i < 300; i++) { const q = wq.rhymeQuestion(), w = q.text.match(/“(.*)”/)[1], fam = wq.RHYMES.find(f => f.includes(w)); assert.ok(fam.includes(q.choices[q.answer]) && q.choices.filter(c => fam.includes(c)).length === 1, 'Rhymes: just one rhyme') }
+  console.log('Hook a Duck, Splat the Rat, Bubble Wand, Paper Boat, Space Walk, Flags, Plurals, Past Tense, Animal Sounds and Rhymes checks passed')
+}

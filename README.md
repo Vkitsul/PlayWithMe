@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 455 games (400 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 465 games (410 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -418,6 +418,16 @@ There are two versions:
 | Spelling Bee | Tap the word spelled right | First to seven |
 | Largest Fraction | Tap the biggest fraction | First to seven |
 | Round It | Round to the nearest ten or hundred | First to seven |
+| Hook a Duck | Drop the hook ahead of a duck; golden ducks score 3 | Most points in 40 s |
+| Splat the Rat | Splat the rat as it shoots out of the pipe; first splat 2, second 1 | Most points after ten rats |
+| Bubble Wand | Hold to blow, let go before it pops; it wobbles when close | Biggest total of five bubbles |
+| Paper Boat | Drag to steer your boat round the rocks | First to the end |
+| Space Walk | Tap to puff towards your finger; you keep drifting | First to ten stars |
+| Flags | Which country flies this flag? | First to seven |
+| Plurals | One mouse, two…? | First to seven |
+| Past Tense | Today I go, yesterday I…? | First to seven |
+| Animal Sounds | Tap the sound the animal makes | First to seven |
+| Rhymes | Tap the word that rhymes | First to seven |
 
 ## Solo games
 

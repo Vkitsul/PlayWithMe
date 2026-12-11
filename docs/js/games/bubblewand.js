@@ -1,0 +1,121 @@
+// Bubble Wand: hold to blow a bubble, let go to send it off. The bigger it gets, the more it scores, but every
+// bubble has its own breaking point and pops if you blow past it. It starts to wobble when it is close. Five
+// bubbles each, the biggest total wins.
+
+import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
+import { C, PLAYER_COLOR, disc, label, seg } from '../draw.js'
+
+export const ROUNDS = 5, START = 10, GROW = 42, LOW = 55, HIGH = 115, WOBBLE = 0.78
+
+/** How much a bubble of radius r wobbles when it breaks at `limit`: nothing until WOBBLE of the way, then more and more. */
+export const wobble = (r, limit) => Math.max(0, r / limit - WOBBLE) / (1 - WOBBLE)
+
+export class BubbleWand extends Scene {
+  get hint() { return 'Hold to blow, let go to send the bubble off · it wobbles before it pops · five bubbles each' }
+
+  build() {
+    this.p = PLAYERS.map(() => ({ total: 0, round: 0, r: 0, id: null, limit: this.limit(), done: false, gone: null, popped: 0 }))
+  }
+
+  limit() { return LOW + Math.random() * (HIGH - LOW) }
+
+  drawStatic(ctx) { this.ground(ctx, 'meadow') }
+
+  touchDown(id, x, y, pl) {
+    const me = this.p[pl]
+    if (!this.live || this.over || me.id !== null || me.done) return
+    me.id = id
+    me.r = START
+    sfx('tick')
+  }
+
+  touchUp(id, x, y, pl) {
+    const me = this.p[pl]
+    if (me.id !== id) return
+    me.id = null
+    if (me.done || this.over) return
+    const got = Math.round(me.r)
+    me.total += got
+    me.gone = { r: me.r, at: this.time }
+    sfx('note2')
+    this.pop(`+${got}`, { players: [pl], size: 30, color: PLAYER_COLOR[pl], hold: 0.3 })
+    this.next(pl)
+  }
+
+  /** This bubble is over: the next one comes after a moment, or the game ends when both have blown all five. */
+  next(pl) {
+    const me = this.p[pl]
+    me.done = true
+    me.r = 0
+    this.after(1.1, () => {
+      me.round++
+      if (me.round < ROUNDS) Object.assign(me, { done: false, limit: this.limit() })
+      if (this.p.every(p => p.round >= ROUNDS) && !this.over) {
+        const [a, b] = this.p.map(p => p.total)
+        this.finish(a === b ? null : a > b ? 0 : 1)
+      }
+    })
+  }
+
+  tick(dt) {
+    for (const pl of PLAYERS) {
+      const me = this.p[pl]
+      if (me.id === null || me.done) continue
+      me.r += GROW * dt
+      if (me.r >= me.limit) {
+        me.id = null
+        me.popped = this.time
+        sfx('pop')
+        buzz(20)
+        this.pop('Pop!', { players: [pl], size: 34, color: '#FFB3BB', hold: 0.3 })
+        this.next(pl)
+      }
+    }
+  }
+
+  draw(ctx) {
+    for (const pl of PLAYERS) {
+      const me = this.p[pl], a = this.angle(pl), wand = this.sp(this.W / 2, 90, pl), ring = this.sp(this.W / 2, 130, pl)
+      seg(ctx, wand.x, wand.y, ring.x, ring.y, C.ink, 9)
+      seg(ctx, wand.x, wand.y, ring.x, ring.y, PLAYER_COLOR[pl], 5)
+      if (me.r > 0) this.bubble(ctx, pl, this.W / 2, 130 + me.r, me.r, wobble(me.r, me.limit))
+      if (me.gone) {
+        const t = this.time - me.gone.at
+        if (t < 2) this.bubble(ctx, pl, this.W / 2 + Math.sin(t * 3) * 20, 130 + me.gone.r + t * 140, me.gone.r, 0)
+      }
+      if (this.time - me.popped < 0.3) {
+        const c = this.sp(this.W / 2, 140, pl)
+        for (let k = 0; k < 8; k++) disc(ctx, c.x + Math.cos(k) * 40, c.y + Math.sin(k * 1.7) * 40, 4, '#BFE6FF', 0, false)
+      }
+      disc(ctx, ring.x, ring.y, 13, 'rgba(0,0,0,0)', 4, false)
+      const t = this.sp(this.W / 2, 30, pl), left = Math.min(ROUNDS, me.round + 1)
+      label(ctx, `Bubble ${left} of ${ROUNDS} · you ${me.total} · them ${this.p[1 - pl].total}`, t.x, t.y, 16, { angle: a })
+    }
+  }
+
+  /** A soap bubble with a rainbow sheen; `w` squashes it from side to side as it gets close to popping. */
+  bubble(ctx, pl, lx, ly, r, w) {
+    const p = this.sp(lx, ly, pl), f = 1 + Math.sin(this.time * 22) * 0.09 * w
+    ctx.save()
+    ctx.translate(p.x, p.y)
+    ctx.scale(f, 2 - f)
+    ctx.beginPath()
+    ctx.arc(0, 0, r, 0, Math.PI * 2)
+    ctx.fillStyle = 'rgba(191,230,255,0.25)'
+    ctx.fill()
+    ctx.lineWidth = 3
+    ctx.strokeStyle = 'rgba(36,33,59,0.55)'
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.arc(0, 0, r * 0.82, Math.PI * 1.1, Math.PI * 1.45)
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)'
+    ctx.lineWidth = Math.max(3, r * 0.08)
+    ctx.lineCap = 'round'
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.arc(0, 0, r * 0.9, Math.PI * 0.1, Math.PI * 0.5)
+    ctx.strokeStyle = 'rgba(255,158,184,0.6)'
+    ctx.stroke()
+    ctx.restore()
+  }
+}
