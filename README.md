@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 365 games (310 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 375 games (320 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -328,6 +328,16 @@ There are two versions:
 | Biathlon | Ski with alternate taps, then shoot five targets; misses add loops | First to the finish |
 | Pottery | Press the spinning clay to match the model pot | Closest match in 25 seconds |
 | Alley Roll | Flick the ball off the ramp into the rings and cups | Most points in nine balls |
+| King of the Hill | Chess where a king on one of the four middle squares wins | Checkmate or the hill |
+| Four Not Three | Place stones on a hexagon; three in a line loses | Four in a line |
+| Pole Vault | Tap to sprint, then push off with the gauge at the top | Highest clear |
+| Ice Fishing | Tap only on a real bite, not a nibble | First to six fish |
+| Cannon Duel | Pull back to aim and shoot across, minding the wind | Knock out all five blocks |
+| Echo Pads | Play back the tune of lit pads; it grows each round | Last with hearts |
+| Shadow Match | Pick the shadow that is the shape turned, not flipped | First to seven |
+| Surf Ride | Carve left and right to stay in the wave's pocket | Most points in 40 seconds |
+| Limbo | Hold to lean back under the bar without running out of strength | Last one standing |
+| Hot Potato | Grab the potato and swipe it over before it bursts | Last with hearts |
 
 ## Solo games
 

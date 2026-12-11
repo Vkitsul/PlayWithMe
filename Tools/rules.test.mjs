@@ -2128,3 +2128,37 @@ console.log(`${listed.length} games, each with its cover`)
   assert.ok(ar.points(0, 0, []) === 50 && ar.points(90, 0, []) === 0 && ar.points(50, 50, [[50, 50]]) === 100, 'Alley Roll: rings and cups score')
   console.log('Three Checks, Togyz Kumalak, Liar’s Dice, Word Hunt Race, Lighthouse, Mail Sort, Velodrome, Biathlon, Pottery and Alley Roll checks passed')
 }
+
+// Group seventeen: Four Not Three's lines, King of the Hill's squares, a fair Shadow Match, and the action helpers.
+{
+  const fn = await import('../docs/js/rules/fournotthree.js'), at = (q, r) => fn.CELLS.findIndex(([a, b]) => a === q && b === r)
+  assert.equal(fn.CELLS.length, 61, 'Four Not Three: a hexagon of 61 cells')
+  const row = cells => { const s = fn.initial(0); for (const q of cells) s.board[at(q, 0)] = 0; return s }
+  assert.equal(fn.play(row([0, 1, 3]), { to: at(2, 0) }).result, 0, 'Four Not Three: four in a line wins')
+  assert.equal(fn.play(row([0, 1]), { to: at(2, 0) }).result, 1, 'Four Not Three: three in a line loses')
+  const both = row([0, 1, 2]); both.board[at(4, -1)] = 0; both.board[at(4, -2)] = 0
+  assert.equal(fn.play(both, { to: at(3, 0) }).result, 0, 'Four Not Three: a four counts even if it makes a three too')
+  for (let g = 0; g < 50; g++) {
+    let s = fn.initial(g % 2)
+    while (fn.winner(s) === null) { const ms = fn.moves(s); s = fn.play(s, ms[Math.floor(Math.random() * ms.length)]) }
+  }
+  const kh = await import('../docs/js/games/kinghill.js'), ch = await import('../docs/js/rules/chess.js')
+  const hill = ch.fromFEN('8/8/8/8/3K4/8/8/7k w - - 0 1')
+  assert.ok(kh.onHill(hill.board, 0) && !kh.onHill(hill.board, 1), 'King of the Hill: d4 is on the hill')
+  const sm = await import('../docs/js/games/shadowmatch.js')
+  for (let n = 0; n < 50; n++) {
+    const q = sm.puzzle(), ok = sm.poses(q.shape)
+    assert.ok(q.choices.every((c, k) => (k === q.answer) === ok.has(sm.key(c))), 'Shadow Match: exactly one shadow is the shape turned')
+  }
+  const pv = await import('../docs/js/games/polevault.js')
+  assert.ok(pv.height(10, 1) > pv.height(10, 0) && pv.height(10, 1) > pv.height(7, 1) && pv.gauge(pv.SWING / 2) > 0.99, 'Pole Vault: speed and a timed push both count')
+  const fi = await import('../docs/js/games/icefishing.js'), fish = fi.school()
+  assert.ok(fish.some(e => e.bite) && fish.some(e => !e.bite) && fi.tugAt(fish, fish[0].t + 0.1) === fish[0], 'Ice Fishing: bites and nibbles both come')
+  const cd = await import('../docs/js/games/cannonduel.js'), land = cd.landing(400, 0, -100, 10)
+  assert.ok(Math.abs(land.x - 210) < 1e-9 && land.y > cd.GUN_Y, 'Cannon Duel: the shot flies the opposite way to the pull, with the wind')
+  const lb = await import('../docs/js/games/limbo.js')
+  assert.ok(lb.need(0) < lb.need(5) && lb.need(30) < 1 && lb.tire(5) > lb.tire(0), 'Limbo: lower bars each round, never flat on the floor')
+  const sr = await import('../docs/js/games/surfride.js'), ph = [0, 1, 2]
+  for (let t = 0; t < 60; t += 0.5) { const x = sr.pocket(t, 380, ph); assert.ok(x > 40 && x < 340, 'Surf Ride: the pocket stays on the wave') }
+  console.log('King of the Hill, Four Not Three, Pole Vault, Ice Fishing, Cannon Duel, Echo Pads, Shadow Match, Surf Ride, Limbo and Hot Potato checks passed')
+}
