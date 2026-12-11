@@ -396,7 +396,8 @@ function buildToday() {
   $('#sections').append(card)
 }
 
-const cover = g => `<img src="img/covers/${g.file}.webp" alt="" width="288" height="288" draggable="false">`
+// Lazy: the home page lists every game, so only covers near the screen are fetched and decoded.
+const cover = g => `<img src="img/covers/${g.file}.webp" alt="" width="288" height="288" loading="lazy" decoding="async" draggable="false">`
 
 /** A menu tile: the game's cover over a name plate. */
 function tile(g, i, order) {
