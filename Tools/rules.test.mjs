@@ -2420,3 +2420,48 @@ console.log(`${listed.length} games, each with its cover`)
   assert.ok(fw.offset(0, 0) === 0 && Math.abs(Math.abs(fw.offset(0, fw.CARS / 2)) - Math.PI) < 1e-9, 'Ferris Wheel: car 0 starts at the platform, the opposite car at the top')
   console.log('Snort, Rubamazzo, Fair Share, Lawn Mower, Mirror Trace, Ferris Wheel, Dice Total, Biggest Sum, Measure It and Count the Sides checks passed')
 }
+
+// Group twenty-five: Mak-yek and Gin Rummy rules, Simon Says, Pillow Fight, and the word and number quizzes.
+{
+  const mk = await import('../docs/js/rules/makyek.js'), N = mk.N
+  const b = Array(mk.SIZE).fill(-1)
+  b[3 * N + 3] = b[3 * N + 5] = 1
+  b[1 * N + 1] = 1
+  b[1 * N + 2] = 0
+  assert.deepEqual(mk.captures(b, 3 * N + 4, 0).sort((x, y) => x - y), [3 * N + 3, 3 * N + 5], 'Mak-yek: slipping between two takes both')
+  assert.deepEqual(mk.captures(b, 1 * N, 0), [1 * N + 1], 'Mak-yek: a sandwich takes one')
+  for (let g = 0; g < 100; g++) {
+    let s = mk.initial(g % 2)
+    while (mk.winner(s) === null) { const m = mk.movers(s), f = m[Math.floor(Math.random() * m.length)], t = mk.moves(s, f); s = mk.play(s, f, t[Math.floor(Math.random() * t.length)]) }
+    assert.ok([-1, 0, 1].includes(mk.winner(s)), 'Mak-yek: every game ends')
+  }
+  const gr = await import('../docs/js/rules/ginrummy.js'), { card } = await import('../docs/js/rules/scopa.js')
+  const h = [card(0, 1), card(0, 2), card(0, 3), card(1, 5), card(2, 5), card(3, 5), card(1, 9), card(2, 9), card(0, 4), card(3, 7)]
+  assert.equal(gr.best(h).score, 25, 'Gin Rummy: a run of four and a set of three leave 9 + 9 + 7')
+  const brute = hand => { let m = 1e9; const rec = (left, dead) => { if (!left.length) return (m = Math.min(m, gr.points(dead))); const [c, ...rest] = left; rec(rest, [...dead, c]); for (let k = 0; k < 1 << rest.length; k++) { const meld = [c, ...rest.filter((_, j) => k & (1 << j))]; if (meld.length >= 3 && gr.isMeld(meld)) rec(rest.filter(x => !meld.includes(x)), dead) } }; rec(hand, []); return m }
+  for (let i = 0; i < 100; i++) { const hand = [...Array(40).keys()].sort(() => Math.random() - 0.5).slice(0, 10); assert.equal(gr.best(hand).score, brute(hand), 'Gin Rummy: the least deadwood') }
+  for (let g = 0; g < 100; g++) {
+    let s = gr.deal(g % 2)
+    while (s.phase !== 'over') {
+      if (s.phase === 'draw') s = gr.draw(s, 'stock')
+      else if (s.phase === 'discard') s = gr.discard(s, s.hands[s.turn].find(c => c !== s.took))
+      else s = gr.decide(s, true)
+    }
+    assert.ok(s.result.pl === null || s.result.points > 0, 'Gin Rummy: a hand ends with a score or a dry stock')
+  }
+  const ss = await import('../docs/js/games/simonsays.js')
+  for (let i = 0; i < 100; i++) { const q = ss.question(); assert.ok(q.simon ? q.text.startsWith('Simon says') && q.answer >= 0 : q.answer === -1, 'Simon Says: only Simon’s orders have an answer') }
+  const pf = await import('../docs/js/games/pillowfight.js')
+  assert.ok(pf.land(1, 0.8) === 'blocked' && pf.land(1, null) === 'bonk' && pf.land(1, 1 - pf.GUARD - 0.01) === 'bonk', 'Pillow Fight: a block only covers its moment')
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  for (const list of [wq.CAPITALS, wq.OPPOSITES, wq.BABIES]) assert.equal(new Set(list.map(p => p[1])).size, list.length, 'Word quizzes: no answer twice in a list')
+  for (let i = 0; i < 300; i++) {
+    for (const q of [wq.pairQuestion(wq.CAPITALS, c => c), wq.pairQuestion(wq.OPPOSITES, c => c), wq.pairQuestion(wq.BABIES, c => c), wq.spellingQuestion(), nq.fractionQuestion(), nq.roundQuestion()]) assert.ok(new Set(q.choices).size === 4 && q.choices[q.answer] !== undefined && q.choices.every(c => c.length <= 10), 'Quizzes: four short, different choices')
+    const f = nq.fractionQuestion(), v = f.choices.map(c => c.split('/').reduce((a, b) => a / b))
+    assert.equal(Math.max(...v), v[f.answer], 'Largest Fraction: the biggest')
+    const r = nq.roundQuestion(), [n, , , , to] = r.text.split(' ')
+    assert.equal(+r.choices[r.answer], Math.round(+n / parseInt(to)) * parseInt(to), 'Round It: rounded right')
+  }
+  for (const [right, ...wrong] of wq.SPELLING) assert.ok(!wrong.includes(right) && new Set(wrong).size === 3, 'Spelling Bee: three different misspellings')
+  console.log('Mak-yek, Gin Rummy, Simon Says, Pillow Fight, Capitals, Opposites, Baby Animals, Spelling Bee, Largest Fraction and Round It checks passed')
+}

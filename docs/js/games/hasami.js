@@ -5,27 +5,31 @@ import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
 import { C, PLAYER_COLOR, blob, box, circle, label } from '../draw.js'
 import * as rules from '../rules/hasami.js'
 
-const { N, SIZE, GOAL } = rules, STEP = 0.22
+const STEP = 0.22
 
 export class HasamiShogi extends Scene {
   get countdown() { return false }
   get hint() { return 'Slide like a rook · trap enemy pieces between two of yours' }
   get rules() { return rules }
 
-  status(pl) { return `Taken ${this.s.taken[pl]} of ${GOAL}` }
+  status(pl) { return `Taken ${this.s.taken[pl]} of ${this.rules.GOAL}` }
 
   build() {
     this.s = this.rules.initial(Math.random() < 0.5 ? 0 : 1)
+    const { N } = this.rules
     this.cell = Math.min((this.W - 20) / N, (this.field.h - 220) / N)
     this.pick = null
     this.walk = null
   }
 
-  at(i) { return { x: this.w / 2 + (i % N - (N - 1) / 2) * this.cell, y: this.midY + (Math.floor(i / N) - (N - 1) / 2) * this.cell } }
+  at(i) {
+    const { N } = this.rules
+    return { x: this.w / 2 + (i % N - (N - 1) / 2) * this.cell, y: this.midY + (Math.floor(i / N) - (N - 1) / 2) * this.cell }
+  }
 
   drawStatic(ctx) {
     this.tabletop(ctx, 'tea')
-    const k = this.cell, sw = N * k, x = this.w / 2 - sw / 2, y = this.midY - sw / 2
+    const { N } = this.rules, k = this.cell, sw = N * k, x = this.w / 2 - sw / 2, y = this.midY - sw / 2
     box(ctx, x - 12, y - 2, sw + 24, sw + 24, 'rgba(20,20,50,0.4)', { r: 18 })
     box(ctx, x - 12, y - 12, sw + 24, sw + 24, '#E9C27A', { stroke: C.ink, line: 5, r: 18 })
     ctx.strokeStyle = 'rgba(90,55,20,0.55)'
@@ -63,7 +67,7 @@ export class HasamiShogi extends Scene {
     this.drawTurnText(ctx, turn, 46, this.pick === null ? 'Pick a piece' : 'Slide it')
     for (const pl of PLAYERS) {
       const p = this.sp(this.W / 2, 82, pl)
-      label(ctx, this.status(pl), p.x, p.y, 16, { angle: this.angle(pl), alpha: 0.9, fill: s.taken?.[pl] >= GOAL - 1 ? C.yellow : C.white })
+      label(ctx, this.status(pl), p.x, p.y, 16, { angle: this.angle(pl), alpha: 0.9, fill: s.taken?.[pl] >= this.rules.GOAL - 1 ? C.yellow : C.white })
     }
   }
 
@@ -73,7 +77,7 @@ export class HasamiShogi extends Scene {
 
   near(x, y, ok) {
     let best = null
-    for (let i = 0; i < SIZE; i++) {
+    for (let i = 0; i < this.rules.SIZE; i++) {
       const p = this.at(i), d = Math.hypot(p.x - x, p.y - y)
       if (d < this.cell * 0.72 && ok(i) && (!best || d < best.d)) best = { i, d }
     }

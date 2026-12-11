@@ -1,0 +1,44 @@
+// Number quizzes on the Clock Time scene. Largest Fraction: four fractions, tap the biggest. Round It: round a
+// number to the nearest ten or hundred.
+
+import { C, label } from '../draw.js'
+import { ClockTime } from './clocktime.js'
+
+export function fractionQuestion(random = Math.random) {
+  const seen = new Set(), fr = []
+  while (fr.length < 4) {
+    const b = 2 + Math.floor(random() * 11), a = 1 + Math.floor(random() * (b - 1)), v = Math.round((a / b) * 1e6)
+    if (!seen.has(v)) { seen.add(v); fr.push({ a, b, v }) }
+  }
+  const top = fr.reduce((m, f, k) => (f.v > fr[m].v ? k : m), 0)
+  return { choices: fr.map(f => `${f.a}/${f.b}`), answer: top, text: 'Which is the biggest?' }
+}
+
+export function roundQuestion(random = Math.random) {
+  const to = random() < 0.5 ? 10 : 100
+  let n
+  // Never exactly half way, so there is one right answer however you were taught.
+  do n = 101 + Math.floor(random() * 898)
+  while (n % to === to / 2 || n % to === 0)
+  const right = Math.round(n / to) * to, down = Math.floor(n / to) * to, up = down + to
+  const wrong = [right === up ? down : up, Math.round(n / (110 - to)) * (110 - to), right + to, right - to, right + 2 * to, right - 2 * to, right + 3 * to].filter((v, i, all) => v > 0 && v !== right && all.indexOf(v) === i)
+  const answer = Math.floor(random() * 4), choices = wrong.slice(0, 3)
+  choices.splice(answer, 0, right)
+  return { choices: choices.map(String), answer, text: `${n} to the nearest ${to}?` }
+}
+
+export class LargestFraction extends ClockTime {
+  get hint() { return 'Tap the biggest fraction · first to seven' }
+  ask() { return fractionQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'kitchen') }
+  prompt(ctx, pl, a) {
+    const p = this.sp(this.W / 2, 280, pl)
+    label(ctx, this.q.text, p.x, p.y, 28, { angle: a, fill: C.yellow })
+  }
+}
+
+export class RoundIt extends LargestFraction {
+  get hint() { return 'Round to the nearest ten or hundred · first to seven' }
+  ask() { return roundQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'lab') }
+}

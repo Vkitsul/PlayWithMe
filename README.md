@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 445 games (390 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 455 games (400 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -408,6 +408,16 @@ There are two versions:
 | Biggest Sum | Tap the sum that comes to the most | First to seven |
 | Measure It | Read the ribbon's length off the ruler | First to seven |
 | Count the Sides | How many straight sides | First to seven |
+| Mak-yek | Slide like a rook; sandwich one, or slip between two to take both | First to take ten |
+| Gin Rummy | Italian cards: draw, discard, meld sets and runs, knock | First to 50 |
+| Simon Says | Tap the colour only when Simon says so | First to seven |
+| Pillow Fight | Swing or block, reading their wind-up | First to five bonks |
+| Capitals | Name the capital city | First to seven |
+| Opposites | Tap the opposite word | First to seven |
+| Baby Animals | Kitten, foal or joey? | First to seven |
+| Spelling Bee | Tap the word spelled right | First to seven |
+| Largest Fraction | Tap the biggest fraction | First to seven |
+| Round It | Round to the nearest ten or hundred | First to seven |
 
 ## Solo games
 
