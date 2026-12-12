@@ -137,6 +137,15 @@ export const DOGS = [['Dachshund', 'Germany'], ['Rottweiler', 'Germany'], ['Boxe
 /** A record, and the animal that holds it. */
 export const BESTS = [['Fastest on land', 'cheetah'], ['Tallest of all', 'giraffe'], ['Biggest ever', 'blue whale'], ['Heaviest on land', 'elephant'], ['Biggest bird', 'ostrich'], ['Fastest in a dive', 'falcon'], ['Slowest mammal', 'sloth'], ['Biggest cat', 'tiger'], ['Biggest ape', 'gorilla'], ['Biggest rodent', 'capybara'], ['Biggest deer', 'moose'], ['Longest snake', 'python'], ['Mammal with real wings', 'bat'], ['Mammal that lays eggs', 'platypus'], ['Widest wings', 'albatross'], ['Biggest reptile', 'crocodile'], ['Loudest insect', 'cicada'], ['Has three hearts', 'octopus'], ['Biggest eyes', 'squid'], ['Best at building dams', 'beaver'], ['Biggest bear', 'polar bear'], ['Biggest penguin', 'emperor']]
 
+/** A number in another language. */
+export const COUNTS = [['French: deux', '2'], ['French: trois', '3'], ['French: quatre', '4'], ['French: cinq', '5'], ['French: sept', '7'], ['French: huit', '8'], ['French: neuf', '9'], ['French: dix', '10'], ['Spanish: uno', '1'], ['Spanish: dos', '2'], ['Spanish: cuatro', '4'], ['Spanish: cinco', '5'], ['Spanish: siete', '7'], ['Spanish: ocho', '8'], ['Spanish: nueve', '9'], ['Spanish: diez', '10'], ['German: eins', '1'], ['German: zwei', '2'], ['German: drei', '3'], ['German: vier', '4'], ['German: fünf', '5'], ['German: sechs', '6'], ['German: sieben', '7'], ['German: acht', '8'], ['German: neun', '9'], ['German: zehn', '10'], ['Italian: due', '2'], ['Italian: tre', '3'], ['Italian: quattro', '4'], ['Italian: cinque', '5'], ['Italian: sei', '6'], ['Italian: sette', '7'], ['Italian: otto', '8'], ['Italian: nove', '9'], ['Italian: dieci', '10'], ['Japanese: ichi', '1'], ['Japanese: ni', '2'], ['Japanese: san', '3'], ['Japanese: roku', '6'], ['Japanese: hachi', '8']]
+
+/** Words that can only be one kind of word. */
+export const KINDS = [['kitchen', 'noun'], ['happiness', 'noun'], ['elephant', 'noun'], ['freedom', 'noun'], ['teacher', 'noun'], ['mountain', 'noun'], ['friendship', 'noun'], ['arrive', 'verb'], ['forget', 'verb'], ['believe', 'verb'], ['decide', 'verb'], ['explain', 'verb'], ['belong', 'verb'], ['become', 'verb'], ['happy', 'adjective'], ['huge', 'adjective'], ['lazy', 'adjective'], ['beautiful', 'adjective'], ['hungry', 'adjective'], ['angry', 'adjective'], ['delicious', 'adjective'], ['quickly', 'adverb'], ['always', 'adverb'], ['never', 'adverb'], ['carefully', 'adverb'], ['soon', 'adverb'], ['often', 'adverb'], ['slowly', 'adverb']]
+
+/** A job about the house, and the tool for it. */
+export const TOOLS = [['Cuts wood', 'saw'], ['Drives in nails', 'hammer'], ['Turns bolts', 'spanner'], ['Digs the garden', 'spade'], ['Sweeps the floor', 'broom'], ['Cuts paper', 'scissors'], ['Sews on buttons', 'needle'], ['Shows the north', 'compass'], ['Shows faraway stars', 'telescope'], ['Shows tiny things', 'microscope'], ['Drains the pasta', 'colander'], ['Beats the eggs', 'whisk'], ['Smooths a shirt', 'iron'], ['Gathers leaves', 'rake'], ['Opens wine', 'corkscrew'], ['Shaves wood smooth', 'plane'], ['Serves the soup', 'ladle'], ['Weighs the flour', 'scales'], ['Carts the bricks', 'barrow'], ['Lifts a car', 'jack'], ['Puts air in a tyre', 'pump']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -507,4 +516,22 @@ export class AnimalBests extends Capitals {
   get hint() { return 'Which animal holds the record? · first to seven' }
   ask() { return pairQuestion(BESTS, r => `${r}?`) }
   drawStatic(ctx) { this.ground(ctx, 'jungle') }
+}
+
+export class CountAbroad extends Capitals {
+  get hint() { return 'Which number is it? · first to seven' }
+  ask() { return pairQuestion(COUNTS, w => `${w} = ?`) }
+  drawStatic(ctx) { this.ground(ctx, 'railway') }
+}
+
+export class WhichKind extends Capitals {
+  get hint() { return 'Noun, verb, adjective or adverb? · first to seven' }
+  ask() { return pairQuestion(KINDS, w => `“${w}” is…?`) }
+  drawStatic(ctx) { this.ground(ctx, 'courtyard') }
+}
+
+export class RightTool extends Capitals {
+  get hint() { return 'Which tool does the job? · first to seven' }
+  ask() { return pairQuestion(TOOLS, t => `${t}?`) }
+  drawStatic(ctx) { this.ground(ctx, 'kitchen') }
 }

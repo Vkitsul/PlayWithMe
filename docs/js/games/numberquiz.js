@@ -218,6 +218,14 @@ export function ratioQuestion(random = Math.random) {
   }
 }
 
+/** Twice a is known, then a and b together: what is b? The value of a is the trap. */
+export function unknownsQuestion(random = Math.random) {
+  for (;;) {
+    const a = 2 + Math.floor(random() * 11), b = 2 + Math.floor(random() * 11)
+    if (a !== b) return { text: `a + a = ${2 * a}, a + b = ${a + b}, b = ?`, ...numbers(b, [a + b, b + 1, b - 1, b + 2], random, a) }
+  }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -388,4 +396,10 @@ export class Ratios extends LargestFraction {
   get hint() { return 'Two to three is like eight to what? · first to seven' }
   ask() { return ratioQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'kitchen') }
+}
+
+export class TwoUnknowns extends LargestFraction {
+  get hint() { return 'Find a first, then b · first to seven' }
+  ask() { return unknownsQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'vault') }
 }

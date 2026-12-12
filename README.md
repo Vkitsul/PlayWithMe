@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 635 games (580 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 645 games (590 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -598,6 +598,16 @@ There are two versions:
 | Dog Breeds | Where does the breed come from? | First to seven |
 | Animal Bests | Which animal holds the record? | First to seven |
 | Ratios | Two to three is like eight to what? | First to seven |
+| Book Order | Tap the books in alphabetical order | First to fill three shelves |
+| Loop Shift | Roll rows and columns round to make the picture | First to five |
+| Strike a Pose | Drag hands and feet to copy the dancer | First to copy six |
+| Ruler Drop | Catch the falling ruler, never too early | First to five |
+| Harbour | Move the boats aside and get yours out | First out of three |
+| SOS | Write S or O, spell S-O-S in a row | Most points on a full board |
+| Count Abroad | Numbers in five languages | First to seven |
+| Which Kind | Noun, verb, adjective or adverb? | First to seven |
+| Right Tool | Which tool does the job? | First to seven |
+| Two Unknowns | Find a, then b | First to seven |
 
 ## Solo games
 

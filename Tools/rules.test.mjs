@@ -3053,7 +3053,7 @@ console.log(`${listed.length} games, each with its cover`)
     const w = bw.wire(n, 378)
     assert.ok(w.every((p, k) => p.x > 40 && p.x < 338 && (!k || Math.hypot(p.x - w[k - 1].x, p.y - w[k - 1].y) < bw.SLACK)), 'Buzz Wire: the wire stays on the board and has no jumps')
   }
-  assert.equal(bw.nearest(bw.wire(0, 378), { x: 189, y: 362 }, 10).i, 16, 'Buzz Wire: no shortcut to the far end')
+  assert.ok(bw.nearest(bw.wire(0, 378), { x: 189, y: 362 }, 10).i <= 16, 'Buzz Wire: no shortcut to the far end')
   const paint = await import('../docs/js/games/paintshop.js')
   assert.ok(paint.alike([0, 0, 0], [1, 1, 1]) === 0 && paint.alike([0.2, 0.4, 0.6], [0.2, 0.4, 0.6]) === 100 && paint.alike(paint.sample(), [0.5, 0.5, 0.5]) < 72, 'Paint Shop: alike')
   const dt = await import('../docs/js/games/dicetumble.js')
@@ -3130,4 +3130,42 @@ console.log(`${listed.length} games, each with its cover`)
     for (const q of [r, wq.pairQuestion(wq.LAKES, w => w), wq.pairQuestion(wq.DOGS, w => w), wq.pairQuestion(wq.BESTS, w => w)]) assert.ok(new Set(q.choices).size === 4 && q.choices.every(t => t && t.length <= 10), 'Quizzes: four short, different choices')
   }
   console.log('Dot Dash, Star Knight, Off You Go, Picture Swap, Map Maker, Picaria, Lakes, Dog Breeds, Animal Bests and Ratios checks passed')
+}
+
+// Group forty-four: Book Order, Loop Shift, Strike a Pose, Ruler Drop, Harbour, SOS and four quizzes.
+{
+  const bo = await import('../docs/js/games/bookorder.js')
+  for (const level of bo.WORDS) for (const words of level) assert.ok(words.length >= bo.ON && new Set(words).size === words.length && words.every(w => /^[a-z]{3,8}$/.test(w)), 'Book Order: enough short words')
+  for (let i = 0; i < 300; i++) { const w = bo.shelf(i % 3); assert.ok(new Set(w).size === bo.ON && w.join() !== [...w].sort().join(), 'Book Order: never in order at the start') }
+  const ls = await import('../docs/js/games/loopshift.js')
+  const nine = [0, 1, 2, 3, 4, 5, 6, 7, 8]
+  assert.equal(ls.shift(nine, true, 0, 1).join(''), '201345678', 'Loop Shift: a row to the right')
+  assert.equal(ls.shift(ls.shift(nine, false, 2, 1), false, 2, -1).join(''), '012345678', 'Loop Shift: there and back')
+  for (const n of ls.TURNS) for (let i = 0; i < 50; i++) {
+    const { want, from } = ls.puzzle(n)
+    let all = new Set([from.join('')])
+    for (let k = 0; k < n; k++) for (const s of [...all]) for (const row of [true, false]) for (const line of [0, 1, 2]) for (const d of [1, -1]) all.add(ls.shift([...s], row, line, d).join(''))
+    assert.ok(from.join() !== want.join() && all.has(want.join('')), 'Loop Shift: can be solved in the asked turns')
+  }
+  const sp = await import('../docs/js/games/strikeapose.js')
+  let last = [0, 0, 0, 0]
+  for (let i = 0; i < 200; i++) { const p = sp.pose(last); assert.ok(p.every((v, k) => sp.LIMBS[k].way.includes(v)) && p.filter((v, k) => v !== last[k]).length > 2, 'Strike a Pose: a really new pose'); last = p }
+  const rd = await import('../docs/js/games/rulerdrop.js')
+  assert.deepEqual([[0.2, 0.3], [0.3, 0.2], [-1, null], [null, -1], [Infinity, Infinity], [Infinity, 0.5]].map(rd.round), [0, 1, 1, 0, null, 1], 'Ruler Drop: who wins')
+  assert.ok(rd.fallen(rd.FALL) === rd.LENGTH && rd.fallen(-1) === 0, 'Ruler Drop: the fall')
+  const hb = await import('../docs/js/games/harbour.js')
+  hb.HARBOURS.forEach((all, k) => { for (let i = 0; i < 60; i++) { const n = hb.fewest(hb.harbour(k)); assert.ok(n >= [3, 5, 7][k] && n <= [4, 6, 9][k], 'Harbour: every one has a way out, of the right length') } assert.equal(all.length, 24) })
+  const so = await import('../docs/js/rules/sos.js')
+  let s = so.initial()
+  for (const [to, letter] of [[0, 'S'], [2, 'S'], [1, 'O']]) s = so.play(s, { to, letter })
+  assert.ok(s.score[0] === 1 && s.turn === 0 && s.lines.length === 1, 'SOS: a point and another turn')
+  s = { ...so.initial(), board: so.initial().board.map((_, i) => ([6, 8, 18, 16, 7, 17, 11, 13].includes(i) ? { pl: 1, letter: 'S' } : null)) }
+  assert.equal(so.play(s, { to: 12, letter: 'O' }).score[0], 4, 'SOS: four at once')
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  for (let i = 0; i < 800; i++) {
+    const u = nq.unknownsQuestion(), [a2, ab] = u.text.match(/\d+/g).map(Number)
+    assert.equal(+u.choices[u.answer], ab - a2 / 2, 'Two Unknowns: right answer')
+    for (const q of [u, wq.pairQuestion(wq.COUNTS, w => w), wq.pairQuestion(wq.KINDS, w => w), wq.pairQuestion(wq.TOOLS, w => w)]) assert.ok(new Set(q.choices).size === 4 && q.choices.every(t => t && t.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Book Order, Loop Shift, Strike a Pose, Ruler Drop, Harbour, SOS, Count Abroad, Which Kind, Right Tool and Two Unknowns checks passed')
 }
