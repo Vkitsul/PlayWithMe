@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 485 games (430 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 495 games (440 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -448,6 +448,16 @@ There are two versions:
 | Recycling | Tap the right bin | First to seven |
 | Half It | Tap half of the number | First to seven |
 | Square Numbers | A number times itself | First to seven |
+| Feather Duel | Tap beside the feather to puff it away from you | First to five |
+| Magnet Ball | Hold to switch on your magnet and pull the steel ball into your own hole | First to five |
+| Elevator | Send your lift to the floors; everyone wants the floor of their colour | First to bring 25 home |
+| Tunnel Race | Dig left, right or down; rock takes five taps, so go round it | First to the bottom |
+| Photo Safari | Aim the camera and let go when an animal is dead centre | Most points from eight pictures |
+| Factor Chain | Take a factor or a multiple of the last number | Leave them nothing to take |
+| Hello World | Which hello belongs to the language? | First to seven |
+| Landmarks | Which country is it in? | First to seven |
+| Elements | Which element has this symbol? | First to seven |
+| Planets | Which planet fits? | First to seven |
 
 ## Solo games
 

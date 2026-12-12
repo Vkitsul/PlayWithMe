@@ -2555,3 +2555,33 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Rocket Launch, Windsurf, Pump Track, Spider Drop, Months, Jobs, Animal Groups, Recycling, Half It and Square Numbers checks passed')
 }
+
+// Group twenty-nine: Feather Duel, Magnet Ball, Elevator, Tunnel Race, Photo Safari, Factor Chain and four quizzes.
+{
+  const fd = await import('../docs/js/games/featherduel.js')
+  assert.ok(fd.puff(0, 0, 0, 50).y < fd.puff(0, 0, 0, 100).y && fd.puff(0, 0, 0, 100).y < 0 && fd.puff(0, 0, 0, fd.REACH + 1) === null, 'Feather Duel: puffs push away, harder from nearby')
+  const mb = await import('../docs/js/games/magnetball.js')
+  assert.ok(mb.pull(mb.SOFT) > mb.pull(10) && mb.pull(mb.SOFT) > mb.pull(300), 'Magnet Ball: the pull has a best distance and no blow-up')
+  const el = await import('../docs/js/games/elevator.js')
+  assert.ok(el.crowd().every(p => p.from !== p.to && p.to >= 0 && p.to < el.FLOORS), 'Elevator: everyone wants another floor')
+  const st = el.stop([{ to: 2 }, { to: 1 }], [{ from: 2, to: 0 }, { from: 2, to: 1 }, { from: 2, to: 3 }, { from: 1, to: 0 }], 2)
+  assert.ok(st.out === 1 && st.in === 2 && st.riders.length === el.ROOM && st.waiting.length === 2, 'Elevator: out first, then in while there is room')
+  const tr = await import('../docs/js/games/tunnelrace.js')
+  const left = [[0, 1, 1], [2, 5, 1]].map(r => [...r, 1, 1, 1, 1])
+  assert.deepEqual(tr.dig(left, 0, 0, [0, 1]), { c: 0, r: 0 }, 'Tunnel Race: clay takes two taps')
+  assert.deepEqual(tr.dig(left, 0, 0, [0, 1]), { c: 0, r: 1 }, 'Tunnel Race: then the miner moves in')
+  assert.ok(tr.dig(left, 0, 0, [-1, 0]) === null && tr.toward(3, 40) === null, 'Tunnel Race: not through the wall, not upwards')
+  const ps = await import('../docs/js/games/photosafari.js')
+  assert.ok(ps.points(0, false) === 10 && ps.points(0, true) === 20 && ps.points(ps.FRAME + 1, true) === 0, 'Photo Safari: dead centre is ten, gold doubles')
+  const fc = await import('../docs/js/rules/factorchain.js')
+  let s = fc.initial(0)
+  assert.ok(fc.moves(s).every(n => n % 2 === 0), 'Factor Chain: the first number is even')
+  s = fc.play(s, 14)
+  assert.deepEqual(fc.moves(s), [1, 2, 7, 28], 'Factor Chain: factors and multiples of 14')
+  for (let g = 0; g < 200; g++) { let t = fc.initial(0), n = 0; while (fc.winner(t) === null) { const m = fc.moves(t); t = fc.play(t, m[Math.floor(Math.random() * m.length)]); assert.ok(++n <= fc.N, 'Factor Chain: always ends') } }
+  const wq = await import('../docs/js/games/wordquiz.js')
+  for (const list of [wq.HELLOS, wq.LANDMARKS, wq.ELEMENTS, wq.PLANETS]) {
+    for (let i = 0; i < 300; i++) { const q = wq.pairQuestion(list, w => w); assert.ok(new Set(q.choices).size === 4 && q.choices.every(c => c && c.length <= 10), 'Quizzes: four short, different choices') }
+  }
+  console.log('Feather Duel, Magnet Ball, Elevator, Tunnel Race, Photo Safari, Factor Chain, Hello World, Landmarks, Elements and Planets checks passed')
+}

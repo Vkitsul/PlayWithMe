@@ -36,6 +36,14 @@ export const GROUPS = [['lions', 'pride'], ['wolves', 'pack'], ['fish', 'school'
 
 export const BINS = [['a newspaper', 'Paper'], ['a cardboard box', 'Paper'], ['a cereal box', 'Paper'], ['a magazine', 'Paper'], ['a water bottle', 'Plastic'], ['a yoghurt pot', 'Plastic'], ['a shampoo bottle', 'Plastic'], ['a jam jar', 'Glass'], ['a glass bottle', 'Glass'], ['a drink can', 'Metal'], ['a food tin', 'Metal'], ['a foil tray', 'Metal'], ['an apple core', 'Compost'], ['a banana peel', 'Compost'], ['tea leaves', 'Compost'], ['eggshells', 'Compost']]
 
+export const HELLOS = [['Spanish', 'Hola'], ['French', 'Bonjour'], ['Italian', 'Ciao'], ['German', 'Hallo'], ['Portuguese', 'Olá'], ['Japanese', 'Konnichiwa'], ['Chinese', 'Nǐ hǎo'], ['Hindi', 'Namaste'], ['Swahili', 'Jambo'], ['Hawaiian', 'Aloha'], ['Polish', 'Cześć'], ['Swedish', 'Hej'], ['Finnish', 'Moi'], ['Turkish', 'Merhaba'], ['Russian', 'Privet'], ['Greek', 'Yia sou'], ['Korean', 'Annyeong'], ['Hebrew', 'Shalom'], ['Hungarian', 'Szia']]
+
+export const LANDMARKS = [['the Eiffel Tower', 'France'], ['the Colosseum', 'Italy'], ['the Great Pyramid', 'Egypt'], ['the Taj Mahal', 'India'], ['Machu Picchu', 'Peru'], ['Big Ben', 'the UK'], ['the Statue of Liberty', 'the USA'], ['Petra', 'Jordan'], ['Angkor Wat', 'Cambodia'], ['Mount Fuji', 'Japan'], ['the Acropolis', 'Greece'], ['the Sagrada Família', 'Spain'], ['Uluru', 'Australia'], ['the Brandenburg Gate', 'Germany'], ['Christ the Redeemer', 'Brazil'], ['Chichén Itzá', 'Mexico'], ['the Great Wall', 'China'], ['Mount Kilimanjaro', 'Tanzania'], ['Hagia Sophia', 'Turkey'], ['the Atomium', 'Belgium'], ['the Little Mermaid', 'Denmark']]
+
+export const ELEMENTS = [['Au', 'Gold'], ['Ag', 'Silver'], ['Fe', 'Iron'], ['H', 'Hydrogen'], ['O', 'Oxygen'], ['C', 'Carbon'], ['N', 'Nitrogen'], ['Cu', 'Copper'], ['He', 'Helium'], ['Na', 'Sodium'], ['K', 'Potassium'], ['Pb', 'Lead'], ['Sn', 'Tin'], ['Hg', 'Mercury'], ['Ca', 'Calcium'], ['Cl', 'Chlorine'], ['Ne', 'Neon'], ['Zn', 'Zinc'], ['Ni', 'Nickel'], ['Al', 'Aluminium'], ['Si', 'Silicon'], ['W', 'Tungsten'], ['U', 'Uranium']]
+
+export const PLANETS = [['is closest to the Sun', 'Mercury'], ['is the smallest', 'Mercury'], ['has the shortest year', 'Mercury'], ['is the hottest', 'Venus'], ['is nearest to Earth’s size', 'Venus'], ['is our home', 'Earth'], ['is covered in oceans', 'Earth'], ['is called the Red Planet', 'Mars'], ['has the tallest volcano', 'Mars'], ['is the biggest', 'Jupiter'], ['has a Great Red Spot', 'Jupiter'], ['has the widest rings', 'Saturn'], ['has a moon called Titan', 'Saturn'], ['spins on its side', 'Uranus'], ['is furthest from the Sun', 'Neptune'], ['has the longest year', 'Neptune']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -51,7 +59,7 @@ function four(right, wrong, random) {
 /** A prompt from a list of [prompt, answer] pairs, wrong answers from the other pairs. */
 export function pairQuestion(list, ask, random = Math.random) {
   const [q, a] = list[Math.floor(random() * list.length)]
-  return { text: ask(q), ...four(a, list.map(p => p[1]).filter(x => x !== a), random) }
+  return { text: ask(q), ...four(a, [...new Set(list.map(p => p[1]))].filter(x => x !== a), random) }
 }
 
 /** A prompt from a list of [word, right form, ...wrong forms]. */
@@ -185,4 +193,27 @@ export class Recycling extends Capitals {
   get hint() { return 'Tap the right bin · first to seven' }
   ask() { return binQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'city') }
+}
+
+export class HelloWorld extends Capitals {
+  get hint() { return 'Tap the way to say hello · first to seven' }
+  ask() { return pairQuestion(HELLOS, l => `Hello in ${l}?`) }
+}
+
+export class Landmarks extends Capitals {
+  get hint() { return 'Which country is it in? · first to seven' }
+  ask() { return pairQuestion(LANDMARKS, l => `Where is ${l}?`) }
+  drawStatic(ctx) { this.ground(ctx, 'desert') }
+}
+
+export class Elements extends Capitals {
+  get hint() { return 'Which element has this symbol? · first to seven' }
+  ask() { return pairQuestion(ELEMENTS, e => `Which element is ${e}?`) }
+  drawStatic(ctx) { this.ground(ctx, 'lab') }
+}
+
+export class Planets extends Capitals {
+  get hint() { return 'Tap the planet · first to seven' }
+  ask() { return pairQuestion(PLANETS, p => `Which planet ${p}?`) }
+  drawStatic(ctx) { this.ground(ctx, 'space') }
 }

@@ -1,0 +1,119 @@
+// Feather Duel: one feather floats between you. Tap beside it and a puff of air pushes it away from your finger, the
+// closer the stronger. You can only puff from your own half, and it always drifts towards the nearer end, faster the
+// longer the rally lasts. Let it land at your end and they score. First to five.
+
+import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
+import { C, PLAYER_COLOR, disc, label } from '../draw.js'
+
+export const GOAL = 5, REACH = 130, PUFF = 420, PULL = 45, GROW = 50, DRAG = 1.1, MAX = 520, REST = 0.35, SIDE = 24, LAND = 70
+
+/** The push a tap at (x, y) gives a feather at (fx, fy): away from the finger, nothing beyond REACH. */
+export function puff(fx, fy, x, y) {
+  const d = Math.hypot(fx - x, fy - y)
+  if (d > REACH) return null
+  const k = (PUFF * (1 - (0.6 * d) / REACH)) / (d || 1)
+  return d ? { x: (fx - x) * k, y: (fy - y) * k } : { x: 0, y: -Math.sign(y) * PUFF }
+}
+
+export class FeatherDuel extends Scene {
+  get hint() { return 'Tap beside the feather to puff it away · don’t let it land at your end · first to five' }
+
+  build() {
+    this.score = [0, 0]
+    this.rest = [0, 0]
+    this.puffs = []
+    this.serve(Math.random() < 0.5 ? 0 : 1)
+  }
+
+  /** The feather, measured from the middle of the field: +y is towards Blue. It starts off towards `pl`. */
+  serve(pl) {
+    this.served = this.time
+    this.f = { x: 0, y: pl === 0 ? 1 : -1, vx: (Math.random() - 0.5) * 120, vy: pl === 0 ? 70 : -70 }
+  }
+
+  drawStatic(ctx) {
+    this.ground(ctx, 'sky')
+    for (const pl of PLAYERS) {
+      const a = this.sp(0, LAND - 18, pl), b = this.sp(this.W, LAND - 18, pl)
+      ctx.strokeStyle = PLAYER_COLOR[pl]
+      ctx.lineWidth = 6
+      ctx.setLineDash([16, 12])
+      ctx.beginPath()
+      ctx.moveTo(a.x, a.y)
+      ctx.lineTo(b.x, b.y)
+      ctx.stroke()
+      ctx.setLineDash([])
+    }
+  }
+
+  touchDown(id, x, y, pl) {
+    if (!this.live || this.over || this.hold || this.time < this.rest[pl]) return
+    const f = this.f, p = puff(f.x, f.y, x - this.w / 2, y - this.midY)
+    this.rest[pl] = this.time + REST
+    this.puffs.push({ x, y, at: this.time })
+    sfx(p ? 'shoot' : 'tick')
+    if (!p) return
+    f.vx += p.x
+    f.vy += p.y
+    const v = Math.hypot(f.vx, f.vy)
+    if (v > MAX) (f.vx *= MAX / v), (f.vy *= MAX / v)
+  }
+
+  tick(dt) {
+    if (this.hold) return
+    const f = this.f, edge = this.W / 2 - SIDE
+    f.vy += Math.sign(f.y || 1) * (PULL + GROW * (this.time - this.served)) * dt
+    f.vx *= 1 - DRAG * dt
+    f.vy *= 1 - DRAG * dt
+    f.x += f.vx * dt
+    f.y += f.vy * dt
+    if (Math.abs(f.x) > edge) (f.x = Math.sign(f.x) * edge), (f.vx *= -0.7)
+    if (Math.abs(f.y) < this.H - LAND) return
+    const loser = f.y > 0 ? 0 : 1, pl = 1 - loser
+    this.score[pl]++
+    sfx('boom')
+    buzz(20)
+    this.pop('Point!', { players: [pl], size: 34, color: PLAYER_COLOR[pl], hold: 0.4 })
+    if (this.score[pl] >= GOAL) return this.finish(pl)
+    this.hold = true
+    this.after(1, () => {
+      this.hold = false
+      this.serve(loser)
+    })
+  }
+
+  draw(ctx) {
+    this.puffs = this.puffs.filter(p => this.time - p.at < 0.3)
+    for (const p of this.puffs) {
+      const k = (this.time - p.at) / 0.3
+      ctx.globalAlpha = 1 - k
+      disc(ctx, p.x, p.y, 14 + k * 34, 'rgba(255,255,255,0.5)', 2, false)
+      ctx.globalAlpha = 1
+    }
+    const f = this.f
+    ctx.save()
+    ctx.translate(this.w / 2 + f.x, this.midY + f.y)
+    ctx.rotate(Math.sin(this.time * 3) * 0.5 + f.vx * 0.003)
+    ctx.beginPath()
+    ctx.moveTo(-34, 0)
+    ctx.quadraticCurveTo(-10, -22, 30, -6)
+    ctx.quadraticCurveTo(36, 0, 30, 6)
+    ctx.quadraticCurveTo(-10, 22, -34, 0)
+    ctx.fillStyle = C.cream
+    ctx.fill()
+    ctx.lineWidth = 3.5
+    ctx.strokeStyle = C.ink
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.moveTo(-48, 0)
+    ctx.lineTo(24, 0)
+    for (const x of [-16, -2, 12]) (ctx.moveTo(x, 0), ctx.lineTo(x + 8, -8), ctx.moveTo(x, 0), ctx.lineTo(x + 8, 8))
+    ctx.lineWidth = 2.5
+    ctx.stroke()
+    ctx.restore()
+    for (const pl of PLAYERS) {
+      const t = this.sp(this.W / 2, 24, pl)
+      label(ctx, `You ${this.score[pl]} · them ${this.score[1 - pl]} · first to ${GOAL}`, t.x, t.y, 17, { angle: this.angle(pl) })
+    }
+  }
+}
