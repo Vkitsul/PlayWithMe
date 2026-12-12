@@ -3045,3 +3045,47 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Puddle Jump, Gong Rings, Penguin Slide, Fake Coin, Count Up, Coin Stairs, Like a Fox, Story Folk, Which Sign and All Round checks passed')
 }
+
+// Group forty-two: Buzz Wire, Paint Shop, Dice Tumble, Rubber Band, Set the Clock, Go Fish and four quizzes.
+{
+  const bw = await import('../docs/js/games/buzzwire.js')
+  for (let n = 0; n < bw.WIRES; n++) for (let i = 0; i < 50; i++) {
+    const w = bw.wire(n, 378)
+    assert.ok(w.every((p, k) => p.x > 40 && p.x < 338 && (!k || Math.hypot(p.x - w[k - 1].x, p.y - w[k - 1].y) < bw.SLACK)), 'Buzz Wire: the wire stays on the board and has no jumps')
+  }
+  assert.equal(bw.nearest(bw.wire(0, 378), { x: 189, y: 362 }, 10).i, 16, 'Buzz Wire: no shortcut to the far end')
+  const paint = await import('../docs/js/games/paintshop.js')
+  assert.ok(paint.alike([0, 0, 0], [1, 1, 1]) === 0 && paint.alike([0.2, 0.4, 0.6], [0.2, 0.4, 0.6]) === 100 && paint.alike(paint.sample(), [0.5, 0.5, 0.5]) < 72, 'Paint Shop: alike')
+  const dt = await import('../docs/js/games/dicetumble.js')
+  let d = dt.START
+  for (let i = 0; i < 400; i++) { d = dt.roll(d, 'ewns'[Math.floor(Math.random() * 4)]); assert.ok(d.t + d.b === 7 && d.n + d.s === 7 && d.e + d.w === 7, 'Dice Tumble: opposite faces make seven') }
+  for (const [a, b] of ['ew', 'ns']) assert.deepEqual(dt.roll(dt.roll(d, a), b), d, 'Dice Tumble: there and back')
+  for (let at = 0; at < 16; at++) for (let f = 1; f < 7; f++) assert.ok(dt.fewest(5, dt.START, at, f) < 8, 'Dice Tumble: every number can be had everywhere')
+  const rb = await import('../docs/js/games/rubberband.js')
+  for (let n = 4; n < 9; n++) assert.equal(new Set(rb.picture(n)).size, n, 'Rubber Band: that many different bands')
+  const sc = await import('../docs/js/games/settheclock.js')
+  assert.deepEqual([0, 215, 690, 705].map(sc.words), ['twelve o’clock', 'twenty-five to four', 'half past eleven', 'quarter to twelve'], 'Set the Clock: words')
+  assert.equal(new Set(Array.from({ length: 144 }, (_, i) => sc.words(i * 5))).size, 144, 'Set the Clock: every time reads differently')
+  const gf = await import('../docs/js/rules/gofish.js'), { card } = await import('../docs/js/rules/scopa.js')
+  const base = { deck: [card(3, 9), card(0, 2)], hands: [[card(0, 7), card(1, 7)], [card(2, 7), card(0, 4)]], books: [0, 0], turn: 0 }
+  const hit = gf.ask(base, 7), miss = gf.ask({ ...base, hands: [base.hands[0], [card(0, 4)]] }, 7)
+  assert.ok(hit.hands[0].length === 3 && hit.turn === 0 && hit.said.got === 1, 'Go Fish: they hand it over and you go on')
+  assert.ok(miss.hands[0].length === 3 && miss.turn === 1 && miss.deck.length === 1, 'Go Fish: a card from the deck, and their turn')
+  for (let g = 0; g < 100; g++) {
+    let s = gf.deal(g % 2)
+    while (gf.winner(s) === null) {
+      const a = gf.asks(s)
+      assert.ok(a.length, 'Go Fish: there is always something to ask')
+      s = gf.ask(s, a[Math.floor(Math.random() * a.length)])
+      assert.equal(s.deck.length + s.hands[0].length + s.hands[1].length + 4 * (s.books[0] + s.books[1]), 40, 'Go Fish: no card is lost')
+    }
+  }
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  for (let i = 0; i < 800; i++) {
+    const m = nq.meetingQuestion(), [a, b] = m.text.match(/\d+/g).map(Number), right = +m.choices[m.answer]
+    assert.ok(right % a === 0 && right % b === 0 && !m.choices.some(c => +c < right && c % a === 0 && c % b === 0), 'Meeting Point: the first one')
+    assert.equal(Array.from({ length: right - 1 }, (_, k) => k + 1).filter(k => k % a === 0 && k % b === 0).length, 0, 'Meeting Point: nothing sooner')
+    for (const q of [m, wq.pairQuestion(wq.CLOCKS, w => w), wq.pairQuestion(wq.SPOKEN, w => w), wq.formQuestion(wq.SOLIDS, w => w)]) assert.ok(new Set(q.choices).size === 4 && q.choices.every(t => t && t.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Buzz Wire, Paint Shop, Dice Tumble, Rubber Band, Set the Clock, Go Fish, World Clocks, Spoken There, Solid Shapes and Meeting Point checks passed')
+}

@@ -114,10 +114,19 @@ export const ISLANDS = [['Sicily', 'Italy'], ['Crete', 'Greece'], ['Corsica', 'F
 export const DEGREES = [['good, better', 'best', 'goodest', 'bettest', 'most good'], ['bad, worse', 'worst', 'baddest', 'worsest', 'most bad'], ['far, further', 'furthest', 'farrest', 'furtherst', 'most far'], ['little, less', 'least', 'lessest', 'littlest', 'lest'], ['many, more', 'most', 'manyest', 'morest', 'much'], ['happy, …, happiest', 'happier', 'happyer', 'more happy', 'happyier'], ['big, …, biggest', 'bigger', 'biger', 'more big', 'biggier'], ['thin, …, thinnest', 'thinner', 'thiner', 'more thin', 'thinnier'], ['dry, …, driest', 'drier', 'dryier', 'more dry', 'drer'], ['hot, hotter', 'hottest', 'hotest', 'most hot', 'hottiest'], ['nice, nicer', 'nicest', 'niceest', 'most nice', 'nicerest'], ['busy, busier', 'busiest', 'busyest', 'most busy', 'busierst'], ['wet, …, wettest', 'wetter', 'weter', 'more wet', 'wettier'], ['large, …, largest', 'larger', 'largeer', 'more large', 'largier'], ['easy, easier', 'easiest', 'easyest', 'most easy', 'easierest'], ['late, …, latest', 'later', 'lateer', 'more late', 'latter'], ['sad, sadder', 'saddest', 'sadest', 'most sad', 'saddiest'], ['funny, …, funniest', 'funnier', 'funnyer', 'more funny', 'funier']]
 
 /** A learned word, and the animal it is about. */
-export const LIKE = [['Feline', 'cat'], ['Canine', 'dog'], ['Bovine', 'cow'], ['Equine', 'horse'], ['Ursine', 'bear'], ['Lupine', 'wolf'], ['Vulpine', 'fox'], ['Aquiline', 'eagle'], ['Porcine', 'pig'], ['Leonine', 'lion'], ['Ovine', 'sheep'], ['Simian', 'ape'], ['Avian', 'bird'], ['Piscine', 'fish'], ['Serpentine', 'snake'], ['Murine', 'mouse'], ['Corvine', 'crow'], ['Apian', 'bee'], ['Cervine', 'deer'], ['Caprine', 'goat'], ['Leporine', 'hare'], ['Taurine', 'bull']]
+export const LIKE = [['Feline', 'cat'], ['Canine', 'dog'], ['Bovine', 'cow'], ['Equine', 'horse'], ['Ursine', 'bear'], ['Lupine', 'wolf'], ['Vulpine', 'fox'], ['Aquiline', 'eagle'], ['Porcine', 'pig'], ['Leonine', 'lion'], ['Ovine', 'sheep'], ['Simian', 'ape'], ['Avian', 'bird'], ['Piscine', 'fish'], ['Serpentine', 'snake'], ['Murine', 'mouse'], ['Corvine', 'crow'], ['Apian', 'bee'], ['Cervine', 'deer'], ['Caprine', 'goat'], ['Leporine', 'hare']]
 
 /** Who did what in old stories. */
 export const FOLK = [['lost a glass slipper', 'Cinderella'], ['climbed a beanstalk', 'Jack'], ['let down her hair', 'Rapunzel'], ['had a growing nose', 'Pinocchio'], ['never grew up', 'Peter Pan'], ['rubbed a magic lamp', 'Aladdin'], ['met forty thieves', 'Ali Baba'], ['ate the bears’ porridge', 'Goldilocks'], ['bit a poisoned apple', 'Snow White'], ['made seven voyages', 'Sinbad'], ['robbed the rich', 'Robin Hood'], ['pulled a sword from a stone', 'Arthur'], ['chased a white whale', 'Ahab'], ['fought windmills', 'Quixote'], ['lived on a lonely island', 'Crusoe'], ['followed a white rabbit', 'Alice'], ['lived in 221B Baker Street', 'Holmes'], ['was raised by wolves', 'Mowgli'], ['disliked Christmas', 'Scrooge'], ['drank a potion to be Hyde', 'Jekyll'], ['loved Juliet', 'Romeo'], ['went round the world in 80 days', 'Fogg']]
+
+/** A city, and its time in winter when it is noon in London. */
+export const CLOCKS = [['New York', '7 am'], ['Los Angeles', '4 am'], ['Chicago', '6 am'], ['Denver', '5 am'], ['Honolulu', '2 am'], ['Anchorage', '3 am'], ['Rio', '9 am'], ['Paris', '1 pm'], ['Rome', '1 pm'], ['Athens', '2 pm'], ['Cairo', '2 pm'], ['Nairobi', '3 pm'], ['Moscow', '3 pm'], ['Dubai', '4 pm'], ['Karachi', '5 pm'], ['Delhi', '5:30 pm'], ['Dhaka', '6 pm'], ['Bangkok', '7 pm'], ['Beijing', '8 pm'], ['Singapore', '8 pm'], ['Tokyo', '9 pm'], ['Sydney', '11 pm']]
+
+/** A country and the language most people speak there. */
+export const SPOKEN = [['Brazil', 'Portuguese'], ['Austria', 'German'], ['Egypt', 'Arabic'], ['Mexico', 'Spanish'], ['Iran', 'Persian'], ['Israel', 'Hebrew'], ['Australia', 'English'], ['Cyprus', 'Greek'], ['Ethiopia', 'Amharic'], ['Argentina', 'Spanish'], ['Angola', 'Portuguese'], ['Bangladesh', 'Bengali'], ['Iceland', 'Icelandic'], ['Japan', 'Japanese'], ['Hungary', 'Hungarian'], ['Vietnam', 'Vietnamese'], ['Turkey', 'Turkish'], ['Poland', 'Polish'], ['Romania', 'Romanian'], ['Czechia', 'Czech'], ['Finland', 'Finnish'], ['Nepal', 'Nepali'], ['Thailand', 'Thai'], ['Morocco', 'Arabic'], ['Jamaica', 'English'], ['Monaco', 'French']]
+
+/** Faces, edges and corners of solid shapes; the wrong ones are the other counts of the same shape or near them. */
+export const SOLIDS = [['Faces of a cube?', '6', '8', '12', '4'], ['Edges of a cube?', '12', '8', '6', '10'], ['Corners of a cube?', '8', '6', '12', '4'], ['Faces: square pyramid?', '5', '4', '8', '6'], ['Edges: square pyramid?', '8', '5', '10', '6'], ['Corners: square pyramid?', '5', '4', '8', '6'], ['Faces: triangular prism?', '5', '3', '6', '9'], ['Edges: triangular prism?', '9', '6', '5', '12'], ['Corners: triangular prism?', '6', '3', '5', '9'], ['Faces of a tetrahedron?', '4', '3', '6', '5'], ['Edges of a tetrahedron?', '6', '4', '8', '3'], ['Faces of an octahedron?', '8', '6', '12', '10'], ['Edges of an octahedron?', '12', '8', '6', '16'], ['Corners of an octahedron?', '6', '8', '12', '5'], ['Faces: hexagonal prism?', '8', '6', '7', '12'], ['Corners: hexagonal prism?', '12', '6', '8', '18'], ['Edges: hexagonal prism?', '18', '12', '8', '6'], ['Faces of a dodecahedron?', '12', '10', '20', '8'], ['Pips on a die?', '21', '18', '24', '20']]
 
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
@@ -453,4 +462,22 @@ export class StoryFolk extends Capitals {
   get hint() { return 'Who was it in the story? · first to seven' }
   ask() { return pairQuestion(FOLK, f => `Who ${f}?`) }
   drawStatic(ctx) { this.tabletop(ctx, 'room') }
+}
+
+export class WorldClocks extends Capitals {
+  get hint() { return 'It is winter and noon in London: what time is it there? · first to seven' }
+  ask() { return pairQuestion(CLOCKS, c => `Noon in London. ${c}?`) }
+  drawStatic(ctx) { this.ground(ctx, 'space') }
+}
+
+export class SpokenThere extends Capitals {
+  get hint() { return 'What do most people speak there? · first to seven' }
+  ask() { return pairQuestion(SPOKEN, c => `${c} speaks…?`) }
+  drawStatic(ctx) { this.ground(ctx, 'festival') }
+}
+
+export class SolidShapes extends Capitals {
+  get hint() { return 'Count in your head: faces, edges or corners · first to seven' }
+  ask() { return formQuestion(SOLIDS, q => q) }
+  drawStatic(ctx) { this.ground(ctx, 'stage') }
 }

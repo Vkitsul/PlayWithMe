@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 615 games (560 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 625 games (570 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -578,6 +578,16 @@ There are two versions:
 | Story Folk | Who was it in the story? | First to seven |
 | Which Sign | Plus, minus, times or divided by? | First to seven |
 | All Round | How much fence goes round the field? | First to seven |
+| Buzz Wire | Guide the ring along the wire without touching it | First past three wires |
+| Paint Shop | Mix red, green and blue light to match the sample | First to four |
+| Dice Tumble | Roll a die over the board to the asked number | First to five |
+| Rubber Band | Stretch bands from peg to peg to copy the picture | First to five |
+| Set the Clock | Turn the hands to the time in words | First to five |
+| Go Fish | Ask for the cards you need, or go fish | Most of the ten books |
+| World Clocks | Noon in London: what time is it there? | First to seven |
+| Spoken There | Which language do they speak? | First to seven |
+| Solid Shapes | Faces, edges and corners | First to seven |
+| Meeting Point | The first number two tables share | First to seven |
 
 ## Solo games
 

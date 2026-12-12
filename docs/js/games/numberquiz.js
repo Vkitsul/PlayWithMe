@@ -202,6 +202,14 @@ export function fenceQuestion(random = Math.random) {
   return { text: `${a} m by ${b} m?`, ...numbers(right, [a + b, right + 2, right - 2, 2 * a + b, right + 4], random, a * b) }
 }
 
+/** Two numbers and the first one both of them count to; their product is the trap where it is not the answer. */
+export function meetingQuestion(random = Math.random) {
+  for (;;) {
+    const a = 2 + Math.floor(random() * 9), b = a + 1 + Math.floor(random() * 8), right = (a * b) / gcd(a, b)
+    if (b < 13 && b % a && right < 91) return { text: `${a} and ${b} meet at…?`, ...numbers(right, [right + a, right + b, right - a, right * 2, a + b], random, a * b) }
+  }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -360,4 +368,10 @@ export class AllRound extends LargestFraction {
   get hint() { return 'How many metres of fence all round the field? · first to seven' }
   ask() { return fenceQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'meadow') }
+}
+
+export class MeetingPoint extends LargestFraction {
+  get hint() { return 'Count in steps of both: the first number they share · first to seven' }
+  ask() { return meetingQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'forest') }
 }
