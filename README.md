@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 675 games (620 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 685 games (630 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -638,6 +638,16 @@ There are two versions:
 | Big Cities | In which country is the city? | First to seven |
 | Centuries | In which century was the year? | First to seven |
 | Parts of an Hour | Fractions of an hour in minutes | First to seven |
+| Sunbeam | Turn the mirrors and lead the light to the flower | First to light four |
+| Word Steps | Change one word into another, a letter at a time | First to finish five |
+| Skyline | One house of each height, the edge tells how many you see | First to build three |
+| Air Traffic | Draw the way of every plane to the runway of its colour | First to land ten |
+| Boomerang | Throw it in a round that brings back the fruit | First to fifteen |
+| Escoba | Take table cards that make fifteen with yours | First to 11 |
+| How Many? | Strings, legs, keys and days | First to seven |
+| Little Words | At, of, on or to? | First to seven |
+| Hidden Animals | Which animal hides in the word? | First to seven |
+| Leap Year | Which of the years is one? | First to seven |
 
 ## Solo games
 

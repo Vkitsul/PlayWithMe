@@ -3288,3 +3288,47 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Ferry Across, Shopping List, Number Trail, Wrong Way Round, Follow the Arrows, Nine Holes, Ologies, Big Cities, Centuries and Parts of an Hour checks passed')
 }
+
+// Group forty-eight: Sunbeam, Word Steps, Skyline, Air Traffic, Boomerang, Escoba and four quizzes.
+{
+  const sb = await import('../docs/js/games/sunbeam.js')
+  assert.equal(sb.beam(new Map([[12, 1]]), [-1, 2, 1, 0]).end, '2,5', 'Sunbeam: / turns right into up')
+  assert.equal(sb.beam(new Map([[12, -1]]), [-1, 2, 1, 0]).end, '2,-1', 'Sunbeam: \\ turns right into down')
+  for (const n of sb.HITS) for (let i = 0; i < 20; i++) {
+    const g = sb.garden(n), keys = [...g.start.keys()]
+    const ok = Array.from({ length: 2 ** keys.length }, (_, m) => new Map(keys.map((k, j) => [k, m >> j & 1 ? 1 : -1]))).some(m => sb.beam(m, g.sun).end === `${g.flower}`)
+    assert.ok(ok && sb.beam(g.start, g.sun).end !== `${g.flower}`, 'Sunbeam: can be solved, but is not yet')
+  }
+  const ws = await import('../docs/js/games/wordsteps.js')
+  assert.equal(ws.step('cold', 'warm', [2]), 'cord', 'Word Steps: one letter of the other word')
+  assert.ok(ws.orders('cold', 'warm') > 0 && ws.WORDS.size > 600, 'Word Steps: cold, cord, card, ward, warm')
+  for (const n of [3, 4]) for (let i = 0; i < 40; i++) { const [a, b] = ws.pair(n); assert.ok(ws.WORDS.has(a) && ws.WORDS.has(b) && ws.orders(a, b) > 0 && ws.orders(a, b) < 7, 'Word Steps: there is a way') }
+  const sk = await import('../docs/js/games/skyline.js')
+  assert.deepEqual([sk.seen([1, 2, 3, 4]), sk.seen([4, 1, 2, 3]), sk.seen([2, 1, 4, 3])], [4, 1, 2], 'Skyline: tall ones hide the rest')
+  for (const n of sk.SIZES) for (let i = 0; i < 20; i++) { const s = sk.street(n); assert.ok(s.b.length === n * n && `${sk.views(s.b, n)}` === `${s.v}`, 'Skyline: the numbers fit') }
+  const at = await import('../docs/js/games/airtraffic.js')
+  assert.ok(at.gap(0) > at.gap(10) && at.gap(99) > 1, 'Air Traffic: more and more planes, with a limit')
+  const bo = await import('../docs/js/games/boomerang.js'), near = (p, q) => Math.hypot(p.x - q.x, p.y - q.y) < 1e-6
+  assert.ok(near(bo.round({ x: 40, y: 200 }, 0), bo.round({ x: 40, y: 200 }, 1)) && near(bo.round({ x: 40, y: 200 }, 0.5), { x: 229, y: 262 }), 'Boomerang: comes back, the farthest point halfway')
+  const es = await import('../docs/js/rules/escoba.js'), { card, valueOf } = await import('../docs/js/rules/scopa.js')
+  assert.deepEqual(es.options([card(0, 8), card(1, 5), card(2, 3), card(3, 1)], card(0, 7)), [[card(0, 8)], [card(1, 5), card(2, 3)]], 'Escoba: fifteen with the card')
+  for (let g = 0; g < 100; g++) {
+    let s = es.round(g % 2)
+    while (!s.done) {
+      const h = s.hands[s.turn], c = h[Math.floor(Math.random() * h.length)], o = es.options(s.table, c)
+      assert.ok(o.every(t => t.reduce((a, x) => a + valueOf(x), valueOf(c)) === 15), 'Escoba: always fifteen')
+      s = es.play(s, c, o[0])
+    }
+    assert.equal(s.taken[0].length + s.taken[1].length, 40, 'Escoba: every card is counted')
+  }
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  assert.deepEqual([1900, 2000, 2024, 2023].map(nq.isLeap), [false, true, true, false], 'Leap Year: the rule')
+  for (const [w, a] of wq.HIDING) assert.ok(w.includes(a), `Hidden Animals: ${a} in ${w}`)
+  for (let i = 0; i < 800; i++) {
+    const l = nq.leapQuestion(), h = wq.hidingQuestion(), word = h.text.match(/“(.+)”/)[1]
+    assert.ok(l.choices.every((y, k) => nq.isLeap(+y) === (k === l.answer)), 'Leap Year: just one')
+    assert.ok(h.choices.every((c, k) => word.includes(c) === (k === h.answer)), 'Hidden Animals: just one')
+    for (const q of [l, h, wq.howManyQuestion(), wq.formQuestion(wq.LITTLE, t => t)]) assert.ok(new Set(q.choices).size === 4 && q.choices.every(t => t && t.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Sunbeam, Word Steps, Skyline, Air Traffic, Boomerang, Escoba, How Many?, Little Words, Hidden Animals and Leap Year checks passed')
+}

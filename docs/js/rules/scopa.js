@@ -42,9 +42,12 @@ export function options(table, c) {
   return out
 }
 
-/** Play card `c` from the player's hand, taking `take` (one of options(), or [] when there are none). */
-export function play(s, c, take = []) {
-  const pl = s.turn, opts = options(s.table, c)
+/** The sum that the table cards taken by `c` add up to. */
+export const need = valueOf
+
+/** Play card `c` from the player's hand, taking `take` (one of ways(), or [] when there are none). */
+export function play(s, c, take = [], ways = options) {
+  const pl = s.turn, opts = ways(s.table, c)
   if (!s.hands[pl].includes(c)) throw new Error('not in hand')
   if (opts.length ? !opts.some(o => o.length === take.length && o.every(t => take.includes(t))) : take.length) throw new Error('bad take')
   const n = { ...s, hands: s.hands.map(h => h.filter(x => x !== c)), taken: s.taken.map(t => [...t]), scope: [...s.scope], table: s.table.filter(t => !take.includes(t)), turn: 1 - pl, deck: [...s.deck] }

@@ -9,6 +9,9 @@ const { suitOf, valueOf } = rules
 const CW = 50, CH = 72
 
 export class Scopa extends Scene {
+  /** Cousins of the game bring their own rules and their own word for clearing the table. */
+  get rules() { return rules }
+  get sweep() { return ['scopa', 'scope'] }
   get countdown() { return false }
   get hint() { return 'Play a card: take a table card of the same value, or cards that add up to it · clear the table for a scopa · first to 11' }
 
@@ -19,7 +22,7 @@ export class Scopa extends Scene {
   }
 
   deal() {
-    this.s = rules.round(this.first)
+    this.s = this.rules.round(this.first)
     this.turn = this.s.turn
     this.pick = null
     this.chosen = []
@@ -47,16 +50,16 @@ export class Scopa extends Scene {
     const c = s.table[t]
     this.chosen = this.chosen.includes(c) ? this.chosen.filter(q => q !== c) : [...this.chosen, c]
     sfx('tick')
-    const hit = rules.options(s.table, this.pick).find(o => o.length === this.chosen.length && o.every(q => this.chosen.includes(q)))
+    const hit = this.rules.options(s.table, this.pick).find(o => o.length === this.chosen.length && o.every(q => this.chosen.includes(q)))
     if (hit) this.put(this.pick, hit)
-    else if (this.chosen.reduce((a, q) => a + valueOf(q), 0) > valueOf(this.pick)) {
+    else if (this.chosen.reduce((a, q) => a + valueOf(q), 0) > this.rules.need(this.pick)) {
       this.chosen = []
       buzz(20)
     }
   }
 
   choose(c) {
-    const opts = rules.options(this.s.table, c)
+    const opts = this.rules.options(this.s.table, c)
     if (opts.length <= 1) return this.put(c, opts[0] || [])
     // More than one way to take: the player picks the table cards.
     this.pick = this.pick === c ? null : c
@@ -66,22 +69,22 @@ export class Scopa extends Scene {
 
   put(c, take) {
     const pl = this.s.turn, before = this.s.scope[pl]
-    this.s = rules.play(this.s, c, take)
+    this.s = this.rules.play(this.s, c, take)
     this.pick = null
     this.chosen = []
     sfx(take.length ? 'pop' : 'tap')
     buzz(take.length ? 12 : 6)
     if (this.s.scope[pl] > before) {
       sfx('cheer')
-      this.pop('Scopa!', { size: 46, color: C.yellow, hold: 0.6 })
+      this.pop(`${this.sweep[0][0].toUpperCase()}${this.sweep[0].slice(1)}!`, { size: 46, color: C.yellow, hold: 0.6 })
     }
     if (!this.s.done) return (this.turn = this.s.turn)
-    const sc = rules.score(this.s)
+    const sc = this.rules.score(this.s)
     this.total = this.total.map((t, p) => t + sc.points[p])
     this.show = sc
     this.turn = -1
     this.after(4.5, () => {
-      const w = rules.winner(this.total)
+      const w = this.rules.winner(this.total)
       if (w !== null) return this.finish(w)
       this.first = 1 - this.first
       this.deal()
@@ -125,14 +128,14 @@ export class Scopa extends Scene {
         this.card(ctx, q.x, q.y, c, ang, mine, mine && this.pick === c)
       })
       const t = this.sp(this.W / 2, 22, pl), info = this.sp(this.W / 2, 160, pl)
-      label(ctx, `You ${this.total[pl]} · them ${this.total[1 - pl]} · first to ${rules.GOAL}`, t.x, t.y, 15, { angle: ang })
-      label(ctx, `${s.taken[pl].length} cards taken${s.scope[pl] ? ` · ${s.scope[pl]} scop${s.scope[pl] > 1 ? 'e' : 'a'}` : ''} · ${s.deck.length} in the deck`, info.x, info.y, 13, { angle: ang, alpha: 0.85 })
+      label(ctx, `You ${this.total[pl]} · them ${this.total[1 - pl]} · first to ${this.rules.GOAL}`, t.x, t.y, 15, { angle: ang })
+      label(ctx, `${s.taken[pl].length} cards taken${s.scope[pl] ? ` · ${s.scope[pl]} ${this.sweep[s.scope[pl] > 1 ? 1 : 0]}` : ''} · ${s.deck.length} in the deck`, info.x, info.y, 13, { angle: ang, alpha: 0.85 })
       if (sh) {
         const r = this.sp(this.W / 2, 210, pl)
         label(ctx, `+${sh.points[pl]}: ${sh.why[pl].join(', ') || 'nothing this time'}`, r.x, r.y, 17, { angle: ang, fill: C.yellow })
       } else if (mine && this.pick !== null) {
         const r = this.sp(this.W / 2, 210, pl)
-        label(ctx, `Tap table cards adding up to ${valueOf(this.pick)}`, r.x, r.y, 16, { angle: ang, fill: C.yellow })
+        label(ctx, `Tap table cards adding up to ${this.rules.need(this.pick)}`, r.x, r.y, 16, { angle: ang, fill: C.yellow })
       }
     }
     const turn = this.over || sh ? -1 : s.turn

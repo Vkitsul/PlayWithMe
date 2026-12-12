@@ -167,6 +167,33 @@ export const OLOGIES = [['Geology', 'rocks'], ['Botany', 'plants'], ['Astronomy'
 /** A big city that is not the capital, and its country. */
 export const CITIES = [['Sydney', 'Australia'], ['Milan', 'Italy'], ['Barcelona', 'Spain'], ['Istanbul', 'Turkey'], ['Munich', 'Germany'], ['Lyon', 'France'], ['Kraków', 'Poland'], ['Shanghai', 'China'], ['Mumbai', 'India'], ['Osaka', 'Japan'], ['Casablanca', 'Morocco'], ['Toronto', 'Canada'], ['Chicago', 'the USA'], ['São Paulo', 'Brazil'], ['Porto', 'Portugal'], ['Antwerp', 'Belgium'], ['Gothenburg', 'Sweden'], ['Bergen', 'Norway'], ['Karachi', 'Pakistan'], ['Lagos', 'Nigeria'], ['Alexandria', 'Egypt'], ['Cancún', 'Mexico'], ['Medellín', 'Colombia'], ['Salzburg', 'Austria'], ['Thessaloniki', 'Greece'], ['Da Nang', 'Vietnam'], ['Busan', 'Korea']]
 
+/** Things that always come in the same number. */
+export const NUMBERS = [['Legs of a spider', 8], ['Legs of a bee', 6], ['Strings of a violin', 4], ['Strings of a guitar', 6], ['Players in a football team', 11], ['Players in a basketball team', 5], ['Days in a leap year', 366], ['Minutes in an hour', 60], ['Hours in a day', 24], ['Hours in two days', 48],
+  ['Letters from A to Z', 26], ['Cards in a full pack', 52], ['Squares on a chessboard', 64], ['Keys on a piano', 88], ['Planets around the Sun', 8], ['Colours of the rainbow', 7], ['Olympic rings', 5], ['Teeth of a grown-up', 32], ['Bones of a grown-up', 206], ['Months with 31 days', 7],
+  ['Signs of the zodiac', 12], ['Holes of a golf course', 18], ['Bowling pins', 10], ['Pips on a die', 21], ['Arms of an octopus', 8], ['Stars on the US flag', 50], ['Stripes on the US flag', 13], ['Degrees in a circle', 360], ['Sides of a stop sign', 8], ['Chambers of the heart', 4], ['Faces of a cube', 6], ['Edges of a cube', 12], ['Cents in a dollar', 100], ['Weeks in a year', 52]]
+
+/** How many? The wrong ones are the nearest numbers of other things. */
+export function howManyQuestion(random = Math.random) {
+  const [q, n] = NUMBERS[Math.floor(random() * NUMBERS.length)], near = [...new Set(NUMBERS.map(p => p[1]))].filter(m => m !== n).sort((a, b) => Math.abs(Math.log(a / n)) - Math.abs(Math.log(b / n))).slice(0, 5)
+  return { text: `${q}?`, ...four(`${n}`, near.map(String), random) }
+}
+
+/** A gap, the little word that goes in it, and three that never do. */
+export const LITTLE = [['good … maths', 'at', 'of', 'on', 'to'], ['afraid … spiders', 'of', 'from', 'at', 'on'], ['depend … you', 'on', 'of', 'from', 'at'], ['listen … music', 'to', 'at', 'of', 'on'], ['interested … art', 'in', 'at', 'of', 'to'], ['proud … you', 'of', 'on', 'at', 'from'], ['belong … me', 'to', 'of', 'at', 'on'], ['laugh … a joke', 'at', 'of', 'to', 'on'],
+  ['full … water', 'of', 'from', 'at', 'on'], ['famous … its cheese', 'for', 'at', 'of', 'to'], ['agree … you', 'with', 'of', 'at', 'from'], ['born … May', 'in', 'on', 'at', 'to'], ['born … a Monday', 'on', 'in', 'at', 'of'], ['wake up … seven', 'at', 'in', 'on', 'of'], ['filled … sand', 'with', 'from', 'of', 'at'], ['similar … mine', 'to', 'of', 'on', 'at'],
+  ['capable … winning', 'of', 'to', 'at', 'on'], ['escape … prison', 'from', 'of', 'at', 'on'], ['concentrate … work', 'on', 'of', 'to', 'for'], ['believe … magic', 'in', 'at', 'to', 'from'], ['jealous … him', 'of', 'at', 'to', 'on'], ['thank you … coming', 'for', 'at', 'to', 'of'], ['allergic … nuts', 'to', 'of', 'at', 'on'], ['addicted … chess', 'to', 'of', 'at', 'on'],
+  ['happy … the result', 'with', 'from', 'of', 'in'], ['insist … paying', 'on', 'of', 'at', 'for'], ['married … a chef', 'to', 'of', 'at', 'on'], ['tired … waiting', 'of', 'at', 'on', 'to'], ['take care … the cat', 'of', 'at', 'to', 'on'], ['wait … your turn', 'for', 'at', 'to', 'of']]
+
+/** A word, and the animal that hides in it. */
+export const HIDING = [['scatter', 'cat'], ['pigment', 'pig'], ['grape', 'ape'], ['crowded', 'crow'], ['bowling', 'owl'], ['beard', 'bear'], ['pleasant', 'ant'], ['beetroot', 'bee'], ['goatee', 'goat'], ['foxglove', 'fox'], ['hence', 'hen'], ['combat', 'bat'], ['million', 'lion'], ['camellia', 'camel'],
+  ['dogma', 'dog'], ['pirate', 'rat'], ['jewel', 'ewe'], ['sealing', 'seal'], ['molecule', 'mole'], ['steel', 'eel'], ['toadstool', 'toad'], ['shared', 'hare'], ['program', 'ram'], ['cowboy', 'cow'], ['swanky', 'swan'], ['mothball', 'moth'], ['emulate', 'emu'], ['boxer', 'ox']]
+
+/** Which animal hides in it; the other three are nowhere in the word. */
+export function hidingQuestion(random = Math.random) {
+  const [w, a] = HIDING[Math.floor(random() * HIDING.length)]
+  return { text: `Who hides in “${w}”?`, ...four(a, HIDING.map(h => h[1]).filter(x => !w.includes(x)), random) }
+}
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -609,4 +636,22 @@ export class BigCities extends Capitals {
   get hint() { return 'In which country is the city? · first to seven' }
   ask() { return pairQuestion(CITIES, c => `Where is ${c}?`) }
   drawStatic(ctx) { this.ground(ctx, 'city') }
+}
+
+export class HowMany extends Capitals {
+  get hint() { return 'How many are there? · first to seven' }
+  ask() { return howManyQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'lab') }
+}
+
+export class LittleWords extends Capitals {
+  get hint() { return 'At, of, on or to? Fill the gap · first to seven' }
+  ask() { return formQuestion(LITTLE, t => t) }
+  drawStatic(ctx) { this.ground(ctx, 'candy') }
+}
+
+export class HiddenAnimals extends Capitals {
+  get hint() { return 'An animal hides in the word, letter by letter · first to seven' }
+  ask() { return hidingQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'forest') }
 }

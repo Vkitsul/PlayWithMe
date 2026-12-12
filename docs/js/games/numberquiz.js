@@ -258,6 +258,17 @@ export function hourQuestion(random = Math.random) {
   return { text: `${n}/${of} of an hour: minutes?`, ...numbers(right, [right + 5, right + 2, right + 10, right > 5 ? right - 5 : right + 15], random, 60 - right !== right ? 60 - right : right + 3) }
 }
 
+export const isLeap = y => y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0)
+
+/** One leap year and three others, now and then a century, which is none unless 400 goes into it. */
+export function leapQuestion(random = Math.random) {
+  const any = ok => { for (;;) { const y = random() < 0.2 ? 100 * (16 + Math.floor(random() * 6)) : 1890 + Math.floor(random() * 160); if (isLeap(y) === ok) return y } }
+  const right = any(true), wrong = new Set()
+  while (wrong.size < 3) wrong.add(any(false))
+  const choices = [right, ...wrong].sort(() => random() - 0.5)
+  return { text: 'Which is a leap year?', choices: choices.map(String), answer: choices.indexOf(right) }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -458,4 +469,10 @@ export class HourParts extends LargestFraction {
   get hint() { return 'An hour has sixty minutes · first to seven' }
   ask() { return hourQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'railway') }
+}
+
+export class LeapYear extends LargestFraction {
+  get hint() { return 'Four goes into a leap year · a full century only counts if 400 does · first to seven' }
+  ask() { return leapQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'pool') }
 }
