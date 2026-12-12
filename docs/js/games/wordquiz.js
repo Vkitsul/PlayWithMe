@@ -89,6 +89,12 @@ export const COMPOSERS = [['The Four Seasons', 'Vivaldi'], ['Moonlight Sonata', 
 /** [two words, the short form, three that are spelt wrong or mean something else]. */
 export const SHORT = [['do not', "don't", "do'nt", 'dont', "din't"], ['it is', "it's", 'its', "its'", "i'ts"], ['they are', "they're", 'their', 'there', "theyr'e"], ['you are', "you're", 'your', "your'e", 'yore'], ['will not', "won't", "willn't", "wo'nt", 'wont'], ['we are', "we're", 'were', "wer'e", 'where'], ['cannot', "can't", "ca'nt", 'cant', "cann't"], ['I am', "I'm", "Im'", 'Im', "I'am"], ['who is', "who's", 'whose', "whos'", 'whos'], ['she will', "she'll", 'shell', "shel'l", "she'l"], ['I have', "I've", "Iv'e", 'Ive', "I'have"], ['is not', "isn't", "is'nt", 'isnt', "in't"], ['let us', "let's", 'lets', "lets'", "le'ts"], ['we will', "we'll", 'well', "wel'l", 'weal'], ['did not', "didn't", "did'nt", 'didnt', "don't"], ['should not', "shouldn't", "should'nt", 'shouldnt', "shan't"], ['that is', "that's", 'thats', "thats'", "tha'ts"], ['he would', "he'd", 'heed', "hed'", 'hed'], ['I would', "I'd", 'Id', "Id'", "I'ld"], ['were not', "weren't", "were'nt", "wasn't", 'werent'], ['there is', "there's", 'theirs', 'theres', "theres'"], ['has not', "hasn't", "has'nt", 'hasnt', "haven't"]]
 
+/** A piece of kit and the one sport here that needs it. */
+export const KIT = [['a puck', 'Hockey'], ['a shuttlecock', 'Badminton'], ['a wicket', 'Cricket'], ['a cue', 'Snooker'], ['an épée', 'Fencing'], ['a saddle', 'Riding'], ['a putter', 'Golf'], ['an oar', 'Rowing'], ['a pommel horse', 'Gymnastics'], ['a pitcher’s mitt', 'Baseball'], ['a black belt', 'Judo'], ['a quiver', 'Archery'], ['crampons', 'Climbing'], ['ten pins', 'Bowling'], ['a scrum', 'Rugby'], ['a broom and stones', 'Curling'], ['a spinnaker', 'Sailing'], ['a slam dunk', 'Basketball'], ['a javelin', 'Athletics'], ['a boxing ring', 'Boxing'], ['a service line', 'Tennis']]
+
+/** What the British say, and what Americans say. */
+export const POND = [['lift', 'elevator'], ['flat', 'apartment'], ['biscuit', 'cookie'], ['lorry', 'truck'], ['holiday', 'vacation'], ['autumn', 'fall'], ['petrol', 'gas'], ['pavement', 'sidewalk'], ['trousers', 'pants'], ['queue', 'line'], ['rubbish', 'trash'], ['torch', 'flashlight'], ['nappy', 'diaper'], ['crisps', 'chips'], ['sweets', 'candy'], ['tap', 'faucet'], ['car boot', 'trunk'], ['car bonnet', 'hood'], ['jumper', 'sweater'], ['football', 'soccer'], ['cooker', 'stove'], ['postcode', 'zip code'], ['aubergine', 'eggplant'], ['ladybird', 'ladybug']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -363,4 +369,16 @@ export class ShortForms extends Capitals {
   get hint() { return 'Which is the right short form? · first to seven' }
   ask() { return formQuestion(SHORT, w => `${w} = …?`) }
   drawStatic(ctx) { this.ground(ctx, 'candy') }
+}
+
+export class SportsKit extends Capitals {
+  get hint() { return 'Which sport needs it? · first to seven' }
+  ask() { return pairQuestion(KIT, k => `Which has ${k}?`) }
+  drawStatic(ctx) { this.ground(ctx, 'gym') }
+}
+
+export class OverThePond extends Capitals {
+  get hint() { return 'The British word is given: what do Americans say? · first to seven' }
+  ask() { return pairQuestion(POND, w => `UK ${w} = US …?`) }
+  drawStatic(ctx) { this.ground(ctx, 'city') }
 }

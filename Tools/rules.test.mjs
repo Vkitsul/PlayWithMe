@@ -2868,3 +2868,42 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Make Ten, Milk Round, Gear Train, Bank Shot, Line Up, Knight’s Trail, Composers, Short Forms, Dozens and Units checks passed')
 }
+
+// Group thirty-seven: Fox Holes, Lantern Hunt, Paper Punch, Letter Rain, Ceiling Run, Peg Duel and four quizzes.
+{
+  const fh = await import('../docs/js/games/foxholes.js')
+  for (let i = 0; i < fh.HOLES; i++) for (const left of [true, false]) { const to = fh.sneak(i, left); assert.ok(to >= 0 && to < fh.HOLES && Math.abs(to - i) === 1, 'Fox Holes: always to the hole next door') }
+  // The old answer to the riddle: 2 3 4 5 and back again catches it, however it sneaks.
+  for (let at = 0; at < fh.HOLES; at++) for (let luck = 0; luck < 128; luck++) {
+    let fox = at
+    assert.ok([1, 2, 3, 4, 4, 3, 2, 1].some((i, k) => i === fox || ((fox = fh.sneak(fox, (luck >> k) & 1)), false)), 'Fox Holes: it can always be caught')
+  }
+  const lh = await import('../docs/js/games/lanternhunt.js')
+  for (let i = 0; i < 100; i++) assert.ok(lh.places(378, 405).every((p, k, all) => all.every((o, j) => j === k || Math.hypot(o.x - p.x, o.y - p.y) > 2 * lh.NEAR)), 'Lantern Hunt: never two things under the middle')
+  const pp = await import('../docs/js/games/paperpunch.js')
+  assert.deepEqual(pp.opened([0], ['side']).sort((a, b) => a - b), [0, 3], 'Paper Punch: one fold, two holes')
+  assert.deepEqual(pp.opened([5], ['side', 'up']).sort((a, b) => a - b), [5, 6, 9, 10], 'Paper Punch: two folds, four holes')
+  for (let i = 0; i < 300; i++) { const q = pp.fold(); assert.ok(q.on.length === 16 / 2 ** q.folds.length && q.holes.every(h => q.on.includes(h)) && q.want.length === q.holes.length * 2 ** q.folds.length, 'Paper Punch: every fold doubles the holes') }
+  const cr = await import('../docs/js/games/ceilingrun.js')
+  // Time to get out of reach of a thorn, and the time between leaving one and meeting the next.
+  const change = (cr.HIGH - 6) / cr.FLIP, spare = (t, luck) => (cr.room(t, () => luck) - cr.WIDE - 2 * (cr.R - 5)) / cr.speed(t)
+  assert.ok(spare(0, 0) > change * 2 && spare(50, 1) < change, 'Ceiling Run: easy at first, impossible in the end')
+  assert.ok(cr.hits(cr.FLOOR + cr.R, { x: 70, up: false }) && !cr.hits(cr.ROOF - cr.R, { x: 70, up: false }), 'Ceiling Run: a thorn on the floor spares the ceiling')
+  const pd = await import('../docs/js/rules/pegduel.js')
+  for (let g = 0; g < 200; g++) {
+    let s = pd.initial(0), left = 33 - pd.HOLES
+    while (pd.winner(s) === null) {
+      const m = pd.moves(s)
+      s = pd.play(s, m[Math.floor(Math.random() * m.length)])
+      assert.equal(s.pegs.filter(Boolean).length, --left, 'Peg Duel: every jump takes one peg')
+    }
+  }
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js'), min = t => { const [h, m] = t.split(':').map(Number); return (h % 12) * 60 + m }
+  for (let i = 0; i < 800; i++) {
+    const r = nq.rootQuestion(), l = nq.laterQuestion(), [, at, add] = l.text.match(/^(\S+) \+ (\d+)/)
+    assert.equal((+r.choices[r.answer]) ** 2, +r.text.match(/\d+/)[0], 'Square Roots: right answer')
+    assert.equal(min(l.choices[l.answer]), (min(at) + +add) % 720, 'Later On: right answer')
+    for (const q of [r, l, wq.pairQuestion(wq.KIT, c => c), wq.pairQuestion(wq.POND, w => w)]) assert.ok(new Set(q.choices).size === 4 && q.choices.every(x => x && x.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Fox Holes, Lantern Hunt, Paper Punch, Letter Rain, Ceiling Run, Peg Duel, Sports Kit, Over the Pond, Square Roots and Later On checks passed')
+}

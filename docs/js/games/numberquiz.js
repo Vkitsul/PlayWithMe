@@ -131,6 +131,20 @@ export function unitQuestion(random = Math.random) {
   return { text: `${n} ${big}: how many ${small}?`, ...numbers(right, [right + size, right - size / 2, right + size / 2, right - size], random, size === 60 || size === 24 ? n * 100 : right * 10) }
 }
 
+export function rootQuestion(random = Math.random) {
+  const n = 2 + Math.floor(random() * 19)
+  return { text: `√${n * n} = ?`, ...numbers(n, [n + 1, n - 1, n + 2, n - 2, n + 10, Math.round((n * n) / 2)], random) }
+}
+
+const clock = m => `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, '0')}`
+
+/** A time of day some minutes later. */
+export function laterQuestion(random = Math.random) {
+  const at = 60 + 5 * Math.floor(random() * 130), add = 5 * (3 + Math.floor(random() * 22)), right = at + add
+  const q = numbers(right, [right + 60, right - 60, right + 10, right - 10, right + 5, right + 30], random)
+  return { text: `${clock(at)} + ${add} min?`, choices: q.choices.map(m => clock(+m)), answer: q.answer }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -229,4 +243,16 @@ export class Units extends LargestFraction {
   get hint() { return 'How many of the smaller ones? · first to seven' }
   ask() { return unitQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'lab') }
+}
+
+export class SquareRoots extends LargestFraction {
+  get hint() { return 'Which number times itself? · first to seven' }
+  ask() { return rootQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'jungle') }
+}
+
+export class LaterOn extends LargestFraction {
+  get hint() { return 'What time will it be? · first to seven' }
+  ask() { return laterQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'railway') }
 }

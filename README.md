@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 565 games (510 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 575 games (520 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -528,6 +528,16 @@ There are two versions:
 | Short Forms | The right short form: it’s or its? | First to seven |
 | Dozens | Dozens, scores, pairs and weeks | First to seven |
 | Units | Big units into small ones | First to seven |
+| Fox Holes | After each look the fox moves one hole; work out where | First to catch six |
+| Lantern Hunt | Search the dark with a lantern and remember what you passed | First to find eight |
+| Paper Punch | Where are the holes when the sheet is unfolded? | First to five |
+| Letter Rain | Catch the falling letters of the word in order | First to three words |
+| Ceiling Run | Tap to change between floor and ceiling, mind the thorns | First to three rounds |
+| Peg Duel | Jump a peg over its neighbour and take it | Leave them no jump |
+| Sports Kit | Which sport needs it? | First to seven |
+| Over the Pond | British words into American ones | First to seven |
+| Square Roots | Which number times itself? | First to seven |
+| Later On | What time will it be? | First to seven |
 
 ## Solo games
 

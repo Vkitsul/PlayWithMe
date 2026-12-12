@@ -1,0 +1,62 @@
+// Fox Holes, an old riddle: a fox hides in one of six holes, and after every look you take it sneaks to the hole next door,
+// left or right. Look where it must be going. Both foxes sneak the same way. First to catch six.
+
+import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
+import { C, PLAYER_COLOR, blob, disc, label } from '../draw.js'
+
+export const GOAL = 6, HOLES = 6, LOOK = 0.95
+const GAP = 60, LOW = 150
+
+/** Where the fox goes next; at either end there is only one way. */
+export const sneak = (at, left) => (at === 0 ? 1 : at === HOLES - 1 ? HOLES - 2 : left ? at - 1 : at + 1)
+
+export class FoxHoles extends Scene {
+  get hint() { return 'Look into a hole · after each look the fox moves to the one next door · first to catch six' }
+
+  build() {
+    this.luck = Array.from({ length: 600 }, () => Math.random())
+    this.p = PLAYERS.map(() => ({ n: 0, k: 0, fox: 0, seen: null, until: 0, caught: false, log: [] }))
+    for (const me of this.p) me.fox = Math.floor(this.roll(me) * HOLES)
+  }
+
+  /** The same luck for both, one after the other. */
+  roll(me) { return this.luck[me.k++ % this.luck.length] }
+
+  drawStatic(ctx) { this.ground(ctx, 'forest') }
+
+  x(i) { return this.W / 2 + (i - (HOLES - 1) / 2) * GAP }
+
+  touchDown(id, x, y, pl) {
+    const me = this.p[pl], l = this.lp(x, y, pl), i = Math.round((l.x - this.x(0)) / GAP)
+    if (!this.live || this.over || this.time < me.until || i < 0 || i >= HOLES || Math.abs(l.y - LOW) > 60) return
+    const got = i === me.fox
+    Object.assign(me, { seen: i, until: this.time + (got ? 1 : LOOK), caught: got, log: got ? [] : [...me.log, i].slice(-6) })
+    sfx(got ? 'cheer' : 'tick')
+    buzz(got ? 15 : 5)
+    if (!got) return void (me.fox = sneak(me.fox, this.roll(me) < 0.5))
+    me.n++
+    this.pop('Got you!', { players: [pl], size: 34, color: PLAYER_COLOR[pl], hold: 0.3 })
+    if (me.n >= GOAL) return this.finish(pl)
+    me.fox = Math.floor(this.roll(me) * HOLES)
+  }
+
+  draw(ctx) {
+    for (const pl of PLAYERS) {
+      const me = this.p[pl], a = this.angle(pl), looking = this.time < me.until
+      for (let i = 0; i < HOLES; i++) {
+        const p = this.sp(this.x(i), LOW, pl), here = looking && i === me.seen
+        disc(ctx, p.x, p.y, 27, '#9C6B43', 4, false)
+        disc(ctx, p.x, p.y, 20, C.ink, 0, false)
+        if (here && me.caught) {
+          for (const e of [-1, 1]) { const q = this.sp(this.x(i) + e * 13, LOW + 20, pl); disc(ctx, q.x, q.y, 8, '#FF8A3D', 3, false) }
+          blob(ctx, p.x, p.y, 20, '#FF8A3D', { angle: a })
+        } else if (here) label(ctx, '×', p.x, p.y, 28, { angle: a })
+        else if (!looking) for (const e of [-6, 6]) { const q = this.sp(this.x(i) + e, LOW + 2, pl); disc(ctx, q.x, q.y, 2.5, 'rgba(255,255,255,0.35)', 0, false) }
+      }
+      // The last looks, oldest on top, to think back.
+      me.log.forEach((i, k) => { const p = this.sp(this.x(i), LOW + 56 + (me.log.length - 1 - k) * 24, pl); disc(ctx, p.x, p.y, 8, PLAYER_COLOR[pl], 3, false) })
+      const t = this.sp(this.W / 2, 60, pl)
+      label(ctx, `Foxes ${me.n} of ${GOAL} · them ${this.p[1 - pl].n}`, t.x, t.y, 18, { angle: a })
+    }
+  }
+}

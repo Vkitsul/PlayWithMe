@@ -25,13 +25,17 @@ export function picture(random = Math.random) {
 export class QuarterTurn extends Scene {
   get hint() { return 'Fill in the picture as it looks after the quarter turn · first to five' }
 
+  /** Paper Punch changes the question, the picture and the cheer. */
+  make() { return picture() }
+  get cheer() { return 'Turned!' }
+
   build() {
     this.score = [0, 0]
     this.next()
   }
 
   next() {
-    this.q = picture()
+    this.q = this.make()
     this.p = PLAYERS.map(() => ({ got: [], frozen: -9, bad: null }))
   }
 
@@ -52,7 +56,7 @@ export class QuarterTurn extends Scene {
     this.score[pl]++
     this.hold = true
     sfx('cheer')
-    this.pop('Turned!', { players: [pl], size: 36, color: PLAYER_COLOR[pl], hold: 0.4 })
+    this.pop(this.cheer, { players: [pl], size: 36, color: PLAYER_COLOR[pl], hold: 0.4 })
     if (this.score[pl] >= GOAL) return this.finish(pl)
     this.after(1.5, () => {
       this.hold = false
@@ -68,18 +72,22 @@ export class QuarterTurn extends Scene {
     }
   }
 
+  /** The small picture, and the arrow that bends over it towards the side it turns to. */
+  show(ctx, pl) {
+    this.board(ctx, pl, MTOP, MINI, i => (this.q.on.includes(i) ? C.yellow : '#F3EEFF'))
+    const d = this.q.right ? 1 : -1, at = (x, y) => this.sp(this.W / 2 + d * x, y, pl), pts = [[62, 346], [84, 336], [94, 314], [94, 296]].map(q => at(...q))
+    for (const w of [12, 6]) {
+      const col = w === 12 ? C.ink : C.yellow
+      pts.slice(1).forEach((q, k) => seg(ctx, pts[k].x, pts[k].y, q.x, q.y, col, w))
+      for (const x of [82, 106]) { const h = at(x, 308), e = at(94, 292); seg(ctx, h.x, h.y, e.x, e.y, col, w) }
+    }
+  }
+
   draw(ctx) {
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl), frozen = this.time - me.frozen < FREEZE
-      if (this.live || this.over) this.board(ctx, pl, MTOP, MINI, i => (this.q.on.includes(i) ? C.yellow : '#F3EEFF'))
+      if (this.live || this.over) this.show(ctx, pl)
       this.board(ctx, pl, TOP, CELL, i => (me.got.includes(i) || (this.hold && this.q.want.includes(i)) ? PLAYER_COLOR[pl] : frozen && i === me.bad ? '#8A4B5A' : frozen ? '#C9C3D6' : '#FFFDF7'))
-      // The arrow bends over the picture, towards the side it turns to.
-      const d = this.q.right ? 1 : -1, at = (x, y) => this.sp(this.W / 2 + d * x, y, pl), pts = [[62, 346], [84, 336], [94, 314], [94, 296]].map(q => at(...q))
-      for (const w of [12, 6]) {
-        const col = w === 12 ? C.ink : C.yellow
-        pts.slice(1).forEach((q, k) => seg(ctx, pts[k].x, pts[k].y, q.x, q.y, col, w))
-        for (const x of [82, 106]) { const h = at(x, 308), e = at(94, 292); seg(ctx, h.x, h.y, e.x, e.y, col, w) }
-      }
       const t = this.sp(this.W / 2, 24, pl)
       label(ctx, `You ${this.score[pl]} · them ${this.score[1 - pl]} · first to ${GOAL}`, t.x, t.y, 17, { angle: a })
     }
