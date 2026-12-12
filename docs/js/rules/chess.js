@@ -8,6 +8,9 @@ const KING = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -
 const ROOK = [[1, 0], [-1, 0], [0, 1], [0, -1]]
 const BISHOP = [[1, 1], [1, -1], [-1, 1], [-1, -1]]
 
+// The last two only exist in Shatranj (rules/shatranj.js): the elephant and the minister.
+const LEAPS = { n: KNIGHT, k: KING, e: [[2, 2], [2, -2], [-2, 2], [-2, -2]], m: BISHOP }
+
 export const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
 export const colorOf = p => (p ? (p === p.toUpperCase() ? 0 : 1) : -1)
 export const typeOf = p => p.toLowerCase()
@@ -43,8 +46,8 @@ export function attacked(board, target, by) {
     const f = tf + df, r = tr + back
     if (inside(f, r) && board[sq(f, r)] === own('p', by)) return true
   }
-  for (const [offsets, piece] of [[KNIGHT, 'n'], [KING, 'k']]) {
-    for (const [df, dr] of offsets) {
+  for (const piece in LEAPS) {
+    for (const [df, dr] of LEAPS[piece]) {
       const f = tf + df, r = tr + dr
       if (inside(f, r) && board[sq(f, r)] === own(piece, by)) return true
     }
@@ -77,12 +80,12 @@ function pseudo(s) {
     if (t === 'p') {
       const dir = turn === 0 ? 1 : -1, start = turn === 0 ? 1 : 6, last = turn === 0 ? 7 : 0
       const push = (to, extra = {}) => {
-        if (to >> 3 === last) for (const promo of 'qrbn') add(to, { ...extra, promo })
+        if (to >> 3 === last) for (const promo of s.old ? 'm' : 'qrbn') add(to, { ...extra, promo })
         else add(to, extra)
       }
       if (inside(f, r + dir) && !board[sq(f, r + dir)]) {
         push(sq(f, r + dir))
-        if (r === start && !board[sq(f, r + 2 * dir)]) add(sq(f, r + 2 * dir), { double: true })
+        if (r === start && !s.old && !board[sq(f, r + 2 * dir)]) add(sq(f, r + 2 * dir), { double: true })
       }
       for (const df of [-1, 1]) {
         if (!inside(f + df, r + dir)) continue
@@ -91,8 +94,8 @@ function pseudo(s) {
           if (colorOf(board[to]) !== turn) push(to)
         } else if (to === s.ep) add(to, { ep: true })
       }
-    } else if (t === 'n' || t === 'k') {
-      for (const [df, dr] of t === 'n' ? KNIGHT : KING) {
+    } else if (t in LEAPS) {
+      for (const [df, dr] of LEAPS[t]) {
         if (!inside(f + df, r + dr)) continue
         const to = sq(f + df, r + dr)
         if (!board[to] || colorOf(board[to]) !== turn) add(to)
@@ -144,7 +147,7 @@ export function apply(s, m) {
   }
   return {
     board, turn: 1 - turn, castle, ep: m.double ? (m.from + m.to) / 2 : -1,
-    half: t === 'p' || captured ? 0 : s.half + 1, full: s.full + turn, seen: s.seen, captured,
+    half: t === 'p' || captured ? 0 : s.half + 1, full: s.full + turn, seen: s.seen, captured, old: s.old,
   }
 }
 

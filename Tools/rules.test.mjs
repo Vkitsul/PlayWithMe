@@ -3497,3 +3497,38 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Post Round, Fish School, Tunnel Time, Corner Tiles, Full Bus, Watermelon Chess, Un or In?, Moons, Round the Edge and Up to a Thousand checks passed')
 }
+
+// Group fifty-three: Photo Finish, Magic Square, Camp Race, Ring Towers, Rocket Rings, Shatranj and four quizzes.
+{
+  const pf = await import('../docs/js/games/photofinish.js')
+  for (let i = 0; i < 300; i++) { const g = pf.race(0.05), by = [...g.due].sort((a, b) => a - b); assert.ok(g.due[g.winner] === by[0] && by[1] - by[0] > 0.049 && by[2] > by[1], 'Photo Finish: one clear winner') }
+  const ms = await import('../docs/js/games/magicsquare.js')
+  for (const q of ms.SQUARES) for (let i = 0; i < 40; i++) {
+    const g = ms.square(q)
+    assert.ok(ms.magic(g.answer, g.sum) && new Set(g.answer).size === 9 && g.keep.length === q[0] && g.rest.length === 9 - q[0] && g.answer.every(v => v > 0), 'Magic Square: every line alike')
+  }
+  assert.ok(!ms.magic([1, 2, 3, 4, 5, 6, 7, 8, 9], 15), 'Magic Square: not just any square')
+  await import('../docs/js/games/camprace.js')
+  const hn = await import('../docs/js/games/hanoi.js')
+  assert.deepEqual([hn.move([0, 0, 0], 0, 2), hn.move([2, 0, 0], 0, 2), hn.move([2, 0, 0], 1, 2)], [[2, 0, 0], null, null], 'Ring Towers: never big on small, nothing from an empty post')
+  assert.ok(hn.far(3).get('0,0,0') === 7 && hn.far(4).get('0,0,0,0') === 15 && hn.far(4).size === 81, 'Ring Towers: the known number of moves')
+  for (const t of hn.TOWERS) for (let i = 0; i < 20; i++) assert.ok(hn.far(t[0]).get(`${hn.tower(t)}`) >= t[1], 'Ring Towers: long enough')
+  const rr = await import('../docs/js/games/rocketrings.js')
+  assert.deepEqual([0, -11, 20, 40].map(rr.worth), [2, 2, 1, -1], 'Rocket Rings: what a tap counts')
+  const ch = await import('../docs/js/rules/chess.js'), sj = await import('../docs/js/rules/shatranj.js')
+  assert.equal(ch.perft(ch.fromFEN(ch.START), 3), 8902, 'Chess still counts its moves right')
+  assert.equal(ch.perft(sj.initial(), 1), 16, 'Shatranj: eight pawn steps, four knight jumps, four elephant leaps')
+  const at = fen => ({ ...ch.fromFEN(fen), old: true })
+  assert.deepEqual(ch.legal(at('7k/8/8/8/3p4/2E5/8/K7 w - - 0 1')).filter(m => m.from === 18).map(m => m.to).sort((a, b) => a - b), [4, 32, 36], 'Shatranj: the elephant leaps over pieces')
+  assert.ok(ch.legal(at('7k/P7/8/8/8/8/8/K7 w - - 0 1')).some(m => m.promo === 'm') && !ch.legal(at('7k/P7/8/8/8/8/8/K7 w - - 0 1')).some(m => m.promo === 'q'), 'Shatranj: pawns become ministers')
+  assert.equal(sj.status(at('7k/8/8/8/8/8/R7/K7 b - - 0 1')).winner, 0, 'Shatranj: a lone king has lost')
+  assert.ok(sj.status(at('8/8/8/8/8/8/1k6/R6K b - - 0 1')).moves, 'Shatranj: unless it takes the last piece')
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  for (let i = 0; i < 800; i++) {
+    const f = nq.holeQuestion(), t = nq.triangleQuestion(), [w, h] = t.text.match(/\d+/g).map(Number), [b, p] = f.text.match(/\d+/g).map(Number)
+    assert.equal(f.choices[f.answer] * b, p, 'Missing Factor: right answer')
+    assert.equal(+t.choices[t.answer], (w * h) / 2, 'Triangle Area: right answer')
+    for (const q of [f, t, wq.pairQuestion(wq.JOURNEYS, v => v), wq.pairQuestion(wq.CHEESES, v => v)]) assert.ok(new Set(q.choices).size === 4 && q.choices.every(c => c && c.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Photo Finish, Magic Square, Camp Race, Ring Towers, Rocket Rings, Shatranj, Explorers, Cheeses, Missing Factor and Triangle Area checks passed')
+}

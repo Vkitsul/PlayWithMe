@@ -324,6 +324,18 @@ export function thousandQuestion(random = Math.random) {
   return { text: `${a} + ? = 1000`, ...numbers(right, [right + 10, right - 10, right - 100, right + 1, right - 1], random, right + (a % 100 ? (a % 10 ? 110 : 100) : 10)) }
 }
 
+/** A times table with a hole in it. */
+export function holeQuestion(random = Math.random) {
+  const pick = () => 3 + Math.floor(random() * 10), right = pick(), b = pick()
+  return { text: random() < 0.5 ? `${b} × ? = ${right * b}` : `? × ${b} = ${right * b}`, ...numbers(right, [right + 1, right - 1, right + 2, right - 2], random) }
+}
+
+/** Half of the box round it; one wrong answer is the whole box. */
+export function triangleQuestion(random = Math.random) {
+  const a = 3 + Math.floor(random() * 10), b = 2 * (1 + Math.floor(random() * 6)), right = (a * b) / 2, [w, h] = random() < 0.5 ? [a, b] : [b, a]
+  return { text: `${w} wide, ${h} high: area?`, ...numbers(right, [a + b, right + a, right + 2, right - 2, right + 5], random, a * b) }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -578,4 +590,16 @@ export class UpToAThousand extends LargestFraction {
   get hint() { return 'What is missing to a thousand? · first to seven' }
   ask() { return thousandQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'forest') }
+}
+
+export class MissingFactor extends LargestFraction {
+  get hint() { return 'Times what? · first to seven' }
+  ask() { return holeQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'railway') }
+}
+
+export class TriangleArea extends LargestFraction {
+  get hint() { return 'A triangle is half of the box round it · first to seven' }
+  ask() { return triangleQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'lab') }
 }

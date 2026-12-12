@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 725 games (670 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 735 games (680 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -688,6 +688,16 @@ There are two versions:
 | Moons | Which planet does the moon go round? | First to seven |
 | Round the Edge | How long is the fence round the field? | First to seven |
 | Up to a Thousand | What is missing to a thousand? | First to seven |
+| Photo Finish | Spot the runner who was first over the line | First to five |
+| Magic Square | Every row, column and diagonal makes the same | First to finish three |
+| Camp Race | Pitch a tent beside every tree | First to finish the camp |
+| Ring Towers | Move the rings, never a bigger on a smaller | First through two towers |
+| Rocket Rings | Tap each rocket inside its ring | First to thirty points |
+| Shatranj | The old Persian chess, with elephants and ministers | Checkmate, or the last king alone |
+| Explorers | Where did the famous journey go? | First to seven |
+| Cheeses | Where does the cheese come from? | First to seven |
+| Missing Factor | Find the hole in the times table | First to seven |
+| Triangle Area | Half of the box round it | First to seven |
 
 ## Solo games
 

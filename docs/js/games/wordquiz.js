@@ -230,6 +230,12 @@ export const PREFIXES = [['possible', 'im-'], ['polite', 'im-'], ['patient', 'im
 /** A moon, and the planet it goes round. */
 export const MOONS = [['Titan', 'Saturn'], ['Enceladus', 'Saturn'], ['Rhea', 'Saturn'], ['Mimas', 'Saturn'], ['Iapetus', 'Saturn'], ['Europa', 'Jupiter'], ['Ganymede', 'Jupiter'], ['Callisto', 'Jupiter'], ['Io', 'Jupiter'], ['Phobos', 'Mars'], ['Deimos', 'Mars'], ['Triton', 'Neptune'], ['Nereid', 'Neptune'], ['Proteus', 'Neptune'], ['Titania', 'Uranus'], ['Oberon', 'Uranus'], ['Miranda', 'Uranus'], ['Ariel', 'Uranus'], ['Umbriel', 'Uranus'], ['Charon', 'Pluto'], ['Hydra', 'Pluto'], ['Our Moon', 'Earth']]
 
+/** An explorer, and where the journey went that made the name famous. */
+export const JOURNEYS = [['Marco Polo', 'China'], ['Vasco da Gama', 'India'], ['Roald Amundsen', 'South Pole'], ['James Cook', 'Australia'], ['Jacques Cartier', 'Canada'], ['Hernán Cortés', 'Mexico'], ['Francisco Pizarro', 'Peru'], ['Neil Armstrong', 'the Moon'], ['Yuri Gagarin', 'orbit'], ['Edmund Hillary', 'Everest'], ['Tenzing Norgay', 'Everest'], ['Erik the Red', 'Greenland'], ['David Livingstone', 'Africa'], ['Robert Scott', 'South Pole'], ['Buzz Aldrin', 'the Moon'], ['Leif Erikson', 'Vinland'], ['Howard Carter', 'Egypt'], ['Hiram Bingham', 'Peru']]
+
+/** A cheese, and where it comes from. */
+export const CHEESES = [['Brie', 'France'], ['Camembert', 'France'], ['Roquefort', 'France'], ['Mozzarella', 'Italy'], ['Gorgonzola', 'Italy'], ['Parmesan', 'Italy'], ['Pecorino', 'Italy'], ['Gouda', 'Holland'], ['Edam', 'Holland'], ['Feta', 'Greece'], ['Cheddar', 'England'], ['Stilton', 'England'], ['Manchego', 'Spain'], ['Halloumi', 'Cyprus'], ['Havarti', 'Denmark'], ['Paneer', 'India'], ['Oscypek', 'Poland'], ['Caerphilly', 'Wales'], ['Limburger', 'Belgium'], ['Oaxaca', 'Mexico'], ['Brunost', 'Norway']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -738,4 +744,16 @@ export class Moons extends Capitals {
   get hint() { return 'Round which planet does this moon go? · first to seven' }
   ask() { return pairQuestion(MOONS, m => `${m} goes round…?`) }
   drawStatic(ctx) { this.ground(ctx, 'space') }
+}
+
+export class Explorers extends Capitals {
+  get hint() { return 'Where did the famous journey go? · first to seven' }
+  ask() { return pairQuestion(JOURNEYS, n => `${n} went to…?`) }
+  drawStatic(ctx) { this.ground(ctx, 'jungle') }
+}
+
+export class Cheeses extends Capitals {
+  get hint() { return 'Where does the cheese come from? · first to seven' }
+  ask() { return pairQuestion(CHEESES, c => `${c} comes from…?`) }
+  drawStatic(ctx) { this.ground(ctx, 'kitchen') }
 }

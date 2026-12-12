@@ -6,7 +6,7 @@ import { puck, topSticker } from '../three-kit.js'
 import { BoardScene } from './board.js'
 import * as rules from '../rules/chess.js'
 
-const GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' }
+const GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟', e: '♝', m: '♛' }
 const PROMOS = ['q', 'r', 'b', 'n']
 
 export class Chess extends BoardScene {
@@ -37,7 +37,7 @@ export class Chess extends BoardScene {
     const pl = rules.colorOf(p), color = PLAYER_COLOR[pl]
     const glyph = GLYPH[rules.typeOf(p)] + '\uFE0E'
     // Taller pieces for the important ones, so the board reads at a glance.
-    const height = { k: 22, q: 20, r: 16, b: 16, n: 16, p: 12 }[rules.typeOf(p)]
+    const height = { k: 22, q: 20, r: 16, b: 16, n: 16, p: 12, e: 16, m: 16 }[rules.typeOf(p)]
     const m = puck(color, this.cell * 0.4, height, topSticker(color, glyph, '#FFFFFF', '900 170px "Apple Symbols", "Segoe UI Symbol", serif'))
     m.userData.yaw = this.angle(pl)
     return m
@@ -112,7 +112,7 @@ export class Chess extends BoardScene {
     buzz(this.state.captured ? 25 : 10)
     const st = this.refresh()
     if (st.winner !== undefined) {
-      this.pop('Checkmate!', { size: 44, color: C.yellow, hold: 1 })
+      this.pop(st.text ?? 'Checkmate!', { size: 44, color: C.yellow, hold: 1 })
       this.finish(st.winner)
     } else if (st.draw) {
       this.pop(st.draw, { size: 34, hold: 1 })
