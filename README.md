@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 505 games (450 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 515 games (460 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -468,6 +468,16 @@ There are two versions:
 | Currencies | Which money is used there? | First to seven |
 | Instruments | Strings, woodwind, brass or percussion? | First to seven |
 | Decimals | The fraction as a decimal | First to seven |
+| Doodle Pong | Draw a short line; the ball bounces off it once | First to five |
+| Periscope | Drag to look round, tap to fire, aim ahead of the ships | First to eight ships |
+| Pinch Fit | Two fingers as far apart as the fish is long | Most points from ten fish |
+| Zip Line | Hold to brake; crash if you arrive too fast | First down four wires |
+| Lava Buckets | Tap the buckets to match the colours of the rocks | Most points in 45 s |
+| Euclid | Take the small number, or a multiple of it, off the big one | First to three rounds |
+| Painters | Who painted it? | First to seven |
+| World Food | Where does the dish come from? | First to seven |
+| Animal Homes | Where does the animal live? | First to seven |
+| Times First | Multiply first, then add or take away | First to seven |
 
 ## Solo games
 

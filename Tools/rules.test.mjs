@@ -2621,3 +2621,36 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Wobbly Waiter, Bounce Blanket, Crane Drop, Beach Ball Blitz, Twin Keys, Plum Pick, Proverbs, Currencies, Instruments and Decimals checks passed')
 }
+
+// Group thirty-one: Doodle Pong, Periscope, Pinch Fit, Zip Line, Lava Buckets, Euclid and four quizzes.
+{
+  const dp = await import('../docs/js/games/doodlepong.js')
+  const off = dp.bounce({ x: 50, y: 10, vx: 0, vy: -100 }, { x: 0, y: 0 }, { x: 100, y: 0 })
+  assert.ok(Math.abs(off.vy - 100) < 1e-9 && dp.bounce({ x: 50, y: 10, vx: 0, vy: 100 }, { x: 0, y: 0 }, { x: 100, y: 0 }) === null, 'Doodle Pong: off the line once, not again on its way out')
+  const flat = dp.steer({ vx: 100, vy: 1 }, 200)
+  assert.ok(flat.vy > 80 && Math.abs(Math.hypot(flat.vx, flat.vy) - 200) < 1e-9, 'Doodle Pong: never a ball that only runs sideways')
+  const pe = await import('../docs/js/games/periscope.js')
+  assert.ok(pe.beside(10, pe.SEA - 10) === 20 && pe.beside(-30, 20) === -50 && pe.beside(5 * pe.SEA + 7, 0) === 7, 'Periscope: the short way round the sea')
+  const pf = await import('../docs/js/games/pinchfit.js')
+  assert.ok(pf.points(100, 102) === 10 && pf.points(100, 90) === 8 && pf.points(100, 300) === 0, 'Pinch Fit: closer is better')
+  const zl = await import('../docs/js/games/zipline.js')
+  const arrive = (steep, late) => { let v = zl.CREEP, s = 0, t = 0; while (s < zl.LONG) { v = zl.ride(v, steep, (v * v - 110 * 110) / (2 * (zl.BRAKE - steep)) > zl.LONG - s - late, 1 / 60); s += v / 60; t += 1 / 60 } return { v, t } }
+  for (const steep of [130, 190, 250]) assert.ok(arrive(steep, 12).v < zl.SAFE && arrive(steep, -999).v > zl.SAFE, 'Zip Line: braking in time always lands safely, never braking always crashes')
+  const lb = await import('../docs/js/games/lavabuckets.js')
+  const rs = lb.rocks()
+  assert.ok(rs.every((r, i) => r.t + r.fall < lb.TIME + 1 && (!i || r.t > rs[i - 1].t)) && rs.length > 40, 'Lava Buckets: a steady stream of rocks')
+  const eu = await import('../docs/js/rules/euclid.js')
+  assert.deepEqual(eu.play({ nums: [34, 10], turn: 0 }, 3), { nums: [4, 10], turn: 1 }, 'Euclid: multiples come off the bigger number')
+  for (let g = 0; g < 300; g++) {
+    let s = eu.deal(0), n = 0
+    while (eu.winner(s) === null) { const k = eu.times(s); assert.ok(k >= 1 && k <= eu.MOST && ++n < 99, 'Euclid: one to six choices'); s = eu.play(s, 1 + Math.floor(Math.random() * k)); assert.ok(Math.min(...s.nums) >= 0, 'Euclid: never below zero') }
+  }
+  assert.equal(eu.winner(eu.play({ nums: [8, 4], turn: 1 }, 2)), 1, 'Euclid: making the zero wins')
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  for (let i = 0; i < 500; i++) {
+    const o = nq.orderQuestion(), [a, op, b, , c] = o.text.split(' ')
+    assert.equal(+o.choices[o.answer], op === '+' ? +a + b * c : a - b * c, 'Times First: the multiplication goes first')
+    for (const q of [o, wq.pairQuestion(wq.PAINTERS, p => p), wq.pairQuestion(wq.FOODS, p => p), wq.pairQuestion(wq.HOMES, p => p)]) assert.ok(new Set(q.choices).size === 4 && q.choices.every(x => x && x.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Doodle Pong, Periscope, Pinch Fit, Zip Line, Lava Buckets, Euclid, Painters, World Food, Animal Homes and Times First checks passed')
+}

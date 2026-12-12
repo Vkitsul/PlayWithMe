@@ -36,9 +36,10 @@ export function timesQuestion(random = Math.random) {
   return { choices: wrong.map(String), answer, text: `${a} × ${b} = ?` }
 }
 
-/** Four different positive numbers, the right one at a random place. */
-function numbers(right, pool, random) {
-  const wrong = [...new Set(pool)].filter(v => v > 0 && v !== right).sort(() => random() - 0.5).slice(0, 3), answer = Math.floor(random() * 4)
+/** Four different positive numbers, the right one at a random place; `trap` is a wrong one that is always there. */
+function numbers(right, pool, random, trap = right) {
+  const rest = [...new Set(pool)].filter(v => v > 0 && v !== right && v !== trap).sort(() => random() - 0.5), answer = Math.floor(random() * 4)
+  const wrong = (trap === right ? rest : [trap, ...rest]).slice(0, 3).sort(() => random() - 0.5)
   wrong.splice(answer, 0, right)
   return { choices: wrong.map(String), answer }
 }
@@ -58,6 +59,13 @@ export function decimalQuestion(random = Math.random) {
   const b = [2, 4, 5, 8, 10][Math.floor(random() * 5)], a = 1 + Math.floor(random() * (b - 1)), right = a / b
   const tidy = v => +v.toFixed(3)
   return { text: `${a}/${b} as a decimal?`, ...numbers(right, [1 - right, right / 10, (a + 1) / b, a / 10 + b / 100, b / 10, right + 0.1, right + 0.05].map(tidy).filter(v => v < 1), random) }
+}
+
+/** A sum where the multiplication goes first; one wrong answer is what you get by going left to right. */
+export function orderQuestion(random = Math.random) {
+  const die = n => 2 + Math.floor(random() * n), b = die(8), c = die(8), plus = random() < 0.6, a = plus ? die(18) : b * c + die(18)
+  const right = plus ? a + b * c : a - b * c, naive = plus ? (a + b) * c : (a - b) * c
+  return { text: `${a} ${plus ? '+' : '−'} ${b} × ${c} = ?`, ...numbers(right, [right + 10, right + c, right - 1, right + 1, right + 2], random, naive) }
 }
 
 export class LargestFraction extends ClockTime {
@@ -98,4 +106,10 @@ export class Decimals extends LargestFraction {
   get hint() { return 'Turn the fraction into a decimal · first to seven' }
   ask() { return decimalQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'lab') }
+}
+
+export class TimesFirst extends LargestFraction {
+  get hint() { return 'Multiply first, then add or take away · first to seven' }
+  ask() { return orderQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'courtyard') }
 }

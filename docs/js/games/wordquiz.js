@@ -51,6 +51,13 @@ export const CURRENCIES = [['Japan', 'Yen'], ['the UK', 'Pound'], ['the USA', 'D
 
 export const INSTRUMENTS = [['a violin', 'Strings'], ['a cello', 'Strings'], ['a guitar', 'Strings'], ['a harp', 'Strings'], ['a double bass', 'Strings'], ['a ukulele', 'Strings'], ['a flute', 'Woodwind'], ['a clarinet', 'Woodwind'], ['an oboe', 'Woodwind'], ['a saxophone', 'Woodwind'], ['a bassoon', 'Woodwind'], ['a piccolo', 'Woodwind'], ['a trumpet', 'Brass'], ['a trombone', 'Brass'], ['a tuba', 'Brass'], ['a French horn', 'Brass'], ['a bugle', 'Brass'], ['a drum', 'Percussion'], ['a xylophone', 'Percussion'], ['a tambourine', 'Percussion'], ['a triangle', 'Percussion'], ['a gong', 'Percussion'], ['a pair of cymbals', 'Percussion']]
 
+export const PAINTERS = [['the Mona Lisa', 'Leonardo'], ['the Last Supper', 'Leonardo'], ['The Starry Night', 'Van Gogh'], ['Sunflowers', 'Van Gogh'], ['The Scream', 'Munch'], ['Water Lilies', 'Monet'], ['Impression, Sunrise', 'Monet'], ['Guernica', 'Picasso'], ['The Night Watch', 'Rembrandt'], ['The Birth of Venus', 'Botticelli'], ['Girl with a Pearl Earring', 'Vermeer'], ['The Milkmaid', 'Vermeer'], ['The Kiss', 'Klimt'], ['The Great Wave', 'Hokusai'], ['The Two Fridas', 'Kahlo'], ['Las Meninas', 'Velázquez'], ['The Card Players', 'Cézanne'], ['The Sleeping Gypsy', 'Rousseau'], ['Liberty Leading the People', 'Delacroix'], ['The Fighting Temeraire', 'Turner']]
+
+export const FOODS = [['sushi', 'Japan'], ['paella', 'Spain'], ['tacos', 'Mexico'], ['pizza', 'Italy'], ['kimchi', 'Korea'], ['moussaka', 'Greece'], ['goulash', 'Hungary'], ['borscht', 'Ukraine'], ['fondue', 'the Alps'], ['pad thai', 'Thailand'], ['pho', 'Vietnam'], ['croissants', 'France'], ['haggis', 'Scotland'], ['pierogi', 'Poland'], ['poutine', 'Canada'], ['bratwurst', 'Germany'], ['feijoada', 'Brazil'], ['ceviche', 'Peru'], ['tagine', 'Morocco'], ['baklava', 'Turkey'], ['waffles', 'Belgium'], ['pavlova', 'Australia'], ['gravlax', 'Sweden'], ['tandoori chicken', 'India'], ['dim sum', 'China'], ['nasi goreng', 'Indonesia']]
+
+/** One home each, and no animal that could live in another one on the list. */
+export const HOMES = [['bee', 'Hive'], ['spider', 'Web'], ['rabbit', 'Burrow'], ['eagle', 'Nest'], ['horse', 'Stable'], ['dog', 'Kennel'], ['lion', 'Den'], ['beaver', 'Lodge'], ['pig', 'Sty'], ['chicken', 'Coop'], ['goldfish', 'Bowl'], ['badger', 'Sett'], ['snail', 'Shell'], ['otter', 'Holt'], ['hare', 'Form'], ['squirrel', 'Drey']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -241,4 +248,22 @@ export class Instruments extends Capitals {
   get hint() { return 'Which family is it in? · first to seven' }
   ask() { return pairQuestion(INSTRUMENTS, i => `Which family is ${i} in?`) }
   drawStatic(ctx) { this.ground(ctx, 'stage') }
+}
+
+export class Painters extends Capitals {
+  get hint() { return 'Who painted it? · first to seven' }
+  ask() { return pairQuestion(PAINTERS, p => `Who painted ${p}?`) }
+  drawStatic(ctx) { this.ground(ctx, 'stage') }
+}
+
+export class WorldFood extends Capitals {
+  get hint() { return 'Where does the dish come from? · first to seven' }
+  ask() { return pairQuestion(FOODS, f => `The home of ${f}?`) }
+  drawStatic(ctx) { this.ground(ctx, 'kitchen') }
+}
+
+export class AnimalHomes extends Capitals {
+  get hint() { return 'Where does the animal live? · first to seven' }
+  ask() { return pairQuestion(HOMES, a => `${'aeiou'.includes(a[0]) ? 'An' : 'A'} ${a} lives in a…`) }
+  drawStatic(ctx) { this.ground(ctx, 'forest') }
 }

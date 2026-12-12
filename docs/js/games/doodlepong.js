@@ -1,0 +1,112 @@
+// Doodle Pong: no bats, only your finger. Draw a short line in your half and lift it: the ball bounces off it once, then
+// the line is gone. You have one line at a time and it fades by itself. Let the ball past your edge and they score. First
+// to five.
+
+import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
+import { C, PLAYER_COLOR, disc, label, seg } from '../draw.js'
+
+export const GOAL = 5, R = 14, LONG = 125, SHORT = 24, LASTS = 2.5, START = 250, FASTER = 1.05, TOP = 560, EDGE = 44
+
+/** The ball's speed after bouncing off the line a–b, or null while it does not touch it or already leaves it. */
+export function bounce(b, p, q) {
+  const dx = q.x - p.x, dy = q.y - p.y, k = Math.max(0, Math.min(1, ((b.x - p.x) * dx + (b.y - p.y) * dy) / (dx * dx + dy * dy || 1)))
+  const nx = b.x - p.x - k * dx, ny = b.y - p.y - k * dy, d = Math.hypot(nx, ny) || 1, vn = (b.vx * nx + b.vy * ny) / d
+  return d > R || vn >= 0 ? null : { vx: b.vx - (2 * vn * nx) / d, vy: b.vy - (2 * vn * ny) / d }
+}
+
+/** The same direction at `speed`, but never so flat that the ball only runs from wall to wall. */
+export function steer({ vx, vy }, speed) {
+  const flat = Math.atan2(Math.abs(vy), Math.abs(vx)), a = Math.max(flat, 0.45)
+  return { vx: Math.sign(vx || 1) * Math.cos(a) * speed, vy: Math.sign(vy || 1) * Math.sin(a) * speed }
+}
+
+export class DoodlePong extends Scene {
+  get hint() { return 'Draw a short line and lift your finger: the ball bounces off it once · first to five' }
+
+  build() {
+    this.score = [0, 0]
+    this.lines = [null, null]
+    this.pens = [null, null]
+    this.serve(Math.random() < 0.5 ? 0 : 1)
+  }
+
+  serve(pl) { this.ball = { x: this.w / 2, y: this.midY, pace: START, ...steer({ vx: Math.random() - 0.5, vy: pl === 0 ? 1.5 : -1.5 }, START) } }
+
+  drawStatic(ctx) {
+    this.ground(ctx, 'gym')
+    for (const pl of PLAYERS) {
+      const a = this.sp(0, EDGE, pl), b = this.sp(this.W, EDGE, pl)
+      seg(ctx, a.x, a.y, b.x, b.y, PLAYER_COLOR[pl], 5)
+    }
+  }
+
+  touchDown(id, x, y, pl) { if (this.live && !this.over && !this.pens[pl]) this.pens[pl] = { id, a: { x, y }, b: { x, y } } }
+
+  touchMove(id, x, y, pl) {
+    const pen = this.pens[pl]
+    if (pen?.id !== id) return
+    // No further than a line may be long, and not into their half.
+    const d = Math.hypot(x - pen.a.x, y - pen.a.y), k = Math.min(1, LONG / (d || 1)), ey = pen.a.y + (y - pen.a.y) * k
+    pen.b = { x: pen.a.x + (x - pen.a.x) * k, y: pl === 0 ? Math.max(this.midY + 8, ey) : Math.min(this.midY - 8, ey) }
+  }
+
+  touchUp(id, x, y, pl) {
+    const pen = this.pens[pl]
+    if (pen?.id !== id) return
+    this.pens[pl] = null
+    if (this.over || Math.hypot(pen.b.x - pen.a.x, pen.b.y - pen.a.y) < SHORT) return
+    this.lines[pl] = { a: pen.a, b: pen.b, at: this.time }
+    sfx('tap')
+  }
+
+  tick(dt) {
+    const b = this.ball
+    this.lines = this.lines.map(l => (l && this.time - l.at < LASTS ? l : null))
+    if (this.hold) return
+    b.x += b.vx * dt
+    b.y += b.vy * dt
+    const x0 = this.field.x + R, x1 = this.field.x + this.field.w - R
+    if (b.x < x0 || b.x > x1) (b.x = Math.max(x0, Math.min(x1, b.x))), (b.vx *= -1)
+    for (const pl of PLAYERS) {
+      const l = this.lines[pl], v = l && bounce(b, l.a, l.b)
+      if (!v) continue
+      b.pace = Math.min(TOP, b.pace * FASTER)
+      Object.assign(b, steer(v, b.pace))
+      this.lines[pl] = null
+      sfx('hit')
+      buzz(8)
+    }
+    if (Math.abs(b.y - this.midY) < this.H - EDGE) return
+    const pl = b.y > this.midY ? 1 : 0
+    this.score[pl]++
+    this.hold = true
+    sfx('boom')
+    buzz(20)
+    this.pop('Point!', { players: [pl], size: 34, color: PLAYER_COLOR[pl], hold: 0.4 })
+    if (this.score[pl] >= GOAL) return this.finish(pl)
+    this.after(1, () => {
+      this.hold = false
+      this.serve(1 - pl)
+    })
+  }
+
+  draw(ctx) {
+    for (const pl of PLAYERS) {
+      const l = this.lines[pl], pen = this.pens[pl]
+      if (l) {
+        ctx.globalAlpha = Math.min(1, (LASTS - this.time + l.at) / 0.6 + 0.2)
+        seg(ctx, l.a.x, l.a.y, l.b.x, l.b.y, C.ink, 15)
+        seg(ctx, l.a.x, l.a.y, l.b.x, l.b.y, PLAYER_COLOR[pl], 9)
+        ctx.globalAlpha = 1
+      }
+      if (pen) {
+        ctx.globalAlpha = 0.45
+        seg(ctx, pen.a.x, pen.a.y, pen.b.x, pen.b.y, PLAYER_COLOR[pl], 9)
+        ctx.globalAlpha = 1
+      }
+      const t = this.sp(this.W / 2, 22, pl)
+      label(ctx, `You ${this.score[pl]} · them ${this.score[1 - pl]} · first to ${GOAL}`, t.x, t.y, 17, { angle: this.angle(pl) })
+    }
+    disc(ctx, this.ball.x, this.ball.y, R, C.yellow, 4)
+  }
+}
