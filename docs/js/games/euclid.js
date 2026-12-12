@@ -11,10 +11,12 @@ export class Euclid extends Scene {
   get countdown() { return false }
   get hint() { return 'Take the small number, or a multiple of it, off the big one · make a zero to win · first to three' }
 
-  /** Square Take changes the rules, what the buttons take and the drawing in the middle. */
+  /** Square Take and Thirty-One change the rules, the buttons, the prompt and the drawing in the middle. */
   get rules() { return euclid }
   get cheer() { return 'Zero!' }
-  amount(k) { return (k + 1) * Math.min(...this.s.nums) }
+  may(k) { return true }
+  tag(k) { return `−${(k + 1) * Math.min(...this.s.nums)}` }
+  ask() { return `Take from ${Math.max(...this.s.nums)}` }
 
   build() {
     this.score = [0, 0]
@@ -36,7 +38,7 @@ export class Euclid extends Scene {
     const s = this.s
     if (!this.live || this.over || this.hold || pl !== s.turn) return
     const l = this.lp(x, y, pl), n = this.rules.times(s), k = Array.from({ length: n }, (_, k) => k).find(k => Math.abs(this.slot(k, n).x - l.x) < 54 && Math.abs(this.slot(k, n).y - l.y) < 24)
-    if (k === undefined) return
+    if (k === undefined || !this.may(k)) return
     this.s = this.rules.play(s, k + 1)
     this.s.nums.forEach((n, i) => this.tween(this.tall, i, n, 0.35))
     sfx('pop')
@@ -71,8 +73,8 @@ export class Euclid extends Scene {
     this.middle(ctx, this.angle(s.turn))
     for (const pl of PLAYERS) {
       const mine = pl === s.turn && n > 0, p = this.sp(this.W / 2, 172, pl), t = this.sp(this.W / 2, 34, pl)
-      if (mine) for (let k = 0; k < n; k++) this.button(ctx, `−${this.amount(k)}`, this.slot(k, n), pl, C.yellow, 100)
-      label(ctx, mine ? `Take from ${Math.max(...s.nums)}` : 'Waiting…', p.x, p.y, 20, { angle: this.angle(pl), alpha: mine ? 1 : 0.6 })
+      if (mine) for (let k = 0; k < n; k++) this.button(ctx, this.tag(k), this.slot(k, n), pl, this.may(k) ? C.yellow : '#B8BFCE', 100)
+      label(ctx, mine ? this.ask() : 'Waiting…', p.x, p.y, 20, { angle: this.angle(pl), alpha: mine ? 1 : 0.6 })
       label(ctx, `You ${this.score[pl]} · them ${this.score[1 - pl]} · first to ${GOAL}`, t.x, t.y, 15, { angle: this.angle(pl) })
     }
     this.drawTurnBar(ctx, this.over || this.hold ? -1 : s.turn)

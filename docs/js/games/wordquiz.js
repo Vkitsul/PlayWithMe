@@ -77,6 +77,12 @@ export const SILENT = [['knife', 'K', 'N', 'I', 'F'], ['lamb', 'B', 'L', 'A', 'M
 /** A part of the body and what it belongs to. */
 export const BODY = [['elbow', 'Arm'], ['knee', 'Leg'], ['shin', 'Leg'], ['calf', 'Leg'], ['heel', 'Foot'], ['toe', 'Foot'], ['arch', 'Foot'], ['thumb', 'Hand'], ['palm', 'Hand'], ['knuckle', 'Hand'], ['iris', 'Eye'], ['pupil', 'Eye'], ['retina', 'Eye'], ['eardrum', 'Ear'], ['cochlea', 'Ear'], ['nostril', 'Nose'], ['tonsil', 'Mouth'], ['tongue', 'Mouth'], ['molar', 'Mouth'], ['aorta', 'Heart'], ['cerebellum', 'Brain']]
 
+/** A mountain and its country; none that stands on a border with another one in the list. */
+export const MOUNTAINS = [['Everest', 'Nepal'], ['Fuji', 'Japan'], ['Kilimanjaro', 'Tanzania'], ['Etna', 'Italy'], ['Vesuvius', 'Italy'], ['Olympus', 'Greece'], ['Ararat', 'Turkey'], ['Elbrus', 'Russia'], ['Denali', 'USA'], ['Aconcagua', 'Argentina'], ['Teide', 'Spain'], ['Ben Nevis', 'Scotland'], ['Hoverla', 'Ukraine'], ['Musala', 'Bulgaria'], ['Triglav', 'Slovenia'], ['Logan', 'Canada'], ['Kosciuszko', 'Australia'], ['Sinai', 'Egypt'], ['Toubkal', 'Morocco'], ['Zugspitze', 'Germany'], ['Snowdon', 'Wales'], ['Hekla', 'Iceland'], ['Cotopaxi', 'Ecuador'], ['Huascarán', 'Peru']]
+
+/** [rest of the word, the beginning that turns it round, three that make no word]. */
+export const BEGINNINGS = [['happy', 'un', 'in', 'dis', 'im'], ['possible', 'im', 'un', 'in', 'dis'], ['visible', 'in', 'un', 'im', 'dis'], ['regular', 'ir', 'un', 'in', 'dis'], ['legal', 'il', 'un', 'in', 'dis'], ['agree', 'dis', 'un', 'in', 'mis'], ['honest', 'dis', 'un', 'in', 'im'], ['correct', 'in', 'un', 'dis', 'im'], ['polite', 'im', 'un', 'in', 'dis'], ['lucky', 'un', 'in', 'dis', 'il'], ['patient', 'im', 'un', 'in', 'dis'], ['logical', 'il', 'un', 'in', 'dis'], ['fair', 'un', 'in', 'dis', 'im'], ['perfect', 'im', 'un', 'in', 'dis'], ['complete', 'in', 'un', 'dis', 'im'], ['responsible', 'ir', 'un', 'in', 'dis'], ['obey', 'dis', 'un', 'in', 'im'], ['kind', 'un', 'in', 'dis', 'im'], ['appear', 'dis', 'un', 'in', 'im'], ['mature', 'im', 'un', 'in', 'dis'], ['literate', 'il', 'un', 'in', 'dis'], ['safe', 'un', 'in', 'dis', 'im'], ['sense', 'non', 'un', 'dis', 'im'], ['like', 'dis', 'in', 'im', 'ir']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -327,4 +333,16 @@ export class BodyParts extends Capitals {
   get hint() { return 'Where does it belong? · first to seven' }
   ask() { return pairQuestion(BODY, w => `Where is the ${w}?`) }
   drawStatic(ctx) { this.ground(ctx, 'gym') }
+}
+
+export class Mountains extends Capitals {
+  get hint() { return 'In which country does the mountain stand? · first to seven' }
+  ask() { return pairQuestion(MOUNTAINS, m => `Where is ${m}?`) }
+  drawStatic(ctx) { this.ground(ctx, 'snow') }
+}
+
+export class Beginnings extends Capitals {
+  get hint() { return 'Which beginning turns the word round? · first to seven' }
+  ask() { return formQuestion(BEGINNINGS, w => `Not: … + ${w}`) }
+  drawStatic(ctx) { this.ground(ctx, 'dojo') }
 }

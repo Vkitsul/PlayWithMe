@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 545 games (490 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 555 games (500 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -508,6 +508,16 @@ There are two versions:
 | Body Parts | Where does it belong? | First to seven |
 | Averages | The average of three numbers | First to seven |
 | Floor Area | How many square metres? | First to seven |
+| Dino Nest | Drag the dinosaur from egg to egg to keep all three warm | First to hatch all three |
+| Drone Post | Lead a swinging drone from the depot to the lit roof | First to five parcels |
+| Cut the Wire | Read the advice and cut the one wire it fits | First to seven |
+| Pack It | Drag five pieces into the suitcase, no turning | First to three |
+| One Stroke | Draw the figure without lifting your finger or repeating a line | First to five |
+| Thirty-One | Add one to six, each only four times, never over 31 | Make the last move, first to three |
+| Mountains | Where does the mountain stand? | First to seven |
+| Beginnings | Which beginning turns the word round? | First to seven |
+| Third Angle | The missing angle of a triangle | First to seven |
+| How Fast | Kilometres and hours into km/h | First to seven |
 
 ## Solo games
 

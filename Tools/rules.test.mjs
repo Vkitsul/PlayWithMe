@@ -2775,3 +2775,53 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Domino Run, Planet Hop, Big Finale, Leaky Boat, Quarter Turn, Square Take, Silent Letters, Body Parts, Averages and Floor Area checks passed')
 }
+
+// Group thirty-five: Dino Nest, Drone Post, Cut the Wire, Pack It, One Stroke, Thirty-One and four quizzes.
+{
+  const dn = await import('../docs/js/games/dinonest.js')
+  for (let t = 0; t < 60; t += 0.5) {
+    const c = [0, 1, 2].map(i => dn.cooling(i, t))
+    assert.ok(Math.min(...c) > 0 && c[0] + c[1] + c[2] < dn.WARM * 0.7, 'Dino Nest: one dinosaur can keep three eggs warm')
+  }
+  const dp = await import('../docs/js/games/dronepost.js')
+  const d = { x: 0, y: 0, vx: 0, vy: 0 }
+  for (let i = 0; i < 600; i++) dp.fly(d, { x: 100, y: 50 }, 0, 1 / 60)
+  assert.ok(Math.hypot(d.x - 100, d.y - 50) < 2, 'Drone Post: without wind the drone comes to rest at the finger')
+  const cw = await import('../docs/js/games/cutwire.js')
+  assert.ok(cw.advice(['red', 'blue', 'red', 'green', 'red', 'white']).some(([t, i]) => t === 'The second red one from the left' && i === 2), 'Cut the Wire: counting one colour')
+  for (let i = 0; i < 500; i++) {
+    const q = cw.question(), all = cw.advice(q.wires).filter(([t]) => t === q.text)
+    assert.ok(all.length === 1 && all[0][1] === q.answer && q.answer >= 0 && q.answer < cw.WIRES, 'Cut the Wire: the advice fits one wire')
+  }
+  const pi = await import('../docs/js/games/packit.js')
+  for (let i = 0; i < 40; i++) {
+    const p = pi.pieces(), spots = Array(p.length).fill(null)
+    const go = k => k === p.length || Array.from({ length: 25 }, (_, n) => [n % 5, Math.floor(n / 5)]).some(([x, y]) => {
+      if (!pi.fits(p, spots, k, x, y)) return false
+      spots[k] = [x, y]
+      if (go(k + 1)) return true
+      spots[k] = null
+      return false
+    })
+    assert.ok(p.flat().length === pi.N ** 2 && go(0), 'Pack It: the pieces fill the case')
+  }
+  const os = await import('../docs/js/games/onestroke.js')
+  for (let i = 0; i < 200; i++) {
+    const f = os.figure(6 + (i % 7)), drawn = f.path.slice(1).map((b, k) => os.line(f.path[k], b))
+    assert.ok(new Set(drawn).size === drawn.length && drawn.length === f.lines.size && drawn.every(k => f.lines.has(k)), 'One Stroke: there is a way to draw it')
+  }
+  const to = await import('../docs/js/rules/thirtyone.js')
+  for (let g = 0; g < 300; g++) {
+    let s = to.deal(0)
+    while (to.winner(s) === null) { const m = [1, 2, 3, 4, 5, 6].filter(k => to.may(s, k)); s = to.play(s, m[Math.floor(Math.random() * m.length)]) }
+    assert.ok(s.nums[0] <= to.TARGET && s.left.every(n => n >= 0) && to.winner(s) === 1 - s.turn, 'Thirty-One: never over, and the last to move wins')
+  }
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  for (let i = 0; i < 800; i++) {
+    const t = nq.thirdQuestion(), v = nq.speedQuestion(), [a, b] = t.text.match(/\d+/g).map(Number), [km, h] = v.text.match(/\d+/g).map(Number)
+    assert.equal(+t.choices[t.answer] + a + b, 180, 'Third Angle: right answer')
+    assert.equal(+v.choices[v.answer] * h, km, 'How Fast: right answer')
+    for (const q of [t, v, wq.pairQuestion(wq.MOUNTAINS, c => c), wq.formQuestion(wq.BEGINNINGS, w => w)]) assert.ok(new Set(q.choices).size === 4 && q.choices.every(x => x && x.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Dino Nest, Drone Post, Cut the Wire, Pack It, One Stroke, Thirty-One, Mountains, Beginnings, Third Angle and How Fast checks passed')
+}

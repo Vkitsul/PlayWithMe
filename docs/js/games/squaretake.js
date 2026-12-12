@@ -11,7 +11,7 @@ export class SquareTake extends Euclid {
 
   drawStatic(ctx) { this.tabletop(ctx, 'beach') }
 
-  amount(k) { return (k + 1) ** 2 }
+  tag(k) { return `−${(k + 1) ** 2}` }
 
   /** The pile: rows of twelve, the last ones go first. */
   middle(ctx, a) {

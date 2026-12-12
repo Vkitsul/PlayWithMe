@@ -103,6 +103,18 @@ export function areaQuestion(random = Math.random) {
   return { text: `A room ${a} m by ${b} m: how many m²?`, ...numbers(right, [a + b, right + a, right - b, right + 2, right + 10], random, 2 * (a + b)) }
 }
 
+/** Two angles of a triangle; the three always make 180. */
+export function thirdQuestion(random = Math.random) {
+  const a = 5 * (4 + Math.floor(random() * 15)), b = 5 * (4 + Math.floor(random() * 10)), right = 180 - a - b
+  return { text: `A triangle: ${a}°, ${b}° and…?`, ...numbers(right, [right + 10, right - 10, right + 5, right - 5, right + 20, a + b], random) }
+}
+
+/** Kilometres and hours that give a round speed. */
+export function speedQuestion(random = Math.random) {
+  const v = 5 * (2 + Math.floor(random() * 19)), h = 2 + Math.floor(random() * 4)
+  return { text: `${v * h} km in ${h} hours: how many km/h?`, ...numbers(v, [v + 5, v - 5, v + 10, v * 2, v - 10, v * h], random) }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -177,4 +189,16 @@ export class FloorArea extends LargestFraction {
   get hint() { return 'One side times the other · first to seven' }
   ask() { return areaQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'kitchen') }
+}
+
+export class ThirdAngle extends LargestFraction {
+  get hint() { return 'The three angles of a triangle make 180 · first to seven' }
+  ask() { return thirdQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'desert') }
+}
+
+export class HowFast extends LargestFraction {
+  get hint() { return 'Share the kilometres among the hours · first to seven' }
+  ask() { return speedQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'railway') }
 }
