@@ -269,6 +269,21 @@ export function leapQuestion(random = Math.random) {
   return { text: 'Which is a leap year?', choices: choices.map(String), answer: choices.indexOf(right) }
 }
 
+/** Four numbers, and only one that d goes into. */
+export function dividesQuestion(random = Math.random) {
+  const d = 3 + Math.floor(random() * 10), right = d * (3 + Math.floor(random() * 10)), wrong = new Set()
+  while (wrong.size < 3) { const n = right - 12 + Math.floor(random() * 25); if (n > d && n % d) wrong.add(n) }
+  const choices = [right, ...wrong].sort(() => random() - 0.5)
+  return { text: `${d} goes into…?`, choices: choices.map(String), answer: choices.indexOf(right) }
+}
+
+/** A fraction as so many out of a hundred. */
+export function hundredthsQuestion(random = Math.random) {
+  const b = [2, 4, 5, 10, 20, 25][Math.floor(random() * 6)], a = 1 + Math.floor(random() * (b - 1)), right = (100 * a) / b
+  const q = numbers(right, [100 - right, right + 10, right - 10, right + 5, right - 5, a * 10 + b, right + 20].filter(v => v > 0 && v < 100), random)
+  return { ...q, text: `${a}/${b} is how much?`, choices: q.choices.map(c => `${c}%`) }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -475,4 +490,16 @@ export class LeapYear extends LargestFraction {
   get hint() { return 'Four goes into a leap year · a full century only counts if 400 does · first to seven' }
   ask() { return leapQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'pool') }
+}
+
+export class DividesBy extends LargestFraction {
+  get hint() { return 'Which number can be shared out with nothing left? · first to seven' }
+  ask() { return dividesQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'candy') }
+}
+
+export class OutOfAHundred extends LargestFraction {
+  get hint() { return 'A half is fifty percent · first to seven' }
+  ask() { return hundredthsQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'kitchen') }
 }

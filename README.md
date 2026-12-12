@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 685 games (630 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 695 games (640 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -648,6 +648,16 @@ There are two versions:
 | Little Words | At, of, on or to? | First to seven |
 | Hidden Animals | Which animal hides in the word? | First to seven |
 | Leap Year | Which of the years is one? | First to seven |
+| Pumpkin Cart | Hold to drive, brake for the bumps | First to bring fifteen home |
+| Number Machine | Press the buttons until you reach the goal | First to solve five |
+| Missing Piece | Find the piece that fills the hole | First to mend six |
+| Secret Message | Read the pigpen cipher, tap the letters | First to read five |
+| Hedge Trim | Keep the shears on the dotted line | The neater hedge after 24 seconds |
+| Ace Takes All | Scopa with aces that sweep the table | First to 11 |
+| Thank You | In which language is it thank you? | First to seven |
+| Old Names | What is the place called today? | First to seven |
+| Divides By | Which number leaves nothing over? | First to seven |
+| Out of a Hundred | Fractions in percent | First to seven |
 
 ## Solo games
 

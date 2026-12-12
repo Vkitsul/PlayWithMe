@@ -3332,3 +3332,38 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Sunbeam, Word Steps, Skyline, Air Traffic, Boomerang, Escoba, How Many?, Little Words, Hidden Animals and Leap Year checks passed')
 }
+
+// Group forty-nine: Pumpkin Cart, Number Machine, Missing Piece, Secret Message, Hedge Trim, Ace Takes All and four quizzes.
+{
+  const pc = await import('../docs/js/games/pumpkincart.js')
+  assert.ok(pc.SAFE.every((v, s) => pc.lost(s, v) === 0 && pc.lost(s, v + 0.1) === 1), 'Pumpkin Cart: slow enough loses nothing')
+  for (let i = 0; i < 50; i++) { const r = pc.road(); assert.ok(r.length > 3 && r.every(([x, s], k) => x > 10 && x < pc.LONG - 4 && s < 3 && (!k || x - r[k - 1][0] >= 7)), 'Pumpkin Cart: room to brake between the bumps') }
+  const nm = await import('../docs/js/games/numbermachine.js')
+  assert.deepEqual([nm.press(5, ['×', 3]), nm.press(5, ['−', 6]), nm.press(150, ['×', 2])], [15, null, null], 'Number Machine: what it can show')
+  for (const n of nm.STEPS) for (let i = 0; i < 20; i++) { const m = nm.machine(n); assert.equal(nm.reach(m.start, m.ops, n).get(m.goal), n, 'Number Machine: as many presses as planned') }
+  const mp = await import('../docs/js/games/missingpiece.js')
+  for (let i = 0; i < 50; i++) {
+    const g = mp.painting(), right = `${[g.hole.x, g.hole.y, false]}`
+    assert.ok(g.pieces.length === 4 && new Set(g.pieces.map(String)).size === 4 && `${g.pieces[g.answer]}` === right, 'Missing Piece: one right piece')
+    assert.ok(g.hole.x > 24 && g.hole.y > 22 && g.hole.x + mp.HOLE + 24 < mp.WIDE && g.hole.y + mp.HOLE + 22 < mp.HIGH, 'Missing Piece: every piece comes from inside the painting')
+  }
+  const sm = await import('../docs/js/games/secretmessage.js'), { WORDS } = await import('../docs/js/games/typeit.js')
+  assert.equal(new Set(Array.from({ length: 9 }, (_, i) => `${sm.fences(i)}`)).size, 9, 'Secret Message: nine different signs')
+  for (const ws of WORDS.slice(0, sm.GOAL)) for (const w of ws) { const m = sm.message([w]); assert.ok(m.pens.length === 9 && new Set(m.pens).size === 9 && [...w].every(c => m.pens.includes(c)), 'Secret Message: every letter has a pen') }
+  const ht = await import('../docs/js/games/hedgetrim.js')
+  for (let i = 0; i < 30; i++) { const l = ht.line(); for (let x = 0; x < 3200; x += 7) assert.ok(l(x) > 100 && l(x) < 310 && Math.abs(l(x + 7) - l(x)) < 28, 'Hedge Trim: a line the shears can follow') }
+  assert.ok(ht.mark(0) === 100 && ht.mark(99) === 0, 'Hedge Trim: marks')
+  const ac = await import('../docs/js/rules/acetakesall.js'), { card } = await import('../docs/js/rules/scopa.js')
+  const s = { deck: [5], table: [card(0, 5), card(1, 9)], hands: [[card(2, 1), card(2, 9)], [card(3, 1)]], taken: [[], []], scope: [0, 0], turn: 0, last: null }
+  const n = ac.play(s, card(2, 1), s.table)
+  assert.ok(n.taken[0].length === 3 && !n.table.length && n.scope[0] === 0, 'Ace Takes All: the whole table, but no scopa')
+  assert.deepEqual(ac.options([card(0, 5), card(1, 1)], card(2, 1)), [[card(1, 1)]], 'Ace Takes All: another ace comes first')
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  for (let i = 0; i < 800; i++) {
+    const d = nq.dividesQuestion(), h = nq.hundredthsQuestion(), [a, b] = h.text.split(' ')[0].split('/')
+    assert.ok(d.choices.every((c, k) => (c % parseInt(d.text) === 0) === (k === d.answer)), 'Divides By: just one')
+    assert.equal(parseInt(h.choices[h.answer]), (100 * a) / b, 'Out of a Hundred: right answer')
+    for (const q of [d, h, wq.pairQuestion(wq.THANKS, w => w), wq.pairQuestion(wq.OLD_NAMES, w => w)]) assert.ok(new Set(q.choices).size === 4 && q.choices.every(t => t && t.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Pumpkin Cart, Number Machine, Missing Piece, Secret Message, Hedge Trim, Ace Takes All, Thank You, Old Names, Divides By and Out of a Hundred checks passed')
+}

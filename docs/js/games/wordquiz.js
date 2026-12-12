@@ -194,6 +194,14 @@ export function hidingQuestion(random = Math.random) {
   return { text: `Who hides in “${w}”?`, ...four(a, HIDING.map(h => h[1]).filter(x => !w.includes(x)), random) }
 }
 
+/** A language, and how it says thank you. */
+export const THANKS = [['Gracias', 'Spanish'], ['Merci', 'French'], ['Danke', 'German'], ['Grazie', 'Italian'], ['Obrigado', 'Portuguese'], ['Arigatō', 'Japanese'], ['Spasibo', 'Russian'], ['Xièxie', 'Chinese'], ['Gamsahamnida', 'Korean'], ['Efcharistó', 'Greek'], ['Tack', 'Swedish'], ['Kiitos', 'Finnish'], ['Dziękuję', 'Polish'], ['Děkuji', 'Czech'], ['Köszönöm', 'Hungarian'],
+  ['Teşekkürler', 'Turkish'], ['Shukran', 'Arabic'], ['Toda', 'Hebrew'], ['Dhanyavaad', 'Hindi'], ['Asante', 'Swahili'], ['Mahalo', 'Hawaiian'], ['Diolch', 'Welsh'], ['Dank je wel', 'Dutch'], ['Terima kasih', 'Indonesian'], ['Cảm ơn', 'Vietnamese'], ['Mulțumesc', 'Romanian'], ['Hvala', 'Croatian'], ['Dyakuyu', 'Ukrainian'], ['Takk', 'Norwegian']]
+
+/** A place under its old name, and what it is called now. */
+export const OLD_NAMES = [['Constantinople', 'Istanbul'], ['Siam', 'Thailand'], ['Persia', 'Iran'], ['Ceylon', 'Sri Lanka'], ['Burma', 'Myanmar'], ['Bombay', 'Mumbai'], ['Rangoon', 'Yangon'], ['New Amsterdam', 'New York'], ['Edo', 'Tokyo'], ['Peking', 'Beijing'], ['Madras', 'Chennai'], ['Calcutta', 'Kolkata'], ['Rhodesia', 'Zimbabwe'], ['Zaire', 'DR Congo'], ['Abyssinia', 'Ethiopia'],
+  ['Formosa', 'Taiwan'], ['Gold Coast', 'Ghana'], ['Christiania', 'Oslo'], ['Batavia', 'Jakarta'], ['Dahomey', 'Benin'], ['Lutetia', 'Paris'], ['Londinium', 'London'], ['Bechuanaland', 'Botswana'], ['Mesopotamia', 'Iraq'], ['Swaziland', 'Eswatini'], ['Danzig', 'Gdańsk'], ['Pressburg', 'Bratislava'], ['Smyrna', 'İzmir'], ['Caledonia', 'Scotland'], ['Gaul', 'France'], ['Cathay', 'China']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -654,4 +662,16 @@ export class HiddenAnimals extends Capitals {
   get hint() { return 'An animal hides in the word, letter by letter · first to seven' }
   ask() { return hidingQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'forest') }
+}
+
+export class ThankYou extends Capitals {
+  get hint() { return 'In which language is it thank you? · first to seven' }
+  ask() { return pairQuestion(THANKS, t => `${t}!`) }
+  drawStatic(ctx) { this.ground(ctx, 'festival') }
+}
+
+export class OldNames extends Capitals {
+  get hint() { return 'What is the place called today? · first to seven' }
+  ask() { return pairQuestion(OLD_NAMES, o => `${o} is now…?`) }
+  drawStatic(ctx) { this.ground(ctx, 'sea') }
 }
