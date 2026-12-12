@@ -39,7 +39,7 @@ export function puzzle(random = Math.random) {
     const wrong = [norm(pick(turns(flip(s))))]
     for (let n = 0; wrong.length < 3 && n < 200; n++) {
       // Move one square somewhere else next to the shape.
-      const c = s.filter((_, i) => i !== Math.floor(random() * SIZE)), [x, y] = pick(c), [dx, dy] = pick([[1, 0], [-1, 0], [0, 1], [0, -1]])
+      const gone = Math.floor(random() * SIZE), c = s.filter((_, i) => i !== gone), [x, y] = pick(c), [dx, dy] = pick([[1, 0], [-1, 0], [0, 1], [0, -1]])
       if (c.some(q => q[0] === x + dx && q[1] === y + dy) || c.length !== SIZE - 1) continue
       const other = [...c, [x + dx, y + dy]]
       if (ok.has(key(other)) || wrong.some(w => poses(w).has(key(other)))) continue

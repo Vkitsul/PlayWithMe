@@ -3454,3 +3454,46 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Last Letter, Number Bricks, Mirror Twins, Tangled Kites, Stargazer, Double Up, Festivals, Into Nouns, Mixed Numbers and About How Much? checks passed')
 }
+
+// Group fifty-two: Post Round, Fish School, Tunnel Time, Corner Tiles, Full Bus, Watermelon Chess and four quizzes.
+{
+  const pr = await import('../docs/js/games/postround.js'), square = [{ x: 0, y: 0 }, { x: 0, y: 10 }, { x: 10, y: 10 }, { x: 10, y: 0 }]
+  assert.ok(pr.length(square, [0, 1, 2, 3]) === 40 && Math.abs(pr.best(square) - 40) < 1e-9, 'Post Round: the way home counts')
+  for (let i = 0; i < 20; i++) { const m = pr.village(); assert.ok(m.length === pr.HOUSES + 1 && pr.length(m, pr.greedy(m)) > pr.best(m), 'Post Round: the nearest house first is not the best') }
+  const fs = await import('../docs/js/games/fishschool.js')
+  for (const [some, n, v] of fs.SCHOOLS) {
+    const f = fs.school(n, v)
+    for (let k = 0; k < 270; k++) fs.swim(f, 1 / 60)
+    assert.ok(some < n && f.every(g => g.x > 10 && g.x < 368 && g.y > 40 && g.y < 392), 'Fish School: they stay in the water')
+  }
+  const tt = await import('../docs/js/games/tunneltime.js')
+  for (let i = 0; i < 200; i++) { const g = tt.ride(); assert.ok(g.flag > g.hill + 60 && g.flag < 360 && g.hill / g.v > 0.6, 'Tunnel Time: seen long enough, hidden long enough') }
+  const ct = await import('../docs/js/games/cornertiles.js')
+  assert.ok(ct.corner(4, [0, 1, 5]) && !ct.corner(4, [0, 1, 2]) && !ct.corner(4, [3, 4, 7]) && !ct.corner(4, [0, 1, 1]), 'Corner Tiles: three round a corner')
+  for (const f of ct.FLOORS) for (let i = 0; i < 20; i++) {
+    const [w, h, free] = f, holes = ct.floor(f), tiles = ct.cover(w, h, Array.from({ length: w * h }, (_, k) => holes.includes(k)))
+    assert.ok(holes.length === free && tiles.every(t => ct.corner(w, t)) && new Set([...holes, ...tiles.flat()]).size === w * h && tiles.length * 3 === w * h - free, 'Corner Tiles: every floor can be covered')
+  }
+  const fb = await import('../docs/js/games/fullbus.js')
+  for (const n of fb.STOPS) for (let i = 0; i < 100; i++) {
+    const g = fb.ride(n)
+    let on = g.from
+    for (const [a, b] of g.stops) { assert.ok(b <= on && a + b > 0, 'Full Bus: nobody gets off who is not on'); on += a - b }
+    assert.ok(on === g.left && g.offer.includes(on) && new Set(g.offer).size === 4, 'Full Bus: the count')
+  }
+  const wm = await import('../docs/js/rules/watermelon.js'), start = wm.initial(0)
+  assert.ok(wm.men(start, 0) === 6 && wm.men(start, 1) === 6 && wm.NEXT.every((n, i) => n.length >= 3 && n.every(j => wm.NEXT[j].includes(i))), 'Watermelon Chess: board and men')
+  const b = Array(wm.POINTS).fill(-1)
+  Object.assign(b, { 9: 1, 13: 0, 17: 0, 0: 0, 6: 1, 7: 1, 8: 1 })
+  const after = wm.play({ turn: 0, quiet: 5, board: b.map((v, i) => (i === 0 ? -1 : i === 1 ? 0 : v)) }, { from: 1, to: 5 })
+  assert.ok(`${after.taken}` === '9' && after.quiet === 0 && after.board[9] === -1, 'Watermelon Chess: shut in, taken')
+  assert.equal(wm.winner({ ...start, quiet: wm.QUIET }), -1, 'Watermelon Chess: a draw when nothing happens')
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  for (let i = 0; i < 800; i++) {
+    const p = nq.perimeterQuestion(), [x, y] = p.text.match(/\d+/g).map(Number), t = nq.thousandQuestion()
+    assert.equal(+p.choices[p.answer], 2 * x + 2 * y, 'Round the Edge: right answer')
+    assert.equal(+t.choices[t.answer] + parseInt(t.text), 1000, 'Up to a Thousand: right answer')
+    for (const q of [p, t, wq.pairQuestion(wq.PREFIXES, w => w), wq.pairQuestion(wq.MOONS, w => w)]) assert.ok(new Set(q.choices).size === 4 && q.choices.every(c => c && c.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Post Round, Fish School, Tunnel Time, Corner Tiles, Full Bus, Watermelon Chess, Un or In?, Moons, Round the Edge and Up to a Thousand checks passed')
+}

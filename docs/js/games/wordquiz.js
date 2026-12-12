@@ -224,6 +224,12 @@ export const NOUNS = [['decide', 'decision', 'decidement', 'decidation', 'decisa
   ['advise', 'advice', 'advisal', 'advisage', 'advisance'], ['compare', 'comparison', 'comparal', 'comparance', 'comparment'], ['laugh', 'laughter', 'laughment', 'laughance', 'laughage'], ['know', 'knowledge', 'knowment', 'knowance', 'knowage'], ['appear', 'appearance', 'appearal', 'appearment', 'appearion'], ['weigh', 'weight', 'weighment', 'weighance', 'weighal'], ['think', 'thought', 'thinkment', 'thinkance', 'thinkage'],
   ['sell', 'sale', 'sellment', 'sellance', 'sellage'], ['prove', 'proof', 'provement', 'proval', 'provance'], ['live', 'life', 'livement', 'lival', 'livance'], ['die', 'death', 'diement', 'dieance', 'dieage'], ['fly', 'flight', 'flyment', 'flyance', 'flyage']]
 
+/** A word, and what makes it its opposite. */
+export const PREFIXES = [['possible', 'im-'], ['polite', 'im-'], ['patient', 'im-'], ['mature', 'im-'], ['perfect', 'im-'], ['visible', 'in-'], ['correct', 'in-'], ['complete', 'in-'], ['capable', 'in-'], ['dependent', 'in-'], ['happy', 'un-'], ['fair', 'un-'], ['lucky', 'un-'], ['kind', 'un-'], ['usual', 'un-'], ['known', 'un-'], ['agree', 'dis-'], ['honest', 'dis-'], ['obey', 'dis-'], ['appear', 'dis-'], ['loyal', 'dis-'], ['legal', 'il-'], ['logical', 'il-'], ['legible', 'il-'], ['literate', 'il-'], ['regular', 'ir-'], ['rational', 'ir-'], ['responsible', 'ir-'], ['relevant', 'ir-'], ['resistible', 'ir-']]
+
+/** A moon, and the planet it goes round. */
+export const MOONS = [['Titan', 'Saturn'], ['Enceladus', 'Saturn'], ['Rhea', 'Saturn'], ['Mimas', 'Saturn'], ['Iapetus', 'Saturn'], ['Europa', 'Jupiter'], ['Ganymede', 'Jupiter'], ['Callisto', 'Jupiter'], ['Io', 'Jupiter'], ['Phobos', 'Mars'], ['Deimos', 'Mars'], ['Triton', 'Neptune'], ['Nereid', 'Neptune'], ['Proteus', 'Neptune'], ['Titania', 'Uranus'], ['Oberon', 'Uranus'], ['Miranda', 'Uranus'], ['Ariel', 'Uranus'], ['Umbriel', 'Uranus'], ['Charon', 'Pluto'], ['Hydra', 'Pluto'], ['Our Moon', 'Earth']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -720,4 +726,16 @@ export class IntoNouns extends Capitals {
   get hint() { return 'To decide: the decision · first to seven' }
   ask() { return formQuestion(NOUNS, v => `to ${v}: the…?`) }
   drawStatic(ctx) { this.ground(ctx, 'stage') }
+}
+
+export class UnOrIn extends Capitals {
+  get hint() { return 'Which beginning makes the opposite: un-happy, im-possible · first to seven' }
+  ask() { return pairQuestion(PREFIXES, w => `The opposite of ${w}?`) }
+  drawStatic(ctx) { this.ground(ctx, 'sky') }
+}
+
+export class Moons extends Capitals {
+  get hint() { return 'Round which planet does this moon go? · first to seven' }
+  ask() { return pairQuestion(MOONS, m => `${m} goes round…?`) }
+  drawStatic(ctx) { this.ground(ctx, 'space') }
 }

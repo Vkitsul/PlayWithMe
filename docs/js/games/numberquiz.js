@@ -312,6 +312,18 @@ export function aboutQuestion(random = Math.random) {
   return { text: `${a * 10 + off()} × ${b * 10 + off()} is about…?`, choices: choices.map(String), answer: choices.indexOf(right) }
 }
 
+/** All the way round a field; one wrong answer is how big it is. */
+export function perimeterQuestion(random = Math.random) {
+  const a = 3 + Math.floor(random() * 13), b = 3 + Math.floor(random() * 13), right = 2 * (a + b)
+  return { text: `${a} m by ${b} m: all round?`, ...numbers(right, [a + b, right + 2, right - 2, right + 10, right + 4], random, a * b === right ? a + b : a * b) }
+}
+
+/** What is missing to a thousand; one wrong answer forgets to carry. */
+export function thousandQuestion(random = Math.random) {
+  const a = 101 + Math.floor(random() * 850), right = 1000 - a
+  return { text: `${a} + ? = 1000`, ...numbers(right, [right + 10, right - 10, right - 100, right + 1, right - 1], random, right + (a % 100 ? (a % 10 ? 110 : 100) : 10)) }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -554,4 +566,16 @@ export class AboutHowMuch extends LargestFraction {
   get hint() { return 'Round to full tens, then multiply · first to seven' }
   ask() { return aboutQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'candy') }
+}
+
+export class RoundTheEdge extends LargestFraction {
+  get hint() { return 'How long is the fence round the field? · first to seven' }
+  ask() { return perimeterQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'meadow') }
+}
+
+export class UpToAThousand extends LargestFraction {
+  get hint() { return 'What is missing to a thousand? · first to seven' }
+  ask() { return thousandQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'forest') }
 }

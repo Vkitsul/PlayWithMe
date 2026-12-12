@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 715 games (660 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 725 games (670 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -678,6 +678,16 @@ There are two versions:
 | Into Nouns | Turn the verb into its noun | First to seven |
 | Mixed Numbers | Fractions bigger than one | First to seven |
 | About How Much? | Round, then multiply | First to seven |
+| Post Round | Find the shortest way to every house and home | First to three rounds |
+| Fish School | Keep your eyes on the fish that shone | First through four schools |
+| Tunnel Time | Tap when the hidden train is under the flag | First to five |
+| Corner Tiles | Cover the floor with L-shaped tiles | First to cover three floors |
+| Full Bus | Count who gets on and off | First to finish five rides |
+| Watermelon Chess | Leave the other pieces no free point | Fewer than three pieces loses |
+| Un or In? | The beginning that makes the opposite | First to seven |
+| Moons | Which planet does the moon go round? | First to seven |
+| Round the Edge | How long is the fence round the field? | First to seven |
+| Up to a Thousand | What is missing to a thousand? | First to seven |
 
 ## Solo games
 
