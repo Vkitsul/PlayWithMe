@@ -215,6 +215,15 @@ export function oddWordQuestion(random = Math.random) {
 /** Two halves, and the word that fits behind the first and before the second. */
 export const BRIDGES = [['rain … tie', 'bow'], ['foot … room', 'ball'], ['sun … pot', 'flower'], ['news … clip', 'paper'], ['snow … kind', 'man'], ['book … hole', 'worm'], ['fire … shop', 'work'], ['butter … wheel', 'fly'], ['hand … pipe', 'bag'], ['sea … shoe', 'horse'], ['moon … house', 'light'], ['tea … hole', 'pot'], ['out … bell', 'door'], ['birth … dream', 'day'], ['back … stick', 'yard'], ['finger … polish', 'nail'], ['apple … chart', 'pie'], ['gold … bowl', 'fish'], ['arm … lift', 'chair'], ['ear … road', 'ring'], ['cross … side', 'road'], ['black … game', 'board'], ['neck … up', 'line'], ['drum … insect', 'stick'], ['water … out', 'fall']]
 
+/** A feast, and the country that is famous for it. */
+export const FEASTS = [['Diwali', 'India'], ['Oktoberfest', 'Germany'], ['Day of the Dead', 'Mexico'], ['Hogmanay', 'Scotland'], ['Saint Patrick’s Day', 'Ireland'], ['Bastille Day', 'France'], ['Songkran', 'Thailand'], ['Carnival of Rio', 'Brazil'], ['Palio of Siena', 'Italy'], ['La Tomatina', 'Spain'], ['Naadam', 'Mongolia'], ['Hanami', 'Japan'], ['Chuseok', 'Korea'], ['Inti Raymi', 'Peru'], ['Nowruz', 'Iran'], ['Australia Day', 'Australia'], ['Saint Lucia’s Day', 'Sweden'], ['Fourth of July', 'the USA'], ['Dragon Boat Festival', 'China'], ['Eisteddfod', 'Wales'], ['Canada Day', 'Canada']]
+
+/** A verb, its noun, and three nouns that do not exist. */
+export const NOUNS = [['decide', 'decision', 'decidement', 'decidation', 'decisance'], ['arrive', 'arrival', 'arrivement', 'arrivation', 'arrivance'], ['grow', 'growth', 'growance', 'growment', 'growal'], ['choose', 'choice', 'choosal', 'choosement', 'choosance'], ['lose', 'loss', 'losal', 'losement', 'lossure'], ['behave', 'behaviour', 'behavement', 'behaval', 'behavance'], ['marry', 'marriage', 'marriment', 'marrial', 'marriance'],
+  ['fail', 'failure', 'failment', 'failance', 'failage'], ['deny', 'denial', 'denyment', 'denyage', 'denience'], ['obey', 'obedience', 'obeyment', 'obeyal', 'obeyage'], ['move', 'movement', 'movation', 'moval', 'movance'], ['argue', 'argument', 'arguance', 'arguation', 'argual'], ['refuse', 'refusal', 'refusement', 'refusage', 'refusance'], ['pay', 'payment', 'payal', 'payance', 'payage'],
+  ['advise', 'advice', 'advisal', 'advisage', 'advisance'], ['compare', 'comparison', 'comparal', 'comparance', 'comparment'], ['laugh', 'laughter', 'laughment', 'laughance', 'laughage'], ['know', 'knowledge', 'knowment', 'knowance', 'knowage'], ['appear', 'appearance', 'appearal', 'appearment', 'appearion'], ['weigh', 'weight', 'weighment', 'weighance', 'weighal'], ['think', 'thought', 'thinkment', 'thinkance', 'thinkage'],
+  ['sell', 'sale', 'sellment', 'sellance', 'sellage'], ['prove', 'proof', 'provement', 'proval', 'provance'], ['live', 'life', 'livement', 'lival', 'livance'], ['die', 'death', 'diement', 'dieance', 'dieage'], ['fly', 'flight', 'flyment', 'flyance', 'flyage']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -699,4 +708,16 @@ export class BridgeWords extends Capitals {
   get hint() { return 'One word ends the first and begins the second: rain-bow-tie · first to seven' }
   ask() { return pairQuestion(BRIDGES, b => b) }
   drawStatic(ctx) { this.ground(ctx, 'lake') }
+}
+
+export class Festivals extends Capitals {
+  get hint() { return 'Where do they celebrate it? · first to seven' }
+  ask() { return pairQuestion(FEASTS, f => `${f}: where?`) }
+  drawStatic(ctx) { this.ground(ctx, 'festival') }
+}
+
+export class IntoNouns extends Capitals {
+  get hint() { return 'To decide: the decision · first to seven' }
+  ask() { return formQuestion(NOUNS, v => `to ${v}: the…?`) }
+  drawStatic(ctx) { this.ground(ctx, 'stage') }
 }

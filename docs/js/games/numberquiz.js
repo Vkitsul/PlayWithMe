@@ -297,6 +297,21 @@ export function dartsQuestion(random = Math.random) {
   return { text: `${name(m)} ${x}, ${name(n).toLowerCase()} ${y}?`, ...numbers(right, [right + 10, right - 10, right + 2, right - 1, right + 3], random, n * x + m * y !== right ? n * x + m * y : right + 1) }
 }
 
+/** A fraction bigger than one, as a whole number and the rest. */
+export function mixedQuestion(random = Math.random) {
+  const pick = (a, b) => a + Math.floor(random() * (b - a + 1)), d = pick(3, 9), w = pick(1, 5), r = pick(1, d - 1), show = (a, b, c) => `${a} ${b}/${c}`, right = show(w, r, d)
+  const wrong = [...new Set([show(w + 1, r, d), show(w, d - r, d), show(w, r, d + 1), show(w + 2, r, d), show(w + 1, d - r, d)])].filter(s => s !== right).map(s => [random(), s]).sort((a, b) => a[0] - b[0]).slice(0, 3).map(s => s[1])
+  const choices = [right, ...wrong].sort(() => random() - 0.5)
+  return { text: `${w * d + r}/${d} = ?`, choices, answer: choices.indexOf(right) }
+}
+
+/** Two numbers close to full tens, and about what they make. */
+export function aboutQuestion(random = Math.random) {
+  const pick = (a, b) => a + Math.floor(random() * (b - a + 1)), a = pick(2, 9), b = pick(2, 9), off = () => pick(1, 2) * (random() < 0.5 ? 1 : -1), right = a * b * 100
+  const choices = [right, ...[right * 10, right / 10, right * 2, (a + b) * 10, right + 1000].filter((v, i, all) => v !== right && all.indexOf(v) === i).map(v => [random(), v]).sort((x, y) => x[0] - y[0]).slice(0, 3).map(v => v[1])].sort((x, y) => x - y)
+  return { text: `${a * 10 + off()} × ${b * 10 + off()} is about…?`, choices: choices.map(String), answer: choices.indexOf(right) }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -527,4 +542,16 @@ export class DartSums extends LargestFraction {
   get hint() { return 'A treble counts three times, a double twice · first to seven' }
   ask() { return dartsQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'arcade') }
+}
+
+export class MixedNumbers extends LargestFraction {
+  get hint() { return 'Seven thirds are two and a third · first to seven' }
+  ask() { return mixedQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'kitchen') }
+}
+
+export class AboutHowMuch extends LargestFraction {
+  get hint() { return 'Round to full tens, then multiply · first to seven' }
+  ask() { return aboutQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'candy') }
 }

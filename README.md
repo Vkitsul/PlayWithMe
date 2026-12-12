@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 705 games (650 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 715 games (660 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -668,6 +668,16 @@ There are two versions:
 | Bridge Words | One word that ends the first and begins the second | First to seven |
 | Brackets | What stands in brackets comes first | First to seven |
 | Dart Sums | Add up two darts | First to seven |
+| Last Letter | Chain words by their last and first letters | First to make three chains |
+| Number Bricks | Each brick is the sum of the two below it | First to finish four walls |
+| Mirror Twins | Two move at once, one the other way round | First to finish four gardens |
+| Tangled Kites | Follow the string to the right hand | First to sort out seven |
+| Stargazer | Remember the picture in the stars | First to find four |
+| Double Up | Take up to twice as many pebbles as were just taken | First to three rounds |
+| Festivals | Which country celebrates it? | First to seven |
+| Into Nouns | Turn the verb into its noun | First to seven |
+| Mixed Numbers | Fractions bigger than one | First to seven |
+| About How Much? | Round, then multiply | First to seven |
 
 ## Solo games
 

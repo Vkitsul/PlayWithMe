@@ -3411,3 +3411,46 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Dark Maze, Broom Balance, Where Was It?, Flip the Stack, X Marks the Spot, Mexico, Odd Word Out, Bridge Words, Brackets and Dart Sums checks passed')
 }
+
+// Group fifty-one: Last Letter, Number Bricks, Mirror Twins, Tangled Kites, Stargazer, Double Up and four quizzes.
+{
+  const ll = await import('../docs/js/games/lastletter.js')
+  assert.ok(ll.WORDS.every((w, i) => /^[a-z]{3,8}$/.test(w) && ll.WORDS.indexOf(w) === i), 'Last Letter: no word twice')
+  const chain = (g, done) => done.length === g.words.length || g.words.some((w, i) => !done.includes(i) && w[0] === ll.need(g, done) && chain(g, [...done, i]))
+  for (const n of ll.SIZES) for (let i = 0; i < 30; i++) { const g = ll.words(n); assert.ok(new Set(g.words).size === n && chain(g, []), 'Last Letter: the words make one chain') }
+  const nb = await import('../docs/js/games/numberbricks.js')
+  assert.deepEqual(nb.rise([1, 2, 3]), [[1, 2, 3], [3, 5], [8]], 'Number Bricks: sums upwards')
+  for (const w of nb.WALLS) for (let i = 0; i < 40; i++) {
+    const g = nb.wall(w), known = new Set(g.rows.flatMap((row, r) => row.map((_, k) => `${r},${k}`)).filter(k => !g.out.includes(k)))
+    g.out.forEach((key, k) => {
+      const [r, c] = key.split(',').map(Number)
+      assert.equal(nb.deduce(g.rows, known, r, c), g.rows[r][c], 'Number Bricks: each can be worked out in turn')
+      assert.ok(g.offer[k].includes(g.rows[r][c]) && new Set(g.offer[k]).size === 4 && g.offer[k].every(v => v > 0), 'Number Bricks: four numbers, the right one among them')
+      known.add(key)
+    })
+  }
+  const mt = await import('../docs/js/games/mirrortwins.js')
+  assert.deepEqual(mt.both({ bushes: [[], []] }, [5, 5], [1, 0]), [6, 4], 'Mirror Twins: the other way round')
+  assert.deepEqual(mt.both({ bushes: [[6], []] }, [5, 4], [1, 0]), [5, 4], 'Mirror Twins: bushes and the fence hold them')
+  for (const n of mt.LONG) for (let i = 0; i < 20; i++) { const g = mt.garden(n); assert.ok(mt.far(g, g.from).get(`${g.stars}`) === n && [0, 1].every(k => !g.bushes[k].includes(g.stars[k]) && !g.bushes[k].includes(g.from[k])), 'Mirror Twins: as many moves as planned') }
+  const tk = await import('../docs/js/games/tangledkites.js')
+  for (const n of tk.MANY) for (let i = 0; i < 30; i++) { const g = tk.tangle(n); assert.ok(new Set(g.hands).size === n && g.hands[g.ask] !== g.ask, 'Tangled Kites: a hand for every kite, not the one below') }
+  const sg = await import('../docs/js/games/stargazer.js')
+  for (const n of sg.SIZES) for (let i = 0; i < 20; i++) {
+    const g = sg.sky(n)
+    assert.ok(new Set(g.path).size === n && g.stars.length === sg.MANY, 'Stargazer: every star of the picture once')
+    assert.ok(g.stars.every((s, k) => g.stars.every((t, j) => j <= k || Math.hypot(s.x - t.x, s.y - t.y) > sg.GAP)), 'Stargazer: stars far enough apart to tap')
+  }
+  const du = await import('../docs/js/rules/doubleup.js')
+  assert.deepEqual(du.play({ nums: [20], cap: 3, turn: 0 }, 2), { nums: [18], cap: 4, turn: 1 }, 'Double Up: twice as many next')
+  assert.ok(du.times({ nums: [30], cap: 12 }) === du.MOST && du.times({ nums: [2], cap: 4 }) === 2 && du.winner({ nums: [0], turn: 1 }) === 0, 'Double Up: limits and the last one')
+  assert.ok(du.wins(3, 3) && !du.wins(5, 2) && !du.wins(8, 3), 'Double Up: Fibonacci piles are lost')
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  for (let i = 0; i < 800; i++) {
+    const m = nq.mixedQuestion(), [n, d] = m.text.match(/\d+/g).map(Number), value = t => { const [w, a, b] = t.match(/\d+/g).map(Number); return w + a / b }, h = nq.aboutQuestion(), [a, b] = h.text.match(/\d+/g).map(Number)
+    assert.ok(m.choices.every((c, k) => (Math.abs(value(c) - n / d) < 1e-9) === (k === m.answer)), 'Mixed Numbers: one right answer')
+    assert.ok(h.choices.every((c, k) => k === h.answer || Math.abs(c - a * b) > Math.abs(h.choices[h.answer] - a * b)), 'About How Much?: the right one is the nearest')
+    for (const q of [m, h, wq.pairQuestion(wq.FEASTS, w => w), wq.formQuestion(wq.NOUNS, w => w)]) assert.ok(new Set(q.choices).size === 4 && q.choices.every(t => t && t.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Last Letter, Number Bricks, Mirror Twins, Tangled Kites, Stargazer, Double Up, Festivals, Into Nouns, Mixed Numbers and About How Much? checks passed')
+}
