@@ -173,6 +173,19 @@ export function factorQuestion(random = Math.random) {
   }
 }
 
+/** An afternoon time on the 24-hour clock; taking away ten instead of twelve is the trap. */
+export function noonQuestion(random = Math.random) {
+  const h = 13 + Math.floor(random() * 11), min = `:${String(5 * Math.floor(random() * 12)).padStart(2, '0')}`
+  const q = numbers(h - 12, [h - 11, h - 13, h - 14].filter(k => k > 0 && k < 13).concat(h - 9 < 13 ? h - 9 : h - 15), random, h - 10 < 13 ? h - 10 : undefined)
+  return { text: `${h}${min}`, choices: q.choices.map(k => `${k}${min} pm`), answer: q.answer }
+}
+
+/** A division without a remainder. */
+export function shareQuestion(random = Math.random) {
+  const by = 3 + Math.floor(random() * 10), right = 3 + Math.floor(random() * 10)
+  return { text: `${by * right} ÷ ${by} = ?`, ...numbers(right, [right + 1, right - 1, right + 2, right - 2, by], random) }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -307,4 +320,16 @@ export class CommonFactor extends LargestFraction {
   get hint() { return 'The biggest number that divides both · first to seven' }
   ask() { return factorQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'vault') }
+}
+
+export class PastNoon extends LargestFraction {
+  get hint() { return '13:00 is one in the afternoon · first to seven' }
+  ask() { return noonQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'city') }
+}
+
+export class ShareOut extends LargestFraction {
+  get hint() { return 'Share it out equally · first to seven' }
+  ask() { return shareQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'arcade') }
 }

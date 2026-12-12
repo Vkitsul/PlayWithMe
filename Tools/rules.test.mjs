@@ -2984,3 +2984,36 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Long Scarf, Tilt Table, What’s Gone?, Chain Pop, Butterfly, German Whist, Phobias, Made From, Find X and Common Factor checks passed')
 }
+
+// Group forty: Twins, Ladder Lines, Snail Trails, Right Key, Bug Loop, Trap the Cat and four quizzes.
+{
+  const tw = await import('../docs/js/games/twins.js')
+  for (let i = 0; i < 300; i++) { const all = tw.crowd(); assert.ok(all.length === tw.MANY && new Set(all.map(String)).size === tw.MANY - 1, 'Twins: exactly one pair') }
+  const ll = await import('../docs/js/games/ladderlines.js')
+  assert.deepEqual(ll.slide({ rungs: [0, 1, 3], from: 0 }), [0, 1, 2, 2], 'Ladder Lines: cross at every rung you meet')
+  for (let i = 0; i < 100; i++) { const { rungs } = ll.ladder(9), ends = [0, 1, 2, 3, 4].map(from => ll.slide({ rungs, from }).at(-1)); assert.equal(new Set(ends).size, 5, 'Ladder Lines: every rope has its own way out') }
+  const st = await import('../docs/js/games/snailtrails.js')
+  const trail = Array.from({ length: 20 }, (_, i) => ({ x: i * 5, y: 0 }))
+  assert.ok(!st.touches({ x: 95, y: 0 }, trail, true) && st.touches({ x: 95, y: 0 }, trail, false) && st.touches({ x: 20, y: 4 }, trail, true) && !st.touches({ x: 20, y: 4 }, [null], false), 'Snail Trails: the newest bit of your own trail is safe, gaps are free')
+  const rk = await import('../docs/js/games/rightkey.js')
+  for (let i = 0; i < 300; i++) { const q = rk.keys(); assert.ok(new Set(q.keys.map(String)).size === 4 && q.keys[q.right] === q.lock && q.keys.every(k => k.every(h => h > 0 && h < 5)), 'Right Key: one key fits') }
+  const bl = await import('../docs/js/games/bugloop.js')
+  const square = [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }, { x: 0, y: 10 }]
+  assert.ok(bl.inside({ x: 5, y: 5 }, square) && !bl.inside({ x: 15, y: 5 }, square) && bl.worth(4) === 10, 'Bug Loop: inside is inside')
+  const tc = await import('../docs/js/rules/trapcat.js')
+  for (let i = 0; i < tc.N ** 2; i++) assert.ok(tc.next(i).every(j => tc.next(j).includes(i)), 'Trap the Cat: next to each other both ways')
+  for (let g = 0; g < 200; g++) {
+    let s = tc.initial(g % 2), n = 0
+    while (!s.done) { const m = tc.moves(s); assert.ok(m.length && !m.includes(s.cat) && n++ < 400, 'Trap the Cat: always a move, always an end'); s = tc.play(s, m[Math.floor(Math.random() * m.length)]) }
+    assert.ok(s.score.every(v => v !== null) && [-1, 0, 1].includes(tc.winner(s)), 'Trap the Cat: both have been the cat')
+  }
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  for (const [, ...c] of wq.DEGREES) assert.equal(new Set(c).size, 4, 'Good, Better: four different words')
+  for (let i = 0; i < 800; i++) {
+    const n = nq.noonQuestion(), d = nq.shareQuestion(), [h, m] = n.text.split(':'), [a, b] = d.text.match(/\d+/g).map(Number)
+    assert.equal(n.choices[n.answer], `${h - 12}:${m} pm`, 'Past Noon: right answer')
+    assert.equal(d.choices[d.answer] * b, a, 'Share Out: right answer')
+    for (const q of [n, d, wq.pairQuestion(wq.ISLANDS, w => w), wq.formQuestion(wq.DEGREES, w => w)]) assert.ok(new Set(q.choices).size === 4 && q.choices.every(x => x && x.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Twins, Ladder Lines, Snail Trails, Right Key, Bug Loop, Trap the Cat, Islands, Good, Better, Past Noon and Share Out checks passed')
+}

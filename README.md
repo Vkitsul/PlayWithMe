@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 595 games (540 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 605 games (550 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -558,6 +558,16 @@ There are two versions:
 | Made From | What is it made from? | First to seven |
 | Find X | Small equations | First to seven |
 | Common Factor | The biggest number that divides both | First to seven |
+| Twins | Find the two monsters that are exactly alike | First to find five pairs |
+| Ladder Lines | Follow the rungs: where do you come out? | First to five |
+| Snail Trails | Steer a snail, never touch a trail or the edge | Last one gliding, first to three |
+| Right Key | Which key has the teeth of the lock? | First to seven |
+| Bug Loop | Draw loops round the ladybirds, without the wasps | Most points in 40 seconds |
+| Trap the Cat | One walks the cat, one plants bushes, then swap | The cat that gets away soonest |
+| Islands | Which country does the island belong to? | First to seven |
+| Good, Better | Good, better, best: find the missing word | First to seven |
+| Past Noon | Afternoon times on the 24-hour clock | First to seven |
+| Share Out | Divisions without a remainder | First to seven |
 
 ## Solo games
 

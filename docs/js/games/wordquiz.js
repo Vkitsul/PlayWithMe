@@ -107,6 +107,12 @@ export const FEARS = [['Arachnophobia', 'spiders'], ['Acrophobia', 'heights'], [
 /** A thing, and what it is made from. */
 export const MADE = [['raisins', 'grapes'], ['prunes', 'plums'], ['chips', 'potatoes'], ['tofu', 'soya beans'], ['cider', 'apples'], ['popcorn', 'maize'], ['hummus', 'chickpeas'], ['glass', 'sand'], ['linen', 'flax'], ['marzipan', 'almonds'], ['chocolate', 'cocoa'], ['sake', 'rice'], ['butter', 'milk'], ['ketchup', 'tomatoes'], ['gherkins', 'cucumbers'], ['sauerkraut', 'cabbage'], ['porridge', 'oats'], ['an omelette', 'eggs'], ['guacamole', 'avocados'], ['paper', 'wood'], ['bricks', 'clay'], ['steel', 'iron'], ['pasta', 'wheat'], ['tahini', 'sesame']]
 
+/** An island, and the country it belongs to. */
+export const ISLANDS = [['Sicily', 'Italy'], ['Crete', 'Greece'], ['Corsica', 'France'], ['Majorca', 'Spain'], ['Honshu', 'Japan'], ['Bali', 'Indonesia'], ['Tasmania', 'Australia'], ['Zanzibar', 'Tanzania'], ['Skye', 'Scotland'], ['Anglesey', 'Wales'], ['Gotland', 'Sweden'], ['Funen', 'Denmark'], ['Baffin Island', 'Canada'], ['Phuket', 'Thailand'], ['Madeira', 'Portugal'], ['Svalbard', 'Norway'], ['Easter Island', 'Chile'], ['Saaremaa', 'Estonia'], ['Krk', 'Croatia'], ['Penang', 'Malaysia'], ['Oahu', 'the USA'], ['Hainan', 'China'], ['the Galápagos', 'Ecuador'], ['Cozumel', 'Mexico']]
+
+/** Two degrees of a word, the third one, and three that are wrong. */
+export const DEGREES = [['good, better', 'best', 'goodest', 'bettest', 'most good'], ['bad, worse', 'worst', 'baddest', 'worsest', 'most bad'], ['far, further', 'furthest', 'farrest', 'furtherst', 'most far'], ['little, less', 'least', 'lessest', 'littlest', 'lest'], ['many, more', 'most', 'manyest', 'morest', 'much'], ['happy, …, happiest', 'happier', 'happyer', 'more happy', 'happyier'], ['big, …, biggest', 'bigger', 'biger', 'more big', 'biggier'], ['thin, …, thinnest', 'thinner', 'thiner', 'more thin', 'thinnier'], ['dry, …, driest', 'drier', 'dryier', 'more dry', 'drer'], ['hot, hotter', 'hottest', 'hotest', 'most hot', 'hottiest'], ['nice, nicer', 'nicest', 'niceest', 'most nice', 'nicerest'], ['busy, busier', 'busiest', 'busyest', 'most busy', 'busierst'], ['wet, …, wettest', 'wetter', 'weter', 'more wet', 'wettier'], ['large, …, largest', 'larger', 'largeer', 'more large', 'largier'], ['easy, easier', 'easiest', 'easyest', 'most easy', 'easierest'], ['late, …, latest', 'later', 'lateer', 'more late', 'latter'], ['sad, sadder', 'saddest', 'sadest', 'most sad', 'saddiest'], ['funny, …, funniest', 'funnier', 'funnyer', 'more funny', 'funier']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -417,4 +423,16 @@ export class MadeFrom extends Capitals {
   get hint() { return 'What is it made from? · first to seven' }
   ask() { return pairQuestion(MADE, m => `What makes ${m}?`) }
   drawStatic(ctx) { this.ground(ctx, 'kitchen') }
+}
+
+export class Islands extends Capitals {
+  get hint() { return 'Which country does the island belong to? · first to seven' }
+  ask() { return pairQuestion(ISLANDS, i => `${i} is in…?`) }
+  drawStatic(ctx) { this.ground(ctx, 'sea') }
+}
+
+export class GoodBetter extends Capitals {
+  get hint() { return 'Good, better, best: find the missing word · first to seven' }
+  ask() { return formQuestion(DEGREES, d => (d.includes('…') ? d : `${d}, …?`)) }
+  drawStatic(ctx) { this.ground(ctx, 'dojo') }
 }
