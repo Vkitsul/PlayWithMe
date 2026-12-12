@@ -2737,3 +2737,41 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Thin Ice, Level Lift, Weigh In, Odd Shade, Most Dots, Daisy, Rivers, Word Halves, Percent Of and Find the Gap checks passed')
 }
+
+// Group thirty-four: Domino Run, Planet Hop, Big Finale, Leaky Boat, Quarter Turn, Square Take and four quizzes.
+{
+  const dr = await import('../docs/js/games/dominorun.js')
+  assert.deepEqual(dr.falls([]), { from: 0, n: 0, long: 0 }, 'Domino Run: nothing stands, nothing falls')
+  assert.deepEqual(dr.falls([10, 30, 100, 130, 160, 250]), { from: 2, n: 3, long: 60 }, 'Domino Run: the longest unbroken row counts')
+  const ph = await import('../docs/js/games/planethop.js')
+  for (let i = 0; i < 200; i++) {
+    const c = ph.chain(378, 405)
+    assert.ok(c.length === ph.HOPS + 1 && c.every((p, k) => p.x - ph.ORBIT > 10 && p.x + ph.ORBIT < 368 && p.y - ph.ORBIT > 30 && p.y + ph.ORBIT < 405 && (!k || Math.hypot(p.x - c[k - 1].x, p.y - c[k - 1].y) > ph.ORBIT + ph.CATCH)), 'Planet Hop: room to circle, and never caught before it flies')
+  }
+  assert.ok(ph.spin({ x: 10, y: 0, vx: 0, vy: 1 }, { x: 0, y: 0 }) === 1 && ph.spin({ x: 10, y: 0, vx: 0, vy: -1 }, { x: 0, y: 0 }) === -1, 'Planet Hop: it keeps turning the way it came')
+  const bf = await import('../docs/js/games/bigfinale.js')
+  assert.ok(bf.worth(0) === 20 && bf.worth(-0.2) === bf.worth(0.2) && bf.worth(2) === 0, 'Big Finale: early and late cost the same')
+  for (let i = 0; i < 200; i++) assert.ok(bf.fuses().every(f => f < bf.TIME - 1), 'Big Finale: there is time for every fuse')
+  const lb = await import('../docs/js/games/leakyboat.js')
+  assert.ok(lb.pause(0) > lb.pause(20) && lb.pause(500) > 0 && 2 * lb.pause(500) < lb.patching(3), 'Leaky Boat: in the end the holes come faster than anyone can patch')
+  const qt = await import('../docs/js/games/quarterturn.js')
+  for (let i = 0; i < 16; i++) assert.ok(qt.turned(qt.turned(i, true), false) === i && [1, 2, 3, 4].reduce(j => qt.turned(j, true), i) === i, 'Quarter Turn: there and back, and four turns make a whole one')
+  assert.equal(qt.turned(0, true), 3, 'Quarter Turn: to the right, the top left corner goes to the top right')
+  const st = await import('../docs/js/rules/squaretake.js')
+  assert.deepEqual(st.wins(22).flatMap((w, n) => (w ? [] : [n])), [0, 2, 5, 7, 10, 12, 15, 17, 20, 22], 'Square Take: the known losing piles')
+  for (let g = 0; g < 200; g++) {
+    let s = st.deal(0)
+    assert.ok(st.times(s) <= st.MOST)
+    while (st.winner(s) === null) s = st.play(s, 1 + Math.floor(Math.random() * st.times(s)))
+    assert.equal(s.nums[0], 0, 'Square Take: the pile ends at nothing')
+  }
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  for (const [w, ...letters] of wq.SILENT) assert.ok(letters.every(l => w.toUpperCase().includes(l)), `Silent Letters: every choice is in ${w}`)
+  for (let i = 0; i < 800; i++) {
+    const v = nq.averageQuestion(), r = nq.areaQuestion(), n = v.text.match(/\d+/g).map(Number), [a, b] = r.text.match(/\d+/g).map(Number)
+    assert.equal(+v.choices[v.answer], (n[0] + n[1] + n[2]) / 3, 'Averages: right answer')
+    assert.equal(+r.choices[r.answer], a * b, 'Floor Area: right answer')
+    for (const q of [v, r, wq.pairQuestion(wq.BODY, c => c), wq.formQuestion(wq.SILENT, w => w)]) assert.ok(new Set(q.choices).size === 4 && q.choices.every(x => x && x.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Domino Run, Planet Hop, Big Finale, Leaky Boat, Quarter Turn, Square Take, Silent Letters, Body Parts, Averages and Floor Area checks passed')
+}

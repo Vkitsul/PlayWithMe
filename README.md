@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 535 games (480 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 545 games (490 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -498,6 +498,16 @@ There are two versions:
 | Word Halves | Which half makes one word? | First to seven |
 | Percent Of | The part of the number | First to seven |
 | Find the Gap | Which number belongs where the ? is | First to seven |
+| Domino Run | Tap to stand dominoes under a hand that never keeps its pace | Longest rows over three rounds |
+| Planet Hop | Let go of one planet to fly to the next | First over ten hops |
+| Big Finale | Light five rockets so that all burst at the same moment | Most points from four rounds |
+| Leaky Boat | Hold a finger on each hole until it is patched | Last boat afloat |
+| Quarter Turn | Fill in the picture as it looks after a quarter turn | First to five |
+| Square Take | Take 1, 4, 9, 16, 25 or 36 from the pile | Take the last one, first to three |
+| Silent Letters | Which letter do you not hear? | First to seven |
+| Body Parts | Where does it belong? | First to seven |
+| Averages | The average of three numbers | First to seven |
+| Floor Area | How many square metres? | First to seven |
 
 ## Solo games
 

@@ -90,6 +90,19 @@ export function gapQuestion(random = Math.random) {
   return { text, ...numbers(right, [right + 1, right - 1, right + 2, right + 10, right - 2, right + b], random) }
 }
 
+/** Three numbers with a whole average. */
+export function averageQuestion(random = Math.random) {
+  const m = 5 + Math.floor(random() * 16), d = 1 + Math.floor(random() * 4), e = random() < 0.5 ? d : d * 2
+  const nums = (e === d ? [m - d, m, m + d] : [m - d, m - d, m + e]).sort(() => random() - 0.5)
+  return { text: `Average of ${nums[0]}, ${nums[1]}, ${nums[2]}?`, ...numbers(m, [m + 1, m - 1, m + 2, m - 2, m * 3, m + d], random) }
+}
+
+/** The area of a room; its edge is the tempting wrong answer. */
+export function areaQuestion(random = Math.random) {
+  const a = 3 + Math.floor(random() * 10), b = 2 + Math.floor(random() * (a - 2)), right = a * b
+  return { text: `A room ${a} m by ${b} m: how many m²?`, ...numbers(right, [a + b, right + a, right - b, right + 2, right + 10], random, 2 * (a + b)) }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -152,4 +165,16 @@ export class FindTheGap extends LargestFraction {
   get hint() { return 'Which number belongs where the ? is · first to seven' }
   ask() { return gapQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'courtyard') }
+}
+
+export class Averages extends LargestFraction {
+  get hint() { return 'Add the three, then split by three · first to seven' }
+  ask() { return averageQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'lab') }
+}
+
+export class FloorArea extends LargestFraction {
+  get hint() { return 'One side times the other · first to seven' }
+  ask() { return areaQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'kitchen') }
 }

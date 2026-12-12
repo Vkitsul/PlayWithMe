@@ -3,7 +3,7 @@
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
 import { C, PLAYER_COLOR, box, label } from '../draw.js'
-import * as rules from '../rules/euclid.js'
+import * as euclid from '../rules/euclid.js'
 
 const GOAL = 3
 
@@ -11,13 +11,18 @@ export class Euclid extends Scene {
   get countdown() { return false }
   get hint() { return 'Take the small number, or a multiple of it, off the big one · make a zero to win · first to three' }
 
+  /** Square Take changes the rules, what the buttons take and the drawing in the middle. */
+  get rules() { return euclid }
+  get cheer() { return 'Zero!' }
+  amount(k) { return (k + 1) * Math.min(...this.s.nums) }
+
   build() {
     this.score = [0, 0]
     this.deal(Math.random() < 0.5 ? 0 : 1)
   }
 
   deal(turn) {
-    this.s = rules.deal(turn)
+    this.s = this.rules.deal(turn)
     this.turn = turn
     this.tall = [...this.s.nums]
   }
@@ -30,17 +35,17 @@ export class Euclid extends Scene {
   touchDown(id, x, y, pl) {
     const s = this.s
     if (!this.live || this.over || this.hold || pl !== s.turn) return
-    const l = this.lp(x, y, pl), n = rules.times(s), k = Array.from({ length: n }, (_, k) => k).find(k => Math.abs(this.slot(k, n).x - l.x) < 54 && Math.abs(this.slot(k, n).y - l.y) < 24)
+    const l = this.lp(x, y, pl), n = this.rules.times(s), k = Array.from({ length: n }, (_, k) => k).find(k => Math.abs(this.slot(k, n).x - l.x) < 54 && Math.abs(this.slot(k, n).y - l.y) < 24)
     if (k === undefined) return
-    this.s = rules.play(s, k + 1)
-    ;[0, 1].forEach(i => this.tween(this.tall, i, this.s.nums[i], 0.35))
+    this.s = this.rules.play(s, k + 1)
+    this.s.nums.forEach((n, i) => this.tween(this.tall, i, n, 0.35))
     sfx('pop')
     buzz(8)
-    const won = rules.winner(this.s)
+    const won = this.rules.winner(this.s)
     if (won === null) return (this.turn = this.s.turn)
     this.score[won]++
     this.hold = true
-    this.pop('Zero!', { players: [won], size: 38, color: PLAYER_COLOR[won], hold: 0.6 })
+    this.pop(this.cheer, { players: [won], size: 38, color: PLAYER_COLOR[won], hold: 0.6 })
     sfx('cheer')
     if (this.score[won] >= GOAL) return this.after(0.6, () => this.finish(won))
     this.after(1.6, () => {
@@ -49,9 +54,9 @@ export class Euclid extends Scene {
     })
   }
 
-  draw(ctx) {
-    const s = this.s, a = this.angle(s.turn), low = Math.min(...s.nums), long = Math.min(300, this.W - 60)
-    // Two bars in the middle, split into blocks as long as the smaller number.
+  /** Two bars, split into blocks as long as the smaller number. */
+  middle(ctx, a) {
+    const s = this.s, low = Math.min(...s.nums), long = Math.min(300, this.W - 60)
     s.nums.forEach((n, i) => {
       const y = this.midY + (i ? 38 : -38), w = (Math.max(0, this.tall[i]) / 100) * long, x0 = this.w / 2 - long / 2, unit = (low / 100) * long
       box(ctx, x0 - 6, y - 30, long + 12, 60, 'rgba(36,33,59,0.35)', { r: 12 })
@@ -59,10 +64,14 @@ export class Euclid extends Scene {
       if (low) for (let x = unit; x < w - 3; x += unit) box(ctx, x0 + x - 1.5, y - 20, 3, 40, 'rgba(36,33,59,0.45)')
       label(ctx, `${n}`, this.w / 2, y, 30, { angle: a })
     })
-    const n = this.over || this.hold ? 0 : rules.times(s)
+  }
+
+  draw(ctx) {
+    const s = this.s, n = this.over || this.hold ? 0 : this.rules.times(s)
+    this.middle(ctx, this.angle(s.turn))
     for (const pl of PLAYERS) {
       const mine = pl === s.turn && n > 0, p = this.sp(this.W / 2, 172, pl), t = this.sp(this.W / 2, 34, pl)
-      if (mine) for (let k = 0; k < n; k++) this.button(ctx, `−${(k + 1) * low}`, this.slot(k, n), pl, C.yellow, 100)
+      if (mine) for (let k = 0; k < n; k++) this.button(ctx, `−${this.amount(k)}`, this.slot(k, n), pl, C.yellow, 100)
       label(ctx, mine ? `Take from ${Math.max(...s.nums)}` : 'Waiting…', p.x, p.y, 20, { angle: this.angle(pl), alpha: mine ? 1 : 0.6 })
       label(ctx, `You ${this.score[pl]} · them ${this.score[1 - pl]} · first to ${GOAL}`, t.x, t.y, 15, { angle: this.angle(pl) })
     }

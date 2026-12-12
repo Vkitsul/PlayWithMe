@@ -71,6 +71,12 @@ export const RIVERS = [['London', 'Thames'], ['Paris', 'Seine'], ['Rome', 'Tiber
 /** [first half, its other half, three that make no word with it]. */
 export const HALVES = [['rain', 'bow', 'cup', 'fish', 'ball'], ['butter', 'fly', 'bow', 'man', 'house'], ['foot', 'ball', 'fly', 'cake', 'flower'], ['sun', 'flower', 'fly', 'cake', 'ball'], ['snow', 'man', 'house', 'cup', 'fly'], ['tooth', 'brush', 'board', 'light', 'cup'], ['key', 'board', 'fly', 'cake', 'melon'], ['cup', 'cake', 'man', 'fly', 'ball'], ['light', 'house', 'cake', 'fly', 'bow'], ['sea', 'horse', 'cup', 'cake', 'brow'], ['pan', 'cake', 'fly', 'man', 'house'], ['dragon', 'fly', 'cake', 'ball', 'light'], ['moon', 'light', 'brush', 'fly', 'cup'], ['basket', 'ball', 'fly', 'cake', 'bow'], ['tea', 'pot', 'fly', 'man', 'brow'], ['straw', 'berry', 'ball', 'light', 'fish'], ['pine', 'apple', 'berry', 'ball', 'fly'], ['star', 'fish', 'cup', 'cake', 'brush'], ['earth', 'quake', 'cup', 'bow', 'house'], ['jelly', 'fish', 'light', 'fly', 'cup'], ['water', 'melon', 'apple', 'cake', 'bow'], ['eye', 'brow', 'cake', 'house', 'fish']]
 
+/** [word, the letter nobody hears, three that are heard]. */
+export const SILENT = [['knife', 'K', 'N', 'I', 'F'], ['lamb', 'B', 'L', 'A', 'M'], ['comb', 'B', 'C', 'O', 'M'], ['wrist', 'W', 'R', 'I', 'S'], ['gnome', 'G', 'N', 'O', 'M'], ['castle', 'T', 'C', 'S', 'L'], ['island', 'S', 'L', 'N', 'D'], ['walk', 'L', 'W', 'A', 'K'], ['autumn', 'N', 'T', 'U', 'M'], ['listen', 'T', 'L', 'I', 'S'], ['hour', 'H', 'O', 'U', 'R'], ['salmon', 'L', 'S', 'M', 'N'], ['doubt', 'B', 'D', 'U', 'T'], ['knot', 'K', 'N', 'O', 'T'], ['ghost', 'H', 'G', 'O', 'S'], ['receipt', 'P', 'R', 'C', 'T'], ['half', 'L', 'H', 'A', 'F'], ['whistle', 'T', 'W', 'S', 'L'], ['scissors', 'C', 'S', 'I', 'R'], ['rhyme', 'H', 'R', 'Y', 'M'], ['thumb', 'B', 'T', 'U', 'M'], ['sword', 'W', 'S', 'O', 'R'], ['answer', 'W', 'A', 'N', 'S'], ['cupboard', 'P', 'C', 'U', 'B']]
+
+/** A part of the body and what it belongs to. */
+export const BODY = [['elbow', 'Arm'], ['knee', 'Leg'], ['shin', 'Leg'], ['calf', 'Leg'], ['heel', 'Foot'], ['toe', 'Foot'], ['arch', 'Foot'], ['thumb', 'Hand'], ['palm', 'Hand'], ['knuckle', 'Hand'], ['iris', 'Eye'], ['pupil', 'Eye'], ['retina', 'Eye'], ['eardrum', 'Ear'], ['cochlea', 'Ear'], ['nostril', 'Nose'], ['tonsil', 'Mouth'], ['tongue', 'Mouth'], ['molar', 'Mouth'], ['aorta', 'Heart'], ['cerebellum', 'Brain']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -309,4 +315,16 @@ export class WordHalves extends Capitals {
   get hint() { return 'Which half makes one word? · first to seven' }
   ask() { return formQuestion(HALVES, w => `${w} + …?`) }
   drawStatic(ctx) { this.ground(ctx, 'garden') }
+}
+
+export class SilentLetters extends Capitals {
+  get hint() { return 'Which letter do you not hear? · first to seven' }
+  ask() { return formQuestion(SILENT, w => `Silent in “${w}”?`) }
+  drawStatic(ctx) { this.ground(ctx, 'haunted') }
+}
+
+export class BodyParts extends Capitals {
+  get hint() { return 'Where does it belong? · first to seven' }
+  ask() { return pairQuestion(BODY, w => `Where is the ${w}?`) }
+  drawStatic(ctx) { this.ground(ctx, 'gym') }
 }
