@@ -13,10 +13,10 @@ export class SquareTake extends Euclid {
 
   tag(k) { return `−${(k + 1) ** 2}` }
 
-  /** The pile: rows of twelve, the last ones go first. */
+  /** The pile: rows of twelve, the last ones go first. The number stands on the side of the player to move. */
   middle(ctx, a) {
     const n = Math.round(this.tall[0])
     for (let i = 0; i < n; i++) disc(ctx, this.w / 2 + ((i % 12) - 5.5) * 27, this.midY + (Math.floor(i / 12) - 1.5) * 27, 11, '#FFC93D', 3, false)
-    label(ctx, `${this.s.nums[0]}`, this.w / 2, this.midY, 44, { angle: a })
+    label(ctx, `${this.s.nums[0]}`, this.w / 2, this.midY + (a ? -82 : 82), 44, { angle: a })
   }
 }

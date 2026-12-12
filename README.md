@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 575 games (520 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 585 games (530 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -479,7 +479,7 @@ There are two versions:
 | Animal Homes | Where does the animal live? | First to seven |
 | Times First | Multiply first, then add or take away | First to seven |
 | Loop Bot | Give the robot three arrows; it repeats them until it reaches the star | First to five |
-| Lamp Cross | A lamp switches its neighbours too; light all nine | First through six boards |
+| Lamp Cross | Each switch turns a whole row or column of lamps round; light them all | First through six boards |
 | Bubble Garden | Hold to blow up bubbles, but no bee may touch one while it grows | Most garden covered in 35 s |
 | Silent Beat | Four clicks, then tap the next four beats in silence | Most points from five rounds |
 | Gear Shift | Tap to change up just before the needle hits the top | First to three races |
@@ -538,6 +538,16 @@ There are two versions:
 | Over the Pond | British words into American ones | First to seven |
 | Square Roots | Which number times itself? | First to seven |
 | Later On | What time will it be? | First to seven |
+| Stepping Stones | Step only on the numbers of one times table | First across the lake |
+| Dead Centre | Tap the exact middle of a line, ring or box | First to five |
+| Ring Gates | Shoot a marble out through the gaps of three turning rings | First to escape five times |
+| Crab Dash | Drag the crab away from the shadows of the gulls | Last crab, first to three rounds |
+| Plug It In | Drag every plug to its own socket | First through four boards |
+| Double Take | Take at most twice what they just took; the last one wins | First to three |
+| Nationalities | What are the people of a country called? | First to seven |
+| Greek Gods | Who looks after it in the old Greek stories? | First to seven |
+| Powers | Small powers of small numbers | First to seven |
+| Remainders | How many are left over? | First to seven |
 
 ## Solo games
 

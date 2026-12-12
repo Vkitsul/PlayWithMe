@@ -2667,9 +2667,12 @@ console.log(`${listed.length} games, each with its cover`)
     assert.ok(ways >= 1 && ways <= 4 && !p.rocks.includes(p.star) && !p.rocks.includes(p.start), 'Loop Bot: every puzzle has an answer, but few')
   }
   const lc = await import('../docs/js/games/lampcross.js')
-  const seen = new Set()
-  for (let m = 0; m < 512; m++) seen.add(String([...Array(9).keys()].filter(i => (m >> i) & 1).reduce(lc.press, Array(9).fill(true))))
-  assert.equal(seen.size, 512, 'Lamp Cross: every set of presses gives its own picture, so each board needs all of its presses')
+  const least = new Map()
+  for (let m = 0; m < 256; m++) {
+    const on = [...Array(8).keys()].filter(k => (m >> k) & 1), picture = String(on.reduce(lc.press, Array(16).fill(true)))
+    least.set(picture, Math.min(on.length, least.get(picture) ?? 9))
+  }
+  for (const n of lc.PRESSES) for (let i = 0; i < 50; i++) assert.equal(least.get(String(lc.board(n))), n, 'Lamp Cross: each board needs all of its switches')
   const bg = await import('../docs/js/games/bubblegarden.js')
   const bee = { x: 0, y: 0, vx: 10, vy: 0 }
   assert.ok(bg.bounce(bee, { x: 30, y: 0, r: 25 }) && bee.vx === -10 && !bg.bounce(bee, { x: 30, y: 0, r: 25 }), 'Bubble Garden: a bee turns back once')
@@ -2906,4 +2909,35 @@ console.log(`${listed.length} games, each with its cover`)
     for (const q of [r, l, wq.pairQuestion(wq.KIT, c => c), wq.pairQuestion(wq.POND, w => w)]) assert.ok(new Set(q.choices).size === 4 && q.choices.every(x => x && x.length <= 10), 'Quizzes: four short, different choices')
   }
   console.log('Fox Holes, Lantern Hunt, Paper Punch, Letter Rain, Ceiling Run, Peg Duel, Sports Kit, Over the Pond, Square Roots and Later On checks passed')
+}
+
+// Group thirty-eight: Stepping Stones, Dead Centre, Ring Gates, Crab Dash, Plug It In, Double Take and four quizzes.
+{
+  const ss = await import('../docs/js/games/steppingstones.js')
+  for (let i = 0; i < 200; i++) { const l = ss.lake(); assert.ok(l.rows.every(r => new Set(r).size === 3 && r.every(n => n > 0) && r.filter(n => n % l.by === 0).length === 1), 'Stepping Stones: one right stone in every row') }
+  const dc = await import('../docs/js/games/deadcentre.js')
+  for (let i = 0; i < 300; i++) {
+    const q = dc.shape(378, 405), mean = k => q.pts.reduce((s, p) => s + p[k], 0) / q.pts.length
+    assert.ok(Math.abs(mean('x') - q.x) < 1e-6 && Math.abs(mean('y') - q.y) < 1e-6 && q.pts.every(p => p.x > 0 && p.x < 378 && p.y > 40 && p.y < 405), 'Dead Centre: the middle is the middle, and the shape fits')
+  }
+  const rg = await import('../docs/js/games/ringgates.js')
+  for (let i = 0; i < 20; i++) assert.ok(rg.longest(rg.level()) < 7, 'Ring Gates: never long without a way out')
+  const cd = await import('../docs/js/games/crabdash.js')
+  assert.ok(cd.warning(0) * cd.RUN > cd.REACH * 3 && cd.warning(60) * cd.RUN < cd.REACH, 'Crab Dash: easy at first, impossible in the end')
+  const pi = await import('../docs/js/games/plugin.js')
+  for (let i = 0; i < 100; i++) { const b = pi.board(); assert.deepEqual([...b.from].sort(), [...b.to].sort(), 'Plug It In: a socket for every plug') }
+  const dt = await import('../docs/js/rules/doubletake.js')
+  for (let g = 0; g < 300; g++) {
+    let s = dt.deal(g % 2), took = 1.5
+    while (dt.winner(s) === null) { const k = 1 + Math.floor(Math.random() * dt.times(s)); assert.ok(k <= 2 * took && k <= dt.MOST, 'Double Take: at most twice as many'); s = dt.play(s, took = k) }
+    assert.equal(s.nums[0], 0, 'Double Take: ends with nothing left')
+  }
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  for (let i = 0; i < 800; i++) {
+    const p = nq.powerQuestion(), r = nq.remainderQuestion(), [, b, e] = p.text.match(/^(\d+)(\S)/), [n, by] = r.text.match(/\d+/g).map(Number)
+    assert.equal(+p.choices[p.answer], (+b) ** ('²³⁴⁵⁶⁷⁸'.indexOf(e) + 2), 'Powers: right answer')
+    assert.equal(+r.choices[r.answer], n % by, 'Remainders: right answer')
+    for (const q of [p, r, wq.pairQuestion(wq.NATIONS, c => c), wq.pairQuestion(wq.GODS, g => g)]) assert.ok(new Set(q.choices).size === 4 && q.choices.every(x => x && x.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Stepping Stones, Dead Centre, Ring Gates, Crab Dash, Plug It In, Double Take, Nationalities, Greek Gods, Powers and Remainders checks passed')
 }

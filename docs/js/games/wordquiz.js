@@ -95,6 +95,12 @@ export const KIT = [['a puck', 'Hockey'], ['a shuttlecock', 'Badminton'], ['a wi
 /** What the British say, and what Americans say. */
 export const POND = [['lift', 'elevator'], ['flat', 'apartment'], ['biscuit', 'cookie'], ['lorry', 'truck'], ['holiday', 'vacation'], ['autumn', 'fall'], ['petrol', 'gas'], ['pavement', 'sidewalk'], ['trousers', 'pants'], ['queue', 'line'], ['rubbish', 'trash'], ['torch', 'flashlight'], ['nappy', 'diaper'], ['crisps', 'chips'], ['sweets', 'candy'], ['tap', 'faucet'], ['car boot', 'trunk'], ['car bonnet', 'hood'], ['jumper', 'sweater'], ['football', 'soccer'], ['cooker', 'stove'], ['postcode', 'zip code'], ['aubergine', 'eggplant'], ['ladybird', 'ladybug']]
 
+/** A country and what its people are called. */
+export const NATIONS = [['Denmark', 'Danish'], ['the Netherlands', 'Dutch'], ['Switzerland', 'Swiss'], ['Poland', 'Polish'], ['Wales', 'Welsh'], ['France', 'French'], ['Greece', 'Greek'], ['Finland', 'Finnish'], ['Turkey', 'Turkish'], ['Spain', 'Spanish'], ['Portugal', 'Portuguese'], ['Norway', 'Norwegian'], ['Iceland', 'Icelandic'], ['Thailand', 'Thai'], ['Peru', 'Peruvian'], ['Ireland', 'Irish'], ['Sweden', 'Swedish'], ['Iraq', 'Iraqi'], ['Cyprus', 'Cypriot'], ['Malta', 'Maltese'], ['Ukraine', 'Ukrainian'], ['Japan', 'Japanese'], ['Argentina', 'Argentine'], ['the Philippines', 'Filipino']]
+
+/** What somebody in the old Greek stories is the god or goddess of. */
+export const GODS = [['the sea', 'Poseidon'], ['thunder', 'Zeus'], ['war', 'Ares'], ['love', 'Aphrodite'], ['wisdom', 'Athena'], ['music', 'Apollo'], ['the hunt', 'Artemis'], ['wine', 'Dionysus'], ['messages', 'Hermes'], ['the forge', 'Hephaestus'], ['the underworld', 'Hades'], ['the harvest', 'Demeter'], ['marriage', 'Hera'], ['victory', 'Nike'], ['sleep', 'Hypnos'], ['the rainbow', 'Iris'], ['the hearth', 'Hestia']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -381,4 +387,16 @@ export class OverThePond extends Capitals {
   get hint() { return 'The British word is given: what do Americans say? · first to seven' }
   ask() { return pairQuestion(POND, w => `UK ${w} = US …?`) }
   drawStatic(ctx) { this.ground(ctx, 'city') }
+}
+
+export class Nationalities extends Capitals {
+  get hint() { return 'What are they called? · first to seven' }
+  ask() { return pairQuestion(NATIONS, c => `From ${c}?`) }
+  drawStatic(ctx) { this.ground(ctx, 'carnival') }
+}
+
+export class GreekGods extends Capitals {
+  get hint() { return 'Who looks after it in the old Greek stories? · first to seven' }
+  ask() { return pairQuestion(GODS, g => `Who rules ${g}?`) }
+  drawStatic(ctx) { this.ground(ctx, 'sky') }
 }

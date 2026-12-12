@@ -145,6 +145,18 @@ export function laterQuestion(random = Math.random) {
   return { text: `${clock(at)} + ${add} min?`, choices: q.choices.map(m => clock(+m)), answer: q.answer }
 }
 
+/** Small powers; base times exponent is the trap. */
+export function powerQuestion(random = Math.random) {
+  const [b, e] = [[2, 3], [2, 4], [2, 5], [2, 6], [2, 7], [2, 8], [3, 3], [3, 4], [4, 3], [5, 3], [6, 3], [10, 3], [10, 4], [3, 2], [7, 2], [9, 2]][Math.floor(random() * 16)], right = b ** e
+  return { text: `${b}${'²³⁴⁵⁶⁷⁸'[e - 2]} = ?`, ...numbers(right, [right + b, right * b, right - b, right / b, right + 2, right + 10], random, b * e) }
+}
+
+/** What is left over; never nothing, so there are always three wrong ones. */
+export function remainderQuestion(random = Math.random) {
+  const by = 5 + Math.floor(random() * 5), right = 1 + Math.floor(random() * (by - 1)), n = by * (2 + Math.floor(random() * 9)) + right
+  return { text: `${n} ÷ ${by}: what is left?`, ...numbers(right, Array.from({ length: by - 1 }, (_, i) => i + 1), random) }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -255,4 +267,16 @@ export class LaterOn extends LargestFraction {
   get hint() { return 'What time will it be? · first to seven' }
   ask() { return laterQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'railway') }
+}
+
+export class Powers extends LargestFraction {
+  get hint() { return '2³ is 2 × 2 × 2 · first to seven' }
+  ask() { return powerQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'space') }
+}
+
+export class Remainders extends LargestFraction {
+  get hint() { return 'Share it out: how many are left over? · first to seven' }
+  ask() { return remainderQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'candy') }
 }
