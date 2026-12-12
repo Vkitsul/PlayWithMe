@@ -44,6 +44,13 @@ export const ELEMENTS = [['Au', 'Gold'], ['Ag', 'Silver'], ['Fe', 'Iron'], ['H',
 
 export const PLANETS = [['is closest to the Sun', 'Mercury'], ['is the smallest', 'Mercury'], ['has the shortest year', 'Mercury'], ['is the hottest', 'Venus'], ['is nearest to Earth’s size', 'Venus'], ['is our home', 'Earth'], ['is covered in oceans', 'Earth'], ['is called the Red Planet', 'Mars'], ['has the tallest volcano', 'Mars'], ['is the biggest', 'Jupiter'], ['has a Great Red Spot', 'Jupiter'], ['has the widest rings', 'Saturn'], ['has a moon called Titan', 'Saturn'], ['spins on its side', 'Uranus'], ['is furthest from the Sun', 'Neptune'], ['has the longest year', 'Neptune']]
 
+/** [the start of the proverb, its last word, three words that are wrong]. */
+export const PROVERBS = [['Better late than…', 'never', 'early', 'sorry', 'always'], ['Practice makes…', 'perfect', 'noise', 'progress', 'money'], ['Actions speak louder than…', 'words', 'thunder', 'drums', 'thoughts'], ['The early bird catches the…', 'worm', 'bus', 'fish', 'sun'], ['Every cloud has a silver…', 'lining', 'spoon', 'ring', 'edge'], ['When in Rome, do as the…', 'Romans do', 'Greeks do', 'kings do', 'cats do'], ['A picture is worth a thousand…', 'words', 'coins', 'smiles', 'frames'], ['Two heads are better than…', 'one', 'three', 'none', 'four'], ['Birds of a feather flock…', 'together', 'south', 'at dawn', 'quietly'], ['Don’t judge a book by its…', 'cover', 'pages', 'title', 'price'], ['All that glitters is not…', 'gold', 'silver', 'new', 'lost'], ['The grass is always…', 'greener', 'taller', 'wetter', 'softer'], ['Where there’s smoke, there’s…', 'fire', 'fog', 'a cook', 'ash'], ['Too many cooks spoil the…', 'broth', 'cake', 'party', 'kitchen'], ['Rome wasn’t built in a…', 'day', 'week', 'year', 'hurry'], ['Look before you…', 'leap', 'eat', 'sleep', 'run'], ['An apple a day keeps the doctor…', 'away', 'happy', 'busy', 'near'], ['Honesty is the best…', 'policy', 'gift', 'game', 'reward'], ['A stitch in time saves…', 'nine', 'ten', 'money', 'five'], ['Curiosity killed the…', 'cat', 'dog', 'mouse', 'fun']]
+
+export const CURRENCIES = [['Japan', 'Yen'], ['the UK', 'Pound'], ['the USA', 'Dollar'], ['Italy', 'Euro'], ['France', 'Euro'], ['Switzerland', 'Franc'], ['India', 'Rupee'], ['China', 'Yuan'], ['South Korea', 'Won'], ['Mexico', 'Peso'], ['Brazil', 'Real'], ['Poland', 'Złoty'], ['Sweden', 'Krona'], ['Turkey', 'Lira'], ['Thailand', 'Baht'], ['South Africa', 'Rand'], ['Israel', 'Shekel'], ['Ukraine', 'Hryvnia'], ['Vietnam', 'Dong'], ['Hungary', 'Forint'], ['Kenya', 'Shilling'], ['Morocco', 'Dirham']]
+
+export const INSTRUMENTS = [['a violin', 'Strings'], ['a cello', 'Strings'], ['a guitar', 'Strings'], ['a harp', 'Strings'], ['a double bass', 'Strings'], ['a ukulele', 'Strings'], ['a flute', 'Woodwind'], ['a clarinet', 'Woodwind'], ['an oboe', 'Woodwind'], ['a saxophone', 'Woodwind'], ['a bassoon', 'Woodwind'], ['a piccolo', 'Woodwind'], ['a trumpet', 'Brass'], ['a trombone', 'Brass'], ['a tuba', 'Brass'], ['a French horn', 'Brass'], ['a bugle', 'Brass'], ['a drum', 'Percussion'], ['a xylophone', 'Percussion'], ['a tambourine', 'Percussion'], ['a triangle', 'Percussion'], ['a gong', 'Percussion'], ['a pair of cymbals', 'Percussion']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -216,4 +223,22 @@ export class Planets extends Capitals {
   get hint() { return 'Tap the planet · first to seven' }
   ask() { return pairQuestion(PLANETS, p => `Which planet ${p}?`) }
   drawStatic(ctx) { this.ground(ctx, 'space') }
+}
+
+export class Proverbs extends Capitals {
+  get hint() { return 'Finish the proverb · first to seven' }
+  ask() { return formQuestion(PROVERBS, p => p) }
+  drawStatic(ctx) { this.ground(ctx, 'courtyard') }
+}
+
+export class Currencies extends Capitals {
+  get hint() { return 'Which money do they use there? · first to seven' }
+  ask() { return pairQuestion(CURRENCIES, c => `Which money is used in ${c}?`) }
+  drawStatic(ctx) { this.ground(ctx, 'vault') }
+}
+
+export class Instruments extends Capitals {
+  get hint() { return 'Which family is it in? · first to seven' }
+  ask() { return pairQuestion(INSTRUMENTS, i => `Which family is ${i} in?`) }
+  drawStatic(ctx) { this.ground(ctx, 'stage') }
 }

@@ -53,6 +53,13 @@ export function squareQuestion(random = Math.random) {
   return { text: `${n} × ${n} = ?`, ...numbers(sq, [n * 2, (n + 1) * (n + 1), (n - 1) * (n - 1), sq + n, sq - n, sq + 1], random) }
 }
 
+/** A fraction and the decimal it is worth: halves, quarters, fifths, eighths and tenths, so it always ends. */
+export function decimalQuestion(random = Math.random) {
+  const b = [2, 4, 5, 8, 10][Math.floor(random() * 5)], a = 1 + Math.floor(random() * (b - 1)), right = a / b
+  const tidy = v => +v.toFixed(3)
+  return { text: `${a}/${b} as a decimal?`, ...numbers(right, [1 - right, right / 10, (a + 1) / b, a / 10 + b / 100, b / 10, right + 0.1, right + 0.05].map(tidy).filter(v => v < 1), random) }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -84,5 +91,11 @@ export class HalfIt extends LargestFraction {
 export class SquareNumbers extends LargestFraction {
   get hint() { return 'A number times itself · first to seven' }
   ask() { return squareQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'lab') }
+}
+
+export class Decimals extends LargestFraction {
+  get hint() { return 'Turn the fraction into a decimal · first to seven' }
+  ask() { return decimalQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'lab') }
 }

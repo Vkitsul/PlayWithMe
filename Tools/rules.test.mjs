@@ -2585,3 +2585,39 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Feather Duel, Magnet Ball, Elevator, Tunnel Race, Photo Safari, Factor Chain, Hello World, Landmarks, Elements and Planets checks passed')
 }
+
+// Group thirty: Wobbly Waiter, Bounce Blanket, Crane Drop, Beach Ball Blitz, Twin Keys, Plum Pick and four quizzes.
+{
+  const ww = await import('../docs/js/games/waiter.js')
+  const lean = secs => { const me = { x: ww.EDGE, v: 0, lean: 0, lv: 0 }; let most = 0; for (let t = 0; t < 5; t += 1 / 240) { const k = Math.min(1, t / secs); ww.walk(me, ww.EDGE + 286 * k * k * (3 - 2 * k), 1 / 240); most = Math.max(most, Math.abs(me.lean)) } return most }
+  assert.ok(lean(1.4) < ww.SPILL && lean(0.4) > ww.SPILL, 'Wobbly Waiter: smooth walks keep the drinks, jerks spill them')
+  const bb = await import('../docs/js/games/blanket.js')
+  const ball = { x: 100, y: 99, vx: 0, vy: -300 }
+  assert.ok(bb.bounce(ball, { x: 100, y: 101 }, { x: 40, y: 100 }, { x: 160, y: 100 }) && ball.vy === bb.KICK && Math.abs(ball.vx) < 1e-9, 'Bounce Blanket: a flat blanket throws straight up')
+  const side = { x: 100, y: 99, vx: 0, vy: -500 }
+  assert.ok(bb.bounce(side, { x: 100, y: 112 }, { x: 160, y: 80 }, { x: 40, y: 120 }) && side.vx > 0, 'Bounce Blanket: a tilt throws towards its low side, whichever finger came first')
+  assert.ok(!bb.bounce({ x: 100, y: 99, vx: 0, vy: -300 }, { x: 100, y: 101 }, { x: 0, y: 100 }, { x: 300, y: 100 }), 'Bounce Blanket: stretched too far it holds nothing')
+  const cd = await import('../docs/js/games/crane.js')
+  const me = { x: 50, v: 0, a: 0, w: 0, to: 300 }
+  let most = 0
+  for (let t = 0; t < 12; t += 1 / 240) { cd.swing(me, 1 / 240); most = Math.max(most, Math.abs(me.a)) }
+  assert.ok(most > 0.2 && most < 1.2 && Math.abs(me.a) < 0.05 && Math.abs(me.x - 300) < 1, 'Crane Drop: the crate swings, then settles over the spot')
+  const bz = await import('../docs/js/games/ballblitz.js')
+  const v = bz.hit({ x: 0, y: 0, vx: 0, vy: 0 }, 0, 40, 10)
+  assert.ok(v.vx === 0 && v.vy === -10, 'Beach Ball Blitz: the ball goes straight away from the splash')
+  const tk = await import('../docs/js/games/twinkeys.js')
+  const ps = tk.pairs()
+  assert.ok(ps.length === tk.GOAL && ps.every(([a, b], i) => a < b && b < tk.KEYS && String(ps[i - 1]) !== String([a, b])), 'Twin Keys: two different keys, never the same pair twice running')
+  const pp = await import('../docs/js/rules/plumpick.js')
+  const s = pp.initial(0, [5])
+  assert.ok(pp.fits(s, [0, 1, 2, 3]) && pp.fits(s, [8, 0, 4]) && pp.fits(s, [9]), 'Plum Pick: whole rows, columns and single plums')
+  assert.ok(!pp.fits(s, [4, 5, 6]) && !pp.fits(s, [4, 6]) && !pp.fits(s, [3, 4]) && !pp.fits(s, [0, 2]) && !pp.fits(s, []), 'Plum Pick: no gaps, no turning the corner')
+  assert.equal(pp.winner(pp.play({ board: [true, false], turn: 0 }, [0])), 1, 'Plum Pick: taking the last plum loses')
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  for (let i = 0; i < 500; i++) {
+    const d = nq.decimalQuestion(), [a, b] = d.text.split(' ')[0].split('/')
+    assert.equal(+d.choices[d.answer], a / b, 'Decimals: worth the fraction')
+    for (const q of [d, wq.formQuestion(wq.PROVERBS, p => p), wq.pairQuestion(wq.CURRENCIES, p => p), wq.pairQuestion(wq.INSTRUMENTS, p => p)]) assert.ok(new Set(q.choices).size === 4 && q.choices.every(c => c && c.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Wobbly Waiter, Bounce Blanket, Crane Drop, Beach Ball Blitz, Twin Keys, Plum Pick, Proverbs, Currencies, Instruments and Decimals checks passed')
+}

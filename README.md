@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 495 games (440 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 505 games (450 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -458,6 +458,16 @@ There are two versions:
 | Landmarks | Which country is it in? | First to seven |
 | Elements | Which element has this symbol? | First to seven |
 | Planets | Which planet fits? | First to seven |
+| Wobbly Waiter | Slide the tray across smoothly; jerk it and the drinks spill | First to five trays |
+| Bounce Blanket | Stretch a blanket between two fingers and bounce the balls into the basket | First to six |
+| Crane Drop | Slide the crane, mind the swing, tap to drop the crate on the truck | First to six crates |
+| Beach Ball Blitz | Tap to splash the beach ball over their line | First to three |
+| Twin Keys | Hold both lit keys at the same moment | First to clear twenty pairs |
+| Plum Pick | Take plums side by side from one row or column | Don't take the last one |
+| Proverbs | Finish the proverb | First to seven |
+| Currencies | Which money is used there? | First to seven |
+| Instruments | Strings, woodwind, brass or percussion? | First to seven |
+| Decimals | The fraction as a decimal | First to seven |
 
 ## Solo games
 
