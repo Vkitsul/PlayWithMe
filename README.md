@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 735 games (680 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 745 games (690 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -698,6 +698,16 @@ There are two versions:
 | Cheeses | Where does the cheese come from? | First to seven |
 | Missing Factor | Find the hole in the times table | First to seven |
 | Triangle Area | Half of the box round it | First to seven |
+| Bridge Race | Join the islands with as many bridges as they say | First to finish two seas |
+| Bigger or Smaller | One to five in every line, and true signs | First to finish the grid |
+| Hot Spring | Keep the bath just right with hot and cold jugs | First to twenty seconds |
+| Both Hands | Follow two lights with a finger on each | First to fifteen seconds |
+| Straight Line | Draw a line between two posts in the dark | Most points in five lines |
+| Pretwa | Jump the other men on a round board | Take them all |
+| Star Signs | What does the star sign show? | First to seven |
+| Two Meanings | Find the word that means both | First to seven |
+| Halfway | The number in the middle of two others | First to seven |
+| Double It | Twice as much | First to seven |
 
 ## Solo games
 

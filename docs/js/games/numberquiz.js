@@ -336,6 +336,18 @@ export function triangleQuestion(random = Math.random) {
   return { text: `${w} wide, ${h} high: area?`, ...numbers(right, [a + b, right + a, right + 2, right - 2, right + 5], random, a * b) }
 }
 
+/** The number in the middle of two others. */
+export function halfwayQuestion(random = Math.random) {
+  const a = 2 + Math.floor(random() * 70), half = 3 + Math.floor(random() * 18), right = a + half
+  return { text: `Halfway from ${a} to ${a + 2 * half}?`, ...numbers(right, [right + 1, right - 1, right + 2, right - 2, right + 10], random, 2 * half) }
+}
+
+/** Twice a number with two or three digits; one wrong answer forgets to carry. */
+export function doubleQuestion(random = Math.random) {
+  const n = 26 + Math.floor(random() * 474), right = 2 * n
+  return { text: `Double ${n}?`, ...numbers(right, [right + 10, right - 2, right + 2, right + 100, right - 20], random, n % 10 > 4 ? right - 10 : right + 20) }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -602,4 +614,16 @@ export class TriangleArea extends LargestFraction {
   get hint() { return 'A triangle is half of the box round it · first to seven' }
   ask() { return triangleQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'lab') }
+}
+
+export class Halfway extends LargestFraction {
+  get hint() { return 'Which number is right in the middle? · first to seven' }
+  ask() { return halfwayQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'lake') }
+}
+
+export class DoubleIt extends LargestFraction {
+  get hint() { return 'Twice as much · first to seven' }
+  ask() { return doubleQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'candy') }
 }

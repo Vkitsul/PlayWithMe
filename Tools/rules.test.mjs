@@ -3532,3 +3532,41 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Photo Finish, Magic Square, Camp Race, Ring Towers, Rocket Rings, Shatranj, Explorers, Cheeses, Missing Factor and Triangle Area checks passed')
 }
+
+// Group fifty-four: Bridge Race, Bigger or Smaller, Hot Spring, Both Hands, Straight Line, Pretwa and four quizzes.
+{
+  const br = await import('../docs/js/games/bridgerace.js'), bg = await import('../docs/js/games/bridges.js')
+  for (const n of br.SEAS) for (let i = 0; i < 20; i++) {
+    const { islands, links } = bg.makeBridges(n), built = new Map(links.map(l => [[l.a, l.b].sort((a, b) => a - b).join('-'), l.n]))
+    assert.ok(bg.solved(islands, built) && links.every(l => bg.neighbours(islands, l.a).includes(l.b)), 'Bridge Race: every sea can be joined')
+  }
+  await import('../docs/js/games/futorace.js')
+  const hs = await import('../docs/js/games/hotspring.js'), bath = { t: 30, flow: hs.JUG }
+  hs.mix(bath, 0.1)
+  assert.ok(bath.t > 30 && bath.t < 30 + hs.JUG / 2, 'Hot Spring: a jug takes a moment')
+  for (let k = 0; k < 600; k++) hs.mix(bath, 0.1)
+  assert.equal(bath.t, hs.COLD, 'Hot Spring: it cools down by itself')
+  for (let t = 0; t < 200; t++) assert.ok(hs.wish(t, 1) - hs.WIDE > hs.COLD && hs.wish(t, 1) + hs.WIDE < hs.HOT, 'Hot Spring: what is right can be reached')
+  const bh = await import('../docs/js/games/bothhands.js')
+  for (let s = 0; s < 6.3; s += 0.3) for (let t = 0; t < 60; t += 0.2) {
+    const [a, b] = [bh.light(0, t, s), bh.light(1, t, s)]
+    assert.ok([a, b].every(l => l.x > 40 && l.x < 338 && l.y > 50 && l.y < 350) && Math.hypot(a.x - b.x, a.y - b.y) > 2 * bh.REACH, 'Both Hands: one finger never covers both')
+  }
+  const sl = await import('../docs/js/games/straightline.js'), ends = [{ x: 50, y: 100 }, { x: 300, y: 100 }], run = f => Array.from({ length: 26 }, (_, i) => ({ x: 50 + i * 10, y: f(i) }))
+  assert.equal(sl.grade(ends, run(() => 100)), 100, 'Straight Line: straight and to the right place')
+  assert.ok(sl.grade(ends, run(i => 100 + Math.sin(i / 4) * 20)) < 80 && sl.grade(ends, run(() => 100).slice(0, 12)) < 20, 'Straight Line: crooked or short counts less')
+  const pw = await import('../docs/js/rules/pretwa.js')
+  assert.ok(pw.RINGS.every(r => new Set(r).size === 6) && new Set(pw.RINGS.flat()).size === 18 && pw.count(pw.initial(), 0) === 9, 'Pretwa: three rings and nine men each')
+  const board = Array(pw.SIZE).fill(-1), [a, , c, d] = pw.RINGS[2]
+  Object.assign(board, { [a]: 0, [pw.RINGS[2][1]]: 1, [d]: 1, [pw.MID]: 1 })
+  const first = pw.moves({ board, turn: 0, chain: null, quiet: 0 })
+  assert.ok(first.length === 1 && first[0].to === c && pw.play({ board, turn: 0, chain: null, quiet: 0 }, first[0]).chain === c, 'Pretwa: jumps go on round the ring')
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  for (let i = 0; i < 800; i++) {
+    const h = nq.halfwayQuestion(), [x, y] = h.text.match(/\d+/g).map(Number), t = nq.doubleQuestion()
+    assert.equal(+h.choices[h.answer], (x + y) / 2, 'Halfway: right answer')
+    assert.equal(+t.choices[t.answer], 2 * t.text.match(/\d+/)[0], 'Double It: right answer')
+    for (const q of [h, t, wq.pairQuestion(wq.SIGNS, v => v), wq.pairQuestion(wq.DOUBLES, v => v)]) assert.ok(new Set(q.choices).size === 4 && q.choices.every(v => v && v.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Bridge Race, Bigger or Smaller, Hot Spring, Both Hands, Straight Line, Pretwa, Star Signs, Two Meanings, Halfway and Double It checks passed')
+}

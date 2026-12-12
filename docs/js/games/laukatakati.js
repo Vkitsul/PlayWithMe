@@ -57,5 +57,5 @@ export class LauKataKati extends TurnBoard {
   }
 
   turnText() { return this.s.chain !== null ? 'Keep jumping' : super.turnText() }
-  status(pl) { return `Men: you ${rules.count(this.s, pl)} · them ${rules.count(this.s, 1 - pl)}` }
+  status(pl) { return `Men: you ${this.rules.count(this.s, pl)} · them ${this.rules.count(this.s, 1 - pl)}` }
 }

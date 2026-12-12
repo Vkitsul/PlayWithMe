@@ -236,6 +236,12 @@ export const JOURNEYS = [['Marco Polo', 'China'], ['Vasco da Gama', 'India'], ['
 /** A cheese, and where it comes from. */
 export const CHEESES = [['Brie', 'France'], ['Camembert', 'France'], ['Roquefort', 'France'], ['Mozzarella', 'Italy'], ['Gorgonzola', 'Italy'], ['Parmesan', 'Italy'], ['Pecorino', 'Italy'], ['Gouda', 'Holland'], ['Edam', 'Holland'], ['Feta', 'Greece'], ['Cheddar', 'England'], ['Stilton', 'England'], ['Manchego', 'Spain'], ['Halloumi', 'Cyprus'], ['Havarti', 'Denmark'], ['Paneer', 'India'], ['Oscypek', 'Poland'], ['Caerphilly', 'Wales'], ['Limburger', 'Belgium'], ['Oaxaca', 'Mexico'], ['Brunost', 'Norway']]
 
+/** A star sign, and what it shows. */
+export const SIGNS = [['Leo', 'lion'], ['Aries', 'ram'], ['Taurus', 'bull'], ['Gemini', 'twins'], ['Cancer', 'crab'], ['Virgo', 'maiden'], ['Libra', 'scales'], ['Scorpio', 'scorpion'], ['Sagittarius', 'archer'], ['Capricorn', 'goat'], ['Pisces', 'two fish'], ['Aquarius', 'water jug']]
+
+/** Two meanings, and the one word that has both. */
+export const DOUBLES = [['flies at night · hits a ball', 'bat'], ['round your finger · what a bell does', 'ring'], ['money is kept there · side of a river', 'bank'], ['on a tree · what a dog does', 'bark'], ['after winter · jumps up again', 'spring'], ['in a kitchen · goes under water', 'sink'], ['strikes a fire · a game of tennis', 'match'], ['writes with ink · sheep live in it', 'pen'], ['a big bird · lifts heavy things', 'crane'], ['shines in the sky · plays in a film', 'star'], ['a sea animal · closes a letter', 'seal'], ['on your hand · a tropical tree', 'palm'], ['not heavy · not dark', 'light'], ['on your wrist · to look at', 'watch'], ['part of a book · a servant at court', 'page'], ['a kind of music · a big stone', 'rock'], ['a letter needs one · to bang your foot', 'stamp'], ['a brown, sweet fruit · a day of the year', 'date'], ['a long nose · a big old box', 'trunk'], ['a young cow · part of your leg', 'calf'], ['crosses a river · a game of cards', 'bridge']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -756,4 +762,16 @@ export class Cheeses extends Capitals {
   get hint() { return 'Where does the cheese come from? · first to seven' }
   ask() { return pairQuestion(CHEESES, c => `${c} comes from…?`) }
   drawStatic(ctx) { this.ground(ctx, 'kitchen') }
+}
+
+export class StarSigns extends Capitals {
+  get hint() { return 'What does the star sign show? · first to seven' }
+  ask() { return pairQuestion(SIGNS, s => `${s} is the…?`) }
+  drawStatic(ctx) { this.ground(ctx, 'space') }
+}
+
+export class TwoMeanings extends Capitals {
+  get hint() { return 'One word that means both · first to seven' }
+  ask() { return pairQuestion(DOUBLES, t => t) }
+  drawStatic(ctx) { this.ground(ctx, 'meadow') }
 }
