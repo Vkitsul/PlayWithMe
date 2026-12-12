@@ -83,6 +83,12 @@ export const MOUNTAINS = [['Everest', 'Nepal'], ['Fuji', 'Japan'], ['Kilimanjaro
 /** [rest of the word, the beginning that turns it round, three that make no word]. */
 export const BEGINNINGS = [['happy', 'un', 'in', 'dis', 'im'], ['possible', 'im', 'un', 'in', 'dis'], ['visible', 'in', 'un', 'im', 'dis'], ['regular', 'ir', 'un', 'in', 'dis'], ['legal', 'il', 'un', 'in', 'dis'], ['agree', 'dis', 'un', 'in', 'mis'], ['honest', 'dis', 'un', 'in', 'im'], ['correct', 'in', 'un', 'dis', 'im'], ['polite', 'im', 'un', 'in', 'dis'], ['lucky', 'un', 'in', 'dis', 'il'], ['patient', 'im', 'un', 'in', 'dis'], ['logical', 'il', 'un', 'in', 'dis'], ['fair', 'un', 'in', 'dis', 'im'], ['perfect', 'im', 'un', 'in', 'dis'], ['complete', 'in', 'un', 'dis', 'im'], ['responsible', 'ir', 'un', 'in', 'dis'], ['obey', 'dis', 'un', 'in', 'im'], ['kind', 'un', 'in', 'dis', 'im'], ['appear', 'dis', 'un', 'in', 'im'], ['mature', 'im', 'un', 'in', 'dis'], ['literate', 'il', 'un', 'in', 'dis'], ['safe', 'un', 'in', 'dis', 'im'], ['sense', 'non', 'un', 'dis', 'im'], ['like', 'dis', 'in', 'im', 'ir']]
 
+/** A piece of music and who wrote it. */
+export const COMPOSERS = [['The Four Seasons', 'Vivaldi'], ['Moonlight Sonata', 'Beethoven'], ['Für Elise', 'Beethoven'], ['The Magic Flute', 'Mozart'], ['Messiah', 'Handel'], ['Boléro', 'Ravel'], ['Clair de lune', 'Debussy'], ['Carmen', 'Bizet'], ['Aida', 'Verdi'], ['La traviata', 'Verdi'], ['Tosca', 'Puccini'], ['The Planets', 'Holst'], ['Peer Gynt', 'Grieg'], ['The Blue Danube', 'Strauss'], ['Ride of the Valkyries', 'Wagner'], ['The Barber of Seville', 'Rossini'], ['Rhapsody in Blue', 'Gershwin'], ['Brandenburg Concertos', 'Bach'], ['The Minute Waltz', 'Chopin'], ['The New World Symphony', 'Dvořák'], ['Peter and the Wolf', 'Prokofiev'], ['The Firebird', 'Stravinsky'], ['The Surprise Symphony', 'Haydn']]
+
+/** [two words, the short form, three that are spelt wrong or mean something else]. */
+export const SHORT = [['do not', "don't", "do'nt", 'dont', "din't"], ['it is', "it's", 'its', "its'", "i'ts"], ['they are', "they're", 'their', 'there', "theyr'e"], ['you are', "you're", 'your', "your'e", 'yore'], ['will not', "won't", "willn't", "wo'nt", 'wont'], ['we are', "we're", 'were', "wer'e", 'where'], ['cannot', "can't", "ca'nt", 'cant', "cann't"], ['I am', "I'm", "Im'", 'Im', "I'am"], ['who is', "who's", 'whose', "whos'", 'whos'], ['she will', "she'll", 'shell', "shel'l", "she'l"], ['I have', "I've", "Iv'e", 'Ive', "I'have"], ['is not', "isn't", "is'nt", 'isnt', "in't"], ['let us', "let's", 'lets', "lets'", "le'ts"], ['we will', "we'll", 'well', "wel'l", 'weal'], ['did not', "didn't", "did'nt", 'didnt', "don't"], ['should not', "shouldn't", "should'nt", 'shouldnt', "shan't"], ['that is', "that's", 'thats', "thats'", "tha'ts"], ['he would', "he'd", 'heed', "hed'", 'hed'], ['I would', "I'd", 'Id', "Id'", "I'ld"], ['were not', "weren't", "were'nt", "wasn't", 'werent'], ['there is', "there's", 'theirs', 'theres', "theres'"], ['has not', "hasn't", "has'nt", 'hasnt', "haven't"]]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -345,4 +351,16 @@ export class Beginnings extends Capitals {
   get hint() { return 'Which beginning turns the word round? · first to seven' }
   ask() { return formQuestion(BEGINNINGS, w => `Not: … + ${w}`) }
   drawStatic(ctx) { this.ground(ctx, 'dojo') }
+}
+
+export class Composers extends Capitals {
+  get hint() { return 'Who wrote the music? · first to seven' }
+  ask() { return pairQuestion(COMPOSERS, c => `${c}?`) }
+  drawStatic(ctx) { this.ground(ctx, 'stage') }
+}
+
+export class ShortForms extends Capitals {
+  get hint() { return 'Which is the right short form? · first to seven' }
+  ask() { return formQuestion(SHORT, w => `${w} = …?`) }
+  drawStatic(ctx) { this.ground(ctx, 'candy') }
 }

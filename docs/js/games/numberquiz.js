@@ -115,6 +115,22 @@ export function speedQuestion(random = Math.random) {
   return { text: `${v * h} km in ${h} hours: how many km/h?`, ...numbers(v, [v + 5, v - 5, v + 10, v * 2, v - 10, v * h], random) }
 }
 
+/** Dozens, scores and pairs, and a few loose ones. */
+export function dozenQuestion(random = Math.random) {
+  const [one, many, size] = [['dozen', 'dozen', 12], ['score', 'score', 20], ['pair', 'pairs', 2], ['week', 'weeks', 7]][Math.floor(random() * 4)]
+  const n = 1 + Math.floor(random() * 6), k = 1 + Math.floor(random() * 5), right = n * size + k, days = size === 7 ? (k === 1 ? ' day' : ' days') : ''
+  return { text: `${n} ${n === 1 ? one : many} and ${k}: how many${days ? ' days' : ''}?`, ...numbers(right, [right + size, right - size, right + 2, right - 2, right + 10, right + 1], random) }
+}
+
+/** [unit, smaller unit, how many of them]. */
+const UNITS = [['km', 'm', 1000], ['m', 'cm', 100], ['kg', 'g', 1000], ['cm', 'mm', 10], ['litres', 'ml', 1000], ['hours', 'min', 60], ['minutes', 's', 60], ['days', 'hours', 24]]
+
+/** How many of the smaller unit, also for a half; a nought too many or too few is the trap. */
+export function unitQuestion(random = Math.random) {
+  const [big, small, size] = UNITS[Math.floor(random() * UNITS.length)], n = 2 + Math.floor(random() * 7) + (random() < 0.5 ? 0.5 : 0), right = n * size
+  return { text: `${n} ${big}: how many ${small}?`, ...numbers(right, [right + size, right - size / 2, right + size / 2, right - size], random, size === 60 || size === 24 ? n * 100 : right * 10) }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -201,4 +217,16 @@ export class HowFast extends LargestFraction {
   get hint() { return 'Share the kilometres among the hours · first to seven' }
   ask() { return speedQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'railway') }
+}
+
+export class Dozens extends LargestFraction {
+  get hint() { return 'A dozen is 12, a score is 20 · first to seven' }
+  ask() { return dozenQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'kitchen') }
+}
+
+export class Units extends LargestFraction {
+  get hint() { return 'How many of the smaller ones? · first to seven' }
+  ask() { return unitQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'lab') }
 }

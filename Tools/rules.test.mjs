@@ -2825,3 +2825,46 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Dino Nest, Drone Post, Cut the Wire, Pack It, One Stroke, Thirty-One, Mountains, Beginnings, Third Angle and How Fast checks passed')
 }
+
+// Group thirty-six: Make Ten, Milk Round, Gear Train, Bank Shot, Line Up, Knight's Trail and four quizzes.
+{
+  const mt = await import('../docs/js/games/maketen.js')
+  for (let i = 0; i < 200; i++) {
+    const b = mt.board(), count = n => b.filter(x => x === n).length
+    assert.ok(b.length === mt.COLS * mt.ROWS && [1, 2, 3, 4].every(n => count(n) === count(10 - n)) && count(5) % 2 === 0, 'Make Ten: every number has its partner, whichever pairs go first')
+  }
+  const mr = await import('../docs/js/games/milkround.js')
+  const square = [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }, { x: 0, y: 10 }]
+  assert.ok(mr.length(square, [1, 2, 3]) === 40 && mr.length(square, [2, 1, 3]) > 40 && mr.shortest(square) === 40, 'Milk Round: there, round and home again')
+  for (let i = 0; i < 30; i++) { const t = mr.town(378, 405); assert.ok(t.length === mr.HOUSES + 1 && mr.shortest(t) <= mr.length(t, [1, 2, 3, 4, 5, 6, 7]) + 1e-9, 'Milk Round: no round beats the best') }
+  const gt = await import('../docs/js/games/geartrain.js')
+  assert.ok(gt.last({ dir: 1, links: ['touch'] }) === -1 && gt.last({ dir: 1, links: ['belt', 'belt'] }) === 1 && gt.last({ dir: -1, links: ['touch', 'cross'] }) === -1, 'Gear Train: touching and crossed turn it round, a belt does not')
+  const bs = await import('../docs/js/games/bankshot.js')
+  for (let i = 0; i < 60; i++) {
+    const q = bs.puzzle(378), at = Math.atan2(q.y - 74, q.x - 189)
+    assert.ok(!bs.hits(q, 378, at), 'Bank Shot: never straight on')
+    assert.ok(Array.from({ length: 150 }, (_, k) => 0.15 + (k / 149) * (Math.PI - 0.3)).filter(a => bs.hits(q, 378, a)).length >= 4, 'Bank Shot: always with a bounce')
+  }
+  const lu = await import('../docs/js/games/lineup.js')
+  assert.ok(lu.swaps([0, 1, 2]) === 0 && lu.swaps([1, 0, 2]) === 1 && lu.swaps([1, 2, 0]) === 2 && lu.sorted([0, 1, 2]) && !lu.sorted([0, 2, 1]), 'Line Up: counting swaps')
+  const kt = await import('../docs/js/rules/knighttrail.js')
+  for (let g = 0; g < 200; g++) {
+    let s = kt.initial(0), n = 0
+    while (kt.winner(s) === null) {
+      const m = kt.moves(s), to = m[Math.floor(Math.random() * m.length)], dx = Math.abs((to % kt.N) - (s.at % kt.N)), dy = Math.abs(Math.floor(to / kt.N) - Math.floor(s.at / kt.N))
+      assert.ok(!s.used[to] && dx * dy === 2, 'Knight’s Trail: a knight’s jump to a new square')
+      s = kt.play(s, to)
+      assert.ok(++n < kt.SIZE)
+    }
+  }
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  for (const [w, right] of wq.SHORT) assert.ok(right.includes("'") && right[0].toLowerCase() === w[0].toLowerCase(), `Short Forms: ${right} for ${w}`)
+  const size = { dozen: 12, score: 20, pair: 2, pairs: 2, week: 7, weeks: 7 }, many = { km: 1000, m: 100, kg: 1000, cm: 10, litres: 1000, hours: 60, minutes: 60, days: 24 }
+  for (let i = 0; i < 800; i++) {
+    const d = nq.dozenQuestion(), u = nq.unitQuestion(), [, n, what, k] = d.text.match(/^(\d+) (\w+) and (\d+)/), [, v, big] = u.text.match(/^([\d.]+) (\w+):/)
+    assert.equal(+d.choices[d.answer], n * size[what] + +k, 'Dozens: right answer')
+    assert.equal(+u.choices[u.answer], v * many[big], 'Units: right answer')
+    for (const q of [d, u, wq.pairQuestion(wq.COMPOSERS, c => c), wq.formQuestion(wq.SHORT, w => w)]) assert.ok(new Set(q.choices).size === 4 && q.choices.every(x => x && x.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Make Ten, Milk Round, Gear Train, Bank Shot, Line Up, Knight’s Trail, Composers, Short Forms, Dozens and Units checks passed')
+}

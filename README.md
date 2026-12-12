@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 555 games (500 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 565 games (510 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -518,6 +518,16 @@ There are two versions:
 | Beginnings | Which beginning turns the word round? | First to seven |
 | Third Angle | The missing angle of a triangle | First to seven |
 | How Fast | Kilometres and hours into km/h | First to seven |
+| Make Ten | Tap two numbers that add up to ten | First to clear two boards |
+| Milk Round | Call at seven houses and come home by the shortest way | First to three |
+| Gear Train | Which way does the last wheel turn? | First to seven, wrong costs a point |
+| Bank Shot | Bounce the ball round the board into the target | First to hit five |
+| Line Up | Swap two at a time until they stand from small to tall | First to three |
+| Knight’s Trail | One knight for both, never on the same square twice | Leave it no jump |
+| Composers | Who wrote the music? | First to seven |
+| Short Forms | The right short form: it’s or its? | First to seven |
+| Dozens | Dozens, scores, pairs and weeks | First to seven |
+| Units | Big units into small ones | First to seven |
 
 ## Solo games
 
