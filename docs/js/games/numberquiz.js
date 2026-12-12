@@ -241,6 +241,23 @@ export function pointQuestion(random = Math.random) {
   return { text: `${show(at)} ${up ? '×' : '÷'} ${10 ** by} = ?`, choices: choices.map(show), answer: choices.indexOf(right) }
 }
 
+const ordinal = n => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`
+
+/** A year, and its century; the first two digits as they stand are the trap. */
+export function centuryQuestion(random = Math.random) {
+  const year = 1001 + Math.floor(random() * 1020), right = Math.ceil(year / 100), q = numbers(right, [right + 1, right - 2, right + 2], random, right - 1)
+  return { ...q, text: `${year}: which century?`, choices: q.choices.map(c => ordinal(+c)) }
+}
+
+/** A part of an hour, in minutes. */
+export function hourQuestion(random = Math.random) {
+  const parts = [2, 3, 4, 5, 6, 10, 12], of = parts[Math.floor(random() * parts.length)]
+  let n
+  do n = 1 + Math.floor(random() * (of - 1)); while (gcd(n, of) > 1)
+  const right = (60 / of) * n
+  return { text: `${n}/${of} of an hour: minutes?`, ...numbers(right, [right + 5, right + 2, right + 10, right > 5 ? right - 5 : right + 15], random, 60 - right !== right ? 60 - right : right + 3) }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -429,4 +446,16 @@ export class MoveThePoint extends LargestFraction {
   get hint() { return 'Times ten moves the point to the right, divided by ten to the left · first to seven' }
   ask() { return pointQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'snow') }
+}
+
+export class Centuries extends LargestFraction {
+  get hint() { return 'The year 1501 was in the 16th century · first to seven' }
+  ask() { return centuryQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'courtyard') }
+}
+
+export class HourParts extends LargestFraction {
+  get hint() { return 'An hour has sixty minutes · first to seven' }
+  ask() { return hourQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'railway') }
 }

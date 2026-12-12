@@ -161,6 +161,12 @@ export const CLASSES = [['penguin', 'bird'], ['ostrich', 'bird'], ['parrot', 'bi
 /** A dance, and the country it comes from. */
 export const DANCES = [['Tango', 'Argentina'], ['Flamenco', 'Spain'], ['Waltz', 'Austria'], ['Samba', 'Brazil'], ['Polka', 'Czechia'], ['Hula', 'Hawaii'], ['Salsa', 'Cuba'], ['Highland fling', 'Scotland'], ['Sirtaki', 'Greece'], ['Can-can', 'France'], ['Tarantella', 'Italy'], ['Bhangra', 'India'], ['Csárdás', 'Hungary'], ['Hopak', 'Ukraine'], ['Jig', 'Ireland'], ['Morris dance', 'England'], ['Kabuki', 'Japan'], ['Mazurka', 'Poland']]
 
+/** A science, and what it is about. */
+export const OLOGIES = [['Geology', 'rocks'], ['Botany', 'plants'], ['Astronomy', 'stars'], ['Cardiology', 'the heart'], ['Dermatology', 'the skin'], ['Entomology', 'insects'], ['Ornithology', 'birds'], ['Meteorology', 'weather'], ['Seismology', 'quakes'], ['Volcanology', 'volcanoes'], ['Neurology', 'nerves'], ['Mycology', 'fungi'], ['Etymology', 'words'], ['Ichthyology', 'fish'], ['Ophthalmology', 'the eyes'], ['Hydrology', 'water'], ['Oenology', 'wine'], ['Cetology', 'whales'], ['Horology', 'clocks'], ['Criminology', 'crime'], ['Herpetology', 'reptiles']]
+
+/** A big city that is not the capital, and its country. */
+export const CITIES = [['Sydney', 'Australia'], ['Milan', 'Italy'], ['Barcelona', 'Spain'], ['Istanbul', 'Turkey'], ['Munich', 'Germany'], ['Lyon', 'France'], ['Kraków', 'Poland'], ['Shanghai', 'China'], ['Mumbai', 'India'], ['Osaka', 'Japan'], ['Casablanca', 'Morocco'], ['Toronto', 'Canada'], ['Chicago', 'the USA'], ['São Paulo', 'Brazil'], ['Porto', 'Portugal'], ['Antwerp', 'Belgium'], ['Gothenburg', 'Sweden'], ['Bergen', 'Norway'], ['Karachi', 'Pakistan'], ['Lagos', 'Nigeria'], ['Alexandria', 'Egypt'], ['Cancún', 'Mexico'], ['Medellín', 'Colombia'], ['Salzburg', 'Austria'], ['Thessaloniki', 'Greece'], ['Da Nang', 'Vietnam'], ['Busan', 'Korea']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -591,4 +597,16 @@ export class Dances extends Capitals {
   get hint() { return 'Where does the dance come from? · first to seven' }
   ask() { return pairQuestion(DANCES, d => `${d}: from…?`) }
   drawStatic(ctx) { this.ground(ctx, 'stage') }
+}
+
+export class Ologies extends Capitals {
+  get hint() { return 'What is the science about? · first to seven' }
+  ask() { return pairQuestion(OLOGIES, o => `${o} is about…?`) }
+  drawStatic(ctx) { this.ground(ctx, 'lab') }
+}
+
+export class BigCities extends Capitals {
+  get hint() { return 'In which country is the city? · first to seven' }
+  ask() { return pairQuestion(CITIES, c => `Where is ${c}?`) }
+  drawStatic(ctx) { this.ground(ctx, 'city') }
 }

@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 665 games (610 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 675 games (620 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -628,6 +628,16 @@ There are two versions:
 | Animal Class | Bird, mammal, reptile, fish…? | First to seven |
 | Dances | Where does the dance come from? | First to seven |
 | Move the Point | Times or divided by ten and a hundred | First to seven |
+| Ferry Across | Take everybody over, never an eater with its meal | First to finish three |
+| Shopping List | Remember the list and tap everything on it | First to shop four times |
+| Number Trail | One trail through every square, in step with the numbers | First to finish three |
+| Wrong Way Round | Find the one letter that is mirrored | First to find seven |
+| Follow the Arrows | Follow the way in your head to where it leaves the board | First to finish six |
+| Nine Holes | Three pieces that may move to any empty hole | Three in a row or column |
+| Ologies | What is the science about? | First to seven |
+| Big Cities | In which country is the city? | First to seven |
+| Centuries | In which century was the year? | First to seven |
+| Parts of an Hour | Fractions of an hour in minutes | First to seven |
 
 ## Solo games
 

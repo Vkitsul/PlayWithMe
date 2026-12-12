@@ -1062,6 +1062,12 @@ console.log(`Offline list covers all ${scripts.length} scripts`)
 const covers = readdirSync(new URL('../docs/img/covers', import.meta.url)).map(f => f.replace('.webp', ''))
 const listed = [...readFileSync(new URL('../docs/js/main.js', import.meta.url), 'utf8').matchAll(/(?:game|solo)\('.*?'(\w+)', '\w+'(?:, true|, '\w+')?\)/g)].map(m => m[1])
 for (const g of listed) assert.ok(covers.includes(g) && sw.includes(`'${g}'`), `cover of ${g} missing`)
+const looks = new Map()
+for (const c of covers) {
+  const bytes = readFileSync(new URL(`../docs/img/covers/${c}.webp`, import.meta.url), 'latin1')
+  assert.ok(!looks.has(bytes), `${c} and ${looks.get(bytes)} share one cover`)
+  looks.set(bytes, c)
+}
 console.log(`${listed.length} games, each with its cover`)
 
 // Solo puzzles: every deal can be won, every sudoku has one answer, and the code clues count right.
@@ -3248,4 +3254,37 @@ console.log(`${listed.length} games, each with its cover`)
     for (const q of [m, wq.pairQuestion(wq.FAMOUS, w => w), wq.pairQuestion(wq.CLASSES, w => w), wq.pairQuestion(wq.DANCES, w => w)]) assert.ok(new Set(q.choices).size === 4 && q.choices.every(t => t && t.length <= 10), 'Quizzes: four short, different choices')
   }
   console.log('Dial It, Type It, Domino Chain, Sight Read, Paper Pile, Pişti, Famous Pairs, Animal Class, Dances and Move the Point checks passed')
+}
+
+// Group forty-seven: Ferry Across, Shopping List, Number Trail, Wrong Way Round, Follow the Arrows, Nine Holes and four quizzes.
+{
+  const fa = await import('../docs/js/games/ferryacross.js')
+  for (const c of fa.CROSSINGS.flat()) assert.equal(fa.trips(c.who, c.seats), c.trips, `Ferry Across: ${c.who} can get over`)
+  assert.equal(fa.trips(['fox', 'hen', 'corn', 'worm'], 1), -1, 'Ferry Across: three meals are too many for one seat')
+  assert.deepEqual([fa.trouble(['fox', 'corn']), fa.trouble(['fox', 'hen'])], [null, ['fox', 'hen']], 'Ferry Across: who eats whom')
+  const sl = await import('../docs/js/games/shoppinglist.js')
+  for (let n = 4; n < 8; n++) { const t = sl.trip(n); assert.ok(t.list.length === n && new Set(t.shelf).size === sl.SHELF && new Set(t.list).size === n && t.list.every(g => t.shelf.includes(g)), 'Shopping List: everything is on the shelf') }
+  const nt = await import('../docs/js/games/numbertrail.js')
+  for (const gap of nt.GAPS) for (let i = 0; i < 40; i++) {
+    const t = nt.trail(), g = nt.given(t, gap)
+    assert.ok(new Set(t).size === 16 && t.every((c, k) => !k || nt.next(c, t[k - 1])) && g.get(t[0]) === 1 && g.get(t[15]) === 16, 'Number Trail: one trail through all')
+  }
+  const ww = await import('../docs/js/games/wrongwayround.js')
+  for (let i = 0; i < 50; i++) { const b = ww.board('F'); assert.ok(b.letter !== 'F' && b.odd < 16 && b.turns.length === 16, 'Wrong Way Round: a new letter, one odd') }
+  assert.ok(![...ww.LETTERS].some(c => 'AHIMOTUVWXYBCDEK038'.includes(c)), 'Wrong Way Round: no letter that is its own mirror image')
+  const ar = await import('../docs/js/games/followthearrows.js')
+  assert.equal(ar.way([0, 2, ...Array(23).fill(0)], 0), null, 'Follow the Arrows: round for ever')
+  for (const n of ar.LONG) for (let i = 0; i < 20; i++) { const b = ar.board(n), w = ar.way(b.arrows, b.start); assert.ok(w.at(-1) === b.end && w.length - n < 2 && w.length >= n, 'Follow the Arrows: leaves the board') }
+  const nh = await import('../docs/js/rules/nineholes.js')
+  assert.equal(nh.winner({ board: [0, -1, -1, -1, 0, -1, -1, -1, 0], plies: 9 }), null, 'Nine Holes: slanting does not count')
+  assert.equal(nh.winner({ board: [1, 0, 0, 1, 0, -1, 1, -1, -1], plies: 6 }), 1, 'Nine Holes: a column does')
+  assert.equal(nh.moves({ board: [0, 0, -1, 1, 1, -1, 0, 1, -1], turn: 0, hand: [0, 0] }).length, 9, 'Nine Holes: any piece to any empty hole')
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  for (let i = 0; i < 800; i++) {
+    const c = nq.centuryQuestion(), h = nq.hourQuestion(), [n, of] = h.text.split(' ')[0].split('/')
+    assert.equal(parseInt(c.choices[c.answer]), Math.ceil(parseInt(c.text) / 100), 'Centuries: right answer')
+    assert.equal(+h.choices[h.answer], (60 * n) / of, 'Parts of an Hour: right answer')
+    for (const q of [c, h, wq.pairQuestion(wq.OLOGIES, w => w), wq.pairQuestion(wq.CITIES, w => w)]) assert.ok(new Set(q.choices).size === 4 && q.choices.every(t => `${t}` && `${t}`.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Ferry Across, Shopping List, Number Trail, Wrong Way Round, Follow the Arrows, Nine Holes, Ologies, Big Cities, Centuries and Parts of an Hour checks passed')
 }
