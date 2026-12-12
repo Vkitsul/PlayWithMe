@@ -152,6 +152,15 @@ export const PLAIN = ['tiger horse bread chair apple house river lemon piano she
 /** A gem, and its colour. */
 export const GEMS = [['Ruby', 'red'], ['Emerald', 'green'], ['Sapphire', 'blue'], ['Amethyst', 'purple'], ['Citrine', 'yellow'], ['Amber', 'orange'], ['Onyx', 'black'], ['Pearl', 'white'], ['Jade', 'green'], ['Garnet', 'red'], ['Peridot', 'green'], ['Rose quartz', 'pink'], ['Lapis lazuli', 'blue'], ['Aquamarine', 'blue'], ['Obsidian', 'black'], ['Moonstone', 'white'], ['Malachite', 'green'], ['Jet', 'black']]
 
+/** Things that always come in twos. */
+export const FAMOUS = [['Salt', 'pepper'], ['Fish', 'chips'], ['Bread', 'butter'], ['Thunder', 'lightning'], ['Knife', 'fork'], ['Romeo', 'Juliet'], ['Adam', 'Eve'], ['Hansel', 'Gretel'], ['Needle', 'thread'], ['Lock', 'key'], ['Bow', 'arrow'], ['Hammer', 'nail'], ['Cup', 'saucer'], ['Socks', 'shoes'], ['Sun', 'moon'], ['Bucket', 'spade'], ['Bacon', 'eggs'], ['Horse', 'cart'], ['Pen', 'paper'], ['Bat', 'ball'], ['Cat', 'mouse'], ['Antony', 'Cleopatra'], ['Beauty', 'the Beast']]
+
+/** An animal, and the class it belongs to. */
+export const CLASSES = [['penguin', 'bird'], ['ostrich', 'bird'], ['parrot', 'bird'], ['owl', 'bird'], ['flamingo', 'bird'], ['whale', 'mammal'], ['bat', 'mammal'], ['dolphin', 'mammal'], ['hedgehog', 'mammal'], ['kangaroo', 'mammal'], ['tortoise', 'reptile'], ['gecko', 'reptile'], ['crocodile', 'reptile'], ['cobra', 'reptile'], ['iguana', 'reptile'], ['frog', 'amphibian'], ['newt', 'amphibian'], ['toad', 'amphibian'], ['salamander', 'amphibian'], ['ladybird', 'insect'], ['ant', 'insect'], ['cricket', 'insect'], ['wasp', 'insect'], ['dragonfly', 'insect'], ['seahorse', 'fish'], ['shark', 'fish'], ['eel', 'fish'], ['tuna', 'fish'], ['ray', 'fish']]
+
+/** A dance, and the country it comes from. */
+export const DANCES = [['Tango', 'Argentina'], ['Flamenco', 'Spain'], ['Waltz', 'Austria'], ['Samba', 'Brazil'], ['Polka', 'Czechia'], ['Hula', 'Hawaii'], ['Salsa', 'Cuba'], ['Highland fling', 'Scotland'], ['Sirtaki', 'Greece'], ['Can-can', 'France'], ['Tarantella', 'Italy'], ['Bhangra', 'India'], ['Csárdás', 'Hungary'], ['Hopak', 'Ukraine'], ['Jig', 'Ireland'], ['Morris dance', 'England'], ['Kabuki', 'Japan'], ['Mazurka', 'Poland']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -564,4 +573,22 @@ export class Gemstones extends Capitals {
   get hint() { return 'Which colour is the stone? · first to seven' }
   ask() { return pairQuestion(GEMS, g => `${g} is…?`) }
   drawStatic(ctx) { this.ground(ctx, 'vault') }
+}
+
+export class FamousPairs extends Capitals {
+  get hint() { return 'What goes with it? · first to seven' }
+  ask() { return pairQuestion(FAMOUS, w => `${w} and…?`) }
+  drawStatic(ctx) { this.ground(ctx, 'carnival') }
+}
+
+export class AnimalClass extends Capitals {
+  get hint() { return 'Bird, mammal, reptile, fish…? · first to seven' }
+  ask() { return pairQuestion(CLASSES, w => `What is a ${w}?`.replace(/a ([aeiou])/, 'an $1')) }
+  drawStatic(ctx) { this.ground(ctx, 'pool') }
+}
+
+export class Dances extends Capitals {
+  get hint() { return 'Where does the dance come from? · first to seven' }
+  ask() { return pairQuestion(DANCES, d => `${d}: from…?`) }
+  drawStatic(ctx) { this.ground(ctx, 'stage') }
 }

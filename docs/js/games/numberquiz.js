@@ -232,6 +232,15 @@ export function digitsQuestion(random = Math.random) {
   return { text: `Add the digits: ${n}`, ...numbers(right, [right + 1, right - 1, right + 2, right + 10], random, right > 4 ? right - 2 : right + 3) }
 }
 
+/** A decimal times or divided by ten or a hundred; the wrong ones have the point somewhere else. */
+export function pointQuestion(random = Math.random) {
+  // Three digits without a nought at the end keep every answer different.
+  const n = 10 * (11 + Math.floor(random() * 89)) + 1 + Math.floor(random() * 9), at = 1 + Math.floor(random() * 2), by = 1 + Math.floor(random() * 2), up = random() < 0.5
+  const show = e => `${+(n / 10 ** e).toFixed(6)}`, right = at + (up ? -by : by), wrong = [-3, -2, -1, 1, 2, 3].map(d => right + d).filter(e => e >= -2 && e < 6 && e !== at)
+  const choices = [right, ...wrong.sort(() => random() - 0.5).slice(0, 3)].sort(() => random() - 0.5)
+  return { text: `${show(at)} ${up ? '×' : '÷'} ${10 ** by} = ?`, choices: choices.map(show), answer: choices.indexOf(right) }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -414,4 +423,10 @@ export class DigitSum extends LargestFraction {
   get hint() { return 'Add up all the digits · first to seven' }
   ask() { return digitsQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'arcade') }
+}
+
+export class MoveThePoint extends LargestFraction {
+  get hint() { return 'Times ten moves the point to the right, divided by ten to the left · first to seven' }
+  ask() { return pointQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'snow') }
 }

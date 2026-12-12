@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 655 games (600 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 665 games (610 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -618,6 +618,16 @@ There are two versions:
 | No Vowels | Which word lost its vowels? | First to seven |
 | Gemstones | Which colour is the stone? | First to seven |
 | Digit Sum | Add up the digits | First to seven |
+| Dial It | Remember a number and dial it | First to make five calls |
+| Type It | Type words on a small keyboard | First to type six |
+| Domino Chain | Lay all the dominoes in one chain | First to lay three |
+| Sight Read | Play the notes on the lines | First to play four bars |
+| Paper Pile | Take the sheets off from the top | First to clear three piles |
+| Pişti | Match the top card to take the pile | First to 31 |
+| Famous Pairs | Salt and…? | First to seven |
+| Animal Class | Bird, mammal, reptile, fish…? | First to seven |
+| Dances | Where does the dance come from? | First to seven |
+| Move the Point | Times or divided by ten and a hundred | First to seven |
 
 ## Solo games
 

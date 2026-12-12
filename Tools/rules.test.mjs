@@ -3210,3 +3210,42 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Good Mushrooms, Three Jugs, Five Queens, Cookie Cutter, Exactly, Card Golf, Backwards, No Vowels, Gemstones and Digit Sum checks passed')
 }
+
+// Group forty-six: Dial It, Type It, Domino Chain, Sight Read, Paper Pile, Pişti and four quizzes.
+{
+  const di = await import('../docs/js/games/dialit.js')
+  for (let n = 4; n < 9; n++) { const s = di.number(n); assert.ok(/^\d+$/.test(s) && s.length === n && ![...s].some((d, i) => d === s[i + 1]), 'Dial It: no digit twice in a row') }
+  const ti = await import('../docs/js/games/typeit.js')
+  assert.ok(new Set(ti.ROWS.join('')).size === 26 && ti.WORDS.flat().every(w => [...w].every(c => ti.ROWS.join('').includes(c)) && w.length < 10), 'Type It: every word can be typed')
+  const dc = await import('../docs/js/games/dominochain.js')
+  assert.equal(dc.end({ open: 3, tiles: [[5, 3], [5, 1]] }, [0, 1]), 1, 'Domino Chain: turned round to fit')
+  assert.equal(dc.end({ open: 3, tiles: [[5, 3], [5, 1]] }, [1]), null, 'Domino Chain: does not fit')
+  const lay = (h, chain = []) => chain.length === h.tiles.length || h.tiles.some((_, i) => !chain.includes(i) && dc.end(h, [...chain, i]) !== null && lay(h, [...chain, i]))
+  for (const n of dc.SIZES) for (let i = 0; i < 40; i++) assert.ok(lay(dc.hand(n)), 'Domino Chain: there is a way')
+  const sr = await import('../docs/js/games/sightread.js')
+  for (let i = 0; i < 50; i++) { const t = sr.tune(); assert.ok(t.length === 20 && t.every((n, k) => n >= 0 && n < 12 && n !== t[k + 1]) && t.slice(0, 5).every(n => n < 6), 'Sight Read: easy notes first') }
+  const pp = await import('../docs/js/games/paperpile.js')
+  for (const n of pp.PILES) for (let i = 0; i < 30; i++) {
+    const all = pp.pile(n), gone = new Set()
+    assert.ok(all.length === n && pp.free(all).length <= 3, 'Paper Pile: few sheets are free')
+    while (gone.size < n) { const f = pp.free(all, gone); assert.ok(f.length, 'Paper Pile: one can always be taken'); gone.add(f[0]) }
+  }
+  const pi = await import('../docs/js/rules/pishti.js'), { card } = await import('../docs/js/rules/scopa.js')
+  const base = { pile: [card(0, 5)], hands: [[card(1, 5), card(1, 8), card(1, 2)], [card(2, 2)]], deck: [], taken: [[], []], pishti: [0, 0], turn: 0, last: null, done: false }
+  assert.ok(pi.play(base, card(1, 5)).hit && pi.play(base, card(1, 5)).pishti[0] === 1, 'Pişti: a lone card taken by its equal')
+  assert.ok(pi.play(base, card(1, 8)).got === 1 && !pi.play(base, card(1, 8)).hit, 'Pişti: a knave takes, but it is no pişti')
+  assert.equal(pi.play(base, card(1, 2)).pile[0], card(1, 2), 'Pişti: the new top')
+  for (let g = 0; g < 100; g++) {
+    let s = pi.round(g % 2)
+    while (!s.done) s = pi.play(s, s.hands[s.turn][Math.floor(Math.random() * s.hands[s.turn].length)])
+    const n = s.taken[0].length + s.taken[1].length, [a, b] = pi.score(s)
+    assert.ok(n === 40 && a + b === 13 + (s.taken[0].length === 20 ? 0 : 3) + 10 * (s.pishti[0] + s.pishti[1]), 'Pişti: every card and point is counted')
+  }
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  for (let i = 0; i < 800; i++) {
+    const m = nq.pointQuestion(), [a, op, b] = m.text.split(' '), right = op === '×' ? a * b : a / b
+    assert.ok(Math.abs(m.choices[m.answer] - right) < 1e-9 && m.choices.filter(c => Math.abs(c - right) < 1e-9).length === 1, 'Move the Point: right answer')
+    for (const q of [m, wq.pairQuestion(wq.FAMOUS, w => w), wq.pairQuestion(wq.CLASSES, w => w), wq.pairQuestion(wq.DANCES, w => w)]) assert.ok(new Set(q.choices).size === 4 && q.choices.every(t => t && t.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Dial It, Type It, Domino Chain, Sight Read, Paper Pile, Pişti, Famous Pairs, Animal Class, Dances and Move the Point checks passed')
+}
