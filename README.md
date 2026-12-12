@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 525 games (470 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 535 games (480 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -488,6 +488,16 @@ There are two versions:
 | Inventors | Who was it? | First to seven |
 | Sound-Alikes | The right one of words that sound the same | First to seven |
 | Below Zero | Sums with minus numbers | First to seven |
+| Thin Ice | Remember the safe way over the ice, then slide along it | First to five |
+| Level Lift | A finger lifts each end of the bar; roll the ball into the lit hole | First to three |
+| Weigh In | Put stones on the seesaw until it is level with the crate | First to five |
+| Odd Shade | Tap the tile that is a touch lighter | First through fourteen boards |
+| Most Dots | Tap the patch with the most dots, no time to count | First to seven |
+| Daisy | Pull one petal, or two side by side | Pull the last one |
+| Rivers | Which river flows through the city? | First to seven |
+| Word Halves | Which half makes one word? | First to seven |
+| Percent Of | The part of the number | First to seven |
+| Find the Gap | Which number belongs where the ? is | First to seven |
 
 ## Solo games
 

@@ -65,6 +65,12 @@ export const INVENTORS = [['invented dynamite', 'Nobel'], ['patented the telepho
 /** [the sentence, the right word, words that sound or look like it]. */
 export const ALIKE = [['We swim in the …', 'sea', 'see', 'seat', 'seal'], ['The … shines by day', 'sun', 'son', 'soon', 'sum'], ['I can … you singing', 'hear', 'here', 'hair', 'heir'], ['They lost … keys', 'their', 'there', 'they’re', 'them'], ['A … has four legs', 'deer', 'dear', 'dare', 'door'], ['We sleep at …', 'night', 'knight', 'neat', 'nine'], ['Bread needs …', 'flour', 'flower', 'floor', 'flow'], ['The ship has a white …', 'sail', 'sale', 'sell', 'seal'], ['Please … your name', 'write', 'right', 'rite', 'wrote'], ['We … the race!', 'won', 'one', 'own', 'want'], ['The wind … all night', 'blew', 'blue', 'blow', 'blown'], ['A … of cake', 'piece', 'peace', 'peas', 'pies'], ['I … the answer', 'knew', 'new', 'now', 'gnu'], ['The … ate a carrot', 'hare', 'hair', 'hear', 'heir'], ['Walk … the door', 'through', 'threw', 'tough', 'though'], ['Seven days make a …', 'week', 'weak', 'wake', 'work'], ['He has … shoes', 'two', 'too', 'to', 'tow'], ['We … some apples', 'buy', 'by', 'bye', 'boy'], ['The … of the story', 'tale', 'tail', 'tell', 'tall'], ['Stop! Use the …', 'brake', 'break', 'brick', 'bake']]
 
+/** A city and the river it stands on; no two rivers in one city. */
+export const RIVERS = [['London', 'Thames'], ['Paris', 'Seine'], ['Rome', 'Tiber'], ['Cairo', 'Nile'], ['Vienna', 'Danube'], ['Budapest', 'Danube'], ['Florence', 'Arno'], ['Cologne', 'Rhine'], ['Prague', 'Vltava'], ['Warsaw', 'Vistula'], ['Kyiv', 'Dnipro'], ['Lisbon', 'Tagus'], ['Baghdad', 'Tigris'], ['Shanghai', 'Yangtze'], ['Dublin', 'Liffey'], ['Hamburg', 'Elbe'], ['Berlin', 'Spree'], ['Moscow', 'Moskva'], ['Seoul', 'Han'], ['Turin', 'Po'], ['Varanasi', 'Ganges'], ['Bordeaux', 'Garonne']]
+
+/** [first half, its other half, three that make no word with it]. */
+export const HALVES = [['rain', 'bow', 'cup', 'fish', 'ball'], ['butter', 'fly', 'bow', 'man', 'house'], ['foot', 'ball', 'fly', 'cake', 'flower'], ['sun', 'flower', 'fly', 'cake', 'ball'], ['snow', 'man', 'house', 'cup', 'fly'], ['tooth', 'brush', 'board', 'light', 'cup'], ['key', 'board', 'fly', 'cake', 'melon'], ['cup', 'cake', 'man', 'fly', 'ball'], ['light', 'house', 'cake', 'fly', 'bow'], ['sea', 'horse', 'cup', 'cake', 'brow'], ['pan', 'cake', 'fly', 'man', 'house'], ['dragon', 'fly', 'cake', 'ball', 'light'], ['moon', 'light', 'brush', 'fly', 'cup'], ['basket', 'ball', 'fly', 'cake', 'bow'], ['tea', 'pot', 'fly', 'man', 'brow'], ['straw', 'berry', 'ball', 'light', 'fish'], ['pine', 'apple', 'berry', 'ball', 'fly'], ['star', 'fish', 'cup', 'cake', 'brush'], ['earth', 'quake', 'cup', 'bow', 'house'], ['jelly', 'fish', 'light', 'fly', 'cup'], ['water', 'melon', 'apple', 'cake', 'bow'], ['eye', 'brow', 'cake', 'house', 'fish']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -291,4 +297,16 @@ export class SoundAlikes extends Capitals {
   get hint() { return 'Which word is spelled right here? · first to seven' }
   ask() { return formQuestion(ALIKE, s => s) }
   drawStatic(ctx) { this.ground(ctx, 'meadow') }
+}
+
+export class Rivers extends Capitals {
+  get hint() { return 'Which river flows through the city? · first to seven' }
+  ask() { return pairQuestion(RIVERS, c => `Which river is in ${c}?`) }
+  drawStatic(ctx) { this.ground(ctx, 'lake') }
+}
+
+export class WordHalves extends Capitals {
+  get hint() { return 'Which half makes one word? · first to seven' }
+  ask() { return formQuestion(HALVES, w => `${w} + …?`) }
+  drawStatic(ctx) { this.ground(ctx, 'garden') }
 }

@@ -2693,3 +2693,47 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Loop Bot, Lamp Cross, Bubble Garden, Silent Beat, Gear Shift, Cat Nap, Authors, Inventors, Sound-Alikes and Below Zero checks passed')
 }
+
+// Group thirty-three: Thin Ice, Level Lift, Weigh In, Odd Shade, Most Dots, Daisy and four quizzes.
+{
+  const ti = await import('../docs/js/games/thinice.js')
+  for (let i = 0; i < 500; i++) {
+    const w = ti.way(3 + (i % 9)), row = c => Math.floor(c / ti.COLS)
+    assert.ok(row(w[0]) === 0 && row(w.at(-1)) === ti.ROWS - 1 && new Set(w).size === w.length, 'Thin Ice: from the near side to the far one, no tile twice')
+    assert.ok(w.every((c, k) => !k || c - w[k - 1] === ti.COLS || (Math.abs(c - w[k - 1]) === 1 && row(c) === row(w[k - 1]))), 'Thin Ice: every step goes to a neighbour')
+  }
+  const ll = await import('../docs/js/games/levellift.js')
+  for (let i = 0; i < 100; i++) {
+    const h = ll.holes(378)
+    assert.ok(h.length > ll.GOAL && h.every((a, k) => h.every((b, j) => j === k || Math.hypot(a.x - b.x, a.y - b.y) > 2 * (ll.HOLE + ll.BALL))), 'Level Lift: the ball fits between any two holes')
+  }
+  const ball = { l: 100, r: 60, s: 0, v: 0 }
+  ll.roll(ball, 378, 1 / 60)
+  assert.ok(ball.s > 0, 'Level Lift: the ball rolls towards the lower end')
+  const wi = await import('../docs/js/games/weighin.js')
+  for (let i = 0; i < 200; i++) {
+    const q = wi.puzzle()
+    assert.ok(Array.from({ length: 64 }, (_, m) => q.stones.reduce((s, w, k) => s + ((m >> k) & 1) * w, 0)).includes(q.crate), 'Weigh In: the crate can always be balanced')
+  }
+  assert.ok(wi.tip(0) === 0 && wi.tip(5) > wi.tip(1) && wi.tip(40) > wi.tip(30), 'Weigh In: a bigger difference tips further')
+  const os = await import('../docs/js/games/oddshade.js')
+  assert.ok(os.boards().every((b, i, all) => b.odd < b.n * b.n && b.more > 0 && (!i || (b.n >= all[i - 1].n && b.more < all[i - 1].more))), 'Odd Shade: boards only get harder')
+  const md = await import('../docs/js/games/mostdots.js')
+  for (let i = 0; i < 100; i++) {
+    const q = md.patches()
+    assert.ok(q.counts.every((c, k) => c === q.dots[k].length && (k === q.answer || c < q.counts[q.answer])), 'Most Dots: one patch has the most')
+  }
+  const dy = await import('../docs/js/rules/daisy.js')
+  const whole = dy.initial(0, [])
+  assert.ok(dy.fits(whole, [0, dy.SIZE - 1]) && dy.fits(whole, [3]) && !dy.fits(whole, [0, 2]) && !dy.fits(dy.play(whole, [1]), [0, 1]), 'Daisy: one petal, or two side by side')
+  assert.equal(dy.winner(dy.play({ board: whole.board.map((_, i) => i === 4), turn: 1 }, [4])), 1, 'Daisy: the last petal wins')
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  for (let i = 0; i < 800; i++) {
+    const p = nq.percentQuestion(), [pc, of] = p.text.match(/\d+/g).map(Number), z = nq.gapQuestion()
+    assert.equal(+p.choices[p.answer], (pc * of) / 100, 'Percent Of: right answer')
+    const [, op, b, , c] = z.text.split(' '), x = +z.choices[z.answer]
+    assert.equal({ '+': x + +b, '−': x - b, '×': x * b, '÷': x / b }[op], +c, 'Find the Gap: right answer')
+    for (const q of [p, z, wq.pairQuestion(wq.RIVERS, c => c), wq.formQuestion(wq.HALVES, w => w)]) assert.ok(new Set(q.choices).size === 4 && q.choices.every(x => x && x.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Thin Ice, Level Lift, Weigh In, Odd Shade, Most Dots, Daisy, Rivers, Word Halves, Percent Of and Find the Gap checks passed')
+}

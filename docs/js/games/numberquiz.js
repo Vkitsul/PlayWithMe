@@ -77,6 +77,19 @@ export function belowQuestion(random = Math.random) {
   return { text: kind === 0 ? `${a} − ${a + b} = ?` : kind === 1 ? `−${a} + ${b} = ?` : `−${a} − ${b} = ?`, choices: pool.map(show), answer }
 }
 
+/** A round percentage of a number that comes out whole. */
+export function percentQuestion(random = Math.random) {
+  const pc = [10, 20, 25, 50, 75][Math.floor(random() * 5)], of = 20 * (1 + Math.floor(random() * 10)), right = (pc * of) / 100
+  return { text: `${pc}% of ${of}?`, ...numbers(right, [of - right, right * 2, right + 5, right - 5, right + 10, pc, right + 1], random) }
+}
+
+/** A sum with a hole in it. */
+export function gapQuestion(random = Math.random) {
+  const kind = Math.floor(random() * 4), x = 2 + Math.floor(random() * (kind < 2 ? 18 : 11)), b = 2 + Math.floor(random() * (kind < 2 ? 18 : 9))
+  const text = [`? + ${b} = ${x + b}`, `? − ${b} = ${x}`, `? × ${b} = ${x * b}`, `? ÷ ${b} = ${x}`][kind], right = [x, x + b, x, x * b][kind]
+  return { text, ...numbers(right, [right + 1, right - 1, right + 2, right + 10, right - 2, right + b], random) }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -127,4 +140,16 @@ export class BelowZero extends LargestFraction {
   get hint() { return 'Mind the minus signs · first to seven' }
   ask() { return belowQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'snow') }
+}
+
+export class PercentOf extends LargestFraction {
+  get hint() { return 'Tap the part of the number · first to seven' }
+  ask() { return percentQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'vault') }
+}
+
+export class FindTheGap extends LargestFraction {
+  get hint() { return 'Which number belongs where the ? is · first to seven' }
+  ask() { return gapQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'courtyard') }
 }
