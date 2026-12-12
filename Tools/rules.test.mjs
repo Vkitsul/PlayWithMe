@@ -3089,3 +3089,45 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Buzz Wire, Paint Shop, Dice Tumble, Rubber Band, Set the Clock, Go Fish, World Clocks, Spoken There, Solid Shapes and Meeting Point checks passed')
 }
+
+// Group forty-three: Dot Dash, Star Knight, Off You Go, Picture Swap, Map Maker, Picaria and four quizzes.
+{
+  const dd = await import('../docs/js/games/dotdash.js')
+  for (let i = 0; i < 100; i++) { const s = dd.signal(3 + (i % 4)); assert.ok(s.length === 3 + (i % 4) && s.includes(true) && s.includes(false), 'Dot Dash: dots and dashes in every signal') }
+  const sk = await import('../docs/js/games/starknight.js')
+  assert.ok(sk.hops(12).length === 8 && sk.hops(0).join() === '7,11' && sk.far(0, 24) === 4, 'Star Knight: hops')
+  for (let a = 0; a < 25; a++) for (let b = 0; b < 25; b++) assert.ok(sk.far(a, b) < 5, 'Star Knight: every star can be reached')
+  const og = await import('../docs/js/games/offyougo.js')
+  assert.deepEqual([og.ahead(0, 0), og.ahead(0, 2), og.ahead(6, 1)], [[1, 2, 3, 4], [], [11, 16, 21]], 'Off You Go: the way out')
+  for (const n of og.FLOCKS) for (let i = 0; i < 100; i++) {
+    const y = og.flock(n)
+    assert.equal(y.filter(d => d >= 0).length, n, 'Off You Go: the asked number of geese')
+    for (let k = 0; k < n; k++) { const free = y.findIndex((d, j) => d >= 0 && og.ahead(j, d).every(q => y[q] < 0)); assert.ok(free >= 0, 'Off You Go: there is always one that can go'); y[free] = -1 }
+  }
+  const pic = await import('../docs/js/games/pictureswap.js')
+  for (const n of [9, 16]) for (let i = 0; i < 100; i++) { const o = pic.jumble(n); assert.ok(new Set(o).size === n && o.filter((v, k) => v === k).length < 2, 'Picture Swap: well shuffled') }
+  const mm = await import('../docs/js/games/mapmaker.js')
+  for (const n of mm.LANDS) for (let i = 0; i < 40; i++) {
+    const map = mm.atlas(n), pairs = mm.borders(map), paint = mm.solve(n, pairs)
+    assert.ok(new Set(map).size === n && paint.length === n && pairs.every(([a, b]) => paint[a] !== paint[b]), 'Map Maker: three colours are enough')
+    for (let k = 0; k < n; k++) {
+      const all = map.flatMap((v, j) => (v === k ? [j] : [])), seen = new Set([all[0]])
+      for (const j of seen) for (const q of [j % 6 ? j - 1 : -1, j % 6 < 5 ? j + 1 : -1, j - 6, j + 6]) if (map[q] === k) seen.add(q)
+      assert.equal(seen.size, all.length, 'Map Maker: a country is in one piece')
+    }
+  }
+  const pa = await import('../docs/js/rules/picaria.js')
+  assert.ok(pa.LINES.length === 16 && pa.NEXT[4].length === 8 && pa.NEXT.every((ns, i) => ns.every(j => pa.NEXT[j].includes(i))), 'Picaria: sixteen lines')
+  assert.ok(!pa.moves(pa.initial()).some(m => m.to === 4), 'Picaria: nobody starts on the centre')
+  const row = { board: Array(13).fill(-1), turn: 1, hand: [0, 0], plies: 9 }
+  for (const i of [1, 9, 3]) row.board[i] = 0
+  row.board[5] = 1
+  assert.equal(pa.winner(row), 0, 'Picaria: a short slanting row counts')
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  for (let i = 0; i < 800; i++) {
+    const r = nq.ratioQuestion(), [a, b, c] = r.text.match(/\d+/g).map(Number)
+    assert.equal(r.choices.filter(d => a * d === b * c).join(), r.choices[r.answer], 'Ratios: one right answer')
+    for (const q of [r, wq.pairQuestion(wq.LAKES, w => w), wq.pairQuestion(wq.DOGS, w => w), wq.pairQuestion(wq.BESTS, w => w)]) assert.ok(new Set(q.choices).size === 4 && q.choices.every(t => t && t.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Dot Dash, Star Knight, Off You Go, Picture Swap, Map Maker, Picaria, Lakes, Dog Breeds, Animal Bests and Ratios checks passed')
+}

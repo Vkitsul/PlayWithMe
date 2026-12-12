@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 625 games (570 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 635 games (580 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -588,6 +588,16 @@ There are two versions:
 | Spoken There | Which language do they speak? | First to seven |
 | Solid Shapes | Faces, edges and corners | First to seven |
 | Meeting Point | The first number two tables share | First to seven |
+| Dot Dash | Short and long presses to send the signal | First to send six |
+| Star Knight | Hop like a chess knight onto the stars | First to seven |
+| Off You Go | Send the geese off in the right order | First to empty three yards |
+| Picture Swap | Swap squares until the picture is whole | First to mend three |
+| Map Maker | Three colours, no two neighbours alike | First to finish three maps |
+| Picaria | Three pieces on a Zuni board of thirteen points | Three in a row |
+| Lakes | In which country is the lake? | First to seven |
+| Dog Breeds | Where does the breed come from? | First to seven |
+| Animal Bests | Which animal holds the record? | First to seven |
+| Ratios | Two to three is like eight to what? | First to seven |
 
 ## Solo games
 

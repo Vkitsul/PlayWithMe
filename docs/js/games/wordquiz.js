@@ -128,6 +128,15 @@ export const SPOKEN = [['Brazil', 'Portuguese'], ['Austria', 'German'], ['Egypt'
 /** Faces, edges and corners of solid shapes; the wrong ones are the other counts of the same shape or near them. */
 export const SOLIDS = [['Faces of a cube?', '6', '8', '12', '4'], ['Edges of a cube?', '12', '8', '6', '10'], ['Corners of a cube?', '8', '6', '12', '4'], ['Faces: square pyramid?', '5', '4', '8', '6'], ['Edges: square pyramid?', '8', '5', '10', '6'], ['Corners: square pyramid?', '5', '4', '8', '6'], ['Faces: triangular prism?', '5', '3', '6', '9'], ['Edges: triangular prism?', '9', '6', '5', '12'], ['Corners: triangular prism?', '6', '3', '5', '9'], ['Faces of a tetrahedron?', '4', '3', '6', '5'], ['Edges of a tetrahedron?', '6', '4', '8', '3'], ['Faces of an octahedron?', '8', '6', '12', '10'], ['Edges of an octahedron?', '12', '8', '6', '16'], ['Corners of an octahedron?', '6', '8', '12', '5'], ['Faces: hexagonal prism?', '8', '6', '7', '12'], ['Corners: hexagonal prism?', '12', '6', '8', '18'], ['Edges: hexagonal prism?', '18', '12', '8', '6'], ['Faces of a dodecahedron?', '12', '10', '20', '8'], ['Pips on a die?', '21', '18', '24', '20']]
 
+/** A lake, and the country it lies in. */
+export const LAKES = [['Lake Como', 'Italy'], ['Lake Garda', 'Italy'], ['Loch Ness', 'Scotland'], ['Windermere', 'England'], ['Lake Baikal', 'Russia'], ['Lake Balaton', 'Hungary'], ['Lake Bled', 'Slovenia'], ['Lake Inari', 'Finland'], ['Lake Vänern', 'Sweden'], ['Lake Nakuru', 'Kenya'], ['Lake Annecy', 'France'], ['Lake Tana', 'Ethiopia'], ['Lake Nasser', 'Egypt'], ['Lake Toba', 'Indonesia'], ['Lake Biwa', 'Japan'], ['Lake Van', 'Turkey'], ['Inle Lake', 'Myanmar'], ['Lake Atitlán', 'Guatemala'], ['Lake Volta', 'Ghana'], ['Lake Eyre', 'Australia'], ['Lake Winnipeg', 'Canada'], ['Lake Tahoe', 'the USA'], ['Mývatn', 'Iceland'], ['Chiemsee', 'Germany'], ['Qinghai Lake', 'China'], ['Lake Hallstatt', 'Austria']]
+
+/** A breed of dog, and the country it comes from. */
+export const DOGS = [['Dachshund', 'Germany'], ['Rottweiler', 'Germany'], ['Boxer', 'Germany'], ['Chihuahua', 'Mexico'], ['Akita', 'Japan'], ['Shiba', 'Japan'], ['Shar Pei', 'China'], ['Corgi', 'Wales'], ['Samoyed', 'Russia'], ['Borzoi', 'Russia'], ['Dalmatian', 'Croatia'], ['Komondor', 'Hungary'], ['Vizsla', 'Hungary'], ['Briard', 'France'], ['Beagle', 'England'], ['Bulldog', 'England'], ['Westie', 'Scotland'], ['Kerry Blue', 'Ireland'], ['Basenji', 'Congo'], ['Lhasa Apso', 'Tibet'], ['Malinois', 'Belgium'], ['Schipperke', 'Belgium'], ['Keeshond', 'Holland'], ['Cane Corso', 'Italy'], ['Elkhound', 'Norway'], ['Kangal', 'Turkey'], ['Kelpie', 'Australia'], ['Newfoundland', 'Canada'], ['Jindo', 'Korea']]
+
+/** A record, and the animal that holds it. */
+export const BESTS = [['Fastest on land', 'cheetah'], ['Tallest of all', 'giraffe'], ['Biggest ever', 'blue whale'], ['Heaviest on land', 'elephant'], ['Biggest bird', 'ostrich'], ['Fastest in a dive', 'falcon'], ['Slowest mammal', 'sloth'], ['Biggest cat', 'tiger'], ['Biggest ape', 'gorilla'], ['Biggest rodent', 'capybara'], ['Biggest deer', 'moose'], ['Longest snake', 'python'], ['Mammal with real wings', 'bat'], ['Mammal that lays eggs', 'platypus'], ['Widest wings', 'albatross'], ['Biggest reptile', 'crocodile'], ['Loudest insect', 'cicada'], ['Has three hearts', 'octopus'], ['Biggest eyes', 'squid'], ['Best at building dams', 'beaver'], ['Biggest bear', 'polar bear'], ['Biggest penguin', 'emperor']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -480,4 +489,22 @@ export class SolidShapes extends Capitals {
   get hint() { return 'Count in your head: faces, edges or corners · first to seven' }
   ask() { return formQuestion(SOLIDS, q => q) }
   drawStatic(ctx) { this.ground(ctx, 'stage') }
+}
+
+export class Lakes extends Capitals {
+  get hint() { return 'In which country is the lake? · first to seven' }
+  ask() { return pairQuestion(LAKES, l => `Where is ${l}?`) }
+  drawStatic(ctx) { this.ground(ctx, 'lake') }
+}
+
+export class DogBreeds extends Capitals {
+  get hint() { return 'Where does the breed come from? · first to seven' }
+  ask() { return pairQuestion(DOGS, d => `${d}: from…?`) }
+  drawStatic(ctx) { this.ground(ctx, 'garden') }
+}
+
+export class AnimalBests extends Capitals {
+  get hint() { return 'Which animal holds the record? · first to seven' }
+  ask() { return pairQuestion(BESTS, r => `${r}?`) }
+  drawStatic(ctx) { this.ground(ctx, 'jungle') }
 }

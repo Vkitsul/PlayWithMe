@@ -210,6 +210,14 @@ export function meetingQuestion(random = Math.random) {
   }
 }
 
+/** Two equal ratios with the last number missing; adding instead of multiplying is the trap. */
+export function ratioQuestion(random = Math.random) {
+  for (;;) {
+    const a = 1 + Math.floor(random() * 9), b = 1 + Math.floor(random() * 9), k = 2 + Math.floor(random() * 7), right = b * k
+    if (gcd(a, b) === 1 && a !== b) return { text: `${a} : ${b} = ${a * k} : ?`, ...numbers(right, [right + b, right - b, a * k, right + 1, right + 2], random, b + a * k - a) }
+  }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -374,4 +382,10 @@ export class MeetingPoint extends LargestFraction {
   get hint() { return 'Count in steps of both: the first number they share · first to seven' }
   ask() { return meetingQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'forest') }
+}
+
+export class Ratios extends LargestFraction {
+  get hint() { return 'Two to three is like eight to what? · first to seven' }
+  ask() { return ratioQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'kitchen') }
 }
