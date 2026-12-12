@@ -146,6 +146,12 @@ export const KINDS = [['kitchen', 'noun'], ['happiness', 'noun'], ['elephant', '
 /** A job about the house, and the tool for it. */
 export const TOOLS = [['Cuts wood', 'saw'], ['Drives in nails', 'hammer'], ['Turns bolts', 'spanner'], ['Digs the garden', 'spade'], ['Sweeps the floor', 'broom'], ['Cuts paper', 'scissors'], ['Sews on buttons', 'needle'], ['Shows the north', 'compass'], ['Shows faraway stars', 'telescope'], ['Shows tiny things', 'microscope'], ['Drains the pasta', 'colander'], ['Beats the eggs', 'whisk'], ['Smooths a shirt', 'iron'], ['Gathers leaves', 'rake'], ['Opens wine', 'corkscrew'], ['Shaves wood smooth', 'plane'], ['Serves the soup', 'ladle'], ['Weighs the flour', 'scales'], ['Carts the bricks', 'barrow'], ['Lifts a car', 'jack'], ['Puts air in a tyre', 'pump']]
 
+/** Plain words by length, to be read backwards or without their vowels. */
+export const PLAIN = ['tiger horse bread chair apple house river lemon piano sheep', 'garden rabbit window bottle candle monkey orange pencil spider yellow', 'blanket chicken kitchen dolphin picture rainbow teacher balloon husband lantern'].map(s => s.split(' '))
+
+/** A gem, and its colour. */
+export const GEMS = [['Ruby', 'red'], ['Emerald', 'green'], ['Sapphire', 'blue'], ['Amethyst', 'purple'], ['Citrine', 'yellow'], ['Amber', 'orange'], ['Onyx', 'black'], ['Pearl', 'white'], ['Jade', 'green'], ['Garnet', 'red'], ['Peridot', 'green'], ['Rose quartz', 'pink'], ['Lapis lazuli', 'blue'], ['Aquamarine', 'blue'], ['Obsidian', 'black'], ['Moonstone', 'white'], ['Malachite', 'green'], ['Jet', 'black']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -168,6 +174,12 @@ export function pairQuestion(list, ask, random = Math.random) {
 export function formQuestion(list, ask, random = Math.random) {
   const [w, right, ...wrong] = list[Math.floor(random() * list.length)]
   return { text: ask(w), ...four(right, wrong, random) }
+}
+
+/** One of the plain words, changed by `twist`, and three more of the same length. */
+export function plainQuestion(twist, random = Math.random) {
+  const words = PLAIN[Math.floor(random() * PLAIN.length)], w = words[Math.floor(random() * words.length)]
+  return { text: twist(w).toUpperCase(), ...four(w, words.filter(v => v !== w), random) }
 }
 
 export function rhymeQuestion(random = Math.random) {
@@ -534,4 +546,22 @@ export class RightTool extends Capitals {
   get hint() { return 'Which tool does the job? · first to seven' }
   ask() { return pairQuestion(TOOLS, t => `${t}?`) }
   drawStatic(ctx) { this.ground(ctx, 'kitchen') }
+}
+
+export class Backwards extends Capitals {
+  get hint() { return 'The word is written backwards · first to seven' }
+  ask() { return plainQuestion(w => [...w].reverse().join('')) }
+  drawStatic(ctx) { this.ground(ctx, 'haunted') }
+}
+
+export class NoVowels extends Capitals {
+  get hint() { return 'The vowels are gone: which word was it? · first to seven' }
+  ask() { return plainQuestion(w => w.replace(/[aeiou]/g, '')) }
+  drawStatic(ctx) { this.ground(ctx, 'desert') }
+}
+
+export class Gemstones extends Capitals {
+  get hint() { return 'Which colour is the stone? · first to seven' }
+  ask() { return pairQuestion(GEMS, g => `${g} is…?`) }
+  drawStatic(ctx) { this.ground(ctx, 'vault') }
 }

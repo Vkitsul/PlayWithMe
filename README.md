@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 645 games (590 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 655 games (600 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -608,6 +608,16 @@ There are two versions:
 | Which Kind | Noun, verb, adjective or adverb? | First to seven |
 | Right Tool | Which tool does the job? | First to seven |
 | Two Unknowns | Find a, then b | First to seven |
+| Good Mushrooms | Find out what makes a mushroom bad, pick the others | First through three woods |
+| Three Jugs | Pour until a jug holds just the asked litres | First to three |
+| Five Queens | Place queens that cannot see each other | First to finish three boards |
+| Cookie Cutter | Fit as many cookies as you can in the dough | Most after three rounds |
+| Exactly | Tap just as many times as the number says | First to finish five |
+| Card Golf | Swap your cards for lower ones | Lowest after three deals |
+| Backwards | Read the word from the back | First to seven |
+| No Vowels | Which word lost its vowels? | First to seven |
+| Gemstones | Which colour is the stone? | First to seven |
+| Digit Sum | Add up the digits | First to seven |
 
 ## Solo games
 

@@ -226,6 +226,12 @@ export function unknownsQuestion(random = Math.random) {
   }
 }
 
+/** The digits of a number, added up. */
+export function digitsQuestion(random = Math.random) {
+  const n = 123 + Math.floor(random() * 9800), right = [...`${n}`].reduce((sum, d) => sum + +d, 0)
+  return { text: `Add the digits: ${n}`, ...numbers(right, [right + 1, right - 1, right + 2, right + 10], random, right > 4 ? right - 2 : right + 3) }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -402,4 +408,10 @@ export class TwoUnknowns extends LargestFraction {
   get hint() { return 'Find a first, then b · first to seven' }
   ask() { return unknownsQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'vault') }
+}
+
+export class DigitSum extends LargestFraction {
+  get hint() { return 'Add up all the digits · first to seven' }
+  ask() { return digitsQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'arcade') }
 }

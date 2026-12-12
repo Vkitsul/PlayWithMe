@@ -3169,3 +3169,44 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Book Order, Loop Shift, Strike a Pose, Ruler Drop, Harbour, SOS, Count Abroad, Which Kind, Right Tool and Two Unknowns checks passed')
 }
+
+// Group forty-five: Good Mushrooms, Three Jugs, Five Queens, Cookie Cutter, Exactly, Card Golf and four quizzes.
+{
+  const gm = await import('../docs/js/games/goodmushrooms.js')
+  assert.ok(gm.bad({ cap: 1 }, { cap: 1, spots: true, big: false }) && !gm.bad({ cap: 1, big: true }, { cap: 1, spots: true, big: false }), 'Good Mushrooms: every trait of the rule counts')
+  for (let i = 0; i < 150; i++) { const w = gm.wood(i % 3), n = w.all.filter(m => gm.bad(w.rule, m)).length; assert.ok(n >= 4 && n <= 8 && Object.keys(w.rule).length === (i % 3 ? 2 : 1), 'Good Mushrooms: some bad, more good') }
+  const tj = await import('../docs/js/games/threejugs.js')
+  assert.deepEqual(tj.pour([8, 0, 0], [8, 5, 3], 0, 1), [3, 5, 0], 'Three Jugs: until it is full')
+  assert.deepEqual(tj.pour([3, 2, 3], [8, 5, 3], 1, 0), [5, 0, 3], 'Three Jugs: until it is empty')
+  assert.equal(tj.amounts([8, 5, 3]).get(4), 6, 'Three Jugs: the old puzzle takes six pours to see a four')
+  for (const l of tj.LEVELS) for (let i = 0; i < 50; i++) { const t = tj.task(l), n = tj.amounts(t.size).get(t.want); assert.ok(n >= l[0] && n <= l[1], 'Three Jugs: every task can be done') }
+  const fq = await import('../docs/js/games/fivequeens.js')
+  assert.deepEqual(fq.SIZES.map(n => fq.layouts(n).length), [10, 4, 40], 'Five Queens: the known numbers of ways')
+  const cc = await import('../docs/js/games/cookiecutter.js')
+  assert.ok(cc.fits([], { x: 0, y: 0 }, 45) && !cc.fits([], { x: 120, y: 0 }, 45) && !cc.fits([{ x: 0, y: 0 }], { x: 80, y: 0 }, 45) && cc.fits([{ x: 0, y: 0 }], { x: 91, y: 0 }, 45), 'Cookie Cutter: inside and apart')
+  const ex = await import('../docs/js/games/exactly.js')
+  for (let i = 0; i < 100; i++) assert.ok(ex.numbers().every((n, k) => n >= 6 + 3 * k && n < 10 + 3 * k), 'Exactly: numbers go up')
+  const cg = await import('../docs/js/rules/cardgolf.js'), { card } = await import('../docs/js/rules/scopa.js')
+  const up = cs => cs.map(c => ({ c, up: true }))
+  assert.equal(cg.score(up([card(0, 7), card(0, 10), card(0, 3), card(1, 7), card(1, 2), card(1, 4)])), 9, 'Card Golf: a pair and a ten count nothing')
+  assert.equal(cg.score([...up([card(0, 7), card(0, 1)]), { c: 5, up: false }, { c: card(1, 7), up: false }, ...up([card(1, 1), card(2, 5)])]), 12, 'Card Golf: hidden cards do not count yet')
+  for (let g = 0; g < 100; g++) {
+    let s = cg.deal(g % 2)
+    while (!s.done) {
+      s = cg.take(s, Math.random() < 0.6 ? 'deck' : 'pile')
+      if (s.held.from === 'deck' && Math.random() < 0.4) { s = cg.toss(s); if (s.flip) s = cg.turnUp(s, s.grid[s.turn].findIndex(c => !c.up)) } else s = cg.swap(s, Math.floor(Math.random() * 6))
+      assert.equal(new Set([...s.deck, ...s.pile, ...s.grid.flat().map(c => c.c)]).size, 40, 'Card Golf: no card is lost')
+    }
+    assert.ok(s.grid.flat().every(c => c.up), 'Card Golf: all cards are up at the end')
+  }
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  const plain = wq.PLAIN.flat(), bare = w => w.replace(/[aeiou]/g, ''), back = w => [...w].reverse().join('')
+  assert.ok(new Set(plain.map(bare)).size === plain.length && !plain.some(w => plain.includes(back(w))), 'Backwards and No Vowels: one answer only')
+  for (let i = 0; i < 800; i++) {
+    const d = nq.digitsQuestion(), b = wq.plainQuestion(back), v = wq.plainQuestion(bare)
+    assert.equal(+d.choices[d.answer], [...d.text.match(/\d+/)[0]].reduce((s, x) => s + +x, 0), 'Digit Sum: right answer')
+    assert.ok(back(b.choices[b.answer]).toUpperCase() === b.text && bare(v.choices[v.answer]).toUpperCase() === v.text, 'Backwards and No Vowels: right answer')
+    for (const q of [d, b, v, wq.pairQuestion(wq.GEMS, w => w)]) assert.ok(new Set(q.choices).size === 4 && q.choices.every(t => t && t.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Good Mushrooms, Three Jugs, Five Queens, Cookie Cutter, Exactly, Card Golf, Backwards, No Vowels, Gemstones and Digit Sum checks passed')
+}
