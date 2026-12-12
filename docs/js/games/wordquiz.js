@@ -101,6 +101,12 @@ export const NATIONS = [['Denmark', 'Danish'], ['the Netherlands', 'Dutch'], ['S
 /** What somebody in the old Greek stories is the god or goddess of. */
 export const GODS = [['the sea', 'Poseidon'], ['thunder', 'Zeus'], ['war', 'Ares'], ['love', 'Aphrodite'], ['wisdom', 'Athena'], ['music', 'Apollo'], ['the hunt', 'Artemis'], ['wine', 'Dionysus'], ['messages', 'Hermes'], ['the forge', 'Hephaestus'], ['the underworld', 'Hades'], ['the harvest', 'Demeter'], ['marriage', 'Hera'], ['victory', 'Nike'], ['sleep', 'Hypnos'], ['the rainbow', 'Iris'], ['the hearth', 'Hestia']]
 
+/** A fear, and what is feared. */
+export const FEARS = [['Arachnophobia', 'spiders'], ['Acrophobia', 'heights'], ['Cynophobia', 'dogs'], ['Ailurophobia', 'cats'], ['Aquaphobia', 'water'], ['Pyrophobia', 'fire'], ['Ornithophobia', 'birds'], ['Ophidiophobia', 'snakes'], ['Astraphobia', 'thunder'], ['Haemophobia', 'blood'], ['Trypanophobia', 'needles'], ['Coulrophobia', 'clowns'], ['Mysophobia', 'germs'], ['Equinophobia', 'horses'], ['Aerophobia', 'flying'], ['Nyctophobia', 'the dark'], ['Apiphobia', 'bees'], ['Bibliophobia', 'books'], ['Musophobia', 'mice'], ['Ichthyophobia', 'fish'], ['Ranidaphobia', 'frogs'], ['Gephyrophobia', 'bridges'], ['Pediophobia', 'dolls'], ['Arithmophobia', 'numbers']]
+
+/** A thing, and what it is made from. */
+export const MADE = [['raisins', 'grapes'], ['prunes', 'plums'], ['chips', 'potatoes'], ['tofu', 'soya beans'], ['cider', 'apples'], ['popcorn', 'maize'], ['hummus', 'chickpeas'], ['glass', 'sand'], ['linen', 'flax'], ['marzipan', 'almonds'], ['chocolate', 'cocoa'], ['sake', 'rice'], ['butter', 'milk'], ['ketchup', 'tomatoes'], ['gherkins', 'cucumbers'], ['sauerkraut', 'cabbage'], ['porridge', 'oats'], ['an omelette', 'eggs'], ['guacamole', 'avocados'], ['paper', 'wood'], ['bricks', 'clay'], ['steel', 'iron'], ['pasta', 'wheat'], ['tahini', 'sesame']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -399,4 +405,16 @@ export class GreekGods extends Capitals {
   get hint() { return 'Who looks after it in the old Greek stories? · first to seven' }
   ask() { return pairQuestion(GODS, g => `Who rules ${g}?`) }
   drawStatic(ctx) { this.ground(ctx, 'sky') }
+}
+
+export class Phobias extends Capitals {
+  get hint() { return 'What is somebody with this fear afraid of? · first to seven' }
+  ask() { return pairQuestion(FEARS, f => `${f}?`) }
+  drawStatic(ctx) { this.ground(ctx, 'haunted') }
+}
+
+export class MadeFrom extends Capitals {
+  get hint() { return 'What is it made from? · first to seven' }
+  ask() { return pairQuestion(MADE, m => `What makes ${m}?`) }
+  drawStatic(ctx) { this.ground(ctx, 'kitchen') }
 }

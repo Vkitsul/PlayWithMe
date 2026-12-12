@@ -157,6 +157,22 @@ export function remainderQuestion(random = Math.random) {
   return { text: `${n} ÷ ${by}: what is left?`, ...numbers(right, Array.from({ length: by - 1 }, (_, i) => i + 1), random) }
 }
 
+/** a times x, plus or minus b; forgetting to take b away is the trap. */
+export function findXQuestion(random = Math.random) {
+  const a = 2 + Math.floor(random() * 6), x = 2 + Math.floor(random() * 9), b = 1 + Math.floor(random() * 9), plus = random() < 0.6 || a * x <= b
+  return { text: `${a}x ${plus ? '+' : '−'} ${b} = ${a * x + (plus ? b : -b)}`, ...numbers(x, [x + 1, x - 1, x + 2, x + 3, x + a, a], random) }
+}
+
+const gcd = (a, b) => (b ? gcd(b, a % b) : a)
+
+/** Two numbers with a common factor; smaller common factors are the traps. */
+export function factorQuestion(random = Math.random) {
+  for (;;) {
+    const f = 2 + Math.floor(random() * 11), a = f * (2 + Math.floor(random() * 6)), b = f * (2 + Math.floor(random() * 6)), right = gcd(a, b)
+    if (a < b && b % a && right < 25) return { text: `${a} and ${b}?`, ...numbers(right, [2, 3, 4, 6, right * 2, right + 1, right + 2, 5], random) }
+  }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -279,4 +295,16 @@ export class Remainders extends LargestFraction {
   get hint() { return 'Share it out: how many are left over? · first to seven' }
   ask() { return remainderQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'candy') }
+}
+
+export class FindX extends LargestFraction {
+  get hint() { return '3x means three times x: what is x? · first to seven' }
+  ask() { return findXQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'desert') }
+}
+
+export class CommonFactor extends LargestFraction {
+  get hint() { return 'The biggest number that divides both · first to seven' }
+  ask() { return factorQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'vault') }
 }

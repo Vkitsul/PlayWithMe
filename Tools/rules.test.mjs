@@ -2941,3 +2941,46 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Stepping Stones, Dead Centre, Ring Gates, Crab Dash, Plug It In, Double Take, Nationalities, Greek Gods, Powers and Remainders checks passed')
 }
+
+// Group thirty-nine: Long Scarf, Tilt Table, What's Gone?, Chain Pop, Butterfly, German Whist and four quizzes.
+{
+  const sc = await import('../docs/js/games/longscarf.js')
+  for (const n of sc.LENGTHS) for (let i = 0; i < 100; i++) {
+    const p = sc.pattern(n), two = [...p, ...p]
+    assert.ok(p.every((c, k) => c !== two[k + 1]), 'Long Scarf: neighbouring stripes differ')
+    for (let from = 0; from < n; from++) {
+      const seen = Array.from({ length: sc.SEEN }, (_, j) => p[(from + j) % n])
+      for (let k = 1; k < n; k++) assert.ok(seen.some((c, j) => j >= k && c !== seen[j - k]), 'Long Scarf: what is in sight fits no shorter pattern')
+    }
+  }
+  const tt = await import('../docs/js/games/tilttable.js')
+  for (let i = 0; i < 200; i++) {
+    const { start, goal, traps } = tt.table(i % tt.TABLES, 378, 405), all = [start, goal, ...traps]
+    assert.ok(all.every((a, j) => all.every((b, k) => j >= k || Math.hypot(a.x - b.x, a.y - b.y) > 2 * tt.HOLE + 2 * tt.BALL)), 'Tilt Table: the ball fits between any two holes')
+  }
+  const wg = await import('../docs/js/games/whatsgone.js')
+  for (let i = 0; i < 300; i++) { const n = 5 + (i % 6), q = wg.tray(n); assert.ok(q.before.length === n && q.after.length === n - 1 && !q.after.includes(q.gone) && new Set(q.choices).size === 4 && q.choices.includes(q.gone), 'What’s Gone?: one thing went, and it can be chosen') }
+  const cp = await import('../docs/js/games/chainpop.js')
+  assert.ok(cp.ring(0) === 0 && cp.ring(0.7) === cp.RING && cp.ring(cp.LIFE) === 0, 'Chain Pop: a ring opens and closes')
+  const bf = await import('../docs/js/games/butterfly.js')
+  for (let i = 0; i < 100; i++) assert.equal(new Set(bf.wing()).size, 4, 'Butterfly: every colour is needed')
+  const gw = await import('../docs/js/rules/germanwhist.js')
+  for (let g = 0; g < 300; g++) {
+    let s = gw.deal(g % 2)
+    while (!s.done) {
+      const m = gw.legal(s), n = gw.play(s, m[Math.floor(Math.random() * m.length)])
+      if (n.last && n.last !== s.last && s.deck.length) assert.ok(n.hands[n.last.w].includes(s.deck[0]), 'German Whist: the open card goes to the winner of the trick')
+      s = n
+    }
+    assert.equal(gw.score(s)[0] + gw.score(s)[1], 10, 'German Whist: ten tricks count')
+    assert.ok([0, 1].includes(gw.winner(s)), 'German Whist: never a draw')
+  }
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  for (let i = 0; i < 800; i++) {
+    const x = nq.findXQuestion(), f = nq.factorQuestion(), [, a, sign, b, c] = x.text.match(/^(\d+)x (.) (\d+) = (\d+)$/), [p, q] = f.text.match(/\d+/g).map(Number), r = +f.choices[f.answer]
+    assert.equal(a * x.choices[x.answer] + (sign === '+' ? +b : -b), +c, 'Find X: right answer')
+    assert.ok(p % r === 0 && q % r === 0 && f.choices.every(k => +k <= r || p % k || q % k), 'Common Factor: none of the others is bigger and fits')
+    for (const z of [x, f, wq.pairQuestion(wq.FEARS, w => w), wq.pairQuestion(wq.MADE, w => w)]) assert.ok(new Set(z.choices).size === 4 && z.choices.every(t => t && t.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Long Scarf, Tilt Table, What’s Gone?, Chain Pop, Butterfly, German Whist, Phobias, Made From, Find X and Common Factor checks passed')
+}

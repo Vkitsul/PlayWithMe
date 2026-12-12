@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 585 games (530 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 595 games (540 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -548,6 +548,16 @@ There are two versions:
 | Greek Gods | Who looks after it in the old Greek stories? | First to seven |
 | Powers | Small powers of small numbers | First to seven |
 | Remainders | How many are left over? | First to seven |
+| Long Scarf | Find the pattern and knit the next stripe | First through four scarves |
+| Tilt Table | Tilt the table and roll past the holes to the flag | First through five tables |
+| What’s Gone? | Remember the tray: which thing was taken away? | First to five |
+| Chain Pop | One tap a round; set off the longest chain of bubbles | First to three rounds |
+| Butterfly | Paint the empty wing to mirror the other | First to finish four |
+| German Whist | Win good cards from the stock, then tricks with them | Most of the last ten tricks |
+| Phobias | What is somebody with this fear afraid of? | First to seven |
+| Made From | What is it made from? | First to seven |
+| Find X | Small equations | First to seven |
+| Common Factor | The biggest number that divides both | First to seven |
 
 ## Solo games
 

@@ -19,6 +19,24 @@ export function places(W, H, random = Math.random) {
   }
 }
 
+/** Draws one of the twelve things. */
+export function thing(ctx, i, x, y, r, a) {
+  const shape = SHAPES[i % 4], n = { box: 4, star: 10, cone: 3 }[shape]
+  if (!n) return disc(ctx, x, y, r, COLORS[Math.floor(i / 4)][1], 4, false)
+  ctx.beginPath()
+  for (let k = 0; k < n; k++) {
+    const t = a - Math.PI / 2 + (k / n) * Math.PI * 2 + (shape === 'box' ? Math.PI / 4 : 0), q = shape === 'star' ? (k % 2 ? r * 0.55 : r * 1.25) : r * 1.2
+    ctx.lineTo(x + Math.cos(t) * q, y + Math.sin(t) * q)
+  }
+  ctx.closePath()
+  ctx.fillStyle = COLORS[Math.floor(i / 4)][1]
+  ctx.fill()
+  ctx.lineWidth = 4
+  ctx.lineJoin = 'round'
+  ctx.strokeStyle = C.ink
+  ctx.stroke()
+}
+
 export class LanternHunt extends Scene {
   get hint() { return 'Slide the lantern about, let go on the thing you need · first to find eight' }
 
@@ -61,23 +79,6 @@ export class LanternHunt extends Scene {
     me.n++
   }
 
-  thing(ctx, i, x, y, r, a) {
-    const shape = SHAPES[i % 4], n = { box: 4, star: 10, cone: 3 }[shape]
-    if (!n) return disc(ctx, x, y, r, COLORS[Math.floor(i / 4)][1], 4, false)
-    ctx.beginPath()
-    for (let k = 0; k < n; k++) {
-      const t = a - Math.PI / 2 + (k / n) * Math.PI * 2 + (shape === 'box' ? Math.PI / 4 : 0), q = shape === 'star' ? (k % 2 ? r * 0.55 : r * 1.25) : r * 1.2
-      ctx.lineTo(x + Math.cos(t) * q, y + Math.sin(t) * q)
-    }
-    ctx.closePath()
-    ctx.fillStyle = COLORS[Math.floor(i / 4)][1]
-    ctx.fill()
-    ctx.lineWidth = 4
-    ctx.lineJoin = 'round'
-    ctx.strokeStyle = C.ink
-    ctx.stroke()
-  }
-
   draw(ctx) {
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl), i = this.wanted[me.n]
@@ -89,7 +90,7 @@ export class LanternHunt extends Scene {
         ctx.fillStyle = '#C9B36A'
         ctx.fill()
         ctx.clip()
-        this.things.forEach((t, j) => { const q = this.sp(t.x, t.y, pl); this.thing(ctx, j, q.x, q.y, 14, a) })
+        this.things.forEach((t, j) => { const q = this.sp(t.x, t.y, pl); thing(ctx, j, q.x, q.y, 14, a) })
         ctx.restore()
         disc(ctx, p.x, p.y, 3, C.white, 0, false)
       }
@@ -97,7 +98,7 @@ export class LanternHunt extends Scene {
       label(ctx, `Found ${me.n} of ${GOAL} · them ${this.p[1 - pl].n}`, t.x, t.y, 16, { angle: a })
       if (!this.live && !this.over) continue
       label(ctx, `Find the ${COLORS[Math.floor(i / 4)][0]} ${SHAPES[i % 4]}`, s.x, s.y, 21, { angle: a, fill: C.yellow })
-      this.thing(ctx, i, q.x, q.y, 12, a)
+      thing(ctx, i, q.x, q.y, 12, a)
     }
   }
 }
