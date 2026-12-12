@@ -186,6 +186,22 @@ export function shareQuestion(random = Math.random) {
   return { text: `${by * right} ÷ ${by} = ?`, ...numbers(right, [right + 1, right - 1, right + 2, right - 2, by], random) }
 }
 
+const SIGNS = ['+', '−', '×', '÷'], DO = [(a, b) => a + b, (a, b) => a - b, (a, b) => a * b, (a, b) => a / b]
+
+/** Two numbers and a result that only one sign gives. */
+export function signQuestion(random = Math.random) {
+  for (;;) {
+    const answer = Math.floor(random() * 4), b = 2 + Math.floor(random() * 8), k = 2 + Math.floor(random() * 10), a = answer === 3 ? b * k : answer === 1 ? b + k : k, right = DO[answer](a, b)
+    if (DO.filter(f => f(a, b) === right).length === 1) return { text: `${a} ☐ ${b} = ${right}`, choices: [...SIGNS], answer }
+  }
+}
+
+/** The way round a rectangle; its area is the trap, then half the way. */
+export function fenceQuestion(random = Math.random) {
+  const a = 3 + Math.floor(random() * 10), b = 2 + Math.floor(random() * 8), right = 2 * (a + b)
+  return { text: `${a} m by ${b} m?`, ...numbers(right, [a + b, right + 2, right - 2, 2 * a + b, right + 4], random, a * b) }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -332,4 +348,16 @@ export class ShareOut extends LargestFraction {
   get hint() { return 'Share it out equally · first to seven' }
   ask() { return shareQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'arcade') }
+}
+
+export class WhichSign extends LargestFraction {
+  get hint() { return 'Plus, minus, times or divided by? · first to seven' }
+  ask() { return signQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'lab') }
+}
+
+export class AllRound extends LargestFraction {
+  get hint() { return 'How many metres of fence all round the field? · first to seven' }
+  ask() { return fenceQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'meadow') }
 }

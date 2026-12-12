@@ -3017,3 +3017,31 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Twins, Ladder Lines, Snail Trails, Right Key, Bug Loop, Trap the Cat, Islands, Good, Better, Past Noon and Share Out checks passed')
 }
+
+// Group forty-one: Puddle Jump, Gong Rings, Penguin Slide, Fake Coin, Count Up, Coin Stairs and four quizzes.
+{
+  const pj = await import('../docs/js/games/puddlejump.js')
+  for (let i = 0; i < 200; i++) { const l = pj.islands(); assert.ok(l.length > pj.GOAL && l.every(([a, b], k) => b > a && (!k || (a > l[k - 1][1] && a - l[k - 1][0] < pj.MOST))), 'Puddle Jump: the next island is always in reach') }
+  const gr = await import('../docs/js/games/gongrings.js')
+  assert.ok(gr.points(0) === 10 && gr.points(-6) === gr.points(6) && gr.points(40) === 0, 'Gong Rings: nearer is better')
+  const ps = await import('../docs/js/games/penguinslide.js')
+  for (const m of ps.MOVES) for (let i = 0; i < 40; i++) { const r = ps.rink(m); assert.ok(ps.shortest(r) === m && !r.rocks.includes(r.start) && !r.rocks.includes(r.fish), 'Penguin Slide: the fish can be reached from everywhere, in the asked number of swipes') }
+  const fc = await import('../docs/js/games/fakecoin.js')
+  const on = [1, 1, 1, 2, 2, 2, 0, 0, 0]
+  assert.deepEqual([0, 4, 8].map(f => fc.weigh(on, f)), [-1, 1, 0], 'Fake Coin: the scale tells which three')
+  assert.equal(fc.weigh([1, 1, 2, 0, 0, 0, 0, 0, 0], 2), -1, 'Fake Coin: two real ones outweigh one fake')
+  const cu = await import('../docs/js/games/countup.js')
+  assert.deepEqual([cu.wanted(0, 0), cu.wanted(0, 19), cu.wanted(1, 0), cu.wanted(1, 19)], [1, 20, 20, 1], 'Count Up: up, then down')
+  const cs = await import('../docs/js/rules/coinstairs.js')
+  const memo = new Map(), solve = s => { const k = s.coins.slice(1).join(); if (!memo.has(k)) memo.set(k, cs.moves(s).some(m => !solve(cs.play(s, m)))); return memo.get(k) }
+  for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) for (let c = 0; c < 3; c++) { const s = { coins: [0, a, b, c, 0, 0], turn: 0 }; assert.equal(cs.wins(s), solve(s), 'Coin Stairs: the odd steps decide') }
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  const doIt = { '+': (a, b) => a + b, '−': (a, b) => a - b, '×': (a, b) => a * b, '÷': (a, b) => a / b }
+  for (let i = 0; i < 800; i++) {
+    const g = nq.signQuestion(), f = nq.fenceQuestion(), [a, b, c] = g.text.match(/\d+/g).map(Number), [x, y] = f.text.match(/\d+/g).map(Number)
+    assert.deepEqual(g.choices.filter(s => doIt[s](a, b) === c), [g.choices[g.answer]], 'Which Sign: only one sign fits')
+    assert.equal(+f.choices[f.answer], 2 * (x + y), 'All Round: right answer')
+    for (const q of [g, f, wq.pairQuestion(wq.LIKE, w => w), wq.pairQuestion(wq.FOLK, w => w)]) assert.ok(new Set(q.choices).size === 4 && q.choices.every(t => t && t.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Puddle Jump, Gong Rings, Penguin Slide, Fake Coin, Count Up, Coin Stairs, Like a Fox, Story Folk, Which Sign and All Round checks passed')
+}

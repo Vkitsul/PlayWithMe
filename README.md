@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 605 games (550 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 615 games (560 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -568,6 +568,16 @@ There are two versions:
 | Good, Better | Good, better, best: find the missing word | First to seven |
 | Past Noon | Afternoon times on the 24-hour clock | First to seven |
 | Share Out | Divisions without a remainder | First to seven |
+| Puddle Jump | Hold longer to jump further, and land dry | First past fifteen puddles |
+| Gong Rings | Strike when the ring meets the golden circle | Most points in twelve rings |
+| Penguin Slide | Slide over the ice until something stops you, to the fish | First through four rinks |
+| Fake Coin | Weigh nine coins and find the heavy one | First to find three |
+| Count Up | Tap one to twenty in order, then back | First to finish |
+| Coin Stairs | Move any number of coins one step down | Make the last move |
+| Like a Fox | Vulpine, feline, bovine: which animal? | First to seven |
+| Story Folk | Who was it in the story? | First to seven |
+| Which Sign | Plus, minus, times or divided by? | First to seven |
+| All Round | How much fence goes round the field? | First to seven |
 
 ## Solo games
 
