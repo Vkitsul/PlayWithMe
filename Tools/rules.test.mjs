@@ -3367,3 +3367,47 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Pumpkin Cart, Number Machine, Missing Piece, Secret Message, Hedge Trim, Ace Takes All, Thank You, Old Names, Divides By and Out of a Hundred checks passed')
 }
+
+// Group fifty: Dark Maze, Broom Balance, Where Was It?, Flip the Stack, X Marks the Spot, Mexico and four quizzes.
+{
+  const dm = await import('../docs/js/games/darkmaze.js')
+  for (const n of dm.SIZES) for (let i = 0; i < 20; i++) {
+    const open = dm.maze(n), seen = new Set([0]), row = [0]
+    while (row.length) { const a = row.pop(); for (const b of [a - 1, a + 1, a - n, a + n]) if (open.has(dm.edge(a, b)) && !seen.has(b)) (seen.add(b), row.push(b)) }
+    assert.ok(open.size === n * n - 1 && seen.size === n * n, 'Dark Maze: one way to every square')
+  }
+  const bb = await import('../docs/js/games/broombalance.js'), b = bb.stand(100, 8)
+  let steps = 0
+  while (!bb.fallen(b) && steps < 9999) (bb.sway(b, 100, 1 / 240, 260), steps++)
+  assert.ok(steps > 240 && steps < 1440 && b.x > 100, 'Broom Balance: falls to the side it leans to, in one to six seconds')
+  const wi = await import('../docs/js/games/wherewasit.js')
+  for (const t of wi.TABLES) for (let i = 0; i < 20; i++) { const g = wi.table(t); assert.ok(new Set(g.things).size === t[0] && new Set(g.ask).size === t[1] && g.ask.every(k => k < t[0]), 'Where Was It?: every question has its card') }
+  assert.equal(wi.TABLES.reduce((s, t) => s + t[1], 0), 12, 'Where Was It?: twelve questions')
+  const fs = await import('../docs/js/games/flipthestack.js')
+  assert.deepEqual(fs.flip([3, 0, 1, 2], 1), [3, 2, 1, 0], 'Flip the Stack: all from there upwards')
+  assert.ok(fs.sorted([3, 2, 1, 0]) && !fs.sorted([3, 2, 0, 1]) && fs.breaks([3, 2, 1, 0]) === 0, 'Flip the Stack: biggest at the bottom')
+  for (const n of fs.SIZES) for (let i = 0; i < 30; i++) { const s = fs.stack(n); assert.ok([...s].sort().join() === [...Array(n).keys()].join() && !fs.sorted(s), 'Flip the Stack: all sizes, not yet in order') }
+  const xm = await import('../docs/js/games/xmarks.js')
+  for (const n of xm.LONG) for (let i = 0; i < 40; i++) {
+    const m = xm.map(n)
+    assert.deepEqual(xm.walk(m.from, m.steps), m.at, 'X Marks the Spot: where the steps end')
+    assert.ok(m.steps.length === n && m.steps.every((_, k) => xm.walk(m.from, m.steps.slice(0, k + 1)).every(v => v >= 0 && v < xm.N)), 'X Marks the Spot: never off the map')
+  }
+  const mx = await import('../docs/js/rules/mexico.js')
+  assert.ok(mx.worth([1, 2]) > mx.worth([6, 6]) && mx.worth([1, 1]) > mx.worth([6, 5]) && mx.worth([3, 6]) === 63, 'Mexico: order of the throws')
+  let s = mx.keep(mx.toss(mx.toss(mx.initial(0), [1, 3]), [4, 5]))
+  assert.ok(s.turn === 1 && s.most === 2 && s.loser === null, 'Mexico: as many throws as the first')
+  s = mx.keep(mx.toss(s, [2, 1]))
+  assert.deepEqual([s.loser, s.cost, s.lives], [0, 2, [3, 5]], 'Mexico: two lives')
+  assert.ok(mx.next(s).first === 0 && mx.winner(s) === null && mx.winner({ lives: [0, 2] }) === 1, 'Mexico: the loser starts')
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  assert.equal(new Set(wq.FAMILIES.flat()).size, wq.FAMILIES.flat().length, 'Odd Word Out: no word in two families')
+  for (let i = 0; i < 800; i++) {
+    const o = wq.oddWordQuestion(), home = w => wq.FAMILIES.findIndex(f => f.includes(w)), k = nq.bracketsQuestion(), d = nq.dartsQuestion(), [, m, x, n, y] = d.text.match(/(\w+) (\d+), (\w+) (\d+)/)
+    assert.ok(o.choices.every((c, j) => o.choices.filter(e => home(e) === home(c)).length === (j === o.answer ? 1 : 3)), 'Odd Word Out: three and one')
+    assert.equal(+k.choices[k.answer], Function(`return ${k.text.replace('×', '*').replace('−', '-').replace(' = ?', '')}`)(), 'Brackets: right answer')
+    assert.equal(+d.choices[d.answer], (m === 'Treble' ? 3 : 2) * x + (n === 'treble' ? 3 : 2) * y, 'Dart Sums: right answer')
+    for (const q of [o, k, d, wq.pairQuestion(wq.BRIDGES, w => w)]) assert.ok(new Set(q.choices).size === 4 && q.choices.every(t => t && t.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Dark Maze, Broom Balance, Where Was It?, Flip the Stack, X Marks the Spot, Mexico, Odd Word Out, Bridge Words, Brackets and Dart Sums checks passed')
+}

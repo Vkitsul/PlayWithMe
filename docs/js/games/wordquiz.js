@@ -202,6 +202,19 @@ export const THANKS = [['Gracias', 'Spanish'], ['Merci', 'French'], ['Danke', 'G
 export const OLD_NAMES = [['Constantinople', 'Istanbul'], ['Siam', 'Thailand'], ['Persia', 'Iran'], ['Ceylon', 'Sri Lanka'], ['Burma', 'Myanmar'], ['Bombay', 'Mumbai'], ['Rangoon', 'Yangon'], ['New Amsterdam', 'New York'], ['Edo', 'Tokyo'], ['Peking', 'Beijing'], ['Madras', 'Chennai'], ['Calcutta', 'Kolkata'], ['Rhodesia', 'Zimbabwe'], ['Zaire', 'DR Congo'], ['Abyssinia', 'Ethiopia'],
   ['Formosa', 'Taiwan'], ['Gold Coast', 'Ghana'], ['Christiania', 'Oslo'], ['Batavia', 'Jakarta'], ['Dahomey', 'Benin'], ['Lutetia', 'Paris'], ['Londinium', 'London'], ['Bechuanaland', 'Botswana'], ['Mesopotamia', 'Iraq'], ['Swaziland', 'Eswatini'], ['Danzig', 'Gdańsk'], ['Pressburg', 'Bratislava'], ['Smyrna', 'İzmir'], ['Caledonia', 'Scotland'], ['Gaul', 'France'], ['Cathay', 'China']]
 
+/** Families of words; none fits in two of them. */
+export const FAMILIES = [['apple', 'pear', 'grape', 'peach', 'plum', 'cherry'], ['carrot', 'onion', 'potato', 'leek', 'spinach', 'celery'], ['dog', 'horse', 'lion', 'goat', 'rabbit', 'camel'], ['red', 'blue', 'green', 'yellow', 'purple', 'black'], ['hammer', 'saw', 'pliers', 'spanner', 'drill', 'chisel'], ['piano', 'violin', 'flute', 'guitar', 'trumpet', 'harp'],
+  ['shirt', 'sock', 'scarf', 'jacket', 'skirt', 'glove'], ['tennis', 'judo', 'rowing', 'hockey', 'golf', 'boxing'], ['milk', 'coffee', 'lemonade', 'tea', 'juice', 'water'], ['table', 'chair', 'sofa', 'shelf', 'wardrobe', 'stool'], ['car', 'bus', 'tram', 'lorry', 'taxi', 'bicycle'], ['nose', 'elbow', 'knee', 'ear', 'shoulder', 'thumb'], ['rain', 'snow', 'fog', 'hail', 'thunder', 'wind'], ['baker', 'doctor', 'teacher', 'plumber', 'lawyer', 'farmer'], ['oak', 'birch', 'willow', 'maple', 'beech', 'fir'], ['tulip', 'daisy', 'poppy', 'lily', 'daffodil', 'orchid']]
+
+/** Three words of one family and one that is not. */
+export function oddWordQuestion(random = Math.random) {
+  const [home, away] = shuffle([...FAMILIES], random), [x] = shuffle([...away], random)
+  return { text: 'Which one does not belong?', ...four(x, home, random) }
+}
+
+/** Two halves, and the word that fits behind the first and before the second. */
+export const BRIDGES = [['rain … tie', 'bow'], ['foot … room', 'ball'], ['sun … pot', 'flower'], ['news … clip', 'paper'], ['snow … kind', 'man'], ['book … hole', 'worm'], ['fire … shop', 'work'], ['butter … wheel', 'fly'], ['hand … pipe', 'bag'], ['sea … shoe', 'horse'], ['moon … house', 'light'], ['tea … hole', 'pot'], ['out … bell', 'door'], ['birth … dream', 'day'], ['back … stick', 'yard'], ['finger … polish', 'nail'], ['apple … chart', 'pie'], ['gold … bowl', 'fish'], ['arm … lift', 'chair'], ['ear … road', 'ring'], ['cross … side', 'road'], ['black … game', 'board'], ['neck … up', 'line'], ['drum … insect', 'stick'], ['water … out', 'fall']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -674,4 +687,16 @@ export class OldNames extends Capitals {
   get hint() { return 'What is the place called today? · first to seven' }
   ask() { return pairQuestion(OLD_NAMES, o => `${o} is now…?`) }
   drawStatic(ctx) { this.ground(ctx, 'sea') }
+}
+
+export class OddWordOut extends Capitals {
+  get hint() { return 'Three belong together, tap the fourth · first to seven' }
+  ask() { return oddWordQuestion() }
+  drawStatic(ctx) { this.tabletop(ctx, 'room') }
+}
+
+export class BridgeWords extends Capitals {
+  get hint() { return 'One word ends the first and begins the second: rain-bow-tie · first to seven' }
+  ask() { return pairQuestion(BRIDGES, b => b) }
+  drawStatic(ctx) { this.ground(ctx, 'lake') }
 }

@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 695 games (640 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 705 games (650 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -658,6 +658,16 @@ There are two versions:
 | Old Names | What is the place called today? | First to seven |
 | Divides By | Which number leaves nothing over? | First to seven |
 | Out of a Hundred | Fractions in percent | First to seven |
+| Dark Maze | Remember the walls, walk to the star in the dark | First through three mazes |
+| Broom Balance | Keep the broom standing on your hand | First to three rounds |
+| Where Was It? | Remember the cards, find the one asked for | First to answer twelve |
+| Flip the Stack | Turn pancakes over until they lie by size | First to sort four |
+| X Marks the Spot | Follow the compass directions in your head | First to dig up six |
+| Mexico | Throw two dice, keep or throw again | Five lives each |
+| Odd Word Out | Which word does not belong? | First to seven |
+| Bridge Words | One word that ends the first and begins the second | First to seven |
+| Brackets | What stands in brackets comes first | First to seven |
+| Dart Sums | Add up two darts | First to seven |
 
 ## Solo games
 

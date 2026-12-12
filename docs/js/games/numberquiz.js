@@ -284,6 +284,19 @@ export function hundredthsQuestion(random = Math.random) {
   return { ...q, text: `${a}/${b} is how much?`, choices: q.choices.map(c => `${c}%`) }
 }
 
+/** Brackets first; one wrong answer is what you get without them. */
+export function bracketsQuestion(random = Math.random) {
+  const pick = (a, b) => a + Math.floor(random() * (b - a + 1)), a = pick(2, 9), b = pick(2, 9), c = pick(2, 6), front = random() < 0.5, minus = random() < 0.4 && a > b
+  const right = (minus ? a - b : a + b) * c, plain = front ? (minus ? a - b * c : a + b * c) : minus ? c * a - b : c * a + b, sum = `(${a} ${minus ? '−' : '+'} ${b})`
+  return { text: `${front ? `${sum} × ${c}` : `${c} × ${sum}`} = ?`, ...numbers(right, [right + c, right + c + 1, right + 2 * c, right + 10], random, plain > 0 && plain !== right ? plain : right + 1) }
+}
+
+/** Two darts and what they score together. */
+export function dartsQuestion(random = Math.random) {
+  const pick = (a, b) => a + Math.floor(random() * (b - a + 1)), [x, y] = [pick(11, 20), pick(3, 20)], [m, n] = random() < 0.5 ? [3, 2] : [2, 3], name = k => (k === 3 ? 'Treble' : 'Double'), right = m * x + n * y
+  return { text: `${name(m)} ${x}, ${name(n).toLowerCase()} ${y}?`, ...numbers(right, [right + 10, right - 10, right + 2, right - 1, right + 3], random, n * x + m * y !== right ? n * x + m * y : right + 1) }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -502,4 +515,16 @@ export class OutOfAHundred extends LargestFraction {
   get hint() { return 'A half is fifty percent · first to seven' }
   ask() { return hundredthsQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'kitchen') }
+}
+
+export class Brackets extends LargestFraction {
+  get hint() { return 'What stands in brackets comes first · first to seven' }
+  ask() { return bracketsQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'lab') }
+}
+
+export class DartSums extends LargestFraction {
+  get hint() { return 'A treble counts three times, a double twice · first to seven' }
+  ask() { return dartsQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'arcade') }
 }
