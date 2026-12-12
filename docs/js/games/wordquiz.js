@@ -58,6 +58,13 @@ export const FOODS = [['sushi', 'Japan'], ['paella', 'Spain'], ['tacos', 'Mexico
 /** One home each, and no animal that could live in another one on the list. */
 export const HOMES = [['bee', 'Hive'], ['spider', 'Web'], ['rabbit', 'Burrow'], ['eagle', 'Nest'], ['horse', 'Stable'], ['dog', 'Kennel'], ['lion', 'Den'], ['beaver', 'Lodge'], ['pig', 'Sty'], ['chicken', 'Coop'], ['goldfish', 'Bowl'], ['badger', 'Sett'], ['snail', 'Shell'], ['otter', 'Holt'], ['hare', 'Form'], ['squirrel', 'Drey']]
 
+export const AUTHORS = [['Pride and Prejudice', 'Austen'], ['Oliver Twist', 'Dickens'], ['A Christmas Carol', 'Dickens'], ['Frankenstein', 'Shelley'], ['Dracula', 'Stoker'], ['Don Quixote', 'Cervantes'], ['War and Peace', 'Tolstoy'], ['Les Misérables', 'Hugo'], ['The Divine Comedy', 'Dante'], ['Treasure Island', 'Stevenson'], ['Moby-Dick', 'Melville'], ['The Odyssey', 'Homer'], ['Robinson Crusoe', 'Defoe'], ['Faust', 'Goethe'], ['The Time Machine', 'Wells'], ['Jane Eyre', 'Brontë'], ['The Three Musketeers', 'Dumas'], ['Gulliver’s Travels', 'Swift'], ['Tom Sawyer', 'Twain'], ['The Jungle Book', 'Kipling'], ['The Little Mermaid', 'Andersen'], ['The Metamorphosis', 'Kafka']]
+
+export const INVENTORS = [['invented dynamite', 'Nobel'], ['patented the telephone', 'Bell'], ['discovered penicillin', 'Fleming'], ['sent the first radio messages', 'Marconi'], ['printed books in Europe first', 'Gutenberg'], ['built the first battery', 'Volta'], ['made a raised alphabet to touch', 'Braille'], ['discovered radium', 'Curie'], ['explained gravity with an apple', 'Newton'], ['wrote that E = mc²', 'Einstein'], ['wrote about evolution', 'Darwin'], ['saw Jupiter’s moons first', 'Galileo'], ['heated milk to make it safe', 'Pasteur'], ['built better steam engines', 'Watt'], ['found X-rays', 'Röntgen'], ['made a code of dots and dashes', 'Morse'], ['shouted “Eureka!” in the bath', 'Archimedes'], ['ordered the elements in a table', 'Mendeleev']]
+
+/** [the sentence, the right word, words that sound or look like it]. */
+export const ALIKE = [['We swim in the …', 'sea', 'see', 'seat', 'seal'], ['The … shines by day', 'sun', 'son', 'soon', 'sum'], ['I can … you singing', 'hear', 'here', 'hair', 'heir'], ['They lost … keys', 'their', 'there', 'they’re', 'them'], ['A … has four legs', 'deer', 'dear', 'dare', 'door'], ['We sleep at …', 'night', 'knight', 'neat', 'nine'], ['Bread needs …', 'flour', 'flower', 'floor', 'flow'], ['The ship has a white …', 'sail', 'sale', 'sell', 'seal'], ['Please … your name', 'write', 'right', 'rite', 'wrote'], ['We … the race!', 'won', 'one', 'own', 'want'], ['The wind … all night', 'blew', 'blue', 'blow', 'blown'], ['A … of cake', 'piece', 'peace', 'peas', 'pies'], ['I … the answer', 'knew', 'new', 'now', 'gnu'], ['The … ate a carrot', 'hare', 'hair', 'hear', 'heir'], ['Walk … the door', 'through', 'threw', 'tough', 'though'], ['Seven days make a …', 'week', 'weak', 'wake', 'work'], ['He has … shoes', 'two', 'too', 'to', 'tow'], ['We … some apples', 'buy', 'by', 'bye', 'boy'], ['The … of the story', 'tale', 'tail', 'tell', 'tall'], ['Stop! Use the …', 'brake', 'break', 'brick', 'bake']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -266,4 +273,22 @@ export class AnimalHomes extends Capitals {
   get hint() { return 'Where does the animal live? · first to seven' }
   ask() { return pairQuestion(HOMES, a => `${'aeiou'.includes(a[0]) ? 'An' : 'A'} ${a} lives in a…`) }
   drawStatic(ctx) { this.ground(ctx, 'forest') }
+}
+
+export class Authors extends Capitals {
+  get hint() { return 'Who wrote it? · first to seven' }
+  ask() { return pairQuestion(AUTHORS, b => `Who wrote ${b}?`) }
+  drawStatic(ctx) { this.ground(ctx, 'haunted') }
+}
+
+export class Inventors extends Capitals {
+  get hint() { return 'Who was it? · first to seven' }
+  ask() { return pairQuestion(INVENTORS, i => `Who ${i}?`) }
+  drawStatic(ctx) { this.ground(ctx, 'lab') }
+}
+
+export class SoundAlikes extends Capitals {
+  get hint() { return 'Which word is spelled right here? · first to seven' }
+  ask() { return formQuestion(ALIKE, s => s) }
+  drawStatic(ctx) { this.ground(ctx, 'meadow') }
 }

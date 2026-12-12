@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 515 games (460 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 525 games (470 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -478,6 +478,16 @@ There are two versions:
 | World Food | Where does the dish come from? | First to seven |
 | Animal Homes | Where does the animal live? | First to seven |
 | Times First | Multiply first, then add or take away | First to seven |
+| Loop Bot | Give the robot three arrows; it repeats them until it reaches the star | First to five |
+| Lamp Cross | A lamp switches its neighbours too; light all nine | First through six boards |
+| Bubble Garden | Hold to blow up bubbles, but no bee may touch one while it grows | Most garden covered in 35 s |
+| Silent Beat | Four clicks, then tap the next four beats in silence | Most points from five rounds |
+| Gear Shift | Tap to change up just before the needle hits the top | First to three races |
+| Cat Nap | Lay a cat where it touches no other cat | Leave them no cushion |
+| Authors | Who wrote it? | First to seven |
+| Inventors | Who was it? | First to seven |
+| Sound-Alikes | The right one of words that sound the same | First to seven |
+| Below Zero | Sums with minus numbers | First to seven |
 
 ## Solo games
 

@@ -68,6 +68,15 @@ export function orderQuestion(random = Math.random) {
   return { text: `${a} ${plus ? '+' : '−'} ${b} × ${c} = ?`, ...numbers(right, [right + 10, right + c, right - 1, right + 1, right + 2], random, naive) }
 }
 
+/** Sums that go under zero. The wrong answers are the right one with the other sign and its neighbours. */
+export function belowQuestion(random = Math.random) {
+  const a = 1 + Math.floor(random() * 12), b = 1 + Math.floor(random() * 12), kind = Math.floor(random() * 3)
+  const right = kind === 0 ? a - (a + b) : kind === 1 ? b - a : -a - b, show = n => (n < 0 ? `−${-n}` : `${n}`)
+  const pool = [...new Set([-right, kind === 1 ? -a - b : b - a, right + 1, right - 1, right + 2])].filter(v => v !== right && !Object.is(v, -0)).slice(0, 3).sort(() => random() - 0.5), answer = Math.floor(random() * 4)
+  pool.splice(answer, 0, right)
+  return { text: kind === 0 ? `${a} − ${a + b} = ?` : kind === 1 ? `−${a} + ${b} = ?` : `−${a} − ${b} = ?`, choices: pool.map(show), answer }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -112,4 +121,10 @@ export class TimesFirst extends LargestFraction {
   get hint() { return 'Multiply first, then add or take away · first to seven' }
   ask() { return orderQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'courtyard') }
+}
+
+export class BelowZero extends LargestFraction {
+  get hint() { return 'Mind the minus signs · first to seven' }
+  ask() { return belowQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'snow') }
 }

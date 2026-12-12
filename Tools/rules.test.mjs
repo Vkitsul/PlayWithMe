@@ -2654,3 +2654,42 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Doodle Pong, Periscope, Pinch Fit, Zip Line, Lava Buckets, Euclid, Painters, World Food, Animal Homes and Times First checks passed')
 }
+
+// Group thirty-two: Loop Bot, Lamp Cross, Bubble Garden, Silent Beat, Gear Shift, Cat Nap and four quizzes.
+{
+  const lb = await import('../docs/js/games/loopbot.js')
+  assert.deepEqual(lb.run({ rocks: [2], start: 0, star: 6 }, [1, 1, 0]), [0, 1, 1, 6], 'Loop Bot: a rock holds it up, then it goes on')
+  assert.ok(lb.run({ rocks: [], start: 0, star: 24 }, [3, 3, 3]).length <= lb.MOST, 'Loop Bot: a hopeless program stops by itself')
+  for (let i = 0; i < 100; i++) {
+    const p = lb.puzzle()
+    let ways = 0
+    for (let c = 0; c < 64; c++) ways += lb.run(p, [c & 3, (c >> 2) & 3, c >> 4]).at(-1) === p.star
+    assert.ok(ways >= 1 && ways <= 4 && !p.rocks.includes(p.star) && !p.rocks.includes(p.start), 'Loop Bot: every puzzle has an answer, but few')
+  }
+  const lc = await import('../docs/js/games/lampcross.js')
+  const seen = new Set()
+  for (let m = 0; m < 512; m++) seen.add(String([...Array(9).keys()].filter(i => (m >> i) & 1).reduce(lc.press, Array(9).fill(true))))
+  assert.equal(seen.size, 512, 'Lamp Cross: every set of presses gives its own picture, so each board needs all of its presses')
+  const bg = await import('../docs/js/games/bubblegarden.js')
+  const bee = { x: 0, y: 0, vx: 10, vy: 0 }
+  assert.ok(bg.bounce(bee, { x: 30, y: 0, r: 25 }) && bee.vx === -10 && !bg.bounce(bee, { x: 30, y: 0, r: 25 }), 'Bubble Garden: a bee turns back once')
+  const sb = await import('../docs/js/games/silentbeat.js')
+  const beats = [1, 1.5, 2, 2.5]
+  assert.ok(sb.points(beats, beats, 0.5) === 100 && sb.points([], beats, 0.5) === 0 && sb.points([1.05, 1.5, 2, 2.5], beats, 0.5) < 100, 'Silent Beat: on time is a hundred, silence is nothing')
+  assert.ok(sb.points(Array.from({ length: 40 }, (_, i) => 0.8 + i * 0.05), beats, 0.5) === 0, 'Silent Beat: drumming away scores nothing')
+  const gs = await import('../docs/js/games/gearshift.js')
+  const race = at => { let v = 8, s = 0, g = 0, t = 0, sh = -9; while (s < gs.LONG) { const r = gs.revs(v, g); if (g < 4 && t - sh > gs.CLUTCH && r >= at) { g++; sh = t } if (t - sh >= gs.CLUTCH) v = Math.min(gs.TOPS[g], v + (gs.PULL[g] * gs.pulls(gs.revs(v, g))) / 60); s += v / 60; t += 1 / 60 } return t }
+  assert.ok(race(0.95) < race(0.8) && race(0.8) < race(0.6) && race(0.6) < race(0.4), 'Gear Shift: the later in the green, the faster')
+  const cn = await import('../docs/js/rules/catnap.js')
+  let s = { board: Array(cn.SIZE).fill(null), turn: 0 }
+  s = cn.play(s, 7)
+  assert.equal(cn.moves(s).length, cn.SIZE - 9, 'Cat Nap: a cat takes its own square and all eight round it')
+  for (let g = 0; g < 200; g++) { let t = cn.initial(0), n = 0; while (cn.winner(t) === null) { const m = cn.moves(t); t = cn.play(t, m[Math.floor(Math.random() * m.length)]); assert.ok(++n <= 9, 'Cat Nap: at most nine cats fit') } }
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  for (let i = 0; i < 800; i++) {
+    const z = nq.belowQuestion(), num = x => +x.replace('−', '-'), [a, op, b] = z.text.split(' ')
+    assert.equal(num(z.choices[z.answer]), op === '+' ? num(a) + +b : num(a) - +b, 'Below Zero: right answer')
+    for (const q of [z, wq.pairQuestion(wq.AUTHORS, p => p), wq.pairQuestion(wq.INVENTORS, p => p), wq.formQuestion(wq.ALIKE, p => p)]) assert.ok(new Set(q.choices).size === 4 && q.choices.every(x => x && x.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Loop Bot, Lamp Cross, Bubble Garden, Silent Beat, Gear Shift, Cat Nap, Authors, Inventors, Sound-Alikes and Below Zero checks passed')
+}
