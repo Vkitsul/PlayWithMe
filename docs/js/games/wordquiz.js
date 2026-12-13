@@ -332,6 +332,12 @@ export const WORKPLACES = [['A baker', 'bakery'], ['A judge', 'court'], ['A surg
 /** Mr and Mrs among the animals. */
 export const COUPLES = [['Stallion', 'Mare'], ['Bull', 'Cow'], ['Ram', 'Ewe'], ['Stag', 'Hind'], ['Rooster', 'Hen'], ['Drake', 'Duck'], ['Gander', 'Goose'], ['Boar', 'Sow'], ['Fox', 'Vixen'], ['Billy Goat', 'Nanny Goat'], ['Peacock', 'Peahen'], ['Swan Cob', 'Pen'], ['Drone', 'Queen Bee'], ['Donkey Jack', 'Jenny'], ['Tiger', 'Tigress'], ['Lion', 'Lioness'], ['Hare Buck', 'Doe'], ['Tomcat', 'Molly']]
 
+/** Words from the commentary, and the sport they belong to. */
+export const SPORT_TALK = [['birdie', 'Golf'], ['bogey', 'Golf'], ['slam dunk', 'Basketball'], ['free throw', 'Basketball'], ['deuce', 'Tennis'], ['tie-break', 'Tennis'], ['scrum', 'Rugby'], ['line-out', 'Rugby'], ['wicket', 'Cricket'], ['googly', 'Cricket'], ['home run', 'Baseball'], ['shortstop', 'Baseball'], ['uppercut', 'Boxing'], ['southpaw', 'Boxing'], ['touché', 'Fencing'], ['parry', 'Fencing'], ['puck drop', 'Ice Hockey'], ['power play', 'Ice Hockey'], ['peloton', 'Cycling'], ['yellow jersey', 'Cycling'], ['butterfly', 'Swimming'], ['tumble turn', 'Swimming'], ['corner kick', 'Football'], ['offside trap', 'Football'], ['bullseye', 'Darts'], ['gutter ball', 'Bowling'], ['sweeping the ice', 'Curling'], ['spinnaker', 'Sailing'], ['coxswain', 'Rowing']]
+
+/** The Latin names on the star map. */
+export const STAR_PICTURES = [['Cygnus', 'Swan'], ['Aquila', 'Eagle'], ['Lepus', 'Hare'], ['Corvus', 'Crow'], ['Delphinus', 'Dolphin'], ['Draco', 'Dragon'], ['Lupus', 'Wolf'], ['Canis Major', 'Great Dog'], ['Ursa Major', 'Great Bear'], ['Lyra', 'Lyre'], ['Cetus', 'Whale'], ['Crux', 'Cross'], ['Serpens', 'Snake'], ['Pavo', 'Peacock'], ['Grus', 'Crane'], ['Vulpecula', 'Little Fox'], ['Columba', 'Dove'], ['Corona', 'Crown'], ['Musca', 'Fly'], ['Crater', 'Cup'], ['Sagitta', 'Arrow'], ['Scutum', 'Shield']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -1044,4 +1050,16 @@ export class FemaleAnimals extends Capitals {
   get hint() { return 'What is she called? · first to seven' }
   ask() { return pairQuestion(COUPLES, m => `Mr ${m} and Mrs…?`) }
   drawStatic(ctx) { this.ground(ctx, 'meadow') }
+}
+
+export class SportsTalk extends Capitals {
+  get hint() { return 'In which sport do you hear it? · first to seven' }
+  ask() { return pairQuestion(SPORT_TALK, w => `“${w[0].toUpperCase()}${w.slice(1)}”: which sport?`) }
+  drawStatic(ctx) { this.ground(ctx, 'gym') }
+}
+
+export class StarPictures extends Capitals {
+  get hint() { return 'The stars have Latin names · what do they show? · first to seven' }
+  ask() { return pairQuestion(STAR_PICTURES, w => `The stars of ${w}?`) }
+  drawStatic(ctx) { this.ground(ctx, 'space') }
 }

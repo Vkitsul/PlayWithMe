@@ -69,7 +69,8 @@ export function attacked(board, target, by) {
   return false
 }
 
-function pseudo(s) {
+/** Every move of the pieces, whether or not it leaves the king in check. */
+export function pseudo(s) {
   const { board, turn } = s
   const moves = []
   for (let i = 0; i < 64; i++) {

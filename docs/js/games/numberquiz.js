@@ -492,6 +492,21 @@ export function cornerQuestion(random = Math.random) {
   return { text: all ? `All corners of a${n === 8 ? 'n' : ''} ${shape}?` : `Each corner of a${n === 8 ? 'n' : ''} ${shape}?`, choices: q.choices.map(v => `${v}°`), answer: q.answer }
 }
 
+/** Everybody shakes everybody's hand once; counting each twice is the trap. */
+export function handshakeQuestion(random = Math.random) {
+  const n = 3 + Math.floor(random() * 10), right = (n * (n - 1)) / 2
+  return { ...numbers(right, [right + n, right - 1, right + 1, right + 2, right + 3, n].filter(v => v !== n * (n - 1)), random, n * (n - 1)), text: `${n} friends, all shake hands?` }
+}
+
+/** Five or seven numbers out of order, all different; the trap is the one written in the middle. */
+export function middleQuestion(random = Math.random) {
+  const n = random() < 0.5 ? 5 : 7, all = new Set()
+  while (all.size < n) all.add(1 + Math.floor(random() * 60))
+  const list = [...all], sorted = [...list].sort((a, b) => a - b), right = sorted[(n - 1) / 2]
+  if (list[(n - 1) / 2] === right) return middleQuestion(random)
+  return { ...numbers(right, [sorted[(n - 3) / 2], sorted[(n + 1) / 2], ...list].filter(v => v !== right), random, list[(n - 1) / 2]), text: list.join('  ') }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -889,4 +904,16 @@ export class CornerSum extends LargestFraction {
   get hint() { return 'A triangle has 180° in all, and every corner more adds 180 · each one is the same here · first to seven' }
   ask() { return cornerQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'dojo') }
+}
+
+export class Handshakes extends LargestFraction {
+  get hint() { return 'Each one shakes hands with every other, once · how many handshakes? · first to seven' }
+  ask() { return handshakeQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'courtyard') }
+}
+
+export class MiddleNumber extends LargestFraction {
+  get hint() { return 'Put them in order in your head · which one is in the middle? · first to seven' }
+  ask() { return middleQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'garden') }
 }

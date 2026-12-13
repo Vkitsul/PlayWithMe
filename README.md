@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 885 games (830 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 895 games (840 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -848,6 +848,16 @@ There are two versions:
 | Mirror Lines | How many ways does it fold in half? | First to seven |
 | Corner Sum | The angles of a pentagon and others | First to seven |
 | Mr and Mrs | The stallion and his mare | First to seven |
+| Pond Rescue | Row paper boats to the jetty, three at a time | Most points in 45 seconds |
+| Over the Edge | Five planks, as far out over the edge as they hold | Farthest reach over three rounds |
+| Little Islands | Paint the sea round islands of the given size | First through two boards |
+| Chameleon | Take the colour and pattern of your leaf | Seen least in 40 seconds |
+| Giveaway Chess | If you can take, you must | Lose all your pieces |
+| Truc | Three cards, and a raise you may not believe | First to 12 |
+| Sports Talk | Birdie, scrum, deuce | First to seven |
+| Star Pictures | What the Latin names of the stars show | First to seven |
+| Handshakes | Everybody shakes hands with everybody | First to seven |
+| Middle Number | Which one is in the middle, in order? | First to seven |
 
 ## Solo games
 

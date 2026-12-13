@@ -4239,3 +4239,73 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Radar Room, Lost Luggage, Weigh the Rows, Day and Night, Knockout Whist, Tapal Empat, Fahrenheit, Mirror Lines, Corner Sum and Mr and Mrs checks passed')
 }
+
+// Group sixty-nine: Pond Rescue, Over the Edge, Little Islands, Chameleon, Giveaway Chess, Truc and four quizzes.
+{
+  const li = await import('../docs/js/games/littleislands.js'), { next } = await import('../docs/js/games/fishtanks.js'), ALL = [...Array(36).keys()]
+  const FOURS = ALL.filter(i => i % 6 < 5 && i < 30).map(i => [i, i + 1, i + 6, i + 7])
+  /** The ways to lay islands round the numbers, two at most. */
+  function ways(nums) {
+    const given = ALL.filter(i => nums[i]), found = []
+    const shapes = given.map(c => {
+      const no = new Set(given.filter(x => x !== c).flatMap(x => [x, ...next(x)]))
+      let all = new Map([[`${c}`, [c]]])
+      for (let k = 1; k < nums[c]; k++) all = new Map([...all.values()].flatMap(s => s.flatMap(next).filter(j => !s.includes(j) && !no.has(j)).map(j => [...s, j].sort((a, b) => a - b))).map(s => [`${s}`, s]))
+      return [...all.values()]
+    }).sort((a, b) => a.length - b.length)
+    const open = [...shapes.map((_, k) => new Set(shapes.slice(k).flat(2))), new Set()], land = new Set()
+    const go = k => {
+      if (found.length > 1 || FOURS.some(q => q.every(i => !land.has(i) && !open[k].has(i)))) return
+      if (k === shapes.length) { const sea = ALL.map(i => !land.has(i)); if (li.solved(nums, sea)) found.push(sea); return }
+      for (const s of shapes[k]) if (s.every(i => !land.has(i) && !next(i).some(j => land.has(j)))) { s.forEach(i => land.add(i)); go(k + 1); s.forEach(i => land.delete(i)) }
+    }
+    go(0)
+    return found
+  }
+  assert.equal(new Set(li.READY).size, 48)
+  for (const r of li.READY) assert.ok(r.length === 36 && ways([...r].map(c => Number(c.replace('.', '0')))).length === 1, 'Little Islands: one answer')
+  for (let i = 0; i < 6; i++) { const b = li.makeSea(); assert.ok(ways(b).length === 1 && !li.solved(b, Array(36).fill(true)), 'Little Islands: turned boards too') }
+
+  const oe = await import('../docs/js/games/overedge.js'), plank = x => ({ len: 100, w: 100, x })
+  // Counted from the top, planks of one length reach out by a half, a quarter, a sixth of it.
+  const tower = over => [plank(over - 50 + 100 / 6), plank(over + 100 / 6 + 25 - 50), plank(over + 100 / 6 + 25)]
+  assert.deepEqual([oe.tips([plank(-0.1)]), oe.tips([plank(0.1)]), oe.tips([plank(-30), plank(21)]), oe.tips([plank(-90), plank(20)]), oe.tips([])], [-1, 0, 1, 1, -1], 'Over the Edge: the middle must lie on what is below')
+  assert.deepEqual([oe.tips(tower(-0.2).map((p, k) => ({ ...p, x: p.x - k * 0.1 }))) < 0, oe.tips(tower(2)) >= 0], [true, true], 'Over the Edge: a half, a quarter, a sixth')
+  assert.equal(oe.reach([plank(-30), plank(10)]), 60)
+
+  const pr = await import('../docs/js/games/pondrescue.js'), me = pr.fresh(), still = [0, 1, 2, 3].map(k => ({ t: 0, y: 200 + k, v: 0, way: 1, W: 284 })), news = []
+  for (const p of still) p.W = 2000
+  for (let k = 0; k < 4; k++) { const p = pr.where(still[k], 0); Object.assign(me, { x: p.x, y: p.y, vx: 0, vy: 0, to: null }); news.push(pr.row(me, still, 0, 0.001)) }
+  Object.assign(me, { x: 189, y: 78 })
+  assert.deepEqual([news, pr.row(me, still, 0, 0.001), me.n, me.load], [['scoop', 'scoop', 'scoop', null], 4, 4, 0], 'Pond Rescue: three on board, and one more for a full load')
+
+  const { looks } = await import('../docs/js/games/chameleon.js'), seenBy = looks()
+  assert.ok(seenBy.every((l, k) => l.look - l.t > 0.8 && (!k || l.t > seenBy[k - 1].look)), 'Chameleon: always time to change')
+
+  const gc = await import('../docs/js/rules/giveawaychess.js'), ch = await import('../docs/js/rules/chess.js'), see = fen => gc.status(ch.fromFEN(fen))
+  assert.equal(gc.legal(ch.fromFEN(gc.START)).length, 20)
+  assert.deepEqual(see('8/8/8/3p4/4P3/8/8/R6K w - - 0 1').moves.map(m => [m.from, m.to]), [[28, 35]], 'Giveaway Chess: taking is a must')
+  assert.ok(see('8/8/8/8/8/8/8/k6R w - - 0 1').moves.every(m => m.to === 0), 'Giveaway Chess: the king may be taken')
+  assert.deepEqual([see('8/8/8/8/8/8/8/k7 w - - 0 1').winner, see('8/8/8/p7/P7/8/8/8 w - - 0 1').winner], [0, 0], 'Giveaway Chess: nothing left, or no way to move, wins')
+
+  const tr = await import('../docs/js/rules/truc.js')
+  // Ranks are counted from the ace, 0: seven, eight, ace, king … nine.
+  assert.deepEqual([6, 7, 0, 12, 11, 10, 9, 8].map(tr.high), [7, 6, 5, 4, 3, 2, 1, 0], 'Truc: seven is the best, nine the last')
+  const hand = { hands: [[6, 8], [21, 12]], trick: [], won: [0], stake: 1, raised: -1, asked: false, points: [0, 11], turn: 0, lead: 0, first: 0 }
+  const raised = tr.raise(hand), yes = tr.answer(raised, true), no = tr.answer(raised, false)
+  assert.deepEqual([raised.turn, tr.legal(raised).length, yes.turn, yes.stake, tr.mayRaise(yes), no.points], [1, 0, 0, 2, false, [1, 11]], 'Truc: a raise is answered first')
+  assert.deepEqual([tr.play(tr.play(yes, 6), 12).points, tr.winner(tr.answer(tr.raise({ ...hand, turn: 1 }), false))], [[2, 11], 1], 'Truc: two tricks are the hand')
+  for (let g = 0; g < 80; g++) {
+    let s = tr.deal(g % 2), n = 0
+    while (tr.winner(s) === null) { assert.ok(n++ < 2000); const m = tr.legal(s); s = s.asked ? tr.answer(s, Math.random() < 0.5) : tr.mayRaise(s) && Math.random() < 0.2 ? tr.raise(s) : tr.play(s, m[Math.floor(Math.random() * m.length)]) }
+  }
+
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  for (let i = 0; i < 400; i++) {
+    const h = nq.handshakeQuestion(), m = nq.middleQuestion(), n = parseInt(h.text), list = m.text.split(/\s+/).map(Number), mid = Number(m.choices[m.answer])
+    assert.equal(Number(h.choices[h.answer]), [...Array(n).keys()].reduce((a, b) => a + b), 'Handshakes')
+    assert.equal(list.filter(v => v < mid).length, list.filter(v => v > mid).length, 'Middle Number')
+    for (const o of [h, m, wq.pairQuestion(wq.SPORT_TALK, x => x), wq.pairQuestion(wq.STAR_PICTURES, x => x)]) assert.ok(new Set(o.choices).size === 4 && o.choices.every(x => x && x.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Pond Rescue, Over the Edge, Little Islands, Chameleon, Giveaway Chess, Truc, Sports Talk, Star Pictures, Handshakes and Middle Number checks passed')
+}
