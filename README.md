@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 915 games (860 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 925 games (870 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -878,6 +878,16 @@ There are two versions:
 | On Board | What sailors call it | First to seven |
 | Round the Field | From the area of a square to its fence | First to seven |
 | Pay Day | Hours after the fifth count double | First to seven |
+| Toll Gate | Lift the barrier for tickets, drop it for cheats | Most points in 45 seconds |
+| Wrecking Ball | Swing the ball of your crane into the crates | First to fifteen |
+| Star Systems | Every star is the exact middle of its patch | First through two |
+| Elbow Room | Blankets, never two side by side | Find the last place |
+| Dablot | Warriors, a prince and a king of the Sámi | Take them all |
+| Linger Longer | Win a trick, draw a card | First to two hands |
+| Kitchen Chemistry | What a chemist writes for it | First to seven |
+| Head to Toe | A part of the body hides in the word | First to seven |
+| Last Digit | What does the product end in? | First to seven |
+| How Old? | Two ages from their sum | First to seven |
 
 ## Solo games
 

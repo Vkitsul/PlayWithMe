@@ -531,6 +531,24 @@ export function payQuestion(random = Math.random) {
   return { ...numbers(right, [right + wage, right - wage, 2 * wage * h, right + 10, right - 2], random, wage * h), text: `${h} hours at ${wage} coins: your pay?` }
 }
 
+/** Only the last digit of a product: the last digits are enough. Adding them is the trap. */
+export function lastDigitQuestion(random = Math.random) {
+  let a, b
+  do { a = 12 + Math.floor(random() * 87); b = 12 + Math.floor(random() * 87) } while ((a * b) % 10 === 0)
+  return { ...numbers((a * b) % 10, [1, 2, 3, 4, 5, 6, 7, 8, 9], random, (a + b) % 10 || undefined), text: `${a} × ${b} ends in…` }
+}
+
+/** Two ages from their sum and how they compare; dividing, or halving, the sum is the trap. */
+export function ageQuestion(random = Math.random) {
+  const d = k => Math.floor(random() * k), n = 3 + d(10)
+  if (random() < 0.5) {
+    const k = 2 + d(4), sum = (k + 1) * n
+    return { ...numbers(n, [n + 1, n - 1, n + 2, n - 2], random, sum % k ? k * n : sum / k), text: `Mum is ${k} × Tom, together ${sum}: Tom?` }
+  }
+  const more = 2 * (1 + d(5)), sum = 2 * n + more
+  return { ...numbers(n, [n + 1, n - 1, n + 2, n + more], random, sum / 2), text: `Ann is ${more} older, together ${sum}: Tom?` }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -964,4 +982,16 @@ export class PayDay extends LargestFraction {
   get hint() { return 'Every hour after the fifth counts double · first to seven' }
   ask() { return payQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'city') }
+}
+
+export class LastDigit extends LargestFraction {
+  get hint() { return 'Do not work it all out, the last digits will do · first to seven' }
+  ask() { return lastDigitQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'railway') }
+}
+
+export class HowOld extends LargestFraction {
+  get hint() { return 'How old is Tom? · first to seven' }
+  ask() { return ageQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'festival') }
 }

@@ -350,6 +350,20 @@ export const DOCTORS = [['a cardiologist', 'Heart'], ['a dermatologist', 'Skin']
 /** Sailors have their own words. */
 export const ON_BOARD = [['bow', 'Front'], ['stern', 'Back'], ['port', 'Left'], ['starboard', 'Right'], ['galley', 'Kitchen'], ['deck', 'Floor'], ['cabin', 'Room'], ['berth', 'Bed'], ['porthole', 'Window'], ['helm', 'Wheel'], ['ensign', 'Flag'], ['bulkhead', 'Wall'], ['sheet', 'Rope'], ['mess', 'Canteen'], ['brig', 'Prison'], ['crow’s nest', 'Lookout'], ['tender', 'Small boat'], ['skipper', 'Captain']]
 
+/** Things from the kitchen, the bathroom and the garage, and what a chemist writes on the jar. */
+export const FORMULAS = [['Water', 'H₂O'], ['Table salt', 'NaCl'], ['Sugar', 'C₁₂H₂₂O₁₁'], ['Carbon dioxide', 'CO₂'], ['Chalk', 'CaCO₃'], ['Sand', 'SiO₂'], ['Rust', 'Fe₂O₃'], ['Laughing gas', 'N₂O'], ['Ammonia', 'NH₃'], ['Natural gas', 'CH₄'], ['Bleach', 'NaClO'], ['Ozone', 'O₃'], ['Carbon monoxide', 'CO'], ['Quicklime', 'CaO'],
+  ['Fool’s gold', 'FeS₂'], ['Battery acid', 'H₂SO₄'], ['Stomach acid', 'HCl'], ['Epsom salt', 'MgSO₄'], ['Propane', 'C₃H₈'], ['Caustic soda', 'NaOH'], ['Hydrogen peroxide', 'H₂O₂'], ['Baking soda', 'NaHCO₃'], ['Vinegar', 'CH₃COOH']]
+
+/** A word, and the part of the body that hides in it. */
+export const BODY_IN = [['orchestra', 'chest'], ['beard', 'ear'], ['championship', 'hip'], ['slippery', 'lip'], ['charming', 'arm'], ['sunshine', 'shin'], ['wheelbarrow', 'heel'], ['machine', 'chin'], ['handsome', 'hand'], ['kneel', 'knee'], ['scribe', 'rib'], ['browse', 'brow'], ['plunge', 'lung'], ['necklace', 'neck'], ['football', 'foot'],
+  ['potatoes', 'toe'], ['legend', 'leg'], ['palmistry', 'palm'], ['backpack', 'back'], ['skinny', 'skin'], ['nailbiter', 'nail'], ['footage', 'foot'], ['pearl', 'ear'], ['college', 'leg'], ['farmer', 'arm'], ['tulip', 'lip'], ['trombone', 'bone'], ['urchin', 'chin']]
+
+/** Which part of the body hides in it; the other three are nowhere in the word. */
+export function bodyQuestion(random = Math.random) {
+  const [w, a] = BODY_IN[Math.floor(random() * BODY_IN.length)]
+  return { text: `What hides in “${w}”?`, ...four(a, [...new Set(BODY_IN.map(h => h[1]))].filter(x => !w.includes(x)), random) }
+}
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -1098,4 +1112,16 @@ export class OnBoard extends Capitals {
   get hint() { return 'What is it called on land? · first to seven' }
   ask() { return pairQuestion(ON_BOARD, w => `The ${w} of a ship is the…`) }
   drawStatic(ctx) { this.ground(ctx, 'sea') }
+}
+
+export class KitchenChemistry extends Capitals {
+  get hint() { return 'What does a chemist write for it? · first to seven' }
+  ask() { return pairQuestion(FORMULAS, f => `${f}?`) }
+  drawStatic(ctx) { this.ground(ctx, 'kitchen') }
+}
+
+export class HeadToToe extends Capitals {
+  get hint() { return 'A part of the body hides in the word, letter by letter · first to seven' }
+  ask() { return bodyQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'gym') }
 }

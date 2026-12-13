@@ -4424,3 +4424,77 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Red Stripes, Ice Cream Order, Clear View, Moth Light, No Three in Line, Palace, Which Doctor?, On Board, Round the Field and Pay Day checks passed')
 }
+
+// Group seventy-two: Toll Gate, Wrecking Ball, Star Systems, Elbow Room, Dablot, Linger Longer and four quizzes.
+{
+  const tg = await import('../docs/js/games/tollgate.js'), cars = [{ at: 200, len: 60, ok: true }, { at: 400, len: 60, ok: false }, { at: 600, len: 60, ok: true }, { at: 800, len: 60, ok: true }]
+  const drive = held => { const me = tg.fresh(), news = []; for (let t = 0; t < 9; t += 1 / 60) { me.held = held(tg.flow(t)); const g = tg.gate(me, cars, t, 1 / 60); if (g) news.push(g) } return [news, me.n] }
+  assert.deepEqual(drive(s => s < 300 || s > 500), [['paid', 'paid', 'paid'], 3], 'Toll Gate: all right')
+  assert.deepEqual(drive(() => true), [['paid', 'slipped', 'paid', 'paid'], 2], 'Toll Gate: always open')
+  assert.deepEqual(drive(() => false), [['stopped', 'stopped', 'stopped'], 0], 'Toll Gate: always shut')
+  assert.deepEqual(drive(s => s < 205), [['paid', 'crash', 'stopped', 'stopped'], 0], 'Toll Gate: not on the car')
+
+  const wb = await import('../docs/js/games/wreckingball.js'), crates = wb.yard(), still = wb.fresh(), busy = wb.fresh()
+  for (let t = 0; t < 60; t += 1 / 60) { wb.swing(still, crates, 1 / 60); if (busy.n < wb.GOAL) { busy.to = busy.w > 0 ? 290 : 90; wb.swing(busy, crates, 1 / 60) } }
+  assert.deepEqual([still.n, busy.n], [0, wb.GOAL], 'Wrecking Ball: only a swinging ball gets there')
+
+  const ss = await import('../docs/js/games/starsystems.js')
+  assert.deepEqual([ss.core([1, 1]), ss.core([2, 1]), ss.core([2, 2]), ss.opposite(0, [2, 2]), ss.opposite(0, [1, 1]), ss.opposite(7, [1, 1])], [[0], [0, 1], [0, 1, 6, 7], 7, 0, -1], 'Star Systems: opposite squares')
+  // Every ready sky has exactly one answer.
+  for (const row of ss.READY) {
+    const stars = ss.read(row), own = ss.start(stars)
+    let found = 0
+    const go = () => {
+      const opts = own.map(() => [])
+      stars.forEach((s, k) => {
+        const fits = i => { const m = ss.opposite(i, s); return m >= 0 && (own[i] === k || (own[i] < 0 && (own[m] < 0 || own[m] === k))) }, l = ss.core(s), seen = new Set(l)
+        for (const a of l) for (const j of [a % 6 ? a - 1 : -1, a % 6 < 5 ? a + 1 : -1, a - 6, a + 6]) if (j >= 0 && j < 36 && !seen.has(j) && fits(j)) { seen.add(j); l.push(j) }
+        for (const i of l) opts[i].push(k)
+      })
+      if (opts.some((o, i) => (own[i] >= 0 ? !o.includes(own[i]) : !o.length))) return
+      const i = own.reduce((b, v, i) => (v < 0 && (b < 0 || opts[i].length < opts[b].length) ? i : b), -1)
+      if (i < 0) { assert.ok(ss.solved(own, stars)); found++; return }
+      for (const k of opts[i]) { const m = ss.opposite(i, stars[k]); own[i] = own[m] = k; go(); own[i] = own[m] = -1 }
+    }
+    go()
+    assert.equal(found, 1, `Star Systems: one answer for ${row}`)
+  }
+  const two = [[2, 1], [9, 1]], first = ss.paint(ss.start(two), two, 2, 0)
+  assert.equal(first, null, 'Star Systems: nothing without its other side')
+  const wide = [[3, 1], [9, 1]], painted = ss.paint(ss.start(wide), wide, 2, 0), moved = ss.paint(ss.paint(ss.start(wide), wide, 3, 1), wide, 2, 0)
+  assert.deepEqual([painted.slice(0, 6), moved.slice(0, 6), ss.paint(painted, wide, 4, 0)], [[0, 0, 0, -1, 1, -1], [0, 0, 0, 1, 1, 1], null], 'Star Systems: painting')
+
+  const er = await import('../docs/js/rules/elbowroom.js'), lawn = { board: Array(36).fill(-1), bush: new Set([35]), turn: 0 }, sat = er.play(lawn, { to: 7 })
+  assert.deepEqual([er.moves(lawn).length, er.moves(sat).length, er.moves(sat).some(m => [1, 6, 7, 8, 13, 35].includes(m.to))], [35, 30, false], 'Elbow Room: nobody right beside')
+  for (let g = 0; g < 40; g++) { let s = er.initial(g % 2), last; while (er.winner(s) === null) { const l = er.moves(s); last = s.turn; s = er.play(s, l[Math.floor(Math.random() * l.length)]) } assert.equal(er.winner(s), last) }
+
+  const db = await import('../docs/js/rules/dablot.js'), s0 = db.initial(0)
+  assert.deepEqual([db.SIZE, db.men(s0, 0), db.strength(s0, 1), db.moves(s0).length, db.place(5), db.place(49)], [50, 18, 24, 13, { x: 1, y: 1 }, { x: 8, y: 10 }], 'Dablot: the board')
+  const lone = (...l) => { const board = Array(50).fill(-1); for (const [i, pl, rank] of l) board[i] = { pl, rank }; return { board, turn: 0, chain: null, quiet: 0, last: 0 } }
+  assert.deepEqual([db.moves(lone([0, 0, 0], [5, 1, 0])).map(m => [m.to, m.over]), db.moves(lone([0, 0, 0], [5, 1, 2])).every(m => m.over === null), db.moves(lone([0, 0, 2], [5, 1, 2])).map(m => m.over)], [[[10, 5]], true, [5]], 'Dablot: your rank or lower')
+  const on = db.play(lone([0, 0, 0], [5, 1, 0], [15, 1, 0]), { from: 0, to: 10, over: 5 })
+  assert.deepEqual([on.chain, on.turn, db.moves(on)], [10, 0, [{ from: 10, to: 20, over: 15 }]], 'Dablot: jump on')
+  for (let g = 0; g < 20; g++) { let s = db.initial(g % 2), n = 0; while (db.winner(s) === null) { const l = db.moves(s); s = db.play(s, l[Math.floor(Math.random() * l.length)]); assert.ok(++n < 3000) } }
+
+  const ll = await import('../docs/js/rules/lingerlonger.js')
+  for (let g = 0; g < 60; g++) {
+    let s = ll.deal(g % 2)
+    while (ll.winner(s) === null) {
+      const cards = s.hands.flat().length, l = ll.legal(s), n = ll.play(s, l[Math.floor(Math.random() * l.length)])
+      if (n.ended === s.ended) assert.ok(n.hands.flat().length === (s.trick.length ? cards : cards - 1) && new Set([...n.hands.flat(), ...n.deck]).size === n.hands.flat().length + n.deck.length, 'Linger Longer: one card for the winner of the trick')
+      s = n
+    }
+    assert.equal(Math.max(...s.points), ll.GOAL)
+  }
+
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  for (const [w, part] of wq.BODY_IN) assert.ok(part && w.includes(part), `Head to Toe: ${w}`)
+  for (let i = 0; i < 400; i++) {
+    const l = nq.lastDigitQuestion(), a = nq.ageQuestion(), b = wq.bodyQuestion(), [x, y] = l.text.match(/\d+/g).map(Number), [k, sum] = a.text.match(/\d+/g).map(Number), tom = Number(a.choices[a.answer])
+    assert.equal(Number(l.choices[l.answer]), (x * y) % 10, 'Last Digit')
+    assert.equal(a.text.startsWith('Mum') ? tom * (k + 1) : 2 * tom + k, sum, 'How Old?')
+    assert.equal(b.choices.filter(c => b.text.slice(b.text.indexOf('“')).includes(c)).length, 1, 'Head to Toe: only one hides there')
+    for (const o of [l, a, b, wq.pairQuestion(wq.FORMULAS, x => x)]) assert.ok(new Set(o.choices).size === 4 && o.choices.every(x => x && x.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Toll Gate, Wrecking Ball, Star Systems, Elbow Room, Dablot, Linger Longer, Kitchen Chemistry, Head to Toe, Last Digit and How Old? checks passed')
+}
