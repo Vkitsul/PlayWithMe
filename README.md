@@ -833,7 +833,7 @@ There are two versions:
 | Fish Tanks | Fill the tanks so that the numbers come right | First through three boards |
 | Shady Pairs | Two shaded squares in every patch, each touching one other | First through two boards |
 | Sixteen Soldiers | Jump the other side's men on a square with two hills | Take them all |
-| Three Shores | One chain that joins all three sides | Join them |
+| United Lands | Take the fields of an island in turn | Fewer separate lands |
 | What Does It Measure? | Barometer, sonar and more | First to seven |
 | Where Do They Work? | The judge, the miner, the chef | First to seven |
 | How Many Zeros? | Millions and billions written out | First to seven |

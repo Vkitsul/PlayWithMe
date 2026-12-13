@@ -4103,7 +4103,7 @@ console.log(`${listed.length} games, each with its cover`)
   console.log('Band Leader, Garden Grill, Sand Timers, Len Choa, Los Alamos Chess, Fruit Sums, Three Views, Radio Alphabet, Anniversaries and Next Bus checks passed')
 }
 
-// Group sixty-seven: Turtle Dash, Perfect Toast, two puzzles, Sixteen Soldiers, Three Shores, Clock Hands and three quizzes.
+// Group sixty-seven: Turtle Dash, Perfect Toast, two puzzles, Sixteen Soldiers, United Lands, Clock Hands and three quizzes.
 {
   const ft = await import('../docs/js/games/fishtanks.js'), tb = await import('../docs/js/games/twobytwo.js'), { next } = ft, ALL = [...Array(36).keys()]
   /** The ways to shade the patches, two at most. */
@@ -4140,7 +4140,7 @@ console.log(`${listed.length} games, each with its cover`)
   }
   for (let i = 0; i < 12; i++) { const of = tb.makePatches(); assert.equal(ways(of).length, 1, 'Shady Pairs: turned boards too') }
 
-  const ss = await import('../docs/js/rules/sixteensoldiers.js'), ts = await import('../docs/js/rules/threeshores.js')
+  const ss = await import('../docs/js/rules/sixteensoldiers.js'), ts = await import('../docs/js/rules/unitedlands.js')
   assert.ok(ss.SIZE === 37 && ss.LINES.every(l => l.every(i => i >= 0)), 'Sixteen Soldiers: the points')
   for (const l of ss.LINES) for (let k = 2; k < l.length; k++) { const [a, b, c] = [l[k - 2], l[k - 1], l[k]].map(i => ss.SPOTS[i]); assert.ok(c.x - b.x === b.x - a.x && c.y - b.y === b.y - a.y, 'Sixteen Soldiers: straight lines') }
   assert.deepEqual([0, 1, -1].map(v => ss.initial(0).board.filter(p => p === v).length), [16, 16, 5])
@@ -4148,10 +4148,12 @@ console.log(`${listed.length} games, each with its cover`)
 
   for (let g = 0; g < 60; g++) {
     let s = ts.initial(g % 2), n = 0
-    while (ts.winner(s) === null) { assert.ok(n++ < 46, 'Three Shores: somebody always wins'); const m = ts.moves(s); s = ts.play(s, m[Math.floor(Math.random() * m.length)]) }
+    while (ts.winner(s) === null) { assert.ok(n++ < 46, 'United Lands: somebody always wins'); const m = ts.moves(s); s = ts.play(s, m[Math.floor(Math.random() * m.length)]) }
   }
-  const one = ts.play(ts.initial(0), { to: 20 }), took = ts.play(one, { to: 20 })
-  assert.ok(took.board[20] === 1 && took.turn === 0 && ts.moves(took).length === ts.SIZE - 1, 'Three Shores: the second player may take the first field')
+  const rows = odd => ts.CELLS.map(c => Number(c.r % 2 === odd)), split = rows(0)
+  split[0] = 0
+  assert.deepEqual([ts.lands(rows(0), 1), ts.lands(rows(0), 0)], [[9, 7, 5, 3, 1], [8, 6, 4, 2]], 'United Lands: every row its own land')
+  assert.deepEqual([rows(0), split].map(board => ts.winner({ board })), [0, 1], 'United Lands: fewer lands, then the bigger one')
 
   const td = await import('../docs/js/games/turtledash.js'), pt = await import('../docs/js/games/perfecttoast.js'), ch = await import('../docs/js/games/clockhands.js'), wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
   const beach = { turtles: [{ t: 0, x: 100, v: 60 }, { t: 0, x: 200, v: 60 }], gulls: [{ t: 1, need: 1, a: 0 }] }, me = td.fresh(), news = []
@@ -4167,7 +4169,7 @@ console.log(`${listed.length} games, each with its cover`)
     assert.equal(`${Number(n) * SCALE[word]}`.match(/0*$/)[0].length, Number(z.choices[z.answer]), 'How Many Zeros?: written out')
     for (const o of [h, z, wq.pairQuestion(wq.MEASURES, x => x), wq.pairQuestion(wq.WORKPLACES, x => x)]) assert.ok(new Set(o.choices).size === 4 && o.choices.every(c => c && c.length <= 10), 'Quizzes: four short, different choices')
   }
-  console.log('Turtle Dash, Perfect Toast, Fish Tanks, Shady Pairs, Sixteen Soldiers, Three Shores, What Does It Measure?, Where Do They Work?, How Many Zeros? and Clock Hands checks passed')
+  console.log('Turtle Dash, Perfect Toast, Fish Tanks, Shady Pairs, Sixteen Soldiers, United Lands, What Does It Measure?, Where Do They Work?, How Many Zeros? and Clock Hands checks passed')
 }
 
 // Group sixty-eight: Radar Room, Lost Luggage, two puzzles, Knockout Whist, Tapal Empat, Mirror Lines and three quizzes.

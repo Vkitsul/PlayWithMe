@@ -754,7 +754,7 @@ const SECTIONS = [
   ]],
   ['Board games', [
     game('Sixteen Soldiers', 'A square and two hills', '#A9683B', 'sixteensoldiers', 'SixteenSoldiers'),
-    game('Three Shores', 'One chain, all three sides', '#4C9F70', 'threeshores', 'ThreeShores'),
+    game('United Lands', 'Fewest separate lands win', '#4C9F70', 'unitedlands', 'UnitedLands'),
     game('Len Choa', 'The tiger and six leopards', '#E08A2E', 'lenchoa', 'LenChoa'),
     game('Los Alamos Chess', 'Small board, no bishops', '#5C7A8A', 'losalamos', 'LosAlamos'),
     game('All Fives', 'Dominoes that add up', '#2F8F6B', 'allfives', 'AllFives'),

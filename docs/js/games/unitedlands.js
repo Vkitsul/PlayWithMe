@@ -1,15 +1,15 @@
-// Three Shores (rules in rules/threeshores.js): the game of Y on an island of six-sided fields.
+// United Lands (rules in rules/unitedlands.js): fewest separate lands, on an island of six-sided fields.
 
 import { C, PLAYER_COLOR } from '../draw.js'
 import { TurnBoard } from './turnboard.js'
-import * as rules from '../rules/threeshores.js'
+import * as rules from '../rules/unitedlands.js'
 
 const { N, SIZE, CELLS } = rules
 
-export class ThreeShores extends TurnBoard {
+export class UnitedLands extends TurnBoard {
   get rules() { return rules }
   get count() { return SIZE }
-  get hint() { return 'Join all three shores with one chain of your fields · corners touch two shores at once' }
+  get hint() { return 'Fields side by side are one land · when the island is full, fewer lands win · with as many, the bigger one' }
   get reach() { return this.s1 * 0.98 }
 
   setup() {
@@ -45,12 +45,10 @@ export class ThreeShores extends TurnBoard {
     super.draw(ctx)
   }
 
-  played(m, pl, before) {
-    if (before.board[m.to] >= 0) this.pop('Taken over!', { size: 30, color: C.yellow, hold: 0.5 })
-    this.path = rules.chain(this.s.board, pl)
-    for (const i of this.path ?? []) { const p = this.spot(i); this.spark(p.x, p.y, 0.6, C.white) }
-  }
+  turnText() { return 'Take a field' }
 
-  turnText() { return this.s.used === 1 ? 'Tap a field, or take theirs' : 'Take a field' }
-  status() { return 'One chain to all three shores wins' }
+  status(pl) {
+    const n = p => rules.lands(this.s.board, p).length
+    return `Lands: you ${n(pl)} · them ${n(1 - pl)} · fewer wins`
+  }
 }
