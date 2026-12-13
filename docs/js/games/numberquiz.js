@@ -390,6 +390,13 @@ export function tillQuestion(random = Math.random) {
   return { text: `${show(a)} + ${show(b)} = ?`, choices: q.choices.map(show), answer: q.answer }
 }
 
+/** Times with minus signs: two of them cancel out. One wrong answer has the wrong sign. */
+export function minusQuestion(random = Math.random) {
+  const pick = (a, b) => a + Math.floor(random() * (b - a + 1)), a = pick(2, 9), b = pick(3, 9), [s, t] = [[-1, 1], [1, -1], [-1, -1], [-1, -1]][pick(0, 3)], right = a * b * s * t, show = n => `${n}`.replace('-', '−')
+  const wrong = [-right, right + a * (random() < 0.5 ? 1 : -1), -right + b * (random() < 0.5 ? 1 : -1)], choices = [right, ...wrong].map((v, k) => [random(), v, k]).sort((x, y) => x[0] - y[0])
+  return { text: `${show(a * s)} × ${show(b * t)} = ?`, choices: choices.map(c => show(c[1])), answer: choices.findIndex(c => !c[2]) }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -698,4 +705,10 @@ export class Till extends LargestFraction {
   get hint() { return 'What do the two cost together? · first to seven' }
   ask() { return tillQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'carnival') }
+}
+
+export class MinusTimes extends LargestFraction {
+  get hint() { return 'Two minus signs make a plus · first to seven' }
+  ask() { return minusQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'snow') }
 }

@@ -275,6 +275,15 @@ export const SPACE = [['The Sun', 'star'], ['Sirius', 'star'], ['The Milky Way',
 /** A wind with a name, and where it blows. */
 export const WINDS = [['Mistral', 'France'], ['Bora', 'Croatia'], ['Meltemi', 'Greece'], ['Föhn', 'the Alps'], ['Chinook', 'Canada'], ['Santa Ana', 'California'], ['Levanter', 'Gibraltar'], ['Zonda', 'Argentina'], ['Haboob', 'Sudan'], ['Khamsin', 'Egypt'], ['Harmattan', 'Nigeria'], ['Tramontana', 'Italy'], ['Shamal', 'Iraq'], ['Buran', 'Siberia']]
 
+/** An airport, and its city. */
+export const AIRPORTS = [['Heathrow', 'London'], ['Schiphol', 'Amsterdam'], ['JFK', 'New York'], ["O'Hare", 'Chicago'], ['Narita', 'Tokyo'], ['Changi', 'Singapore'], ['Barajas', 'Madrid'], ['El Prat', 'Barcelona'], ['Fiumicino', 'Rome'], ['Malpensa', 'Milan'], ['Arlanda', 'Stockholm'], ['Kastrup', 'Copenhagen'], ['Orly', 'Paris'], ['Incheon', 'Seoul'], ['Boryspil', 'Kyiv'], ['Logan', 'Boston']]
+
+/** A pasta, and what its name means. */
+export const PASTA = [['Farfalle', 'butterfly'], ['Penne', 'quills'], ['Orecchiette', 'ears'], ['Linguine', 'tongues'], ['Conchiglie', 'shells'], ['Vermicelli', 'worms'], ['Spaghetti', 'strings'], ['Ditalini', 'thimbles'], ['Stelline', 'stars'], ['Rotelle', 'wheels'], ['Capellini', 'hair'], ['Campanelle', 'bells'], ['Lumache', 'snails'], ['Radiatori', 'radiators'], ['Anelli', 'rings'], ['Gemelli', 'twins']]
+
+/** Something that may happen, and how likely it is. */
+export const CHANCES = [['A coin: heads', '1/2'], ['One die: a six', '1/6'], ['One die: not a six', '5/6'], ['One die: five or six', '1/3'], ['A card: a heart', '1/4'], ['A card: an ace', '1/13'], ['A card: the queen of hearts', '1/52'], ['A card: not a spade', '3/4'], ['Two coins: both heads', '1/4'], ['Three coins: all heads', '1/8'], ['Two coins: at least one head', '3/4'], ['Two dice: a double', '1/6'], ['Two dice: seven', '1/6'], ['Two dice: twelve', '1/36'], ['Two dice: three', '1/18'], ['A day: at the weekend', '2/7'], ['A month: it has a J', '1/4']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -873,4 +882,22 @@ export class Winds extends Capitals {
   get hint() { return 'Where does the wind blow? · first to seven' }
   ask() { return pairQuestion(WINDS, w => `Where does the ${w} blow?`) }
   drawStatic(ctx) { this.ground(ctx, 'sky') }
+}
+
+export class Airports extends Capitals {
+  get hint() { return 'Which city does the airport serve? · first to seven' }
+  ask() { return pairQuestion(AIRPORTS, a => `${a} airport?`) }
+  drawStatic(ctx) { this.ground(ctx, 'sky') }
+}
+
+export class PastaShapes extends Capitals {
+  get hint() { return 'What does the name of the pasta mean? · first to seven' }
+  ask() { return pairQuestion(PASTA, p => `${p} means…`) }
+  drawStatic(ctx) { this.ground(ctx, 'kitchen') }
+}
+
+export class Odds extends Capitals {
+  get hint() { return 'How likely is it? · first to seven' }
+  ask() { return pairQuestion(CHANCES, c => c) }
+  drawStatic(ctx) { this.ground(ctx, 'arcade') }
 }

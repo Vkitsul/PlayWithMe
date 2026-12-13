@@ -3711,3 +3711,48 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Short of Ink, Box Them, Split Even, Ink Out, Sums Across, Bear Hunt, Number Prefixes, What in Space?, Winds and At the Till checks passed')
 }
+
+// Group fifty-nine: Pearl Loop, Domino Hunt, Size It Up, Web Spinner, Carry Chess, Écarté and four quizzes.
+{
+  const pl = await import('../docs/js/games/pearlloop.js'), dh = await import('../docs/js/games/dominohunt.js'), su = await import('../docs/js/games/sizeitup.js'), ws = await import('../docs/js/games/webspinner.js')
+  for (let i = 0; i < 60; i++) {
+    const { pearls, answer } = pl.makePearls(), cut = new Set(answer)
+    cut.delete([...cut][0])
+    assert.ok(pl.solved(pearls, answer) && !pl.solved(pearls, cut) && !pl.solved(pearls, new Set()), 'Pearl Loop: the answer closes, a cut one does not')
+    for (const b of dh.BOXES) { const { grid, lie } = dh.makeBox(b); assert.ok(dh.solved(grid, lie) && !dh.solved(grid, lie.slice(1)) && lie.flat().length === grid.length, 'Domino Hunt: every domino once') }
+    for (const q of su.rounds()) assert.ok(q.want > 25 && q.want < 160 && su.points(q.want, q.want) === 10 && su.points(q.want * 1.5, q.want) === 0, 'Size It Up: it fits on the field')
+    for (const f of ws.flies()) { const p = ws.flyAt(f, f.t + f.take / 2); assert.ok(p.x > 150 && p.x < 230 && p.y > 70 && p.y < 400 && f.t < ws.TIME, 'Web Spinner: flies cross the field') }
+  }
+  assert.ok(ws.away({ x: 50, y: 10 }, { x: 0, y: 0 }, { x: 100, y: 0 }) === 10 && ws.away({ x: 103, y: 4 }, { x: 0, y: 0 }, { x: 100, y: 0 }) === 5)
+
+  const cg = await import('../docs/js/rules/coganh.js'), at = (c, r) => r * 5 + c
+  const b = Array(25).fill(-1)
+  Object.assign(b, { [at(1, 2)]: 1, [at(3, 2)]: 1, [at(2, 3)]: 0, [at(0, 0)]: 1 })
+  const carried = cg.play({ board: b, turn: 0, plies: 0 }, { from: at(2, 3), to: at(2, 2) })
+  assert.ok(carried.board[at(1, 2)] === 0 && carried.board[at(3, 2)] === 0 && carried.board[at(0, 0)] === 1, 'Carry Chess: two on one line are carried')
+  const shut = Array(25).fill(-1)
+  Object.assign(shut, { [at(0, 0)]: 1, [at(1, 0)]: 0, [at(0, 1)]: 0, [at(2, 1)]: 0 })
+  assert.equal(cg.winner(cg.play({ board: shut, turn: 0, plies: 0 }, cg.moves({ board: shut, turn: 0 }).find(m => m.from === at(2, 1) && m.to === at(1, 1)) ?? { from: at(2, 1), to: at(1, 1) })), 0, 'Carry Chess: shut in, changes sides')
+  assert.equal(cg.moves(cg.initial(0)).length > 3 && cg.men(cg.initial(0), 0) === 8 && cg.men(cg.initial(0), 1), 8)
+
+  const ec = await import('../docs/js/rules/ecarte.js')
+  for (let g = 0; g < 200; g++) {
+    let s = ec.deal(g % 2)
+    while (ec.winner(s) === null) {
+      const ok = ec.legal(s), was = s.points[0] + s.points[1]
+      assert.ok(ok.length && new Set([...s.hands.flat(), s.up]).size === s.hands.flat().length + 1)
+      s = ec.play(s, ok[g % ok.length])
+      assert.ok(s.points[0] + s.points[1] - was <= 3 && s.points.every(p => p <= ec.GOAL + 1))
+    }
+  }
+  // Trumps beat the suit led; a king beats an ace, an ace beats a ten.
+  assert.ok(ec.beats(12, 13 + 6, 1) && ec.beats(0, 12, 1) && ec.beats(9, 0, 1) && !ec.beats(9, 26, 1), 'Écarté: card order')
+
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js'), num = t => Number(t.replace('−', '-'))
+  for (let i = 0; i < 800; i++) {
+    const q = nq.minusQuestion(), [x, y] = q.text.match(/−?\d+/g).map(num)
+    assert.ok(q.choices.every((c, k) => (num(c) === x * y) === (k === q.answer)), 'Minus Times Minus: one right answer')
+    for (const o of [q, ...[wq.AIRPORTS, wq.PASTA, wq.CHANCES].map(l => wq.pairQuestion(l, v => v))]) assert.ok(new Set(o.choices).size === 4 && o.choices.every(c => c && c.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Pearl Loop, Domino Hunt, Size It Up, Web Spinner, Carry Chess, Écarté, Airports, Pasta Words, What Are the Odds? and Minus Times Minus checks passed')
+}

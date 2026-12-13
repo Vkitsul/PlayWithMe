@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 785 games (730 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 795 games (740 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -748,6 +748,16 @@ There are two versions:
 | What in Space? | Star, moon, comet or galaxy? | First to seven |
 | Winds | Where does the wind blow? | First to seven |
 | At the Till | Add two prices | First to seven |
+| Pearl Loop | One closed thread: turn on black pearls, go straight on white ones | First to close the loop |
+| Domino Hunt | Find where every domino lies | First through both boxes |
+| Size It Up | Blow a balloon up to the size you remember | Most after seven rings |
+| Web Spinner | Draw a thread in the flies' way | Most flies in 40 seconds |
+| Carry Chess | Step between two enemies and both change sides | Own all sixteen |
+| Écarté | Follow suit, beat it or trump | First to five |
+| Airports | Which city does it serve? | First to seven |
+| Pasta Words | What does the pasta's name mean? | First to seven |
+| What Are the Odds? | How likely is it? | First to seven |
+| Minus Times Minus | Times with minus signs | First to seven |
 
 ## Solo games
 
