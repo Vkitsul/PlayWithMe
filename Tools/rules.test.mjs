@@ -3674,3 +3674,40 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Planet Shield, Peekaboo, Lost in the Crowd, Link Race, Seven Stars, Few Discs, World Firsts, National Animals, Phrasal Verbs and Shorten It checks passed')
 }
+
+// Group fifty-eight: Short of Ink, Box Them, Split Even, Ink Out, Sums Across, Bear Hunt and four quizzes.
+{
+  const il = await import('../docs/js/games/inkline.js'), bt = await import('../docs/js/games/boxthem.js'), se = await import('../docs/js/games/spliteven.js')
+  for (let i = 0; i < 100; i++) {
+    const c = il.coins()
+    assert.ok(c.length === 12 && c.every((o, j) => c.every((p, k) => k <= j || Math.hypot(o.x - p.x, o.y - p.y) >= 48)), 'Short of Ink: coins well apart')
+    const { dots, n } = bt.leaf()
+    assert.ok(n > 4 && n < 13 && n <= dots.length && bt.inside(dots, { x: 0, y: 0 }, { x: 400, y: 400 }) === dots.length, 'Box Them: the number can be boxed')
+    const f = se.flock()
+    assert.ok(f.length % 2 === 0 && se.sides(f, { x: 0, y: 0 }, { x: 400, y: 0 }).includes(f.length), 'Split Even: an even flock')
+  }
+  assert.deepEqual(se.sides([{ x: 50, y: 50 }, { x: 50, y: -50 }, { x: 80, y: 2 }], { x: 0, y: 0 }, { x: 100, y: 0 }), [1, 1, 1], 'Split Even: both sides and the one run over')
+  const so = await import('../docs/js/games/shadeout.js'), cs = await import('../docs/js/games/crosssums.js')
+  await import('../docs/js/games/inkout.js')
+  await import('../docs/js/games/crossrace.js')
+  for (let i = 0; i < 20; i++) {
+    const { grid, dark } = so.makePuzzle(), pz = cs.makePuzzle()
+    assert.ok(so.solved(grid, dark) && cs.solved(pz, pz.sol), 'Ink Out and Sums Across: there is an answer')
+  }
+  const bh = await import('../docs/js/rules/bearhunt.js')
+  assert.ok(bh.NEAR.every(n => n.length > 1) && bh.EDGES.length === 32 && bh.NEAR[bh.MID].length === 4, 'Bear Hunt: the board hangs together')
+  // The bear on the ring between two ends has two ways out; both are shut.
+  const trap = { board: Array(21).fill(-1), turn: 0, hunters: 0, used: 9, best: null }, [p, q] = bh.NEAR[5], from = bh.NEAR[q].find(j => j !== 5)
+  Object.assign(trap.board, { 5: 1, [p]: 0, [from]: 0 })
+  const second = bh.play(trap, { from, to: q })
+  assert.ok(second.best === 10 && second.hunters === 1 && second.turn === 1 && second.used === 0, 'Bear Hunt: trapped in ten, then the other one hunts')
+  assert.equal(bh.winner(bh.play({ ...trap, best: 12 }, { from, to: q })), 0)
+  assert.equal(bh.winner(bh.play({ ...trap, best: 10 }, { from, to: q })), -1)
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  for (let i = 0; i < 800; i++) {
+    const t = nq.tillQuestion(), [a, b] = t.text.match(/[\d.]+/g).map(Number)
+    assert.ok(Math.abs(t.choices[t.answer] - a - b) < 1e-9, 'At the Till: right answer')
+    for (const o of [t, ...[wq.COUNTING, wq.SPACE, wq.WINDS].map(l => wq.pairQuestion(l, v => v))]) assert.ok(new Set(o.choices).size === 4 && o.choices.every(c => c && c.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Short of Ink, Box Them, Split Even, Ink Out, Sums Across, Bear Hunt, Number Prefixes, What in Space?, Winds and At the Till checks passed')
+}

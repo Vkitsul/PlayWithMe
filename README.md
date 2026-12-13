@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 775 games (720 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 785 games (730 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -738,6 +738,16 @@ There are two versions:
 | National Animals | Which country has it as its animal? | First to seven |
 | Phrasal Verbs | One word that says the same | First to seven |
 | Shorten It | The same fraction with smaller numbers | First to seven |
+| Short of Ink | One line through as many coins as the ink allows | Most after five sheets |
+| Box Them | Draw a box round exactly that many ladybirds | First to seven |
+| Split Even | One fence with equal flocks on both sides | First to seven |
+| Ink Out | Black out the repeats in every line | First one done |
+| Sums Across | Fill every run so that it makes its sum | First to finish |
+| Bear Hunt | Trap the bear, then swap sides | Trap it in fewer moves |
+| Number Prefixes | How many does the word begin with? | First to seven |
+| What in Space? | Star, moon, comet or galaxy? | First to seven |
+| Winds | Where does the wind blow? | First to seven |
+| At the Till | Add two prices | First to seven |
 
 ## Solo games
 

@@ -266,6 +266,15 @@ export const NATIONAL = [['Kangaroo', 'Australia'], ['Giant panda', 'China'], ['
 /** Two or three little words, and one that says the same. */
 export const PHRASES = [['Give up', 'quit'], ['Put off', 'postpone'], ['Turn down', 'refuse'], ['Find out', 'discover'], ['Carry on', 'continue'], ['Call off', 'cancel'], ['Set off', 'leave'], ['Get up', 'rise'], ['Look up to', 'admire'], ['Make up', 'invent'], ['Show up', 'arrive'], ['Put up with', 'tolerate'], ['Throw away', 'discard'], ['Go over', 'review'], ['Point out', 'mention'], ['Hold on', 'wait'], ['Let down', 'disappoint'], ['Look after', 'care for'], ['Hand out', 'distribute'], ['Cheer up', 'be happier']]
 
+/** The beginning of a word, and how many it means. */
+export const COUNTING = [['Mono-', '1'], ['Bi-', '2'], ['Tri-', '3'], ['Quad-', '4'], ['Penta-', '5'], ['Hexa-', '6'], ['Hepta-', '7'], ['Octo-', '8'], ['Nona-', '9'], ['Deca-', '10'], ['Dodeca-', '12'], ['Icosa-', '20'], ['Cent-', '100'], ['Kilo-', '1000'], ['Mega-', 'a million'], ['Semi-', 'half']]
+
+/** Something up there, and what it is. */
+export const SPACE = [['The Sun', 'star'], ['Sirius', 'star'], ['The Milky Way', 'galaxy'], ['Andromeda', 'galaxy'], ['Saturn', 'planet'], ['Pluto', 'dwarf'], ['Europa', 'moon'], ['Titan', 'moon'], ['Halley', 'comet'], ['Hubble', 'telescope'], ['Sputnik', 'satellite'], ['Curiosity', 'rover'], ['Saturn V', 'rocket'], ['Vesta', 'asteroid'], ['The Perseids', 'meteors'], ['Orion', 'star group'], ['Gagarin', 'astronaut']]
+
+/** A wind with a name, and where it blows. */
+export const WINDS = [['Mistral', 'France'], ['Bora', 'Croatia'], ['Meltemi', 'Greece'], ['Föhn', 'the Alps'], ['Chinook', 'Canada'], ['Santa Ana', 'California'], ['Levanter', 'Gibraltar'], ['Zonda', 'Argentina'], ['Haboob', 'Sudan'], ['Khamsin', 'Egypt'], ['Harmattan', 'Nigeria'], ['Tramontana', 'Italy'], ['Shamal', 'Iraq'], ['Buran', 'Siberia']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -846,4 +855,22 @@ export class Phrasal extends Capitals {
   get hint() { return 'One word that says the same · first to seven' }
   ask() { return pairQuestion(PHRASES, p => `“${p}” means…?`) }
   drawStatic(ctx) { this.ground(ctx, 'city') }
+}
+
+export class Prefixes extends Capitals {
+  get hint() { return 'How many does the word begin with? · first to seven' }
+  ask() { return pairQuestion(COUNTING, p => `${p} means how many?`) }
+  drawStatic(ctx) { this.ground(ctx, 'sea') }
+}
+
+export class SpaceWhat extends Capitals {
+  get hint() { return 'What is it, up there? · first to seven' }
+  ask() { return pairQuestion(SPACE, t => `${t}: what is it?`) }
+  drawStatic(ctx) { this.ground(ctx, 'space') }
+}
+
+export class Winds extends Capitals {
+  get hint() { return 'Where does the wind blow? · first to seven' }
+  ask() { return pairQuestion(WINDS, w => `Where does the ${w} blow?`) }
+  drawStatic(ctx) { this.ground(ctx, 'sky') }
 }

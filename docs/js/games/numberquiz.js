@@ -383,6 +383,13 @@ export function shortenQuestion(random = Math.random) {
   return { text: `${a * k}/${b * k} is the same as…?`, choices, answer: choices.indexOf(`${a}/${b}`) }
 }
 
+/** Two prices together; one wrong answer forgets to carry. */
+export function tillQuestion(random = Math.random) {
+  const pick = (a, b) => a + Math.floor(random() * (b - a + 1)), a = 5 * pick(11, 95), b = 5 * pick(11, 95), right = a + b, show = c => (c / 100).toFixed(2)
+  const q = numbers(right, [right + 100, right - 10, right + 10, right - 50, right + 5], random, (a % 100) + (b % 100) > 99 ? right - 100 : right + 50)
+  return { text: `${show(a)} + ${show(b)} = ?`, choices: q.choices.map(show), answer: q.answer }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -685,4 +692,10 @@ export class Shorten extends LargestFraction {
   get hint() { return 'The same fraction with smaller numbers · first to seven' }
   ask() { return shortenQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'candy') }
+}
+
+export class Till extends LargestFraction {
+  get hint() { return 'What do the two cost together? · first to seven' }
+  ask() { return tillQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'carnival') }
 }
