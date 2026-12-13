@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 865 games (810 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 875 games (820 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -828,6 +828,16 @@ There are two versions:
 | Radio Alphabet | The word pilots say for a letter | First to seven |
 | Anniversaries | How many years for a silver wedding? | First to seven |
 | Next Bus | How long until the next one? | First to seven |
+| Turtle Dash | Chase the gulls away from the little turtles | Most turtles home in 45 seconds |
+| Perfect Toast | Tap when your slice is as brown as the sample | First to five |
+| Fish Tanks | Fill the tanks so that the numbers come right | First through three boards |
+| Shady Pairs | Two shaded squares in every patch, each touching one other | First through two boards |
+| Sixteen Soldiers | Jump the other side's men on a square with two hills | Take them all |
+| Three Shores | One chain that joins all three sides | Join them |
+| What Does It Measure? | Barometer, sonar and more | First to seven |
+| Where Do They Work? | The judge, the miner, the chef | First to seven |
+| How Many Zeros? | Millions and billions written out | First to seven |
+| Clock Hands | The angle between the hands | First to seven |
 
 ## Solo games
 

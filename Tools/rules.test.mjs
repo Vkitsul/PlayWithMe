@@ -4102,3 +4102,70 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Band Leader, Garden Grill, Sand Timers, Len Choa, Los Alamos Chess, Fruit Sums, Three Views, Radio Alphabet, Anniversaries and Next Bus checks passed')
 }
+
+// Group sixty-seven: Turtle Dash, Perfect Toast, two puzzles, Sixteen Soldiers, Three Shores, Clock Hands and three quizzes.
+{
+  const ft = await import('../docs/js/games/fishtanks.js'), tb = await import('../docs/js/games/twobytwo.js'), { next } = ft, ALL = [...Array(36).keys()]
+  /** The ways to shade the patches, two at most. */
+  function ways(of) {
+    const groups = [...new Set(of)].map(p => ALL.filter(i => of[i] === p)).sort((a, b) => a.length - b.length), on = new Set(), found = [], open = Array(groups.length + 1).fill().map((_, k) => new Set(groups.slice(k).flat()))
+    const touch = i => next(i).filter(j => on.has(j)).length
+    const go = k => {
+      if (found.length > 1) return
+      // A lonely square with no open patch beside it can never get its partner.
+      if ([...on].some(i => !touch(i) && !next(i).some(j => open[k].has(j)))) return
+      if (k === groups.length) { found.push(new Set(on)); return }
+      const g = groups[k]
+      for (let a = 0; a < g.length; a++) for (let b = a + 1; b < g.length; b++) {
+        on.add(g[a]).add(g[b])
+        if ([g[a], g[b]].every(i => touch(i) < 2 && next(i).every(j => !on.has(j) || touch(j) < 2))) go(k + 1)
+        on.delete(g[a])
+        on.delete(g[b])
+      }
+    }
+    go(0)
+    return found
+  }
+  assert.deepEqual(next(0), [1, 6])
+  for (const k of ft.TANKS) {
+    const g = ft.makeTanks(k)
+    assert.equal(ft.ways(g.of, g.want), 1, 'Fish Tanks: one answer')
+    assert.ok(!ft.done(g, Array(k).fill(0)))
+  }
+  assert.deepEqual(ft.sums(ft.wet(Array(36).fill(0), [2])), { rows: [6, 6, 0, 0, 0, 0], cols: [2, 2, 2, 2, 2, 2] })
+  assert.equal(new Set(tb.READY).size, 60)
+  for (const b of tb.READY) {
+    const of = [...b].map(Number), found = ways(of)
+    assert.ok(b.length === 36 && found.length === 1 && tb.check(of, found[0]).solved, 'Shady Pairs: one answer')
+  }
+  for (let i = 0; i < 12; i++) { const of = tb.makePatches(); assert.equal(ways(of).length, 1, 'Shady Pairs: turned boards too') }
+
+  const ss = await import('../docs/js/rules/sixteensoldiers.js'), ts = await import('../docs/js/rules/threeshores.js')
+  assert.ok(ss.SIZE === 37 && ss.LINES.every(l => l.every(i => i >= 0)), 'Sixteen Soldiers: the points')
+  for (const l of ss.LINES) for (let k = 2; k < l.length; k++) { const [a, b, c] = [l[k - 2], l[k - 1], l[k]].map(i => ss.SPOTS[i]); assert.ok(c.x - b.x === b.x - a.x && c.y - b.y === b.y - a.y, 'Sixteen Soldiers: straight lines') }
+  assert.deepEqual([0, 1, -1].map(v => ss.initial(0).board.filter(p => p === v).length), [16, 16, 5])
+  for (let g = 0; g < 20; g++) { let s = ss.initial(g % 2), n = 0; while (ss.winner(s) === null) { assert.ok(n++ < 2000); const m = ss.moves(s); s = ss.play(s, m[(g * 7 + n) % m.length]) } }
+
+  for (let g = 0; g < 60; g++) {
+    let s = ts.initial(g % 2), n = 0
+    while (ts.winner(s) === null) { assert.ok(n++ < 46, 'Three Shores: somebody always wins'); const m = ts.moves(s); s = ts.play(s, m[Math.floor(Math.random() * m.length)]) }
+  }
+  const one = ts.play(ts.initial(0), { to: 20 }), took = ts.play(one, { to: 20 })
+  assert.ok(took.board[20] === 1 && took.turn === 0 && ts.moves(took).length === ts.SIZE - 1, 'Three Shores: the second player may take the first field')
+
+  const td = await import('../docs/js/games/turtledash.js'), pt = await import('../docs/js/games/perfecttoast.js'), ch = await import('../docs/js/games/clockhands.js'), wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  const beach = { turtles: [{ t: 0, x: 100, v: 60 }, { t: 0, x: 200, v: 60 }], gulls: [{ t: 1, need: 1, a: 0 }] }, me = td.fresh(), news = []
+  for (let t = 0; t < 8; t += 0.02) news.push(...td.live(me, beach, t, 0.02))
+  assert.deepEqual([me.n, news.map(n => n[0])], [1, ['lost', 'home']], 'Turtle Dash: one is caught, one gets home')
+  const g = { want: 0.5, slow: 4, bend: 1 }
+  assert.deepEqual([pt.shade(g, 2), pt.closer(g, [0.45, 0.6]), pt.closer(g, [null, 0.9]), pt.closer(g, [null, null])], [0.5, 0, 1, null])
+  assert.deepEqual([[3, 0], [9, 30], [12, 30], [10, 0]].map(t => ch.between(...t)), [90, 105, 165, 60], 'Clock Hands: the short hand moves on')
+  const SCALE = { thousand: 1e3, million: 1e6, billion: 1e9, trillion: 1e12 }
+  for (let i = 0; i < 400; i++) {
+    const h = ch.hands(), z = nq.zerosQuestion(), [, n, word] = z.text.match(/in ([\d.]+) (\w+)/)
+    assert.equal(h.choices[h.answer], `${ch.between(h.time.h, h.time.m)}°`)
+    assert.equal(`${Number(n) * SCALE[word]}`.match(/0*$/)[0].length, Number(z.choices[z.answer]), 'How Many Zeros?: written out')
+    for (const o of [h, z, wq.pairQuestion(wq.MEASURES, x => x), wq.pairQuestion(wq.WORKPLACES, x => x)]) assert.ok(new Set(o.choices).size === 4 && o.choices.every(c => c && c.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Turtle Dash, Perfect Toast, Fish Tanks, Shady Pairs, Sixteen Soldiers, Three Shores, What Does It Measure?, Where Do They Work?, How Many Zeros? and Clock Hands checks passed')
+}

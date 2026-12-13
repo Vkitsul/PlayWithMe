@@ -323,6 +323,12 @@ export const RADIO = [['A', 'Alfa', 'Apple', 'Action', 'Anchor'], ['B', 'Bravo',
 /** A wedding anniversary, and after how many years it comes. */
 export const ANNIVERSARIES = [['Paper', '1 year'], ['Cotton', '2 years'], ['Leather', '3 years'], ['Wooden', '5 years'], ['Tin', '10 years'], ['Crystal', '15 years'], ['China', '20 years'], ['Silver', '25 years'], ['Pearl', '30 years'], ['Coral', '35 years'], ['Ruby', '40 years'], ['Sapphire', '45 years'], ['Golden', '50 years'], ['Emerald', '55 years'], ['Diamond', '60 years']]
 
+/** An instrument, and what it measures. */
+export const MEASURES = [['A thermometer', 'heat'], ['A barometer', 'pressure'], ['A compass', 'direction'], ['A protractor', 'angles'], ['A stopwatch', 'time'], ['A kitchen scale', 'weight'], ['An altimeter', 'height'], ['A hygrometer', 'humidity'], ['A seismograph', 'quakes'], ['An anemometer', 'wind'], ['A light meter', 'brightness'], ['A pedometer', 'steps'], ['An ammeter', 'current'], ['A voltmeter', 'voltage'], ['A rain gauge', 'rainfall'], ['A measuring jug', 'volume'], ['A Geiger counter', 'radiation'], ['A sonar', 'depth']]
+
+/** Who works where. */
+export const WORKPLACES = [['A baker', 'bakery'], ['A judge', 'court'], ['A surgeon', 'hospital'], ['A pilot', 'cockpit'], ['A chemist', 'laboratory'], ['A monk', 'monastery'], ['A miner', 'pit'], ['A curator', 'museum'], ['A sailor', 'ship'], ['An actor', 'theatre'], ['A blacksmith', 'forge'], ['A clown', 'circus'], ['A professor', 'university'], ['A jockey', 'racecourse'], ['A mechanic', 'garage'], ['A lumberjack', 'forest'], ['A lifeguard', 'beach'], ['A gladiator', 'arena'], ['A beekeeper', 'apiary'], ['A barista', 'café'], ['A chef', 'kitchen'], ['A shepherd', 'pasture'], ['A milkmaid', 'dairy']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -1017,4 +1023,16 @@ export class Anniversaries extends Capitals {
   get hint() { return 'After how many years is that wedding day? · first to seven' }
   ask() { return pairQuestion(ANNIVERSARIES, w => `${w} wedding: after…?`) }
   drawStatic(ctx) { this.tabletop(ctx, 'room') }
+}
+
+export class Measures extends Capitals {
+  get hint() { return 'What does it measure? · first to seven' }
+  ask() { return pairQuestion(MEASURES, m => `${m} measures…`) }
+  drawStatic(ctx) { this.ground(ctx, 'lab') }
+}
+
+export class Workplaces extends Capitals {
+  get hint() { return 'Where do they work? · first to seven' }
+  ask() { return pairQuestion(WORKPLACES, w => `${w} works in the…`) }
+  drawStatic(ctx) { this.ground(ctx, 'city') }
 }

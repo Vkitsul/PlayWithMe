@@ -470,6 +470,13 @@ export function busQuestion(random = Math.random) {
   return { ...numbers(right, [right + 1, right - 1, right + 2, right - 2, right + 3, every], random, now % every), text: `Every ${every} min from ${h}:00`, now: `It is ${h}:${String(now).padStart(2, '0')}` }
 }
 
+/** A big number in words: how many zeros when it is written out? The zeros of the word alone are the trap. */
+export function zerosQuestion(random = Math.random) {
+  const [word, n] = [['thousand', 3], ['million', 6], ['billion', 9], ['trillion', 12]][Math.floor(random() * 4)], d = 1 + Math.floor(random() * 9)
+  const [front, more] = [[`${d}`, 0], [`${d}0`, 1], [`${d}00`, 2], [`${d}.5`, -1], [`${d}.25`, -2]][Math.floor(random() * 5)], right = n + more
+  return { ...numbers(right, [right + 1, right - 1, right + 2, right - 2, right + 3], random, n), text: `Zeros in ${front} ${word}?` }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -849,4 +856,10 @@ export class NextBus extends LargestFraction {
     const p = this.sp(this.W / 2, 240, pl)
     label(ctx, this.q.now, p.x, p.y, 28, { angle: a })
   }
+}
+
+export class Zeros extends LargestFraction {
+  get hint() { return 'Write it out in figures: how many zeros? · first to seven' }
+  ask() { return zerosQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'vault') }
 }
