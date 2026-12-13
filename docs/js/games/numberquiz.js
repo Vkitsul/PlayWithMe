@@ -519,6 +519,18 @@ export function pagesQuestion(random = Math.random) {
   return { ...numbers(n, [n + 1, n + 2, n - 2, n + 10, n - 10], random, n - 1), text: `Pages ${a} to ${a + n - 1}: how many?` }
 }
 
+/** A square field: from what it covers to the way round it; the side alone, or twice, are the traps. */
+export function fieldQuestion(random = Math.random) {
+  const n = 2 + Math.floor(random() * 14), area = n * n
+  return { ...numbers(4 * n, [2 * n, 4 * n + 4, 4 * n - 4, 4 * n + 2, area, 3 * n], random, n), text: `${area} m² square: how far round?` }
+}
+
+/** Hours at a wage, and every hour after the fifth counts double; forgetting that is the trap. */
+export function payQuestion(random = Math.random) {
+  const wage = 6 + Math.floor(random() * 10), h = 6 + Math.floor(random() * 4), right = wage * (5 + 2 * (h - 5))
+  return { ...numbers(right, [right + wage, right - wage, 2 * wage * h, right + 10, right - 2], random, wage * h), text: `${h} hours at ${wage} coins: your pay?` }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -940,4 +952,16 @@ export class PageToPage extends LargestFraction {
   get hint() { return 'You read the first page and the last one too · first to seven' }
   ask() { return pagesQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'courtyard') }
+}
+
+export class RoundTheField extends LargestFraction {
+  get hint() { return 'The field is square · find its side, then walk round it · first to seven' }
+  ask() { return fieldQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'meadow') }
+}
+
+export class PayDay extends LargestFraction {
+  get hint() { return 'Every hour after the fifth counts double · first to seven' }
+  ask() { return payQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'city') }
 }

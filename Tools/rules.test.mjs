@@ -4357,3 +4357,70 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Snow Plough, Next or Double, Lemonade Stand, Goat Bridge, Dice Chess, Take in Line, Fancy Colours, What Goes Where?, Miles to Go and Page to Page checks passed')
 }
+
+// Group seventy-one: Red Stripes, Ice Cream Order, Clear View, Moth Light, No Three in Line, Palace and four quizzes.
+{
+  const st = await import('../docs/js/games/stripes.js'), s = { a: 100, b: 160 }
+  assert.deepEqual([[[100, 160]], [[94, 165]], [[90, 170]], [[80, 180]], [[60, 200]], [[100, 120], [130, 160]], []].map(p => st.worth(s, p)), [3, 3, 2, 1, 0, 0, 0], 'Red Stripes: both edges count')
+  const t = st.tower()
+  assert.ok(t.length === st.STRIPES && t.every((x, i) => x.b - x.a >= 46 && (!i || x.a - t[i - 1].b >= 46)))
+
+  const ic = await import('../docs/js/games/icecream.js'), sky = { orders: [[0, 1, 2], [3, 3, 3]], falls: [0, 1, 2, 3, 1].map((f, t) => ({ t, x: 189, f, v: 100 })) }, me = ic.fresh(), got = []
+  for (let t = 0; t < 9; t += 0.02) { const g = ic.grab(me, sky, t, 400); if (g) got.push([g.i, g.good, g.full]) }
+  assert.deepEqual([got, me.n, me.held], [[[0, true, false], [1, true, false], [2, true, true], [3, true, false], [4, false, false]], 1, 0], 'Ice Cream Order: from the bottom up')
+
+  const cv = await import('../docs/js/games/clearview.js'), hedge = Array(36).fill(false)
+  hedge[2] = hedge[18] = true
+  assert.deepEqual([cv.view(hedge, 0), cv.view(hedge, 35), cv.pairs(hedge).size, cv.solved(Array(36).fill(0), hedge)], [4, 11, 0, true], 'Clear View: seeing')
+  hedge[3] = true
+  assert.equal(cv.pairs(hedge).size, 2)
+  // Every ready garden has exactly one answer.
+  for (const g of cv.READY) {
+    const nums = [...g].map(c => parseInt(c.replace('.', '0'), 16)), h = Array(36).fill(null), rays = (i, see) => [[1, 0], [-1, 0], [0, 1], [0, -1]].reduce((n, [dc, dr]) => { let c = (i % 6) + dc, r = Math.floor(i / 6) + dr; while (c >= 0 && c < 6 && r >= 0 && r < 6 && see(h[r * 6 + c])) { n++; c += dc; r += dr } return n }, 1)
+    nums.forEach((n, i) => { if (n) h[i] = false })
+    let found = 0
+    const go = i => {
+      while (i < 36 && h[i] !== null) i++
+      if (i === 36) { found += cv.solved(nums, h); return }
+      for (const v of [true, false]) {
+        if (v && ((i % 6 && h[i - 1]) || (i % 6 < 5 && h[i + 1]) || h[i - 6] || h[i + 6])) continue
+        h[i] = v
+        if (nums.every((n, k) => !n || (rays(k, x => x === false) <= n && rays(k, x => x !== true) >= n))) go(i + 1)
+        h[i] = null
+      }
+    }
+    go(0)
+    assert.equal(found, 1, `Clear View: one answer for ${g}`)
+  }
+
+  const ml = await import('../docs/js/games/mothlight.js'), gd = ml.garden(378, 405), moth = ml.fresh(378)
+  assert.ok(gd.webs.length === 4 && gd.flowers.every(f => gd.webs.every(w => Math.hypot(f.x - w.x, f.y - w.y) > 52)), 'Moth Light: no flower in a web')
+  for (let t = 0; t < 120 && moth.n < ml.GOAL; t += 1 / 60) { moth.lamp = gd.flowers[ml.open(moth, gd)[0]]; ml.fly(moth, gd, t, 1 / 60) }
+  assert.equal(moth.n, ml.GOAL, 'Moth Light: it gets to every flower')
+
+  const nt = await import('../docs/js/rules/nothree.js'), bare = { board: Array(25).fill(-1), turn: 0, line: null }, after = (...l) => l.reduce((s, to) => nt.play(s, { to }), bare)
+  assert.deepEqual([nt.winner(after(0, 1, 5)), nt.winner(after(0, 24, 12)), nt.winner(after(0, 7, 14)), nt.winner(after(0, 4, 2)), nt.winner(after(0, 7, 13))], [null, 1, 1, 1, null], 'No Three in Line: any slope, any gap')
+  for (let g = 0; g < 100; g++) { let s = nt.initial(g % 2), last; while (nt.winner(s) === null) { const l = nt.moves(s); last = s.turn; s = nt.play(s, l[Math.floor(Math.random() * l.length)]) } assert.equal(nt.winner(s), 1 - last) }
+
+  const pa = await import('../docs/js/rules/palace.js'), at = (hand, pile, more = {}) => ({ down: [[28], [41]], up: [[], [42]], hands: [hand, [43]], deck: [], pile, turn: 0, plies: 0, ...more })
+  // Card numbers: 0 is an ace, 1 a two, 2 a three … 12 a king; thirteen more for the next suit.
+  assert.deepEqual([pa.legal(at([2, 5, 1, 9, 0], [5 + 13])), pa.legal(at([2], [1])), pa.legal(at([12], [0]))], [[5, 1, 9, 0], [2], []], 'Palace: as high or higher, twos and tens always')
+  const burn = pa.play(at([5, 18, 31, 2], [44]), 5), ten = pa.play(at([9, 2], [4, 12]), 9)
+  assert.deepEqual([burn.burnt, burn.turn, burn.pile, burn.hands[0], ten.burnt, ten.pile], [true, 0, [], [2], true, []], 'Palace: four alike and a ten burn the pile')
+  const blind = pa.play(at([], [0]), 28), took = pa.take(at([2], [12, 0]))
+  assert.deepEqual([blind.hands[0], blind.down[0], blind.turn, took.hands[0], took.pile, took.turn], [[0, 28], [], 1, [2, 12, 0], [], 1], 'Palace: what does not fit goes to the hand')
+  for (let g = 0; g < 60; g++) {
+    let s = pa.deal(g % 2)
+    while (pa.winner(s) === null) { const l = pa.legal(s); s = l.length ? pa.play(s, l[Math.floor(Math.random() * l.length)]) : pa.take(s); const all = [...s.down, ...s.up, ...s.hands, s.deck, s.pile].flat(); assert.equal(new Set(all).size, all.length) }
+    assert.ok(s.plies >= pa.LIMIT || !pa.cards(s, pa.winner(s)))
+  }
+
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  for (let i = 0; i < 400; i++) {
+    const f = nq.fieldQuestion(), p = nq.payQuestion(), [h, wage] = p.text.match(/\d+/g).map(Number)
+    assert.equal(Number(f.choices[f.answer]) ** 2 / 16, parseInt(f.text), 'Round the Field')
+    assert.equal(Number(p.choices[p.answer]), wage * 5 + 2 * wage * (h - 5), 'Pay Day')
+    for (const o of [f, p, wq.pairQuestion(wq.DOCTORS, x => x), wq.pairQuestion(wq.ON_BOARD, x => x)]) assert.ok(new Set(o.choices).size === 4 && o.choices.every(x => x && x.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Red Stripes, Ice Cream Order, Clear View, Moth Light, No Three in Line, Palace, Which Doctor?, On Board, Round the Field and Pay Day checks passed')
+}

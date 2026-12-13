@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 905 games (850 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 915 games (860 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -868,6 +868,16 @@ There are two versions:
 | What Goes Where? | A beret, a sash, an anklet | First to seven |
 | Miles to Go | Miles and kilometres | First to seven |
 | Page to Page | How many pages, both ends counted? | First to seven |
+| Red Stripes | Hold to paint, from edge to edge of each stripe | Most points at the top |
+| Ice Cream Order | Catch three scoops in the right order | Most cones in 50 seconds |
+| Clear View | Plant hedges so that each number sees that many squares | First through two |
+| Moth Light | Your moth flies after the lantern | First to twenty flowers |
+| No Three in Line | Put in a stick, at no slope three in line | Make them do it |
+| Palace | Play as high or higher, from hand, table, then blind | First out of cards |
+| Which Doctor? | Who looks after what | First to seven |
+| On Board | What sailors call it | First to seven |
+| Round the Field | From the area of a square to its fence | First to seven |
+| Pay Day | Hours after the fifth count double | First to seven |
 
 ## Solo games
 

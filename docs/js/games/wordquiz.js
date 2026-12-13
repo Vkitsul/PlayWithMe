@@ -344,6 +344,12 @@ export const COLOUR_NAMES = [['Crimson', 'Red'], ['Scarlet', 'Red'], ['Azure', '
 /** What to wear, and where. */
 export const WEAR = [['a beret', 'Head'], ['a bonnet', 'Head'], ['mittens', 'Hands'], ['gauntlets', 'Hands'], ['sandals', 'Feet'], ['clogs', 'Feet'], ['a sash', 'Waist'], ['a cummerbund', 'Waist'], ['a necklace', 'Neck'], ['a cravat', 'Neck'], ['a bracelet', 'Wrist'], ['a monocle', 'Eye'], ['a signet ring', 'Finger'], ['an anklet', 'Ankle'], ['a cape', 'Shoulders'], ['a shawl', 'Shoulders'], ['earmuffs', 'Ears'], ['a breastplate', 'Chest'], ['gaiters', 'Shins'], ['a thimble', 'Fingertip']]
 
+/** Who looks after what. */
+export const DOCTORS = [['a cardiologist', 'Heart'], ['a dermatologist', 'Skin'], ['a dentist', 'Teeth'], ['an optician', 'Eyes'], ['a podiatrist', 'Feet'], ['a neurologist', 'Nerves'], ['a paediatrician', 'Children'], ['a vet', 'Animals'], ['a haematologist', 'Blood'], ['a nephrologist', 'Kidneys'], ['an audiologist', 'Hearing'], ['a hepatologist', 'Liver'], ['a pulmonologist', 'Lungs'], ['an orthopaedist', 'Bones'], ['a psychiatrist', 'Mind'], ['a rheumatologist', 'Joints']]
+
+/** Sailors have their own words. */
+export const ON_BOARD = [['bow', 'Front'], ['stern', 'Back'], ['port', 'Left'], ['starboard', 'Right'], ['galley', 'Kitchen'], ['deck', 'Floor'], ['cabin', 'Room'], ['berth', 'Bed'], ['porthole', 'Window'], ['helm', 'Wheel'], ['ensign', 'Flag'], ['bulkhead', 'Wall'], ['sheet', 'Rope'], ['mess', 'Canteen'], ['brig', 'Prison'], ['crow’s nest', 'Lookout'], ['tender', 'Small boat'], ['skipper', 'Captain']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -1080,4 +1086,16 @@ export class WearIt extends Capitals {
   get hint() { return 'Where on the body does it go? · first to seven' }
   ask() { return pairQuestion(WEAR, w => `Where do you wear ${w}?`) }
   drawStatic(ctx) { this.ground(ctx, 'carnival') }
+}
+
+export class WhichDoctor extends Capitals {
+  get hint() { return 'What do they look after? · first to seven' }
+  ask() { return pairQuestion(DOCTORS, w => `You see ${w} for your…`) }
+  drawStatic(ctx) { this.ground(ctx, 'lab') }
+}
+
+export class OnBoard extends Capitals {
+  get hint() { return 'What is it called on land? · first to seven' }
+  ask() { return pairQuestion(ON_BOARD, w => `The ${w} of a ship is the…`) }
+  drawStatic(ctx) { this.ground(ctx, 'sea') }
 }
