@@ -419,6 +419,15 @@ export function partQuestion(random = Math.random) {
   return { ...numbers(right, [right + one, right - 2, right + 2, right + q, right + 1], random, p > 2 ? one : right - 1), text: `${p}/${q} of ${q * one} = ?` }
 }
 
+/** A recipe for some, cooked for more or fewer. One wrong answer adds where it should multiply. */
+export function recipeQuestion(random = Math.random) {
+  const pick = (a, b) => a + Math.floor(random() * (b - a + 1)), each = 5 * pick(4, 20), a = pick(2, 6)
+  let b = pick(2, 10)
+  if (b === a) b += 1
+  const right = each * b
+  return { ...numbers(right, [right + each, right + 10, right - 10, right + 50], random, each * a + (b > a ? 1 : -1) * 10 * Math.abs(b - a)), text: `For ${a}: ${each * a} g. For ${b}?` }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -751,4 +760,10 @@ export class FractionOf extends LargestFraction {
   get hint() { return 'Share by the number below, times the number above · first to seven' }
   ask() { return partQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'candy') }
+}
+
+export class Recipe extends LargestFraction {
+  get hint() { return 'The same recipe for more or fewer people · first to seven' }
+  ask() { return recipeQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'kitchen') }
 }

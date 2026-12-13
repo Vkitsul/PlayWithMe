@@ -1,11 +1,11 @@
 // Shadow Match: a shape sits above four shadows. One shadow is the same shape turned round; the others are its mirror
-// image or a slightly different shape. Tap the true one first for the point; a wrong tap freezes you for a second.
+// image or a slightly different shape. Tap the true one first for the point; a wrong tap freezes you for a while.
 // First to seven.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
 import { C, PLAYER_COLOR, box, label } from '../draw.js'
 
-export const GOAL = 7, FREEZE = 1, SIZE = 6
+export const GOAL = 7, FREEZE = 2.5, SIZE = 6
 
 const norm = cells => {
   const mx = Math.min(...cells.map(c => c[0])), my = Math.min(...cells.map(c => c[1]))
@@ -84,6 +84,7 @@ export class ShadowMatch extends Scene {
     this.wait = { k, pl }
     this.after(0.8, () => {
       this.wait = null
+      this.frozen = [-9, -9]
       this.next()
     })
   }

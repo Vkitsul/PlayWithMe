@@ -296,6 +296,12 @@ export const BEASTS = [['Half man, half horse', 'centaur'], ['A horse with a hor
 /** A state of the USA, and its capital. */
 export const STATES = [['Texas', 'Austin'], ['California', 'Sacramento'], ['Colorado', 'Denver'], ['Massachusetts', 'Boston'], ['Georgia', 'Atlanta'], ['Arizona', 'Phoenix'], ['Hawaii', 'Honolulu'], ['New York State', 'Albany'], ['Ohio', 'Columbus'], ['Tennessee', 'Nashville'], ['Washington State', 'Olympia'], ['Oregon', 'Salem'], ['Virginia', 'Richmond'], ['Alaska', 'Juneau'], ['Idaho', 'Boise'], ['Minnesota', 'St Paul'], ['Wisconsin', 'Madison'], ['New Mexico', 'Santa Fe']]
 
+/** A Greek letter, and its name. */
+export const GREEK = [['α', 'alpha'], ['β', 'beta'], ['γ', 'gamma'], ['δ', 'delta'], ['ε', 'epsilon'], ['θ', 'theta'], ['λ', 'lambda'], ['μ', 'mu'], ['π', 'pi'], ['ρ', 'rho'], ['σ', 'sigma'], ['τ', 'tau'], ['φ', 'phi'], ['χ', 'chi'], ['ψ', 'psi'], ['ω', 'omega'], ['Δ', 'delta'], ['Σ', 'sigma'], ['Ω', 'omega'], ['Λ', 'lambda']]
+
+/** Somebody in the family, the long way round. */
+export const RELATIVES = [['Your mother’s brother', 'uncle'], ['Your father’s sister', 'aunt'], ['Your uncle’s child', 'cousin'], ['Your brother’s son', 'nephew'], ['Your sister’s daughter', 'niece'], ['Your father’s mother', 'grandma'], ['Your mother’s father', 'grandpa'], ['Your son’s son', 'grandson'], ['Your parents’ son, not you', 'brother'], ['Your father’s daughter, not you', 'sister'], ['Your grandpa’s wife', 'grandma'], ['Your aunt’s husband', 'uncle'], ['Your cousin’s mother', 'aunt'], ['Your niece’s brother', 'nephew'], ['Your aunt’s daughter', 'cousin']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -936,4 +942,16 @@ export class StateCapitals extends Capitals {
   get hint() { return 'What is the capital of the state? · first to seven' }
   ask() { return pairQuestion(STATES, s => `${s}: the capital?`) }
   drawStatic(ctx) { this.ground(ctx, 'western') }
+}
+
+export class GreekLetters extends Capitals {
+  get hint() { return 'What is the letter called? · first to seven' }
+  ask() { return pairQuestion(GREEK, g => `The letter ${g} is…`) }
+  drawStatic(ctx) { this.ground(ctx, 'courtyard') }
+}
+
+export class Relatives extends Capitals {
+  get hint() { return 'Who is it in the family? · first to seven' }
+  ask() { return pairQuestion(RELATIVES, r => r) }
+  drawStatic(ctx) { this.ground(ctx, 'festival') }
 }

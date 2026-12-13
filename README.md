@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 815 games (760 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 825 games (770 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -778,6 +778,16 @@ There are two versions:
 | Mythical Beasts | Which creature is it? | First to seven |
 | State Capitals | The capitals of the states of the USA | First to seven |
 | Part of It | A fraction of a number | First to seven |
+| Draw It Again | Draw a line from memory | Most after six lines |
+| Reel It In | Turn the reel, but stop when the fish fights | First to land three |
+| Hidden Snake | Find the snake from the numbers at the edge | First to find it |
+| Black Lady | Take no hearts and not the queen of spades | Twenty points lose |
+| The Longest Rope | Which rope is the longest? | First to seven |
+| How Many Triangles? | Count them all, big ones too | First to seven |
+| Bar Chart | Read the answer off the bars | First to seven |
+| Greek Letters | What is the letter called? | First to seven |
+| Who Is It? | Your mother's brother is your… | First to seven |
+| Enough for All | Scale a recipe | First to seven |
 
 ## Solo games
 

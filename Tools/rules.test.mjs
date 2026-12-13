@@ -3835,3 +3835,42 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Fleet Count, Jump Maze, Bid for It, Queens and Knights, Small Change, Where Will It Bounce?, Mirror Clock, Mythical Beasts, State Capitals and Part of It checks passed')
 }
+
+// Group sixty-two: Draw It Again, Reel It In, Hidden Snake, Black Lady, three picture questions and three quizzes.
+{
+  const da = await import('../docs/js/games/drawagain.js'), ri = await import('../docs/js/games/reelin.js'), sn = await import('../docs/js/games/snakecount.js'), { counts } = await import('../docs/js/games/fleetcount.js')
+  for (let i = 0; i < 60; i++) {
+    const line = da.even(da.squiggle(2, { x: 69, y: 113, w: 240, h: 230 })), off = d => line.map(p => ({ x: p.x + d, y: p.y }))
+    assert.ok(line.length === 48 && da.points(line, [...line].reverse()) === 10 && da.points(line, off(15)) > da.points(line, off(40)) && da.points(line, off(90)) === 0, 'Draw It Again: nearer is better')
+    const all = ri.fights()
+    assert.ok(all.every(([a, b], k) => b > a && (!k || a > all[k - 1][1] + 1)), 'Reel It In: time to breathe between fights')
+    const way = sn.makeSnake(), pz = { head: way[0], tail: way.at(-1), want: counts(new Set(way)) }
+    assert.ok(sn.solved(pz, way) && !sn.solved(pz, way.slice(0, -1)) && way.slice(1).every((j, k) => sn.fits(way.slice(0, k + 1), j)), 'Hidden Snake: the snake itself is an answer')
+  }
+  const calm = { far: 100, tight: 0 }, rash = { far: 100, tight: 0 }
+  let snap = false
+  for (let k = 0; k < 120; k++) { assert.ok(!ri.pull(calm, 1, false, 1 / 60)); snap ||= ri.pull(rash, 1, true, 1 / 60) }
+  assert.ok(snap && calm.far < 80 && calm.tight === 0, 'Reel It In: the line only snaps in a fight')
+
+  const bl = await import('../docs/js/rules/blacklady.js')
+  for (let g = 0; g < 200; g++) {
+    let s = bl.deal(g % 2)
+    assert.ok(s.hands.flat().includes(bl.LADY) && new Set(s.hands.flat()).size === 16)
+    while (bl.winner(s) === null) { const ok = bl.legal(s); assert.ok(ok.length); s = bl.play(s, ok[g % ok.length]) }
+    assert.ok(s.points[1 - bl.winner(s)] >= bl.LIMIT && s.points[bl.winner(s)] < bl.LIMIT, 'Black Lady: the one over the limit loses')
+  }
+  assert.ok(bl.bad([bl.LADY, 13, 14, 26]) === 9 && bl.beats(1, 0) && !bl.beats(1, 13), 'Black Lady: what costs points')
+
+  const lr = await import('../docs/js/games/longestrope.js'), tr = await import('../docs/js/games/triangles.js'), bc = await import('../docs/js/games/barchart.js')
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  assert.ok(tr.count(2, 1) === 1 && tr.count(3, 1) === 3 && tr.count(3, 2) === 6)
+  for (let i = 0; i < 400; i++) {
+    const r = lr.ropes(), t = tr.figure(), b = bc.chart(), p = nq.recipeQuestion(), [a, g, n] = p.text.match(/\d+/g).map(Number)
+    assert.ok(r.all.every((w, k) => k === r.answer || lr.long(w) * 1.09 < lr.long(r.all[r.answer])), 'The Longest Rope: clearly longer')
+    assert.equal(Number(t.choices[t.answer]), tr.count(t.rays.length, t.floors.length), 'How Many Triangles?: right number')
+    assert.equal(Number(b.choices[b.answer]), b.right)
+    assert.equal(Number(p.choices[p.answer]) * a, g * n, 'Enough for All: right answer')
+    for (const o of [r, t, b, p, ...[wq.GREEK, wq.RELATIVES].map(l => wq.pairQuestion(l, v => v))]) assert.ok(new Set(o.choices).size === 4 && o.choices.every(c => c && c.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Draw It Again, Reel It In, Hidden Snake, Black Lady, The Longest Rope, How Many Triangles?, Bar Chart, Greek Letters, Who Is It? and Enough for All checks passed')
+}

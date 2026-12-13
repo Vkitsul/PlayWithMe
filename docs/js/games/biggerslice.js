@@ -1,10 +1,10 @@
 // Bigger Slice: two pies, each cut into equal slices with some of them filled. Tap the pie with more filling. First
-// right answer scores, a wrong tap freezes you for a second. First to seven.
+// right answer scores, a wrong tap freezes you for a while. First to seven.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
 import { C, PLAYER_COLOR, disc, label } from '../draw.js'
 
-export const GOAL = 7, FREEZE = 1, GAP = 0.06
+export const GOAL = 7, FREEZE = 2.5, GAP = 0.06
 
 /** Two fractions [top, bottom] that differ by at least GAP, and which one is bigger (0 or 1). */
 export function pair(random = Math.random) {
@@ -44,6 +44,7 @@ export class BiggerSlice extends Scene {
     this.wait = true
     this.after(1.1, () => {
       this.wait = false
+      this.frozen = [-9, -9]
       this.q = pair()
     })
   }
