@@ -364,6 +364,18 @@ export function bodyQuestion(random = Math.random) {
   return { text: `What hides in “${w}”?`, ...four(a, [...new Set(BODY_IN.map(h => h[1]))].filter(x => !w.includes(x)), random) }
 }
 
+/** The Summer Games, and the city that held them. */
+export const HOSTS = [['2024', 'Paris'], ['2020', 'Tokyo'], ['2016', 'Rio'], ['2012', 'London'], ['2008', 'Beijing'], ['2004', 'Athens'], ['2000', 'Sydney'], ['1996', 'Atlanta'], ['1992', 'Barcelona'], ['1988', 'Seoul'], ['1980', 'Moscow'], ['1976', 'Montreal'], ['1972', 'Munich'], ['1960', 'Rome'], ['1956', 'Melbourne'], ['1952', 'Helsinki'], ['1936', 'Berlin'], ['1928', 'Amsterdam'], ['1920', 'Antwerp'], ['1912', 'Stockholm']]
+
+/** Words that read the same from both ends, and words that only nearly do. */
+export const BOTH_WAYS = ['level', 'radar', 'kayak', 'civic', 'rotor', 'refer', 'madam', 'noon', 'deed', 'stats', 'tenet', 'solos', 'rotator', 'racecar', 'minim', 'sagas', 'redder', 'reviver', 'peep', 'toot', 'shahs', 'eve', 'gag']
+export const ONE_WAY = ['lever', 'rival', 'melon', 'label', 'motor', 'tower', 'doodle', 'banana', 'tomato', 'reader', 'cocoa', 'sister', 'papaya', 'onion', 'added', 'tests', 'erase', 'dresses', 'river', 'tooth', 'noodle', 'deeds', 'reverse', 'salsa', 'rapper', 'cacao', 'simmer', 'evening']
+
+/** Which of the four reads the same backwards? */
+export function bothWaysQuestion(random = Math.random) {
+  return { text: 'Same from both ends?', ...four(BOTH_WAYS[Math.floor(random() * BOTH_WAYS.length)], ONE_WAY, random) }
+}
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -1124,4 +1136,16 @@ export class HeadToToe extends Capitals {
   get hint() { return 'A part of the body hides in the word, letter by letter · first to seven' }
   ask() { return bodyQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'gym') }
+}
+
+export class HostCities extends Capitals {
+  get hint() { return 'Where were the Summer Games? · first to seven' }
+  ask() { return pairQuestion(HOSTS, y => `Summer Games of ${y}?`) }
+  drawStatic(ctx) { this.ground(ctx, 'stage') }
+}
+
+export class SameBothWays extends Capitals {
+  get hint() { return 'One of the four words reads the same from both ends · first to seven' }
+  ask() { return bothWaysQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'lake') }
 }

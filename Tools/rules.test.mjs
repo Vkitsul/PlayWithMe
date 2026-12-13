@@ -4498,3 +4498,59 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Toll Gate, Wrecking Ball, Star Systems, Elbow Room, Dablot, Linger Longer, Kitchen Chemistry, Head to Toe, Last Digit and How Old? checks passed')
 }
+
+// Group seventy-three: Windy Washing, Dig Down, Sandwiches, Cut in Half, Daldøs, Call It and four quizzes.
+{
+  const wa = await import('../docs/js/games/washing.js'), gusts = wa.wind(), calm = wa.fresh()
+  wa.peg(calm, 3); assert.deepEqual(calm.pegs, [4, 3]); wa.peg(calm, 4); assert.deepEqual(calm.pegs, [3, 4], 'Windy Washing: the oldest peg goes')
+  const line = wa.fresh()
+  assert.deepEqual([wa.blow(line, [{ hit: 1, k: 4 }, { hit: 2, k: 0 }], 0.5), wa.blow(line, [{ hit: 1, k: 4 }], 1), wa.blow(line, [{ hit: 1, k: 4 }, { hit: 2, k: 0 }], 2), line.n], [null, { k: 4, ok: true }, { k: 0, ok: false }, 1])
+  assert.ok(gusts.length > 50 && gusts.every((g, i) => !i || g.k !== gusts[i - 1].k))
+
+  const dd = await import('../docs/js/games/digdown.js')
+  for (let g = 0; g < 20; g++) {
+    const gr = dd.ground(), me = dd.fresh(gr, 0), shut = dd.fresh(gr, 0), way = [[gr.door, 20], ...gr.gaps.map((x, k) => [x, [16, 11, 6][k]]), [gr.bucket + 1.5, 0]]
+    for (let k = 1; k < way.length; k++) for (let f = 0; f <= 1; f += 0.05) dd.dig(me, way[k - 1][0] + (way[k][0] - way[k - 1][0]) * f, way[k - 1][1] + (way[k][1] - way[k - 1][1]) * f)
+    for (let t = 0; t < 400; t++) { dd.fall(me, gr); dd.fall(shut, gr) }
+    assert.ok(me.n >= dd.FILL && !shut.n, 'Dig Down: a straight way through the gaps fills the bucket')
+    assert.ok(!dd.dig(me, gr.gaps[0] > 12 ? 2 : 22, 16, 0.4), 'Dig Down: rock stays')
+  }
+
+  const sw = await import('../docs/js/games/sandwiches.js')
+  assert.deepEqual([[1, 2, 5, 3, 4], [5, 1, 2, 3, 4], [5, 2, 3, 4, 1], [1, 0, 5, 3, 4], [2, 3, 0, 4, 5]].map(sw.filling), [2, 0, 9, -1, -1], 'Sandwiches: the filling')
+  for (let i = 0; i < 12; i++) { const p = sw.makeSandwich(), bad = [...p.sol]; bad[0] = bad[1]; assert.ok(sw.ways(p) === 1 && !sw.wrong(p, p.sol).size && sw.wrong(p, bad).has(0), 'Sandwiches: one answer') }
+
+  const hv = await import('../docs/js/games/halves.js'), square = [{ x: -10, y: -10 }, { x: 10, y: -10 }, { x: 10, y: 10 }, { x: -10, y: 10 }], cut = (x0, y0, x1, y1) => hv.share(square, { x: x0, y: y0 }, { x: x1, y: y1 })
+  assert.deepEqual([hv.area(square), cut(0, -5, 0, 5), cut(5, 5, 5, -5), cut(-9, -9, 9, 9), cut(30, 0, 30, 5)], [400, 50, 25, 50, 0], 'Cut in Half: shares')
+  for (let i = 0; i < 50; i++) { const a = hv.area(hv.pie()); assert.ok(a > 15000 && a < 70000) }
+
+  const da = await import('../docs/js/rules/daldos.js'), d0 = da.initial(0)
+  assert.deepEqual([da.sail(0, 8, 1), da.sail(0, 8, 2), da.sail(0, 10, 1), da.sail(0, 29, 1), da.sail(1, 21, 2), da.sail(1, 19, 1)], [9, 19, 20, 19, 10, 9], 'Daldøs: the way round')
+  assert.deepEqual([da.roll(d0, [2, 3]).turn, da.roll(d0, [2, 3]).idle, da.roll(d0, [4, 4]).turn, da.moves(da.roll(d0, [1, 3]))], [1, true, 0, [{ from: 9, to: 19, die: 1 }]], 'Daldøs: only a one wakes a man')
+  const one = da.play(da.roll(d0, [1, 3]), { from: 9, to: 19, die: 1 }), hit = da.play({ ...one, board: one.board.map((v, i) => (i === 16 ? { pl: 1, up: true } : v)) }, { from: 19, to: 16, die: 3 })
+  assert.deepEqual([one.turn, one.dice, hit.took, hit.turn, hit.dice], [0, [3], [1, 0], 1, null], 'Daldøs: a die each, and taking')
+  for (let g = 0; g < 30; g++) { let s = da.initial(g % 2), n = 0; while (da.winner(s) === null) { const l = da.moves(s); s = s.dice ? da.play(s, l[Math.floor(Math.random() * l.length)]) : da.roll(s, da.throwDice()); assert.ok(++n < 5000) } }
+
+  const ci = await import('../docs/js/rules/callit.js'), hand = ci.deal(0)
+  assert.deepEqual([hand.size, ci.calls(hand), ci.calls(ci.call(hand, 1)), ci.legal(hand), ci.call(ci.call(hand, 1), 1).bids], [2, [0, 1, 2], [0, 2], [], [1, null]], 'Call It: never both right')
+  for (let g = 0; g < 60; g++) {
+    let s = ci.deal(g % 2), hands = 0
+    while (ci.winner(s) === null) {
+      const c = ci.calls(s), l = ci.legal(s), n = c.length ? ci.call(s, c[Math.floor(Math.random() * c.length)]) : ci.play(s, l[Math.floor(Math.random() * l.length)])
+      if (n.ended !== s.ended) { hands++; n.ended.got.forEach((p, k) => assert.equal(n.points[k] - s.points[k], p)); assert.ok(n.ended.got.includes(0)) }
+      s = n
+      if (!s.size) break
+    }
+    assert.equal(hands, 6)
+  }
+
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js'), same = w => [...w].reverse().join('') === w
+  for (let i = 0; i < 400; i++) {
+    const b = wq.bothWaysQuestion(), y = nq.yardQuestion(), h = nq.homeQuestion(), [heads, legs] = y.text.match(/\d+/g).map(Number), [n, e] = h.text.match(/\d+/g).map(Number)
+    assert.deepEqual(b.choices.map(same), b.choices.map((_, k) => k === b.answer), 'Same Both Ways')
+    assert.equal(Number(y.choices[y.answer]), (legs - 2 * heads) / 2, 'Heads and Legs')
+    assert.equal(Number(h.choices[h.answer]), Math.hypot(n, e), 'Straight Home')
+    for (const o of [b, y, h, wq.pairQuestion(wq.HOSTS, x => x)]) assert.ok(new Set(o.choices).size === 4 && o.choices.every(x => x && x.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Windy Washing, Dig Down, Sandwiches, Cut in Half, Daldøs, Call It, Host Cities, Same Both Ways, Heads and Legs and Straight Home checks passed')
+}

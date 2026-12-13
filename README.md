@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 925 games (870 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 935 games (880 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -888,6 +888,16 @@ There are two versions:
 | Head to Toe | A part of the body hides in the word | First to seven |
 | Last Digit | What does the product end in? | First to seven |
 | How Old? | Two ages from their sum | First to seven |
+| Windy Washing | Two pairs of pegs for six things on the line | Most gusts in 45 seconds |
+| Dig Down | Dig marbles a way through the rock | First to fill four buckets |
+| Sandwiches | Numbers say what lies between the 1 and the 5 | First to fill it right |
+| Cut in Half | One straight cut through a strange pie | First to five |
+| Daldøs | Danish fleets, woken by a one | Take seven men |
+| Call It | Say how many tricks, then take them | Most points in six hands |
+| Host Cities | Where the Summer Games were | First to seven |
+| Same Both Ways | Find the palindrome | First to seven |
+| Heads and Legs | How many are rabbits? | First to seven |
+| Straight Home | The short way back | First to seven |
 
 ## Solo games
 

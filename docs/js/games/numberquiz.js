@@ -549,6 +549,20 @@ export function ageQuestion(random = Math.random) {
   return { ...numbers(n, [n + 1, n - 1, n + 2, n + more], random, sum / 2), text: `Ann is ${more} older, together ${sum}: Tom?` }
 }
 
+/** Rabbits and hens in one yard: so many heads, so many legs. The number of hens is the trap. */
+export function yardQuestion(random = Math.random) {
+  const r = 2 + Math.floor(random() * 8), h = 2 + Math.floor(random() * 8)
+  return { ...numbers(r, [r + 1, r - 1, r + 2, r - 2, r + h], random, h), text: `${r + h} heads, ${4 * r + 2 * h} legs: rabbits?` }
+}
+
+/** Right angles that come out whole; walking the two sides is the trap. */
+const TRIPLES = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15], [7, 24, 25], [12, 16, 20], [10, 24, 26], [20, 21, 29], [15, 20, 25]]
+
+export function homeQuestion(random = Math.random) {
+  const [a, b, c] = TRIPLES[Math.floor(random() * TRIPLES.length)], [n, e] = random() < 0.5 ? [a, b] : [b, a]
+  return { ...numbers(c, [c + 1, c - 1, c + 2, c + 3, b + 2], random, a + b), text: `${n} km north, ${e} km east: how far?` }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -994,4 +1008,16 @@ export class HowOld extends LargestFraction {
   get hint() { return 'How old is Tom? · first to seven' }
   ask() { return ageQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'festival') }
+}
+
+export class HeadsAndLegs extends LargestFraction {
+  get hint() { return 'Rabbits and hens in one yard: how many are rabbits? · first to seven' }
+  ask() { return yardQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'garden') }
+}
+
+export class StraightHome extends LargestFraction {
+  get hint() { return 'How far is it straight back home? · first to seven' }
+  ask() { return homeQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'desert') }
 }
