@@ -5,7 +5,7 @@ import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
 import { C, PLAYER_COLOR, box, circle, disc, label } from '../draw.js'
 
 export const N = 6, FLEET = [3, 2, 2, 1, 1, 1]
-const SIDE = 47, X = 204, Y = 200
+export const SIDE = 47, X = 204, Y = 200
 
 const near = (i, wide) => {
   const out = []
@@ -36,6 +36,15 @@ export function makeFleet(random = Math.random) {
 
 export const counts = on => ({ rows: [...Array(N).keys()].map(r => [...on].filter(i => Math.floor(i / N) === r).length), cols: [...Array(N).keys()].map(c => [...on].filter(i => i % N === c).length) })
 
+/** Local middle of square i. */
+export const spot = i => ({ x: X + ((i % N) - (N - 1) / 2) * SIDE, y: Y + ((N - 1) / 2 - Math.floor(i / N)) * SIDE })
+
+/** The numbers at the edge of the board: green when right, red when too many. */
+export function edges(sc, ctx, pl, want, now) {
+  for (const [list, mine, at] of [[want.rows, now.rows, k => ({ x: X - (N * SIDE) / 2 - 24, y: spot(k * N).y })], [want.cols, now.cols, k => ({ x: spot(k).x, y: Y + (N * SIDE) / 2 + 24 })]])
+    list.forEach((v, k) => { const q = at(k), p = sc.sp(q.x, q.y, pl); label(ctx, `${v}`, p.x, p.y, 25, { angle: sc.angle(pl), fill: mine[k] === v ? '#9BE08A' : mine[k] > v ? '#FF8A7A' : C.white }) })
+}
+
 /** The lengths of the ships drawn, longest first, or null where two touch or one is bent. */
 export function ships(on) {
   const left = new Set(on), out = []
@@ -59,7 +68,7 @@ export class FleetCount extends Scene {
     this.p = PLAYERS.map(() => ({ on: new Set(), sea: new Set() }))
   }
 
-  at(i) { return { x: X + ((i % N) - (N - 1) / 2) * SIDE, y: Y + ((N - 1) / 2 - Math.floor(i / N)) * SIDE } }
+  at(i) { return spot(i) }
 
   drawStatic(ctx) { this.ground(ctx, 'sea') }
 
@@ -87,8 +96,7 @@ export class FleetCount extends Scene {
       // Hulls: neighbours in a ship are joined by a plank.
       for (const i of me.on) for (const j of [i + 1, i + N]) if (me.on.has(j) && (j !== i + 1 || j % N)) { const q = this.at(i), r = this.at(j), p = this.sp((q.x + r.x) / 2, (q.y + r.y) / 2, pl); box(ctx, p.x - 14, p.y - 14, 28, 28, '#4A4464', { r: 2 }) }
       for (const i of me.on) { const q = this.at(i), p = this.sp(q.x, q.y, pl); disc(ctx, p.x, p.y, 17, '#4A4464', 0, false); disc(ctx, p.x, p.y, 8, PLAYER_COLOR[pl], 0, false) }
-      if (this.live || this.over) for (const [list, mine, at] of [[this.want.rows, now.rows, k => ({ x: X - (N * SIDE) / 2 - 24, y: this.at(k * N).y })], [this.want.cols, now.cols, k => ({ x: this.at(k).x, y: Y + (N * SIDE) / 2 + 24 })]])
-        list.forEach((v, k) => { const q = at(k), p = this.sp(q.x, q.y, pl); label(ctx, `${v}`, p.x, p.y, 25, { angle: a, fill: mine[k] === v ? '#9BE08A' : mine[k] > v ? '#FF8A7A' : C.white }) })
+      if (this.live || this.over) edges(this, ctx, pl, this.want, now)
       // The fleet; ships of the right length found so far are bright.
       const pool = [...got]
       FLEET.forEach((len, k) => {

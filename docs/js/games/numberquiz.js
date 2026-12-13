@@ -428,6 +428,16 @@ export function recipeQuestion(random = Math.random) {
   return { ...numbers(right, [right + each, right + 10, right - 10, right + 50], random, each * a + (b > a ? 1 : -1) * 10 * Math.abs(b - a)), text: `For ${a}: ${each * a} g. For ${b}?` }
 }
 
+const MONTHS = [['March', 31], ['April', 30], ['May', 31], ['June', 30], ['July', 31], ['August', 31], ['September', 30], ['October', 31], ['November', 30], ['December', 31]]
+
+/** How many days from one date to another, at most two months on. February is left out: it is not always as long. */
+export function daysQuestion(random = Math.random) {
+  const pick = (a, b) => a + Math.floor(random() * (b - a + 1)), m = pick(0, MONTHS.length - 2), n = Math.min(MONTHS.length - 1, m + pick(1, 2)), a = pick(1, 30), b = pick(1, 30)
+  const right = MONTHS.slice(m, n).reduce((s, [, days]) => s + days, 0) - a + b
+  if (right < 5) return daysQuestion(random)
+  return { ...numbers(right, [right + 1, right - 1, right + 2, right + 10, right - 2], random), text: `${a} ${MONTHS[m][0]} to ${b} ${MONTHS[n][0]}?` }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -766,4 +776,10 @@ export class Recipe extends LargestFraction {
   get hint() { return 'The same recipe for more or fewer people · first to seven' }
   ask() { return recipeQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'kitchen') }
+}
+
+export class DaysBetween extends LargestFraction {
+  get hint() { return 'How many days is it until then? · first to seven' }
+  ask() { return daysQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'sky') }
 }

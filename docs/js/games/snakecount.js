@@ -4,9 +4,7 @@
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
 import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
-import { N, counts } from './fleetcount.js'
-
-const SIDE = 47, X = 204, Y = 200
+import { N, SIDE, X, Y, counts, edges, spot } from './fleetcount.js'
 
 const near = i => [i % N ? i - 1 : -1, (i + 1) % N ? i + 1 : -1, i - N, i + N].filter(j => j >= 0 && j < N * N)
 
@@ -36,7 +34,7 @@ export class SnakeCount extends Scene {
     this.p = PLAYERS.map(() => ({ way: [this.pz.head], id: null }))
   }
 
-  at(i) { return { x: X + ((i % N) - (N - 1) / 2) * SIDE, y: Y + ((N - 1) / 2 - Math.floor(i / N)) * SIDE } }
+  at(i) { return spot(i) }
   cell(l) { return [...Array(N * N).keys()].findIndex(k => Math.max(Math.abs(this.at(k).x - l.x), Math.abs(this.at(k).y - l.y)) < SIDE * 0.46) }
 
   drawStatic(ctx) { this.ground(ctx, 'jungle') }
@@ -83,8 +81,7 @@ export class SnakeCount extends Scene {
       disc(ctx, z.x, z.y, 10, PLAYER_COLOR[pl], 4)
       disc(ctx, h.x, h.y, 18, PLAYER_COLOR[pl], 4)
       for (const k of [-1, 1]) { disc(ctx, h.x + k * 7, h.y + up * 4, 5, C.white, 2, false); disc(ctx, h.x + k * 7, h.y + up * 4, 2, C.ink, 0, false) }
-      for (const [list, mine, place] of [[want.rows, now.rows, k => ({ x: X - (N * SIDE) / 2 - 24, y: this.at(k * N).y })], [want.cols, now.cols, k => ({ x: this.at(k).x, y: Y + (N * SIDE) / 2 + 24 })]])
-        list.forEach((v, k) => { const q = place(k), p = this.sp(q.x, q.y, pl); label(ctx, `${v}`, p.x, p.y, 25, { angle: a, fill: mine[k] === v ? '#9BE08A' : mine[k] > v ? '#FF8A7A' : C.white }) })
+      edges(this, ctx, pl, want, now)
       const len = w => new Set([...w, tail]).size
       label(ctx, `${len(me.way)} of ${long} squares · them ${len(this.p[1 - pl].way)}`, t.x, t.y, 17, { angle: a })
     }

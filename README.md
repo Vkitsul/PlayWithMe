@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 825 games (770 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 835 games (780 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -788,6 +788,16 @@ There are two versions:
 | Greek Letters | What is the letter called? | First to seven |
 | Who Is It? | Your mother's brother is your… | First to seven |
 | Enough for All | Scale a recipe | First to seven |
+| Thermometers | Fill them so that the numbers at the edge fit | First to get all right |
+| Nine Around | Find the dark squares from the numbers | First to finish the mosaic |
+| Number Neighbours | One to n in every garden, equal numbers apart | First through two boards |
+| Round Maze | Turn the maze and let the ball roll out | First out of five |
+| Cribbage | Fifteens, pairs and runs | First to 61 |
+| Garbage | Put ace to ten in their places | First to win two deals |
+| Fold the Cube | Which picture ends up opposite? | First to seven |
+| How Many Ways? | Count the ways across town | First to seven |
+| Bones | What does the doctor call it? | First to seven |
+| Days Between | How many days until then? | First to seven |
 
 ## Solo games
 

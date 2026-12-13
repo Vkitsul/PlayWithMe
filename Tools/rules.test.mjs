@@ -3874,3 +3874,74 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Draw It Again, Reel It In, Hidden Snake, Black Lady, The Longest Rope, How Many Triangles?, Bar Chart, Greek Letters, Who Is It? and Enough for All checks passed')
 }
+
+// Group sixty-three: Thermometers, Nine Around, Number Neighbours, Round Maze, Cribbage, Garbage, two picture questions and two quizzes.
+{
+  const th = await import('../docs/js/games/thermometers.js'), na = await import('../docs/js/games/ninearound.js'), ne = await import('../docs/js/games/neighbours.js'), rm = await import('../docs/js/games/roundmaze.js')
+  for (let i = 0; i < 60; i++) {
+    const lines = th.lay()
+    assert.ok(new Set(lines.flat()).size === 36 && lines.flat().length === 36 && lines.every(l => l.length > 1 && l.length < 5), 'Thermometers: the whole board, nothing twice')
+    const b = th.makeBoard()
+    assert.ok(!th.solved(b, b.lines.map(() => 0)))
+    const dark = new Set([1, 8, 9, 20]), nums = [...Array(36).keys()].map(k => na.around(k).filter(j => dark.has(j)).length)
+    assert.ok(na.solved(nums, dark) && !na.solved(nums, new Set([1, 8, 9])) && na.around(0).length === 4 && na.around(7).length === 9)
+  }
+  for (let i = 0; i < 8; i++) {
+    const b = ne.makeBoard(), ways = ne.solve(b.at, b.given)
+    assert.ok(ways.length === 1 && `${ways[0]}` === `${b.full}` && b.full.every((_, k) => !ne.clash(b.at, b.full, k)), 'Number Neighbours: one answer')
+  }
+  for (let i = 0; i < 40; i++) {
+    const maze = rm.makeMaze(4), me = rm.fresh(), slow = { holes: [Math.PI], bars: [null] }
+    let out = false
+    // Turning one way and then the other gets any ball out in the end.
+    for (let k = 0; k < 60 * 200 && !out; k++) out = rm.roll(me, maze, Math.floor(k / (70 + (k % 7))) % 2 ? 3 : -2, 1 / 60)
+    assert.ok(Number.isFinite(me.at) && me.k >= 0 && me.k <= 4)
+    const still = rm.fresh()
+    for (let k = 0; k < 120; k++) assert.ok(!rm.roll(still, slow, 0, 1 / 60), 'Round Maze: no gap below, no way out')
+    for (let k = 0; k < 200 && still.k < 1; k++) rm.roll(still, slow, 3, 1 / 60)
+    assert.equal(still.k, 1, 'Round Maze: the gap comes under the ball')
+  }
+
+  const cr = await import('../docs/js/rules/cribbage.js'), c = (s, r) => s * 13 + r - 1, sum = w => w.reduce((t, [, p]) => t + p, 0)
+  assert.equal(sum(cr.worth([c(0, 5), c(1, 5), c(2, 5), c(3, 11)], c(3, 5))), 29, 'Cribbage: the best hand there is')
+  assert.equal(sum(cr.worth([c(0, 4), c(1, 4), c(2, 5), c(3, 5)], c(3, 6))), 24)
+  assert.equal(sum(cr.worth([c(0, 2), c(1, 4), c(2, 6), c(3, 8)], c(3, 10))), 0)
+  assert.deepEqual([false, true].map(crib => sum(cr.worth([c(0, 2), c(0, 4), c(0, 6), c(0, 12)], c(3, 10), crib))), [4, 0], 'Cribbage: four of a suit do not count in the crib')
+  assert.deepEqual([[c(0, 5), c(1, 10)], [c(0, 3), c(1, 1), c(2, 2)], [c(0, 7), c(1, 7), c(2, 7)]].map(r => sum(cr.laid(r))), [2, 3, 6])
+  for (let g = 0; g < 100; g++) {
+    let s = cr.deal(g % 2)
+    while (cr.winner(s) === null) {
+      if (s.phase === 'show') { s = s.shown < 3 ? cr.show(s) : cr.deal(1 - s.dealer, Math.random, s.points); continue }
+      const ok = cr.legal(s)
+      assert.ok(ok.length && s.count <= 31, 'Cribbage: whoever is to move can move')
+      s = cr.play(s, ok[g % ok.length])
+    }
+    assert.ok(s.points[1 - cr.winner(s)] < cr.GOAL)
+  }
+
+  const gb = await import('../docs/js/rules/garbage.js')
+  for (let g = 0; g < 100; g++) {
+    let s = gb.deal(g % 2, [10, 8]), n = 0
+    while (!s.done) {
+      assert.ok(n++ < 4000, 'Garbage: it comes to an end')
+      const all = [...s.grid.flat().map(q => q.c), ...s.deck, ...s.pile, ...(s.held === null ? [] : [s.held])]
+      assert.equal(new Set(all).size, 52, 'Garbage: no card is lost')
+      const at = s.held === null ? [] : gb.places(s, s.held)
+      s = s.held === null ? gb.draw(s, gb.canTake(s) ? 'pile' : 'deck') : at.length ? gb.put(s, at.at(-1)) : gb.toss(s)
+    }
+    assert.ok(s.grid[s.turn].every((q, i) => q.up && [i, gb.JACK].includes(q.c % 13)), 'Garbage: every card in its place')
+  }
+
+  const fo = await import('../docs/js/games/foldcube.js'), wa = await import('../docs/js/games/waycount.js'), wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  assert.equal(fo.fold([[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]]), null, 'Fold the Cube: two by three does not fold')
+  assert.deepEqual(fo.fold([[0, 0], [1, 0], [2, 0], [3, 0], [1, 1], [1, -1]])[2], [0, 0, -1], 'Fold the Cube: two further on lies opposite')
+  assert.deepEqual([wa.ways(2, 2), wa.ways(3, 2), wa.ways(1, 1, [1, 0])], [6, 10, 1])
+  for (let i = 0; i < 400; i++) {
+    const f = fo.net(), w = wa.town(), d = nq.daysQuestion(), [, a, m, b, n] = d.text.match(/(\d+) (\w+) to (\d+) (\w+)/)
+    assert.equal(f.choices[f.answer], f.art[f.right])
+    assert.equal(Number(w.choices[w.answer]), wa.ways(w.w, w.h, w.shut))
+    assert.equal(Number(d.choices[d.answer]), Math.round((Date.parse(`${b} ${n} 2025 UTC`) - Date.parse(`${a} ${m} 2025 UTC`)) / 864e5), 'Days Between: as the calendar says')
+    for (const o of [f, w, d, wq.pairQuestion(wq.BONES, v => v)]) assert.ok(new Set(o.choices).size === 4 && o.choices.every(t => t && t.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Thermometers, Nine Around, Number Neighbours, Round Maze, Cribbage, Garbage, Fold the Cube, How Many Ways?, Bones and Days Between checks passed')
+}

@@ -302,6 +302,9 @@ export const GREEK = [['α', 'alpha'], ['β', 'beta'], ['γ', 'gamma'], ['δ', '
 /** Somebody in the family, the long way round. */
 export const RELATIVES = [['Your mother’s brother', 'uncle'], ['Your father’s sister', 'aunt'], ['Your uncle’s child', 'cousin'], ['Your brother’s son', 'nephew'], ['Your sister’s daughter', 'niece'], ['Your father’s mother', 'grandma'], ['Your mother’s father', 'grandpa'], ['Your son’s son', 'grandson'], ['Your parents’ son, not you', 'brother'], ['Your father’s daughter, not you', 'sister'], ['Your grandpa’s wife', 'grandma'], ['Your aunt’s husband', 'uncle'], ['Your cousin’s mother', 'aunt'], ['Your niece’s brother', 'nephew'], ['Your aunt’s daughter', 'cousin']]
 
+/** A bone in plain words, and its name at the doctor's. */
+export const BONES = [['thigh bone', 'femur'], ['kneecap', 'patella'], ['shin bone', 'tibia'], ['jaw bone', 'mandible'], ['collarbone', 'clavicle'], ['shoulder blade', 'scapula'], ['upper arm bone', 'humerus'], ['breastbone', 'sternum'], ['tailbone', 'coccyx'], ['hip bones', 'pelvis'], ['skull', 'cranium'], ['heel bone', 'calcaneus'], ['bone beside the shin', 'fibula'], ['forearm, on the little finger side', 'ulna'], ['forearm, on the thumb side', 'radius']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -954,4 +957,10 @@ export class Relatives extends Capitals {
   get hint() { return 'Who is it in the family? · first to seven' }
   ask() { return pairQuestion(RELATIVES, r => r) }
   drawStatic(ctx) { this.ground(ctx, 'festival') }
+}
+
+export class Bones extends Capitals {
+  get hint() { return 'What does the doctor call it? · first to seven' }
+  ask() { return pairQuestion(BONES, b => `${b[0].toUpperCase()}${b.slice(1)}`) }
+  drawStatic(ctx) { this.ground(ctx, 'lab') }
 }
