@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 845 games (790 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 855 games (800 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -808,6 +808,16 @@ There are two versions:
 | Deserts | In which country is it? | First to seven |
 | Root or Leaf? | Which part of the plant is it? | First to seven |
 | On the Map | From the map scale to the real distance | First to seven |
+| Knight Swap | Hop every knight to a star of its colour | First through three boards |
+| Mind the Platform | Speed up, then brake in good time | First to six stops |
+| Rain Cloud | Water the buds and fetch more | Most blooms in 45 seconds |
+| All Fives | Dominoes whose open ends add up to fives | First to 100 |
+| Fighting Serpents | Jump the other side's men on a zigzag board | Take them all |
+| Hidden Spots | What the tower of dice hides | First to seven |
+| Match Numbers | Which number takes so many matches? | First to seven |
+| National Flowers | Which country does it stand for? | First to seven |
+| Roman Names | What did the Romans call Zeus? | First to seven |
+| Full Tank | Litres for the trip | First to seven |
 
 ## Solo games
 

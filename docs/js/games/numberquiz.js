@@ -455,6 +455,12 @@ export function scaleQuestion(random = Math.random) {
   return { text: `1 : ${scale} 000 · ${cm} cm?`, right, choices: wrong.map(far), answer }
 }
 
+/** So many litres for a hundred kilometres; how many for the trip? */
+export function fuelQuestion(random = Math.random) {
+  const per = 4 + Math.floor(random() * 6), km = 50 * (3 + Math.floor(random() * 14)), right = (per * km) / 100
+  return { ...numbers(right, [right + per, right - per, right * 2, right + per / 2, right + 10, right - per / 2], random), text: `${per} l per 100 km. ${km} km?` }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -816,4 +822,10 @@ export class MapScale extends LargestFraction {
   get hint() { return 'The scale and the length on the map · how far is it really? · first to seven' }
   ask() { return scaleQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'meadow') }
+}
+
+export class Fuel extends LargestFraction {
+  get hint() { return 'How many litres does the trip take? · first to seven' }
+  ask() { return fuelQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'desert') }
 }

@@ -14,11 +14,11 @@ export const LINES = [
   ...[0, 1].flatMap(pl => [1, 2, 3].map(k => [-1, 0, 1].map(j => point(pl, k, j)))),
 ]
 
-/** The rules for a board with these lines; Pretwa (rules/pretwa.js) has another one. */
-export function jumpGame(lines) {
+/** The rules for a board with these lines, its size and its empty middle; Pretwa (rules/pretwa.js) has another one. */
+export function jumpGame(lines, size = SIZE, mid = MID) {
   /** Steps and jumps from each point: [to] and [over, to]. */
-  const STEPS = Array.from({ length: SIZE }, () => [])
-  const JUMPS = Array.from({ length: SIZE }, () => [])
+  const STEPS = Array.from({ length: size }, () => [])
+  const JUMPS = Array.from({ length: size }, () => [])
   for (const l of lines) for (let k = 0; k < l.length; k++) for (const d of [1, -1]) {
     const a = l[k + d], b = l[k + 2 * d]
     if (a !== undefined && !STEPS[l[k]].includes(a)) STEPS[l[k]].push(a)
@@ -26,7 +26,7 @@ export function jumpGame(lines) {
   }
 
   function initial(turn = 0) {
-    return { board: Array.from({ length: SIZE }, (_, i) => (i === MID ? -1 : i < MID ? 0 : 1)), turn, chain: null, quiet: 0 }
+    return { board: Array.from({ length: size }, (_, i) => (i === mid ? -1 : i < mid ? 0 : 1)), turn, chain: null, quiet: 0 }
   }
 
   const jumps = (s, from) => JUMPS[from].filter(([o, t]) => s.board[o] === 1 - s.turn && s.board[t] === -1).map(([over, to]) => ({ from, to, over }))

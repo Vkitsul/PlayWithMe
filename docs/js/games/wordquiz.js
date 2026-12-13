@@ -311,6 +311,12 @@ export const DESERTS = [['Atacama', 'Chile'], ['Gobi', 'Mongolia'], ['Namib', 'N
 /** Something from the kitchen, and the part of the plant it is. */
 export const PARTS = [['Cinnamon', 'bark'], ['Ginger', 'root'], ['Saffron', 'flower'], ['Cloves', 'flower bud'], ['Nutmeg', 'seed'], ['Vanilla', 'pod'], ['Mustard', 'seed'], ['Cardamom', 'pod'], ['Cumin', 'seed'], ['Paprika', 'fruit'], ['Basil', 'leaf'], ['Bay', 'leaf'], ['A carrot', 'root'], ['A beetroot', 'root'], ['Lettuce', 'leaf'], ['Spinach', 'leaf'], ['Celery', 'stalk'], ['Rhubarb', 'stalk'], ['Broccoli', 'flower bud'], ['Capers', 'flower bud'], ['An onion', 'bulb'], ['Garlic', 'bulb'], ['A potato', 'tuber'], ['An aubergine', 'fruit'], ['A courgette', 'fruit'], ['Sunflower oil', 'seed']]
 
+/** A flower, and the country it stands for. */
+export const FLOWERS = [['The tulip', 'Holland'], ['The rose', 'England'], ['The thistle', 'Scotland'], ['The shamrock', 'Ireland'], ['The daffodil', 'Wales'], ['Cherry blossom', 'Japan'], ['The lotus', 'India'], ['The maple leaf', 'Canada'], ['The sunflower', 'Ukraine'], ['The wattle', 'Australia'], ['The silver fern', 'N. Zealand'], ['The protea', 'S. Africa'], ['The cedar', 'Lebanon'], ['The dahlia', 'Mexico'], ['The fleur-de-lis', 'France'], ['The orchid', 'Singapore']]
+
+/** A Greek god or hero, and the Roman name. */
+export const ROMANS = [['Zeus', 'Jupiter'], ['Hera', 'Juno'], ['Ares', 'Mars'], ['Aphrodite', 'Venus'], ['Hermes', 'Mercury'], ['Poseidon', 'Neptune'], ['Hades', 'Pluto'], ['Athena', 'Minerva'], ['Artemis', 'Diana'], ['Dionysus', 'Bacchus'], ['Demeter', 'Ceres'], ['Eros', 'Cupid'], ['Hephaestus', 'Vulcan'], ['Heracles', 'Hercules'], ['Odysseus', 'Ulysses'], ['Hestia', 'Vesta'], ['Nike', 'Victoria'], ['Kronos', 'Saturn']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -981,4 +987,16 @@ export class PlantParts extends Capitals {
   get hint() { return 'Which part of the plant is it? · first to seven' }
   ask() { return pairQuestion(PARTS, p => `${p} is a…`.replace(/^(Capers|Cloves) is a/, '$1 are a')) }
   drawStatic(ctx) { this.ground(ctx, 'kitchen') }
+}
+
+export class NationalFlowers extends Capitals {
+  get hint() { return 'Which country does the plant stand for? · first to seven' }
+  ask() { return pairQuestion(FLOWERS, f => `${f} stands for…`) }
+  drawStatic(ctx) { this.ground(ctx, 'meadow') }
+}
+
+export class RomanNames extends Capitals {
+  get hint() { return 'What did the Romans call them? · first to seven' }
+  ask() { return pairQuestion(ROMANS, g => `${g}, in Rome?`) }
+  drawStatic(ctx) { this.ground(ctx, 'courtyard') }
 }

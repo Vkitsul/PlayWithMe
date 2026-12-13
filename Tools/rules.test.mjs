@@ -3994,3 +3994,53 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Slanted Slats, Drawbridge, Beam Me Up, Kings in the Corner, Upside-Down Chess, How Many Legs?, Which Way Now?, Deserts, Root or Leaf? and On the Map checks passed')
 }
+
+// Group sixty-five: Knight Swap, Mind the Platform, Rain Cloud, All Fives, Fighting Serpents, two picture questions and three quizzes.
+{
+  const ks = await import('../docs/js/games/knightswap.js'), ps = await import('../docs/js/games/platformstop.js'), rc = await import('../docs/js/games/raincloud.js')
+  for (const n of [5, 7, 9]) {
+    const g = ks.makeBoard(n)
+    assert.ok(!ks.solved(g, g.start) && ks.solved(g, g.goal) && [0, 1].every(v => g.start.filter(x => x === v).length === 2 && g.goal.filter(x => x === v).length === 2), 'Knight Swap: two knights and two stars of each colour')
+  }
+  assert.deepEqual(ks.HOPS[0], [6, 9])
+  const ride = hold => { const me = ps.fresh(); for (let k = 0; k < 6000; k++) { const r = ps.drive(me, hold(500 - me.x, me.v), 500, 1 / 60); if (r) return r } return null }
+  assert.deepEqual([ride((d, v) => (v * v) / (2 * ps.BRAKE) < d - 8), ride(() => true), ride(() => false)], ['in', 'past', null], 'Mind the Platform: brake in good time')
+  const cloud = rc.fresh(), all = rc.garden()
+  cloud.want = cloud.x = rc.place(0)
+  let got = []
+  for (let k = 0; k < 240 && !got.length; k++) got = rc.rain(cloud, all, 1 / 60)
+  assert.ok(`${got[0]}` === '0,1' && cloud.n === 1 && cloud.water < 0.8, 'Rain Cloud: a full bud blooms')
+  cloud.want = 26
+  for (let k = 0; k < 180; k++) rc.rain(cloud, all, 1 / 60)
+  assert.equal(cloud.water, 1, 'Rain Cloud: the pond fills it')
+
+  const af = await import('../docs/js/rules/allfives.js'), dom = await import('../docs/js/rules/dominoes.js')
+  const s5 = { line: [], ends: [null, null], hands: [[[5, 5], [0, 5], [1, 2]], [[5, 6], [3, 4]]], stock: [[1, 1]], turn: 0, over: false, won: null }
+  dom.play(s5, 0, 1)
+  assert.equal(af.score(s5), 10, 'All Fives: a double counts twice')
+  dom.play(s5, 0, 1)
+  assert.deepEqual([af.open(s5), af.score(s5)], [16, 0])
+  dom.play(s5, 0, 0)
+  assert.equal(af.open(s5), 6, 'All Fives: nought and six')
+  assert.equal(af.rest({ won: 0, hands: [[], [[3, 4]]] }), 5)
+
+  const se = await import('../docs/js/rules/serpents.js')
+  assert.ok(se.LINES.length === 21 && se.LINES.every(l => l.every(i => i >= 0 && i < se.SIZE)) && se.LINES.filter(l => l.length === 3).every(l => l.map(se.place).reduce((s, [x]) => s + x, 0) === 3 * se.place(l[1])[0]), 'Fighting Serpents: the slanting lines are straight')
+  for (let g = 0; g < 30; g++) {
+    let s = se.initial(g % 2), n = 0
+    assert.equal(s.board.filter(p => p === 0).length, 12)
+    while (se.winner(s) === null) { assert.ok(n++ < 2000); const m = se.moves(s); s = se.play(s, m[(g * 7 + n) % m.length]) }
+  }
+
+  const hs = await import('../docs/js/games/hiddenspots.js'), ms = await import('../docs/js/games/matchsticks.js'), wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  assert.deepEqual([ms.matches(8), ms.matches(17), ms.matches(40)], [7, 5, 10])
+  for (let i = 0; i < 400; i++) {
+    const h = hs.tower(), m = ms.heap(), f = nq.fuelQuestion(), [per, , km] = f.text.match(/\d+/g).map(Number)
+    assert.equal(Number(h.choices[h.answer]), 7 * h.dice.length - h.top)
+    assert.ok(h.dice[0].every(v => v !== h.top && v !== 7 - h.top), 'Hidden Spots: a real die')
+    assert.deepEqual(m.choices.flatMap((c, k) => (ms.matches(c) === m.many ? [k] : [])), [m.answer], 'Match Numbers: only one fits')
+    assert.equal(Number(f.choices[f.answer]) * 100, per * km, 'Full Tank: right answer')
+    for (const o of [h, m, f, ...[wq.FLOWERS, wq.ROMANS].map(l => wq.pairQuestion(l, v => v))]) assert.ok(new Set(o.choices).size === 4 && o.choices.every(c => c && c.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Knight Swap, Mind the Platform, Rain Cloud, All Fives, Fighting Serpents, Hidden Spots, Match Numbers, National Flowers, Roman Names and Full Tank checks passed')
+}
