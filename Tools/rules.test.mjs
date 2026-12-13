@@ -3608,3 +3608,41 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Tune In, Two Dials, Rainbow Row, Mate in One, Twenty-Four, Durak, Trees, Team Size, Adding Fractions and Box Volume checks passed')
 }
+
+// Group fifty-six: Balloon Sums, Sock Pairs, Echo Dive, Fence It Off, Sixty-Six, Pawn War and four quizzes.
+{
+  const bo = await import('../docs/js/games/balloonorder.js')
+  for (let i = 0; i < 300; i++) {
+    const sky = bo.sky()
+    assert.ok(new Set(sky.map(o => o.v)).size === bo.EACH, 'Balloon Sums: six different answers')
+    for (const { v, text } of sky) { const [a, o, b] = text.split(' '); assert.equal({ '+': +a + +b, '−': a - b, '×': a * b, '÷': a / b }[o], v, 'Balloon Sums: the sum is right') }
+  }
+  const sp = await import('../docs/js/games/sockpairs.js'), socks = sp.rain(600)
+  assert.ok(socks.every((o, i) => !i || o.t > socks[i - 1].t) && new Set(socks.map(o => o.k)).size === 4, 'Sock Pairs: one sock after another')
+  const ed = await import('../docs/js/games/echodive.js')
+  for (let s = 0; s < 6.3; s += 0.3) for (let d = 0; d < ed.LENGTH; d += 20) {
+    const a = ed.cave(d, s), b = ed.cave(d + 20, s)
+    assert.ok(a.y - a.h > 60 && a.y + a.h < 366 && a.h > 35 && Math.abs(b.y - a.y) < 30, 'Echo Dive: the cave stays in sight and can be followed')
+  }
+  const bx = await import('../docs/js/games/boxsplit.js')
+  await import('../docs/js/games/boxrace.js')
+  for (let i = 0; i < 40; i++) { const { rects, clues } = bx.makeSplit(); assert.ok(bx.solved(clues, rects), 'Fence It Off: it can be fenced') }
+  const ss = await import('../docs/js/rules/sixtysix.js')
+  let s = ss.deal(0)
+  assert.equal(ss.sum([...s.deck, ...s.hands.flat()]), 120, 'Sixty-Six: 120 points in the pack')
+  // Queen and king of hearts (24, 25), hearts are trumps; ten of spades 9, jack of spades 10.
+  s = { deck: [], hands: [[24, 25], [9, 10]], trump: 1, trick: [], won: [[0, 13, 22], []], extra: [0, 0], turn: 0, lead: 0, done: false }
+  assert.equal(ss.marriage(s, 24), 40)
+  const wed = ss.play(s, 24)
+  assert.equal(ss.winner(wed), 0, 'Sixty-Six: two aces, a ten and a marriage in trumps are enough')
+  assert.deepEqual(ss.legal({ ...s, turn: 1, trick: [{ pl: 0, c: 10 }], hands: [[], [9, 8, 24]] }), [9], 'Sixty-Six: follow suit and beat it once the deck is gone')
+  const pw = await import('../docs/js/games/pawnwar.js'), ch = await import('../docs/js/rules/chess.js')
+  assert.ok(ch.status(ch.fromFEN(pw.START)).moves.length === 18 && ch.status(ch.fromFEN('4k3/8/8/8/8/8/P7/4K3 w - - 0 1')).moves, 'Pawn War: sixteen pawn moves and two for the king')
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  for (let i = 0; i < 800; i++) {
+    const b = nq.buyQuestion(), each = b.choices.map(c => { const [n, price] = c.split(' for '); return price / n })
+    assert.ok(each.every((v, k) => k === b.answer || v > each[b.answer] + 0.04), 'Best Buy: one is clearly the cheapest')
+    for (const q of [b, ...[wq.IDIOMS, wq.SCORES, wq.VOLCANOES].map(l => wq.pairQuestion(l, t => t))]) assert.ok(new Set(q.choices).size === 4 && q.choices.every(c => c && c.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Balloon Sums, Sock Pairs, Echo Dive, Fence It Off, Sixty-Six, Pawn War, Idioms, Music Words, Volcanoes and Best Buy checks passed')
+}

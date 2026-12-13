@@ -248,6 +248,15 @@ export const TREES = [['Acorns', 'oak'], ['Conkers', 'chestnut'], ['Dates', 'pal
 /** A sport, and how many of a team play at once. */
 export const TEAMS = [['Football', '11'], ['Cricket', '11'], ['Basketball', '5'], ['Futsal', '5'], ['Volleyball', '6'], ['Ice hockey', '6'], ['Handball', '7'], ['Netball', '7'], ['Water polo', '7'], ['Baseball', '9'], ['Rugby union', '15'], ['Rugby league', '13'], ['Curling', '4'], ['Polo on horses', '4'], ['Tug of war', '8'], ['Beach volleyball', '2']]
 
+/** A saying, and what it means. */
+export const IDIOMS = [['A piece of cake', 'easy'], ['Under the weather', 'ill'], ['Once in a blue moon', 'rarely'], ['It costs an arm and a leg', 'expensive'], ['Raining cats and dogs', 'pouring'], ['Pulling your leg', 'joking'], ['On cloud nine', 'very happy'], ['In hot water', 'in trouble'], ['Spill the beans', 'tell all'], ['Break a leg!', 'good luck'], ['Hit the hay', 'go to bed'], ['Two left feet', 'bad dancer'], ['Hold your horses', 'wait'], ['Fit as a fiddle', 'healthy'], ['Zip your lip', 'be quiet'], ['In a nutshell', 'briefly'], ['See eye to eye', 'agree'], ['Lose your marbles', 'go mad'], ['Getting cold feet', 'scared'], ['All ears', 'listening']]
+
+/** A word on the music sheet, and what to do. */
+export const SCORES = [['Forte', 'loud'], ['Piano', 'quiet'], ['Fortissimo', 'very loud'], ['Pianissimo', 'very quiet'], ['Allegro', 'fast'], ['Adagio', 'slow'], ['Crescendo', 'get louder'], ['Diminuendo', 'get softer'], ['Accelerando', 'speed up'], ['Ritardando', 'slow down'], ['Legato', 'smooth'], ['Staccato', 'short'], ['Fine', 'the end'], ['Tutti', 'everyone'], ['Solo', 'one alone'], ['Dolce', 'sweetly'], ['Con fuoco', 'with fire'], ['Andante', 'walking']]
+
+/** A volcano, and where it is. */
+export const VOLCANOES = [['Etna', 'Italy'], ['Vesuvius', 'Italy'], ['Stromboli', 'Italy'], ['Fuji', 'Japan'], ['Krakatoa', 'Indonesia'], ['Tambora', 'Indonesia'], ['Kilauea', 'Hawaii'], ['Mauna Loa', 'Hawaii'], ['Popocatépetl', 'Mexico'], ['Cotopaxi', 'Ecuador'], ['Hekla', 'Iceland'], ['Eyjafjallajökull', 'Iceland'], ['Teide', 'Spain'], ['Santorini', 'Greece'], ['Nyiragongo', 'Congo'], ['Erebus', 'Antarctica'], ['Villarrica', 'Chile'], ['Arenal', 'Costa Rica'], ['Elbrus', 'Russia']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -792,4 +801,22 @@ export class TeamSize extends Capitals {
   get hint() { return 'How many of a team play at the same time? · first to seven' }
   ask() { return pairQuestion(TEAMS, s => `${s}: how many a side?`) }
   drawStatic(ctx) { this.ground(ctx, 'gym') }
+}
+
+export class Idioms extends Capitals {
+  get hint() { return 'What does the saying mean? · first to seven' }
+  ask() { return pairQuestion(IDIOMS, t => `“${t}”`) }
+  drawStatic(ctx) { this.ground(ctx, 'festival') }
+}
+
+export class MusicWords extends Capitals {
+  get hint() { return 'What does the music sheet want? · first to seven' }
+  ask() { return pairQuestion(SCORES, w => `${w} means…?`) }
+  drawStatic(ctx) { this.ground(ctx, 'stage') }
+}
+
+export class Volcanoes extends Capitals {
+  get hint() { return 'Where is the volcano? · first to seven' }
+  ask() { return pairQuestion(VOLCANOES, v => `Where is ${v}?`) }
+  drawStatic(ctx) { this.ground(ctx, 'desert') }
 }

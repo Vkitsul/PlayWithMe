@@ -363,6 +363,15 @@ export function volumeQuestion(random = Math.random) {
   return { text: `${a} × ${b} × ${c} box: cubes?`, ...numbers(right, [right + a, right - a, right + a * b, right + 2, right + 10], random, random() < 0.5 ? a * b : a + b + c) }
 }
 
+/** Four offers, so many for so much; one has the lowest price for each. */
+export function buyQuestion(random = Math.random) {
+  const pick = (a, b) => a + Math.floor(random() * (b - a + 1)), each = new Set(), many = new Set()
+  while (each.size < 4) each.add(5 * pick(3, 14))
+  while (many.size < 4) many.add(pick(2, 8))
+  const u = [...each], n = [...many]
+  return { text: 'Which is the best buy?', choices: u.map((v, i) => `${n[i]} for ${((v * n[i]) / 100).toFixed(2)}`), answer: u.indexOf(Math.min(...u)) }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -653,4 +662,10 @@ export class BoxVolume extends LargestFraction {
   get hint() { return 'Wide, deep and high: how many cubes fill the box? · first to seven' }
   ask() { return volumeQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'railway') }
+}
+
+export class BestBuy extends LargestFraction {
+  get hint() { return 'Where does each one cost the least? · first to seven' }
+  ask() { return buyQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'city') }
 }

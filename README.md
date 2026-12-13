@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 755 games (700 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 765 games (710 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -718,6 +718,16 @@ There are two versions:
 | Team Size | How many of a team play at once? | First to seven |
 | Adding Fractions | Add two fractions | First to seven |
 | Box Volume | How many cubes fill the box? | First to seven |
+| Balloon Sums | Pop the balloons from the smallest sum up | First through three skies |
+| Sock Pairs | Catch a sock, then the one like it | First to ten pairs |
+| Echo Dive | Steer through a cave you only see for a moment | First one through |
+| Fence It Off | Cut the field into boxes of the right size | First to fence it all |
+| Sixty-Six | Take tricks and marry kings and queens | First to 66 points |
+| Pawn War | Chess with only kings and pawns | First pawn to the far row |
+| Idioms | What does the saying mean? | First to seven |
+| Music Words | What does the music sheet want? | First to seven |
+| Volcanoes | Where is the volcano? | First to seven |
+| Best Buy | Which offer costs the least for each? | First to seven |
 
 ## Solo games
 
