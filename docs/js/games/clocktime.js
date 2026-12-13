@@ -1,10 +1,11 @@
 // Clock Time: a clock shows a time and four digital times sit under it. Tap the one it shows; tricky wrong ones swap
-// the hands or are five minutes out. First right answer scores, a wrong tap freezes you for a second. First to seven.
+// the hands or are five minutes out. First right answer scores, a wrong tap freezes you for a while, so that
+// guessing does not pay. First to seven.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
 import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
 
-export const GOAL = 7, FREEZE = 1
+export const GOAL = 7, FREEZE = 2.5
 
 const fmt = ({ h, m }) => `${h}:${String(m).padStart(2, '0')}`
 
@@ -52,6 +53,7 @@ export class ClockTime extends Scene {
     this.wait = true
     this.after(0.9, () => {
       this.wait = false
+      this.frozen = [-9, -9]
       this.q = this.ask()
     })
   }
