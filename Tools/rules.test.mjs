@@ -3570,3 +3570,41 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Bridge Race, Bigger or Smaller, Hot Spring, Both Hands, Straight Line, Pretwa, Star Signs, Two Meanings, Halfway and Double It checks passed')
 }
+
+// Group fifty-five: Tune In, Two Dials, Rainbow Row, Mate in One, Twenty-Four, Durak and four quizzes.
+{
+  const ti = await import('../docs/js/games/tunein.js'), all = ti.stations(ti.GOAL)
+  assert.ok(all.length === ti.GOAL && all.every((s, i) => s.every(v => v >= 0 && v <= 1) && !ti.matches(s, all[i - 1] ?? [0.5, 0.5])), 'Tune In: stations on the pad, none found already')
+  const td = await import('../docs/js/games/twodials.js')
+  assert.equal(td.stars(td.GOAL).length, td.GOAL)
+  assert.ok(Math.abs(td.turned(3, -3) - (2 * Math.PI - 6)) < 1e-9, 'Two Dials: the short way round')
+  const rr = await import('../docs/js/games/rainbowrow.js')
+  for (let i = 0; i < 50; i++) for (const o of rr.ribbons()) assert.ok([...o.order].sort().every((v, k) => v === k) && o.order[0] === 0 && o.order.at(-1) === rr.N - 1 && o.order.some((v, k) => v !== k) && new Set(o.order.map(k => rr.shade(o, k))).size === rr.N, 'Rainbow Row: mixed, with the ends in place')
+  const mi = await import('../docs/js/games/mateinone.js'), chess = await import('../docs/js/rules/chess.js')
+  for (let i = 0; i < 30; i++) {
+    const { s, from, to, moves } = mi.problem(), won = moves.filter(m => chess.status(chess.play(s, m)).winner === 0)
+    assert.ok(won.length === 1 && won[0].from === from && won[0].to === to, 'Mate in One: exactly one move wins')
+  }
+  const tf = await import('../docs/js/games/twentyfour.js')
+  assert.deepEqual([tf.reckon(3, '−', 5), tf.reckon(8, '÷', 3), tf.reckon(8, '÷', 4), tf.reckon(3, '÷', 0)], [null, null, 2, null])
+  assert.ok(tf.ways([1, 2, 3, 4]) && !tf.ways([1, 1, 1, 1]) && tf.ways(tf.hand()), 'Twenty-Four: it can be done')
+  const dk = await import('../docs/js/rules/durak.js'), cards = s => [...s.hands.flat(), ...s.deck, ...s.table.flat()].length
+  // Six of spades, seven of spades, six of hearts; hearts are trumps.
+  assert.ok(dk.beats(6, 5, 1) && !dk.beats(5, 6, 1) && dk.beats(18, 12, 1) && !dk.beats(12, 18, 1) && dk.beats(0, 12, 1), 'Durak: higher of the suit or a trump')
+  let s = dk.deal()
+  assert.equal(cards(s), 36)
+  const me = s.attacker
+  s = dk.play(dk.play(s, s.hands[me][0]), 'take')
+  assert.ok(s.attacker === me && s.hands[1 - me].length === 7 && s.hands[me].length === 6 && cards(s) === 36, 'Durak: who takes is attacked again')
+  const end = { hands: [[5], [6, 7]], deck: [], trump: 1, table: [], attacker: 0 }, beaten = dk.play(dk.play(end, 5), 6)
+  assert.deepEqual(dk.moves(beaten), ['done'])
+  assert.equal(dk.winner(dk.play(beaten, 'done')), 0, 'Durak: the last one with cards loses')
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js'), value = t => t.split('/').map(Number).reduce((a, b) => a / b)
+  for (let i = 0; i < 800; i++) {
+    const f = nq.addFractionsQuestion(), [a, b] = f.text.match(/\d+\/\d+/g).map(value), v = nq.volumeQuestion()
+    assert.ok(f.choices.every((c, k) => (Math.abs(value(c) - a - b) < 1e-9) === (k === f.answer)), 'Adding Fractions: only one answer is right')
+    assert.equal(+v.choices[v.answer], v.text.match(/\d+/g).map(Number).reduce((x, y) => x * y), 'Box Volume: right answer')
+    for (const q of [f, v, wq.pairQuestion(wq.TREES, t => t), wq.pairQuestion(wq.TEAMS, t => t)]) assert.ok(new Set(q.choices).size === 4 && q.choices.every(c => c && c.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Tune In, Two Dials, Rainbow Row, Mate in One, Twenty-Four, Durak, Trees, Team Size, Adding Fractions and Box Volume checks passed')
+}

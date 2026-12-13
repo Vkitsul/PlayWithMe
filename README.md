@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 745 games (690 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 755 games (700 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -708,6 +708,16 @@ There are two versions:
 | Two Meanings | Find the word that means both | First to seven |
 | Halfway | The number in the middle of two others | First to seven |
 | Double It | Twice as much | First to seven |
+| Tune In | Slide until your wave lies on the other one | First to six stations |
+| Two Dials | One dial goes sideways, one up and down | First to draw through eight stars |
+| Rainbow Row | Swap squares until each ribbon is smooth | First with three ribbons |
+| Mate in One | Find the one move that is checkmate | First to four |
+| Twenty-Four | Make 24 with all four numbers | First to solve three |
+| Durak | Beat the card or take it all | The last one with cards loses |
+| Trees | Which tree does it come from? | First to seven |
+| Team Size | How many of a team play at once? | First to seven |
+| Adding Fractions | Add two fractions | First to seven |
+| Box Volume | How many cubes fill the box? | First to seven |
 
 ## Solo games
 

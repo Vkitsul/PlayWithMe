@@ -348,6 +348,21 @@ export function doubleQuestion(random = Math.random) {
   return { text: `Double ${n}?`, ...numbers(right, [right + 10, right - 2, right + 2, right + 100, right - 20], random, n % 10 > 4 ? right - 10 : right + 20) }
 }
 
+/** Two fractions where one bottom goes into the other; one wrong answer just adds tops and bottoms. */
+export function addFractionsQuestion(random = Math.random) {
+  const pick = (a, b) => a + Math.floor(random() * (b - a + 1)), gcd = (x, y) => (y ? gcd(y, x % y) : x), show = (x, y) => { const g = gcd(x, y); return y === g ? `${x / g}` : `${x / g}/${y / g}` }
+  const b = pick(2, 5), k = pick(2, b === 2 ? 5 : b === 3 ? 4 : 2), d = b * k, a = pick(1, b - 1), c = pick(1, d - 1), top = a * k + c, right = show(top, d)
+  const trap = show(a + c, b + d), wrong = [...new Set([show(top + 1, d), show(top - 1, d), show(top + 2, d), show(top, 2 * d), show(top + k, d)])].filter(s => s !== right && s !== trap).map(s => [random(), s]).sort((x, y) => x[0] - y[0]).map(s => s[1])
+  const choices = [right, ...(trap === right ? wrong : [trap, ...wrong]).slice(0, 3)].map(s => [random(), s]).sort((x, y) => x[0] - y[0]).map(s => s[1])
+  return { text: `${a}/${b} + ${c}/${d} = ?`, choices, answer: choices.indexOf(right) }
+}
+
+/** How many little cubes fill a box; one wrong answer counts one layer only. */
+export function volumeQuestion(random = Math.random) {
+  const pick = () => 2 + Math.floor(random() * 5), a = pick(), b = pick(), c = pick(), right = a * b * c
+  return { text: `${a} × ${b} × ${c} box: cubes?`, ...numbers(right, [right + a, right - a, right + a * b, right + 2, right + 10], random, random() < 0.5 ? a * b : a + b + c) }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -626,4 +641,16 @@ export class DoubleIt extends LargestFraction {
   get hint() { return 'Twice as much · first to seven' }
   ask() { return doubleQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'candy') }
+}
+
+export class AddFractions extends LargestFraction {
+  get hint() { return 'Add the fractions · first to seven' }
+  ask() { return addFractionsQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'kitchen') }
+}
+
+export class BoxVolume extends LargestFraction {
+  get hint() { return 'Wide, deep and high: how many cubes fill the box? · first to seven' }
+  ask() { return volumeQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'railway') }
 }

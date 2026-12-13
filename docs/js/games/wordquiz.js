@@ -242,6 +242,12 @@ export const SIGNS = [['Leo', 'lion'], ['Aries', 'ram'], ['Taurus', 'bull'], ['G
 /** Two meanings, and the one word that has both. */
 export const DOUBLES = [['flies at night · hits a ball', 'bat'], ['round your finger · what a bell does', 'ring'], ['money is kept there · side of a river', 'bank'], ['on a tree · what a dog does', 'bark'], ['after winter · jumps up again', 'spring'], ['in a kitchen · goes under water', 'sink'], ['strikes a fire · a game of tennis', 'match'], ['writes with ink · sheep live in it', 'pen'], ['a big bird · lifts heavy things', 'crane'], ['shines in the sky · plays in a film', 'star'], ['a sea animal · closes a letter', 'seal'], ['on your hand · a tropical tree', 'palm'], ['not heavy · not dark', 'light'], ['on your wrist · to look at', 'watch'], ['part of a book · a servant at court', 'page'], ['a kind of music · a big stone', 'rock'], ['a letter needs one · to bang your foot', 'stamp'], ['a brown, sweet fruit · a day of the year', 'date'], ['a long nose · a big old box', 'trunk'], ['a young cow · part of your leg', 'calf'], ['crosses a river · a game of cards', 'bridge']]
 
+/** Something from a tree, and the tree. */
+export const TREES = [['Acorns', 'oak'], ['Conkers', 'chestnut'], ['Dates', 'palm'], ['Pancake syrup', 'maple'], ['Chocolate', 'cacao'], ['Cricket bats', 'willow'], ['A koala’s lunch', 'eucalyptus'], ['The tallest of all', 'redwood'], ['Red berries, prickly leaves', 'holly'], ['White, peeling bark', 'birch'], ['On the flag of Lebanon', 'cedar'], ['Pink blossom in Japan', 'cherry'], ['Silkworms eat its leaves', 'mulberry'], ['Pesto needs its nuts', 'pine'], ['Bottle stoppers', 'cork'], ['A fat trunk in Africa', 'baobab']]
+
+/** A sport, and how many of a team play at once. */
+export const TEAMS = [['Football', '11'], ['Cricket', '11'], ['Basketball', '5'], ['Futsal', '5'], ['Volleyball', '6'], ['Ice hockey', '6'], ['Handball', '7'], ['Netball', '7'], ['Water polo', '7'], ['Baseball', '9'], ['Rugby union', '15'], ['Rugby league', '13'], ['Curling', '4'], ['Polo on horses', '4'], ['Tug of war', '8'], ['Beach volleyball', '2']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -774,4 +780,16 @@ export class TwoMeanings extends Capitals {
   get hint() { return 'One word that means both · first to seven' }
   ask() { return pairQuestion(DOUBLES, t => t) }
   drawStatic(ctx) { this.ground(ctx, 'meadow') }
+}
+
+export class Trees extends Capitals {
+  get hint() { return 'Which tree is it? · first to seven' }
+  ask() { return pairQuestion(TREES, t => `${t}: which tree?`) }
+  drawStatic(ctx) { this.ground(ctx, 'forest') }
+}
+
+export class TeamSize extends Capitals {
+  get hint() { return 'How many of a team play at the same time? · first to seven' }
+  ask() { return pairQuestion(TEAMS, s => `${s}: how many a side?`) }
+  drawStatic(ctx) { this.ground(ctx, 'gym') }
 }
