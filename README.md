@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 795 games (740 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 805 games (750 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -758,6 +758,16 @@ There are two versions:
 | Pasta Words | What does the pasta's name mean? | First to seven |
 | What Are the Odds? | How likely is it? | First to seven |
 | Minus Times Minus | Times with minus signs | First to seven |
+| Ring Fence | One closed fence that fits all the numbers | First to close it |
+| Village Roads | Join all the houses with the least road | First to three |
+| Letter by Letter | Guess the word with seven balloons | First to three |
+| Moon Shot | Fly past the planets to the star | First to five |
+| Jaguar | One jaguar against fourteen dogs, then swap | More dogs taken |
+| All Fours | High, low, jack and game | First to seven |
+| Museums | Which city is it in? | First to seven |
+| Colours Abroad | Which colour is the word? | First to seven |
+| Row Sums | Add up a row of numbers | First to seven |
+| Next Prime | Which prime comes next? | First to seven |
 
 ## Solo games
 

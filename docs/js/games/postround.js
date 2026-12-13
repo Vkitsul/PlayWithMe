@@ -45,6 +45,8 @@ export function village(random = Math.random) {
 export class PostRound extends Scene {
   get hint() { return 'Tap or drag from house to house, tap an old one to go back · the shorter round wins, then the quicker · first to three' }
 
+  get praise() { return 'Better round!' }
+
   build() {
     this.score = [0, 0]
     this.round()
@@ -87,9 +89,11 @@ export class PostRound extends Scene {
 
   tick() { if (!this.done && this.time - this.t0 > TIME) this.judge() }
 
+  long(me) { return length(this.map, me.way) }
+
   /** 0, 1, or -1 when nobody came home. */
   better() {
-    const [a, b] = this.p.map(q => (q.end === null ? Infinity : length(this.map, q.way)))
+    const [a, b] = this.p.map(q => (q.end === null ? Infinity : this.long(q)))
     if (a === Infinity && b === Infinity) return -1
     return Math.abs(a - b) > 0.5 ? (a < b ? 0 : 1) : this.p[0].end <= this.p[1].end ? 0 : 1
   }
@@ -100,7 +104,7 @@ export class PostRound extends Scene {
     sfx(w < 0 ? 'splat' : 'cheer')
     if (w >= 0) {
       this.score[w]++
-      this.pop('Better round!', { players: [w], size: 30, color: PLAYER_COLOR[w], hold: 0.5 })
+      this.pop(this.praise, { players: [w], size: 30, color: PLAYER_COLOR[w], hold: 0.5 })
     }
     this.after(2.2, () => (w >= 0 && this.score[w] >= GOAL ? this.finish(w) : this.round()))
   }

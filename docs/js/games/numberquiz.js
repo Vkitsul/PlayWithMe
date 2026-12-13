@@ -397,6 +397,22 @@ export function minusQuestion(random = Math.random) {
   return { text: `${show(a * s)} × ${show(b * t)} = ?`, choices: choices.map(c => show(c[1])), answer: choices.findIndex(c => !c[2]) }
 }
 
+/** One and two and three and so on: the last one times the next, halved. */
+export function rowQuestion(random = Math.random) {
+  const n = 5 + Math.floor(random() * 16), even = random() < 0.3, right = (n * (n + 1)) / (even ? 1 : 2), k = even ? 2 : 1
+  const q = numbers(right, [right + n, right - k * 2, right + k, right + 10, right - 10], random, right - n * k)
+  return { ...q, text: even ? `2 + 4 + 6 + … + ${2 * n} = ?` : `1 + 2 + 3 + … + ${n} = ?` }
+}
+
+const prime = n => { for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return n > 1 }
+
+export function nextPrimeQuestion(random = Math.random) {
+  const from = 10 + Math.floor(random() * 110), next = n => { while (!prime(++n)); return n }, right = next(from), later = next(right)
+  // Odd numbers on the way that are not prime, and the prime after the right one.
+  const odd = [...Array(16).keys()].map(k => from + 1 + k).filter(n => n % 2 && !prime(n))
+  return { ...numbers(right, [later, ...odd], random, odd[0]), text: `The next prime after ${from}?` }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -711,4 +727,16 @@ export class MinusTimes extends LargestFraction {
   get hint() { return 'Two minus signs make a plus · first to seven' }
   ask() { return minusQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'snow') }
+}
+
+export class RowSum extends LargestFraction {
+  get hint() { return 'First and last, second and last but one… make pairs · first to seven' }
+  ask() { return rowQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'gym') }
+}
+
+export class NextPrime extends LargestFraction {
+  get hint() { return 'The next number that only 1 and itself divide · first to seven' }
+  ask() { return nextPrimeQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'lake') }
 }

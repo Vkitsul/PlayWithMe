@@ -8,7 +8,7 @@ import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
 export const N = 6
 const SIDE = 52, MID = 216
 
-const key = (a, b) => (a < b ? a * 36 + b : b * 36 + a)
+export const key = (a, b) => (a < b ? a * 36 + b : b * 36 + a)
 const ends = k => [Math.floor(k / 36), k % 36]
 const beside = (a, b) => Math.abs((a % N) - (b % N)) + Math.abs(Math.floor(a / N) - Math.floor(b / N)) === 1
 
@@ -29,7 +29,7 @@ export function pearlAt(join, i) {
 }
 
 /** A region of the 5 by 5 squares between the points, grown without holes; its edge is the loop. */
-function loop(random) {
+export function loop(random) {
   const M = N - 1, on = new Set([Math.floor(random() * M * M)]), has = (r, c) => r >= 0 && c >= 0 && r < M && c < M && on.has(r * M + c)
   for (let tries = 0; tries < 400 && on.size < 14; tries++) {
     const i = Math.floor(random() * M * M), r = Math.floor(i / M), c = i % M
@@ -55,14 +55,17 @@ export function makePearls(random = Math.random) {
   }
 }
 
-export function solved(pearls, edges) {
+/** Are the pieces one closed thread, all of them? */
+export function oneLoop(edges) {
   const join = links(edges)
-  if (!edges.size || join.some(l => l.length && l.length !== 2) || pearls.some((p, i) => p && pearlAt(join, i) !== p)) return false
+  if (!edges.size || join.some(l => l.length && l.length !== 2)) return false
   const start = join.findIndex(l => l.length)
   let n = 1, last = start, i = join[start][0]
   while (i !== start) { const next = join[i].find(j => j !== last); last = i; i = next; n++ }
   return n === edges.size
 }
+
+export const solved = (pearls, edges) => oneLoop(edges) && pearls.every((p, i) => !p || pearlAt(links(edges), i) === p)
 
 export class PearlLoop extends Scene {
   get hint() { return 'One closed loop · black: turn here, straight before and after · white: straight here, turn just before or after' }
@@ -73,7 +76,8 @@ export class PearlLoop extends Scene {
   }
 
   at(i) { return { x: this.W / 2 + ((i % N) - (N - 1) / 2) * SIDE, y: MID + ((N - 1) / 2 - Math.floor(i / N)) * SIDE } }
-  cell(l) { return this.pz.pearls.findIndex((_, k) => Math.max(Math.abs(this.at(k).x - l.x), Math.abs(this.at(k).y - l.y)) < SIDE * 0.42) }
+  right(edges) { return solved(this.pz.pearls, edges) }
+  cell(l) { return [...Array(N * N).keys()].findIndex((_, k) => Math.max(Math.abs(this.at(k).x - l.x), Math.abs(this.at(k).y - l.y)) < SIDE * 0.42) }
 
   drawStatic(ctx) { this.ground(ctx, 'sea') }
 
@@ -93,7 +97,7 @@ export class PearlLoop extends Scene {
       this.join(me, me.last, next)
       me.last = next
     }
-    if (!solved(this.pz.pearls, me.edges)) return
+    if (!this.right(me.edges)) return
     sfx('cheer')
     this.finish(pl)
   }
@@ -110,6 +114,13 @@ export class PearlLoop extends Scene {
     buzz(4)
   }
 
+  thread(ctx, pl) {
+    for (const [w, col] of [[11, C.ink], [6, PLAYER_COLOR[pl]]]) for (const k of this.p[pl].edges) {
+      const [u, v] = ends(k).map(i => this.at(i)), p = this.sp(u.x, u.y, pl), q = this.sp(v.x, v.y, pl)
+      seg(ctx, p.x, p.y, q.x, q.y, col, w)
+    }
+  }
+
   draw(ctx) {
     for (const pl of PLAYERS) {
       const me = this.p[pl], join = links(me.edges), a = this.angle(pl), m = this.sp(this.W / 2, MID, pl), t = this.sp(this.W / 2, 34, pl), good = g => { const j = links(g); return this.pz.pearls.filter((p, i) => p && pearlAt(j, i) === p).length }
@@ -121,10 +132,7 @@ export class PearlLoop extends Scene {
         if (pearlAt(join, i) === v) disc(ctx, p.x, p.y, 23, '#7BE08A', 0, false)
         disc(ctx, p.x, p.y, 17, v === 'black' ? '#3B3552' : C.white, 4)
       })
-      for (const [w, col] of [[11, C.ink], [6, PLAYER_COLOR[pl]]]) for (const k of me.edges) {
-        const [u, v] = ends(k).map(i => this.at(i)), p = this.sp(u.x, u.y, pl), q = this.sp(v.x, v.y, pl)
-        seg(ctx, p.x, p.y, q.x, q.y, col, w)
-      }
+      this.thread(ctx, pl)
       label(ctx, `${good(me.edges)} of ${this.pz.pearls.filter(Boolean).length} pearls right · them ${good(this.p[1 - pl].edges)}`, t.x, t.y, 17, { angle: a })
     }
   }

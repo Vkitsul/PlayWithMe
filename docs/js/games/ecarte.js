@@ -26,9 +26,11 @@ export class Ecarte extends SixtySix {
     const s = this.s
     super.touchDown(id, x, y, pl)
     if (this.s === s || !this.s.ended || this.s.ended === s.ended) return
-    this.after(0.5, () => this.pop(`${this.s.ended.got > 1 ? 'All five!' : 'Hand won!'} +${this.s.ended.got}`, { players: [this.s.ended.best], size: 34, color: C.yellow, hold: 0.6 }))
+    this.after(0.5, () => this.news(this.s.ended))
     if (rules.winner(this.s) === null) this.after(1.3, () => this.king())
   }
+
+  news({ best, got }) { this.pop(`${got > 1 ? 'All five!' : 'Hand won!'} +${got}`, { players: [best], size: 34, color: C.yellow, hold: 0.6 }) }
 
   draw(ctx) { Briscola.prototype.draw.call(this, ctx) }
 

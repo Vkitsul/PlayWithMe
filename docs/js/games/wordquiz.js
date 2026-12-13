@@ -284,6 +284,12 @@ export const PASTA = [['Farfalle', 'butterfly'], ['Penne', 'quills'], ['Orecchie
 /** Something that may happen, and how likely it is. */
 export const CHANCES = [['A coin: heads', '1/2'], ['One die: a six', '1/6'], ['One die: not a six', '5/6'], ['One die: five or six', '1/3'], ['A card: a heart', '1/4'], ['A card: an ace', '1/13'], ['A card: the queen of hearts', '1/52'], ['A card: not a spade', '3/4'], ['Two coins: both heads', '1/4'], ['Three coins: all heads', '1/8'], ['Two coins: at least one head', '3/4'], ['Two dice: a double', '1/6'], ['Two dice: seven', '1/6'], ['Two dice: twelve', '1/36'], ['Two dice: three', '1/18'], ['A day: at the weekend', '2/7'], ['A month: it has a J', '1/4']]
 
+/** A museum, and its city. */
+export const MUSEUMS = [['the Louvre', 'Paris'], ['the Prado', 'Madrid'], ['the Uffizi', 'Florence'], ['the Rijksmuseum', 'Amsterdam'], ['the Tate Modern', 'London'], ['the Smithsonian', 'Washington'], ['the Acropolis Museum', 'Athens'], ['the Pergamon', 'Berlin'], ['the Vasa Museum', 'Stockholm'], ['the Belvedere', 'Vienna'], ['Topkapı Palace', 'Istanbul'], ['the Brera gallery', 'Milan'], ['the Atomium', 'Brussels'], ['the Munch Museum', 'Oslo'], ['the Joan Miró Foundation', 'Barcelona']]
+
+/** A colour in another language. */
+export const COLOURS = [['Spanish: rojo', 'red'], ['Spanish: verde', 'green'], ['Spanish: negro', 'black'], ['Spanish: naranja', 'orange'], ['French: bleu', 'blue'], ['French: jaune', 'yellow'], ['French: blanc', 'white'], ['French: gris', 'grey'], ['Italian: rosso', 'red'], ['Italian: giallo', 'yellow'], ['Italian: viola', 'purple'], ['Italian: marrone', 'brown'], ['German: gelb', 'yellow'], ['German: schwarz', 'black'], ['German: grün', 'green'], ['German: weiß', 'white'], ['German: braun', 'brown'], ['Portuguese: azul', 'blue'], ['Dutch: roze', 'pink'], ['Swedish: röd', 'red']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -900,4 +906,16 @@ export class Odds extends Capitals {
   get hint() { return 'How likely is it? · first to seven' }
   ask() { return pairQuestion(CHANCES, c => c) }
   drawStatic(ctx) { this.ground(ctx, 'arcade') }
+}
+
+export class Museums extends Capitals {
+  get hint() { return 'Which city is the museum in? · first to seven' }
+  ask() { return pairQuestion(MUSEUMS, m => `Where is ${m}?`) }
+  drawStatic(ctx) { this.ground(ctx, 'stage') }
+}
+
+export class ColoursAbroad extends Capitals {
+  get hint() { return 'Which colour is it? · first to seven' }
+  ask() { return pairQuestion(COLOURS, c => c) }
+  drawStatic(ctx) { this.ground(ctx, 'candy') }
 }

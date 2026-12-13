@@ -3756,3 +3756,53 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Pearl Loop, Domino Hunt, Size It Up, Web Spinner, Carry Chess, Écarté, Airports, Pasta Words, What Are the Odds? and Minus Times Minus checks passed')
 }
+
+// Group sixty: Ring Fence, Village Roads, Letter by Letter, Moon Shot, Jaguar, All Fours and four quizzes.
+{
+  const rf = await import('../docs/js/games/ringfence.js'), vr = await import('../docs/js/games/villageroads.js'), ll = await import('../docs/js/games/letterbyletter.js'), ms = await import('../docs/js/games/moonshot.js')
+  for (let i = 0; i < 30; i++) {
+    const { answer, clues } = rf.makeField(), cut = new Set(answer)
+    cut.delete([...cut][0])
+    assert.ok(rf.closed(clues, answer) && !rf.closed(clues, cut) && rf.sides(answer).every(n => n < 4), 'Ring Fence: the answer closes, a cut one does not')
+    const map = vr.village(), top = vr.shortest(map), chain = map.slice(1).map((_, k) => [k, k + 1])
+    assert.ok(top.length === map.length - 1 && vr.reach(top, 0).size === map.length && vr.net(map, top) <= vr.net(map, chain) + 1e-9, 'Village Roads: the shortest net joins everything')
+    const { words: [a, b] } = ll.twoWords()
+    assert.ok(a !== b && a.length === b.length && new Set(a).size === new Set(b).size && /^[A-Z]+$/.test(a + b), 'Letter by Letter: two words alike')
+    const sky = ms.makeSky(), { star } = sky
+    assert.ok(ms.outcome(ms.shot(Math.atan2(star.y - ms.HOME.y, star.x - ms.HOME.x)), sky) !== 'star' && [...Array(90).keys()].some(k => ms.outcome(ms.shot((Math.PI * (k + 0.5)) / 90), sky) === 'star'), 'Moon Shot: not straight, but it can be done')
+  }
+
+  const jg = await import('../docs/js/rules/jaguar.js')
+  assert.ok(jg.LINES.length === 18 && jg.NEAR.every((n, i) => n.length > 1 && n.every(j => jg.NEAR[j].includes(i))), 'Jaguar: the board hangs together')
+  assert.ok(jg.LINES.every(l => l.slice(2).every((c, k) => { const [a, b, d] = [l[k], l[k + 1], c].map(i => jg.SPOTS[i]); return (b.x - a.x) * (d.y - b.y) === (b.y - a.y) * (d.x - b.x) })), 'Jaguar: lines are straight')
+  const one = jg.initial(0)
+  assert.ok(one.board.filter(v => v === 1).length === 14 && jg.moves(one).every(m => m.to >= 15), 'Jaguar: hemmed in by dogs but for the way down')
+  const last = { ...one, board: Array(31).fill(-1), taken: 4, used: 9 }
+  Object.assign(last.board, { 12: 0, 13: 1, 0: 1 })
+  const swap = jg.play(last, jg.moves(last).find(m => m.over === 13))
+  assert.ok(swap.jaguar === 1 && swap.best.taken === 5 && swap.best.at === 10 && jg.winner(swap) === null, 'Jaguar: five dogs end the first hunt')
+  assert.equal(jg.winner(jg.play({ ...last, best: { taken: 4, at: 3 } }, { from: 12, to: 14, over: 13 })), 0)
+  assert.equal(jg.winner(jg.play({ ...last, best: { taken: 5, at: 8 } }, { from: 12, to: 14, over: 13 })), 1)
+
+  const af = await import('../docs/js/rules/allfours.js')
+  for (let g = 0; g < 200; g++) {
+    let s = af.deal(g % 2)
+    while (af.winner(s) === null) {
+      const ok = af.legal(s), was = s.points[0] + s.points[1]
+      assert.ok(ok.length)
+      s = af.play(s, ok[g % ok.length])
+      assert.ok(s.points[0] + s.points[1] - was <= 4 && s.points.every(p => p <= af.GOAL))
+    }
+  }
+  assert.deepEqual(af.count({ trump: 0, won: [[10, 9], [0, 25]], top: 1, low: 0 }), [['High', 1], ['Low', 0], ['Jack', 0], ['Game', 0]], 'All Fours: four points')
+
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js'), prime = n => [...Array(n).keys()].slice(2).every(d => n % d)
+  for (let i = 0; i < 800; i++) {
+    const q = nq.rowQuestion(), n = Number(q.text.match(/(\d+) = /)[1]), step = q.text[0] === '2' ? 2 : 1
+    assert.equal(Number(q.choices[q.answer]), [...Array(n / step).keys()].reduce((s, k) => s + (k + 1) * step, 0), 'Row Sums: right answer')
+    const p = nq.nextPrimeQuestion(), from = Number(p.text.match(/\d+/)[0]), right = Number(p.choices[p.answer])
+    assert.ok(prime(right) && [...Array(right - from - 1).keys()].every(k => !prime(from + 1 + k)), 'Next Prime: right answer')
+    for (const o of [q, p, ...[wq.MUSEUMS, wq.COLOURS].map(l => wq.pairQuestion(l, v => v))]) assert.ok(new Set(o.choices).size === 4 && o.choices.every(c => c && c.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Ring Fence, Village Roads, Letter by Letter, Moon Shot, Jaguar, All Fours, Museums, Colours Abroad, Row Sums and Next Prime checks passed')
+}
