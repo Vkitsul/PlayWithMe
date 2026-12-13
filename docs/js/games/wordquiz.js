@@ -329,6 +329,9 @@ export const MEASURES = [['A thermometer', 'heat'], ['A barometer', 'pressure'],
 /** Who works where. */
 export const WORKPLACES = [['A baker', 'bakery'], ['A judge', 'court'], ['A surgeon', 'hospital'], ['A pilot', 'cockpit'], ['A chemist', 'laboratory'], ['A monk', 'monastery'], ['A miner', 'pit'], ['A curator', 'museum'], ['A sailor', 'ship'], ['An actor', 'theatre'], ['A blacksmith', 'forge'], ['A clown', 'circus'], ['A professor', 'university'], ['A jockey', 'racecourse'], ['A mechanic', 'garage'], ['A lumberjack', 'forest'], ['A lifeguard', 'beach'], ['A gladiator', 'arena'], ['A beekeeper', 'apiary'], ['A barista', 'café'], ['A chef', 'kitchen'], ['A shepherd', 'pasture'], ['A milkmaid', 'dairy']]
 
+/** Mr and Mrs among the animals. */
+export const COUPLES = [['Stallion', 'Mare'], ['Bull', 'Cow'], ['Ram', 'Ewe'], ['Stag', 'Hind'], ['Rooster', 'Hen'], ['Drake', 'Duck'], ['Gander', 'Goose'], ['Boar', 'Sow'], ['Fox', 'Vixen'], ['Billy Goat', 'Nanny Goat'], ['Peacock', 'Peahen'], ['Swan Cob', 'Pen'], ['Drone', 'Queen Bee'], ['Donkey Jack', 'Jenny'], ['Tiger', 'Tigress'], ['Lion', 'Lioness'], ['Hare Buck', 'Doe'], ['Tomcat', 'Molly']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -1035,4 +1038,10 @@ export class Workplaces extends Capitals {
   get hint() { return 'Where do they work? · first to seven' }
   ask() { return pairQuestion(WORKPLACES, w => `${w} works in the…`) }
   drawStatic(ctx) { this.ground(ctx, 'city') }
+}
+
+export class FemaleAnimals extends Capitals {
+  get hint() { return 'What is she called? · first to seven' }
+  ask() { return pairQuestion(COUPLES, m => `Mr ${m} and Mrs…?`) }
+  drawStatic(ctx) { this.ground(ctx, 'meadow') }
 }

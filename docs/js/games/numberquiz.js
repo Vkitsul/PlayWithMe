@@ -477,6 +477,21 @@ export function zerosQuestion(random = Math.random) {
   return { ...numbers(right, [right + 1, right - 1, right + 2, right - 2, right + 3], random, n), text: `Zeros in ${front} ${word}?` }
 }
 
+/** Degrees Celsius to Fahrenheit; forgetting the thirty-two is the trap. */
+export function warmQuestion(random = Math.random) {
+  const c = 5 * (Math.floor(random() * 23) - 2), right = (c * 9) / 5 + 32
+  return { ...numbers(right, [right + 9, right - 9, right + 18, right + 5, 2 * c + 32, c + 32], random, c > 0 ? (c * 9) / 5 : undefined), text: `${c} °C in °F?`.replace('-', '−') }
+}
+
+const CORNERS = [[3, 'triangle'], [4, 'square'], [5, 'pentagon'], [6, 'hexagon'], [8, 'octagon'], [9, 'nonagon'], [10, 'decagon'], [12, 'dodecagon']]
+
+/** One corner of a regular shape, or all of them together; 180 for every corner is the trap. */
+export function cornerQuestion(random = Math.random) {
+  const [n, shape] = CORNERS[Math.floor(random() * CORNERS.length)], sum = (n - 2) * 180, all = n > 4 && random() < 0.5
+  const q = all ? numbers(sum, [sum - 180, sum + 180, sum + 360, 360].filter(v => v !== n * 180), random, n * 180) : numbers(sum / n, CORNERS.map(([k]) => ((k - 2) * 180) / k).concat(360 / n), random)
+  return { text: all ? `All corners of a${n === 8 ? 'n' : ''} ${shape}?` : `Each corner of a${n === 8 ? 'n' : ''} ${shape}?`, choices: q.choices.map(v => `${v}°`), answer: q.answer }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -862,4 +877,16 @@ export class Zeros extends LargestFraction {
   get hint() { return 'Write it out in figures: how many zeros? · first to seven' }
   ask() { return zerosQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'vault') }
+}
+
+export class Fahrenheit extends LargestFraction {
+  get hint() { return 'Nine fifths, and thirty-two more · first to seven' }
+  ask() { return warmQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'snow') }
+}
+
+export class CornerSum extends LargestFraction {
+  get hint() { return 'A triangle has 180° in all, and every corner more adds 180 · each one is the same here · first to seven' }
+  ask() { return cornerQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'dojo') }
 }

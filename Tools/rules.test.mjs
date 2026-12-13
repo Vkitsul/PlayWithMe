@@ -4169,3 +4169,71 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Turtle Dash, Perfect Toast, Fish Tanks, Shady Pairs, Sixteen Soldiers, Three Shores, What Does It Measure?, Where Do They Work?, How Many Zeros? and Clock Hands checks passed')
 }
+
+// Group sixty-eight: Radar Room, Lost Luggage, two puzzles, Knockout Whist, Tapal Empat, Mirror Lines and three quizzes.
+{
+  const dn = await import('../docs/js/games/daynight.js'), wr = await import('../docs/js/games/weighrows.js'), ALL = [...Array(36).keys()]
+  /** The ways to finish a sky, two at most. */
+  function ways(given) {
+    const b = [...given], found = []
+    // Squares of colour v that can no longer reach each other, even over empty ones, spoil it.
+    const split = v => {
+      const all = ALL.filter(i => b[i] === v), list = all.slice(0, 1)
+      for (const a of list) for (const i of [a % 6 ? a - 1 : -1, a % 6 < 5 ? a + 1 : -1, a - 6, a + 6]) if (i >= 0 && i < 36 && b[i] !== 1 - v && !list.includes(i)) list.push(i)
+      return all.some(i => !list.includes(i))
+    }
+    const go = () => {
+      if (found.length > 1 || dn.blocks(b).size || split(0) || split(1)) return
+      const i = b.indexOf(-1)
+      if (i < 0) return void (dn.solved(b) && found.push([...b]))
+      for (const v of [0, 1]) { b[i] = v; go() }
+      b[i] = -1
+    }
+    go()
+    return found
+  }
+  assert.equal(new Set(dn.READY).size, 48)
+  for (const r of dn.READY) assert.ok(r.length === 36 && ways([...r].map(c => (c === '.' ? -1 : Number(c)))).length === 1, 'Day and Night: one answer')
+  for (let i = 0; i < 6; i++) assert.equal(ways(dn.makeSky()).length, 1, 'Day and Night: turned boards too')
+
+  const on = Array(25).fill(false)
+  on[2] = on[4] = on[12] = true
+  assert.deepEqual(wr.weigh(on), { rows: [8, 0, 3, 0, 0], cols: [0, 0, 4, 0, 1] })
+  for (let i = 0; i < 30; i++) assert.equal(wr.ways(wr.makeScales()), 1, 'Weigh the Rows: one answer')
+
+  const kw = await import('../docs/js/rules/knockoutwhist.js'), te = await import('../docs/js/rules/tapalempat.js')
+  assert.ok(kw.beats(1, 0, 3) && !kw.beats(0, 12, 3) && kw.beats(0, 39, 3) && !kw.beats(0, 13, 3), 'Knockout Whist: ace high, then trumps')
+  for (let g = 0; g < 60; g++) {
+    let s = kw.deal(g % 2), n = 0, hands = 0
+    while (kw.winner(s) === null) {
+      if (s.trump < 0) { assert.equal(kw.legal(s).length, 0); s = kw.name(s, n % 4) }
+      const m = kw.legal(s), old = s.ended
+      s = kw.play(s, m[Math.floor(Math.random() * m.length)])
+      hands += s.ended !== old
+      n++
+    }
+    assert.deepEqual([n, hands, s.all[0] + s.all[1]], [56, 7, 28], 'Knockout Whist: seven hands, 28 tricks')
+  }
+  const line = (t, to) => te.takes([...t, ...Array(12 - 4).fill('.'), ...'....'].map(c => '01.'.indexOf(c)).map(v => (v === 2 ? -1 : v)), to, 0)
+  assert.deepEqual([line('001.', 1), line('.100', 2), line('0011', 1), line('1001', 1), line('0.01', 2), line('0001', 2)], [[2], [1], [], [], [], []], 'Tapal Empat: two take a single one')
+  for (let g = 0; g < 60; g++) { let s = te.initial(g % 2), n = 0; while (te.winner(s) === null) { assert.ok(n++ < 400); const m = te.moves(s); s = te.play(s, m[Math.floor(Math.random() * m.length)]) } }
+
+  const rr = await import('../docs/js/games/radarroom.js'), ll = await import('../docs/js/games/lostluggage.js'), ml = await import('../docs/js/games/mirrorlines.js'), wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  for (const f of rr.sky()) assert.ok(rr.inside(f, f.t) && rr.inside(f, f.t + 1) && !rr.inside(f, f.t + 12), 'Radar Room: across the screen')
+  const day = ll.day()
+  assert.ok(day.tickets.length === 7 && day.tickets.every((t, k) => `${t}` !== `${day.tickets[k + 1]}`), 'Lost Luggage: always another ticket')
+  // A mirror line turns the corners' order round and keeps every distance.
+  for (const [p, lines] of ml.SHAPES) {
+    const n = p.length, d = (i, j) => Math.hypot(p[i][0] - p[j][0], p[i][1] - p[j][1]), all = [...Array(n).keys()]
+    assert.equal(all.filter(k => all.every(i => all.every(j => Math.abs(d(i, j) - d((k - i + n) % n, (k - j + n) % n)) < 1e-9))).length, lines, `Mirror Lines: ${lines} for ${n} corners`)
+  }
+  const SIDES = { triangle: 3, square: 4, pentagon: 5, hexagon: 6, octagon: 8, nonagon: 9, decagon: 10, dodecagon: 12 }
+  for (let i = 0; i < 400; i++) {
+    const f = nq.warmQuestion(), c = nq.cornerQuestion(), m = ml.figure(), n = SIDES[c.text.match(/(\w+)\?/)[1]]
+    assert.equal((Number(f.choices[f.answer].replace('−', '-')) - 32) * 5, 9 * Number(f.text.match(/^\S+/)[0].replace('−', '-')), 'Fahrenheit')
+    assert.equal(c.choices[c.answer], `${((n - 2) * 180) / (c.text.startsWith('All') ? 1 : n)}°`, 'Corner Sum')
+    assert.equal(m.choices[m.answer], `${m.lines}`)
+    for (const o of [f, c, m, wq.pairQuestion(wq.COUPLES, x => x)]) assert.ok(new Set(o.choices).size === 4 && o.choices.every(x => x && x.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Radar Room, Lost Luggage, Weigh the Rows, Day and Night, Knockout Whist, Tapal Empat, Fahrenheit, Mirror Lines, Corner Sum and Mr and Mrs checks passed')
+}

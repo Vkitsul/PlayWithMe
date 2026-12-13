@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 875 games (820 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 885 games (830 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -838,6 +838,16 @@ There are two versions:
 | Where Do They Work? | The judge, the miner, the chef | First to seven |
 | How Many Zeros? | Millions and billions written out | First to seven |
 | Clock Hands | The angle between the hands | First to seven |
+| Radar Room | Planes light up only as the beam passes | Most planes in 45 seconds |
+| Lost Luggage | Take the cases that match your ticket | Most cases in 45 seconds |
+| Weigh the Rows | Shade squares until every line weighs its number | First through three boards |
+| Day and Night | All suns joined, all moons joined, no block of four | First through two boards |
+| Knockout Whist | Seven hands, each a card shorter | Most hands |
+| Tapal Empat | Two in a row take the one beside them | Leave one man |
+| Fahrenheit | Celsius to Fahrenheit | First to seven |
+| Mirror Lines | How many ways does it fold in half? | First to seven |
+| Corner Sum | The angles of a pentagon and others | First to seven |
+| Mr and Mrs | The stallion and his mare | First to seven |
 
 ## Solo games
 
