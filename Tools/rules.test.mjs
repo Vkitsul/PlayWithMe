@@ -3945,3 +3945,52 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Thermometers, Nine Around, Number Neighbours, Round Maze, Cribbage, Garbage, Fold the Cube, How Many Ways?, Bones and Days Between checks passed')
 }
+
+// Group sixty-four: Slanted Slats, Drawbridge, Beam Me Up, Kings in the Corner, Upside-Down Chess and five quizzes.
+{
+  const sl = await import('../docs/js/games/slant.js'), db = await import('../docs/js/games/drawbridge.js'), cl = await import('../docs/js/games/cowlift.js')
+  const ring = Array(25).fill(0)
+  Object.assign(ring, { 0: 2, 1: 1, 5: 1, 6: 2 })
+  assert.equal(sl.ringed(ring).size, 4, 'Slanted Slats: four slats make a ring')
+  ring[6] = 1
+  assert.equal(sl.ringed(ring).size, 0)
+  for (let i = 0; i < 60; i++) {
+    const b = sl.makeBoard()
+    assert.ok(sl.solved(b.nums, b.grid) && !sl.solved(b.nums, b.grid.map((v, k) => (k ? v : 0))), 'Slanted Slats: there is an answer')
+    const all = db.traffic()
+    assert.ok(all.length > 30 && all.some(o => o.boat) && all.some(o => !o.boat) && all.every((o, k) => !k || o.t > all[k - 1].t))
+    for (const a of cl.herd()) assert.ok(a.turns.every((t, k) => !k || t > a.turns[k - 1]) && a.kind < 3)
+  }
+  const drive = (all, hold) => { const me = db.fresh(), news = []; for (let t = 0; t < 12; t += 1 / 60) { me.hold = hold(t); news.push(...db.flow(me, all, t, 1 / 60)) } return news }
+  assert.deepEqual(drive([{ t: 0 }, { t: 0.5, boat: true }], () => false), ['car'], 'Drawbridge: down for cars')
+  assert.deepEqual(drive([{ t: 0 }, { t: 0.5, boat: true }], () => true), ['boat'], 'Drawbridge: up for boats')
+  assert.deepEqual(drive([{ t: 0 }], t => t > 1.1), ['splash'], 'Drawbridge: not with a car on it')
+
+  const kc = await import('../docs/js/rules/kingscorner.js')
+  for (let g = 0; g < 100; g++) {
+    let s = kc.deal(g % 2), n = 0
+    while (kc.winner(s) === null) {
+      assert.ok(n++ < 3000, 'Kings in the Corner: it comes to an end')
+      assert.equal(new Set([...s.hands.flat(), ...s.piles.flat(), ...s.deck]).size, 52, 'Kings in the Corner: no card is lost')
+      const c = s.hands[s.turn].find(x => kc.targets(s, x).length), k = [0, 1, 2, 3].find(i => kc.moves(s, i).length)
+      s = k !== undefined ? kc.move(s, k, kc.moves(s, k)[0]) : c !== undefined ? kc.play(s, c, kc.targets(s, c)[0]) : kc.done(s)
+    }
+    for (const p of s.piles) assert.ok(p.every((c, i) => !i || c % 13 === (p[i - 1] % 13) - 1), 'Kings in the Corner: down by one')
+    assert.ok(s.piles.slice(4).every(p => !p.length || p[0] % 13 === 12), 'Kings in the Corner: only kings in the corners')
+  }
+
+  const { START } = await import('../docs/js/games/upsidedown.js'), chess = await import('../docs/js/rules/chess.js')
+  assert.equal(chess.legal(chess.fromFEN(START)).length, 4, 'Upside-Down Chess: only the knights can move at first')
+
+  const lg = await import('../docs/js/games/legs.js'), wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  for (let i = 0; i < 400; i++) {
+    const z = lg.zoo(), t = nq.turnQuestion(), m = nq.scaleQuestion(), [, k, cm] = m.text.match(/1 : (\d+) 000 · (\d+) cm/).map(Number), [n, unit] = m.choices[m.answer].split(' ')
+    assert.equal(Number(z.choices[z.answer]), z.all.reduce((s, [, v]) => s + v, 0))
+    assert.equal(Number(n) * (unit === 'km' ? 1000 : 1), (k * 1000 * cm) / 100, 'On the Map: right distance')
+    let way = ['north', 'east', 'south', 'west'].findIndex(w => t.text.includes(w))
+    for (const s of t.turns) way = (way + { right: 1, left: 3, 'about-turn': 2 }[s]) % 4
+    assert.equal(way, t.answer, 'Which Way Now?: right direction')
+    for (const o of [z, t, m, ...[wq.DESERTS, wq.PARTS].map(l => wq.pairQuestion(l, v => v))]) assert.ok(new Set(o.choices).size === 4 && o.choices.every(c => c && c.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Slanted Slats, Drawbridge, Beam Me Up, Kings in the Corner, Upside-Down Chess, How Many Legs?, Which Way Now?, Deserts, Root or Leaf? and On the Map checks passed')
+}

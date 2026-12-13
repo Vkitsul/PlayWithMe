@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 835 games (780 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 845 games (790 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -798,6 +798,16 @@ There are two versions:
 | How Many Ways? | Count the ways across town | First to seven |
 | Bones | What does the doctor call it? | First to seven |
 | Days Between | How many days until then? | First to seven |
+| Slanted Slats | Lean every slat, close no ring | First to finish |
+| Drawbridge | Up for boats, down for cars | Most through in 45 seconds |
+| Beam Me Up | Lift sheep, cows and rabbits into your saucer | Most points in 45 seconds |
+| Kings in the Corner | Down in turns of red and black | First to win two deals |
+| Upside-Down Chess | Chess from the far side of the board | Checkmate |
+| How Many Legs? | Count the legs of all the animals | First to seven |
+| Which Way Now? | Follow the turns | First to seven |
+| Deserts | In which country is it? | First to seven |
+| Root or Leaf? | Which part of the plant is it? | First to seven |
+| On the Map | From the map scale to the real distance | First to seven |
 
 ## Solo games
 

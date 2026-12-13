@@ -438,6 +438,23 @@ export function daysQuestion(random = Math.random) {
   return { ...numbers(right, [right + 1, right - 1, right + 2, right + 10, right - 2], random), text: `${a} ${MONTHS[m][0]} to ${b} ${MONTHS[n][0]}?` }
 }
 
+const WINDS = ['North', 'East', 'South', 'West'], TURNS = [['right', 1], ['left', 3], ['about-turn', 2]]
+
+/** Facing one way, two to four turns: which way now? */
+export function turnQuestion(random = Math.random) {
+  const from = Math.floor(random() * 4), turns = Array.from({ length: 2 + Math.floor(random() * 3) }, () => TURNS[Math.floor(random() * 2.5)])
+  return { text: `Facing ${WINDS[from].toLowerCase()}:`, turns: turns.map(t => t[0]), choices: WINDS, answer: turns.reduce((s, [, n]) => s + n, from) % 4 }
+}
+
+/** A length on the map, and how far that is outside. */
+export function scaleQuestion(random = Math.random) {
+  const scale = [10, 25, 50, 100, 200, 500][Math.floor(random() * 6)], cm = 2 + Math.floor(random() * 8), far = m => (m < 1000 ? `${m} m` : `${m / 1000} km`)
+  // A thousand on the map is ten metres to the centimetre.
+  const right = scale * cm * 10, wrong = [right * 10, right / 10, right * 2, right / 2].sort(() => random() - 0.5).slice(0, 3), answer = Math.floor(random() * 4)
+  wrong.splice(answer, 0, right)
+  return { text: `1 : ${scale} 000 · ${cm} cm?`, right, choices: wrong.map(far), answer }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -782,4 +799,21 @@ export class DaysBetween extends LargestFraction {
   get hint() { return 'How many days is it until then? · first to seven' }
   ask() { return daysQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'sky') }
+}
+
+export class WhichWayNow extends LargestFraction {
+  get hint() { return 'Turn as you are told · which way do you face now? · first to seven' }
+  ask() { return turnQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'forest') }
+  prompt(ctx, pl, a) {
+    const p = this.sp(this.W / 2, 330, pl)
+    label(ctx, this.q.text, p.x, p.y, 25, { angle: a, fill: C.yellow })
+    this.q.turns.forEach((t, k) => { const q = this.sp(this.W / 2, 290 - k * 33, pl); label(ctx, t, q.x, q.y, 25, { angle: a }) })
+  }
+}
+
+export class MapScale extends LargestFraction {
+  get hint() { return 'The scale and the length on the map · how far is it really? · first to seven' }
+  ask() { return scaleQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'meadow') }
 }

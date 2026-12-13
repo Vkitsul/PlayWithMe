@@ -305,6 +305,12 @@ export const RELATIVES = [['Your mother’s brother', 'uncle'], ['Your father’
 /** A bone in plain words, and its name at the doctor's. */
 export const BONES = [['thigh bone', 'femur'], ['kneecap', 'patella'], ['shin bone', 'tibia'], ['jaw bone', 'mandible'], ['collarbone', 'clavicle'], ['shoulder blade', 'scapula'], ['upper arm bone', 'humerus'], ['breastbone', 'sternum'], ['tailbone', 'coccyx'], ['hip bones', 'pelvis'], ['skull', 'cranium'], ['heel bone', 'calcaneus'], ['bone beside the shin', 'fibula'], ['forearm, on the little finger side', 'ulna'], ['forearm, on the thumb side', 'radius']]
 
+/** A desert, and a country it lies in. */
+export const DESERTS = [['Atacama', 'Chile'], ['Gobi', 'Mongolia'], ['Namib', 'Namibia'], ['Kalahari', 'Botswana'], ['Mojave', 'the USA'], ['Thar', 'India'], ['Negev', 'Israel'], ['Great Sandy', 'Australia'], ['Taklamakan', 'China'], ['Tabernas', 'Spain'], ['Lut', 'Iran'], ['Nubian', 'Sudan'], ['Danakil', 'Ethiopia'], ['Patagonian', 'Argentina'], ['Chihuahuan', 'Mexico'], ['Wadi Rum', 'Jordan']]
+
+/** Something from the kitchen, and the part of the plant it is. */
+export const PARTS = [['Cinnamon', 'bark'], ['Ginger', 'root'], ['Saffron', 'flower'], ['Cloves', 'flower bud'], ['Nutmeg', 'seed'], ['Vanilla', 'pod'], ['Mustard', 'seed'], ['Cardamom', 'pod'], ['Cumin', 'seed'], ['Paprika', 'fruit'], ['Basil', 'leaf'], ['Bay', 'leaf'], ['A carrot', 'root'], ['A beetroot', 'root'], ['Lettuce', 'leaf'], ['Spinach', 'leaf'], ['Celery', 'stalk'], ['Rhubarb', 'stalk'], ['Broccoli', 'flower bud'], ['Capers', 'flower bud'], ['An onion', 'bulb'], ['Garlic', 'bulb'], ['A potato', 'tuber'], ['An aubergine', 'fruit'], ['A courgette', 'fruit'], ['Sunflower oil', 'seed']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -963,4 +969,16 @@ export class Bones extends Capitals {
   get hint() { return 'What does the doctor call it? · first to seven' }
   ask() { return pairQuestion(BONES, b => `${b[0].toUpperCase()}${b.slice(1)}`) }
   drawStatic(ctx) { this.ground(ctx, 'lab') }
+}
+
+export class Deserts extends Capitals {
+  get hint() { return 'In which country is the desert? · first to seven' }
+  ask() { return pairQuestion(DESERTS, d => (d === 'Wadi Rum' ? d : `The ${d} Desert`)) }
+  drawStatic(ctx) { this.ground(ctx, 'desert') }
+}
+
+export class PlantParts extends Capitals {
+  get hint() { return 'Which part of the plant is it? · first to seven' }
+  ask() { return pairQuestion(PARTS, p => `${p} is a…`.replace(/^(Capers|Cloves) is a/, '$1 are a')) }
+  drawStatic(ctx) { this.ground(ctx, 'kitchen') }
 }
