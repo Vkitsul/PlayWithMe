@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 895 games (840 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 905 games (850 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -858,6 +858,16 @@ There are two versions:
 | Star Pictures | What the Latin names of the stars show | First to seven |
 | Handshakes | Everybody shakes hands with everybody | First to seven |
 | Middle Number | Which one is in the middle, in order? | First to seven |
+| Snow Plough | Clear the lane of the next bus | Most buses in 45 seconds |
+| Next or Double | Beads show numbers next to each other, or doubles | First to fill it right |
+| Lemonade Stand | Secret prices, and two in three buy the cheaper | Most money in seven days |
+| Goat Bridge | Spend strength in secret to push a plank | Push the goat off |
+| Dice Chess | The die says which piece has to move | Take the king |
+| Take in Line | Any acorns side by side in a row | Leave the last one |
+| Fancy Colours | Crimson, azure, jade | First to seven |
+| What Goes Where? | A beret, a sash, an anklet | First to seven |
+| Miles to Go | Miles and kilometres | First to seven |
+| Page to Page | How many pages, both ends counted? | First to seven |
 
 ## Solo games
 

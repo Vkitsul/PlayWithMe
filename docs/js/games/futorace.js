@@ -10,8 +10,12 @@ const STEP = 55, SIDE = 41, MID = 232
 export class FutoRace extends Scene {
   get hint() { return 'One to five once in each row and column, and the signs must be true · tap a square, then a number · first to finish' }
 
+  make() { return makePuzzle() }
+  /** The squares that break a rule. */
+  clashes(grid) { return clashes(this.pz, grid) }
+
   build() {
-    this.pz = makePuzzle()
+    this.pz = this.make()
     this.p = PLAYERS.map(() => ({ grid: Array.from({ length: N * N }, (_, i) => this.pz.given.get(i) ?? 0), pick: null }))
   }
 
@@ -34,23 +38,30 @@ export class FutoRace extends Scene {
     me.grid[me.pick] = me.grid[me.pick] === v ? 0 : v
     sfx('tap')
     buzz(5)
-    if (me.grid.includes(0) || clashes(this.pz, me.grid).size) return
+    if (me.grid.includes(0) || this.clashes(me.grid).size) return
     sfx('cheer')
     this.finish(pl)
   }
 
+  /** The middle between two squares, on the screen. */
+  between(i, j, pl) { const q = this.cell(i), o = this.cell(j); return this.sp((q.x + o.x) / 2, (q.y + o.y) / 2, pl) }
+
+  clues(ctx, pl, a) {
+    for (const s of this.pz.ineq) {
+      const p = this.between(s.a, s.b, pl)
+      label(ctx, s.less ? '<' : '>', p.x, p.y, 23, { angle: a + (s.dir === 'v' ? Math.PI / 2 : 0), fill: C.yellow })
+    }
+  }
+
   draw(ctx) {
     for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl), on = this.live || this.over, bad = clashes(this.pz, me.grid)
+      const me = this.p[pl], a = this.angle(pl), on = this.live || this.over, bad = this.clashes(me.grid)
       me.grid.forEach((v, i) => {
         const q = this.cell(i), p = this.sp(q.x, q.y, pl)
         box(ctx, p.x - SIDE / 2, p.y - SIDE / 2, SIDE, SIDE, bad.has(i) ? '#FFB3A7' : this.pz.given.has(i) ? '#FFD98A' : me.pick === i ? C.yellow : C.cream, { stroke: C.ink, line: me.pick === i ? 6 : 3.5, r: 8 })
         if (on && v) label(ctx, `${v}`, p.x, p.y, 25, { angle: a })
       })
-      if (on) for (const s of this.pz.ineq) {
-        const q = this.cell(s.a), o = this.cell(s.b), p = this.sp((q.x + o.x) / 2, (q.y + o.y) / 2, pl)
-        label(ctx, s.less ? '<' : '>', p.x, p.y, 23, { angle: a + (s.dir === 'v' ? Math.PI / 2 : 0), fill: C.yellow })
-      }
+      if (on) this.clues(ctx, pl, a)
       for (const v of [1, 2, 3, 4, 5]) {
         const q = this.key(v), p = this.sp(q.x, q.y, pl)
         box(ctx, p.x - 28, p.y - 22, 56, 44, C.white, { stroke: C.ink, line: 4, r: 13 })

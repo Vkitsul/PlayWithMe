@@ -507,6 +507,18 @@ export function middleQuestion(random = Math.random) {
   return { ...numbers(right, [sorted[(n - 3) / 2], sorted[(n + 1) / 2], ...list].filter(v => v !== right), random, list[(n - 1) / 2]), text: list.join('  ') }
 }
 
+/** Five miles are about eight kilometres, both ways. */
+export function milesQuestion(random = Math.random) {
+  const k = 1 + Math.floor(random() * 20), out = random() < 0.5, [from, right] = out ? [5 * k, 8 * k] : [8 * k, 5 * k]
+  return { ...numbers(right, [right + 5, right - 4, right + k, right - k, from + 3, right + 8], random, out ? 10 * k : 4 * k), text: out ? `${from} miles in km?` : `${from} km in miles?` }
+}
+
+/** From one page to another, both read; one too few is the trap. */
+export function pagesQuestion(random = Math.random) {
+  const a = 3 + Math.floor(random() * 90), n = 6 + Math.floor(random() * 34)
+  return { ...numbers(n, [n + 1, n + 2, n - 2, n + 10, n - 10], random, n - 1), text: `Pages ${a} to ${a + n - 1}: how many?` }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -916,4 +928,16 @@ export class MiddleNumber extends LargestFraction {
   get hint() { return 'Put them in order in your head · which one is in the middle? · first to seven' }
   ask() { return middleQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'garden') }
+}
+
+export class MilesToGo extends LargestFraction {
+  get hint() { return 'Five miles are eight kilometres, near enough · first to seven' }
+  ask() { return milesQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'western') }
+}
+
+export class PageToPage extends LargestFraction {
+  get hint() { return 'You read the first page and the last one too · first to seven' }
+  ask() { return pagesQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'courtyard') }
 }

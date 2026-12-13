@@ -338,6 +338,12 @@ export const SPORT_TALK = [['birdie', 'Golf'], ['bogey', 'Golf'], ['slam dunk', 
 /** The Latin names on the star map. */
 export const STAR_PICTURES = [['Cygnus', 'Swan'], ['Aquila', 'Eagle'], ['Lepus', 'Hare'], ['Corvus', 'Crow'], ['Delphinus', 'Dolphin'], ['Draco', 'Dragon'], ['Lupus', 'Wolf'], ['Canis Major', 'Great Dog'], ['Ursa Major', 'Great Bear'], ['Lyra', 'Lyre'], ['Cetus', 'Whale'], ['Crux', 'Cross'], ['Serpens', 'Snake'], ['Pavo', 'Peacock'], ['Grus', 'Crane'], ['Vulpecula', 'Little Fox'], ['Columba', 'Dove'], ['Corona', 'Crown'], ['Musca', 'Fly'], ['Crater', 'Cup'], ['Sagitta', 'Arrow'], ['Scutum', 'Shield']]
 
+/** Grand names for plain colours. */
+export const COLOUR_NAMES = [['Crimson', 'Red'], ['Scarlet', 'Red'], ['Azure', 'Blue'], ['Cobalt', 'Blue'], ['Emerald', 'Green'], ['Jade', 'Green'], ['Ivory', 'White'], ['Alabaster', 'White'], ['Ebony', 'Black'], ['Jet', 'Black'], ['Lilac', 'Purple'], ['Mauve', 'Purple'], ['Tan', 'Brown'], ['Chestnut', 'Brown'], ['Umber', 'Brown'], ['Salmon', 'Pink'], ['Fuchsia', 'Pink'], ['Charcoal', 'Grey'], ['Slate', 'Grey'], ['Canary', 'Yellow'], ['Saffron', 'Yellow'], ['Tangerine', 'Orange']]
+
+/** What to wear, and where. */
+export const WEAR = [['a beret', 'Head'], ['a bonnet', 'Head'], ['mittens', 'Hands'], ['gauntlets', 'Hands'], ['sandals', 'Feet'], ['clogs', 'Feet'], ['a sash', 'Waist'], ['a cummerbund', 'Waist'], ['a necklace', 'Neck'], ['a cravat', 'Neck'], ['a bracelet', 'Wrist'], ['a monocle', 'Eye'], ['a signet ring', 'Finger'], ['an anklet', 'Ankle'], ['a cape', 'Shoulders'], ['a shawl', 'Shoulders'], ['earmuffs', 'Ears'], ['a breastplate', 'Chest'], ['gaiters', 'Shins'], ['a thimble', 'Fingertip']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -1062,4 +1068,16 @@ export class StarPictures extends Capitals {
   get hint() { return 'The stars have Latin names · what do they show? · first to seven' }
   ask() { return pairQuestion(STAR_PICTURES, w => `The stars of ${w}?`) }
   drawStatic(ctx) { this.ground(ctx, 'space') }
+}
+
+export class ColourNames extends Capitals {
+  get hint() { return 'Which plain colour is it? · first to seven' }
+  ask() { return pairQuestion(COLOUR_NAMES, w => `${w} is a kind of…`) }
+  drawStatic(ctx) { this.ground(ctx, 'stage') }
+}
+
+export class WearIt extends Capitals {
+  get hint() { return 'Where on the body does it go? · first to seven' }
+  ask() { return pairQuestion(WEAR, w => `Where do you wear ${w}?`) }
+  drawStatic(ctx) { this.ground(ctx, 'carnival') }
 }

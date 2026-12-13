@@ -4309,3 +4309,51 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Pond Rescue, Over the Edge, Little Islands, Chameleon, Giveaway Chess, Truc, Sports Talk, Star Pictures, Handshakes and Middle Number checks passed')
 }
+
+// Group seventy: Snow Plough, Next or Double, Lemonade Stand, Goat Bridge, Dice Chess, Take in Line and four quizzes.
+{
+  const nd = await import('../docs/js/games/nextdouble.js')
+  assert.deepEqual([[1, 2], [4, 2], [2, 3], [5, 4], [1, 3], [5, 2]].map(p => nd.bead(...p)), [2, 2, 1, 1, 0, 0], 'Next or Double: the beads')
+  assert.equal(nd.PAIRS.length, 40)
+  for (let i = 0; i < 20; i++) {
+    const p = nd.makeBeads(), spoilt = [...p.sol]
+    assert.ok(nd.ways(p) === 1 && !nd.wrong(p, p.sol).size, 'Next or Double: one answer')
+    spoilt[0] = spoilt[1]
+    assert.ok(nd.wrong(p, spoilt).has(0))
+  }
+
+  const sp = await import('../docs/js/games/snowplough.js'), all = { first: Array(24).fill(false), flakes: [{ t: 1, at: 6 }], buses: [{ t: 0, due: 0.5, lane: 2 }, { t: 0.6, due: 2, lane: 2 }, { t: 2.1, due: 4, lane: 2 }] }, me = sp.fresh(all), news = []
+  for (let t = 0; t < 5; t += 0.02) { if (t > 2.5) me.to = sp.square(378, 6); const got = sp.live(me, all, 378, t, 0.02); if (got) news.push(got.ok) }
+  assert.deepEqual([news, me.n], [[true, false, true], 2], 'Snow Plough: a covered square stops the bus until it is cleared')
+
+  const { sell, WEATHER } = await import('../docs/js/games/lemonade.js')
+  assert.deepEqual([sell(12, [3, 3]), sell(12, [5, 4]), sell(6, [1, 5])], [[18, 18], [20, 32], [4, 10]], 'Lemonade Stand: two in three go to the cheaper')
+  for (const [, n] of WEATHER) for (const a of [1, 2, 3, 4, 5]) for (const b of [1, 2, 3, 4, 5]) assert.ok(sell(n, [a, b]).every(Number.isInteger), 'Lemonade Stand: whole coins')
+
+  const gb = await import('../docs/js/games/goatbridge.js')
+  let goats = gb.initial()
+  for (const bids of [[5, 2], [4, 4], [3, 1]]) goats = gb.push(goats, bids)
+  assert.deepEqual([goats.left, goats.at, gb.over(goats), gb.over(gb.push(goats, [2, 1]))], [[12, 17], 2, null, 0], 'Goat Bridge: three planks')
+  const tired = gb.push({ left: [4, 4], at: 0, rests: 1 }, [4, 4])
+  assert.deepEqual([tired.left, tired.rests, gb.over(tired), gb.over(gb.push({ left: [4, 4], at: 0, rests: 0 }, [4, 4])), gb.over({ left: [0, 0], at: -1 })], [[12, 12], 0, null, -1, 1], 'Goat Bridge: a rest when both are level and tired')
+
+  const dc = await import('../docs/js/rules/dicechess.js'), ch = await import('../docs/js/rules/chess.js'), start = ch.fromFEN(ch.START)
+  assert.deepEqual([dc.kinds(start).sort(), dc.status(start, 'n').moves.length, dc.status(start, 'p').moves.length], [['n', 'p'], 4, 16], 'Dice Chess: only pieces that can move')
+  const near = ch.fromFEN('4k3/8/8/8/8/8/8/K3R3 w - - 0 1'), takes = dc.status(near, 'r').moves.find(m => m.to === 60)
+  assert.equal(dc.status(ch.play(near, takes), undefined).winner, 0, 'Dice Chess: the king can be taken')
+
+  const tl = await import('../docs/js/rules/takeinline.js')
+  assert.deepEqual([tl.run(1, 3), tl.run(13, 5), tl.run(0, 5), tl.moves(tl.initial()).length], [[1, 2, 3], [5, 9, 13], null, 64], 'Take in Line: rows and columns')
+  const gap = tl.play(tl.initial(), [1])
+  assert.ok(!tl.moves(gap).some(m => m.includes(0) && m.includes(2)), 'Take in Line: never over a gap')
+  for (let g = 0; g < 40; g++) { let s = tl.initial(g % 2), last; while (tl.winner(s) === null) { const m = tl.moves(s); last = s.turn; s = tl.play(s, m[Math.floor(Math.random() * m.length)]) } assert.equal(tl.winner(s), 1 - last, 'Take in Line: the last one loses') }
+
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  for (let i = 0; i < 400; i++) {
+    const m = nq.milesQuestion(), p = nq.pagesQuestion(), from = parseInt(m.text), to = Number(m.choices[m.answer]), [a, b] = p.text.match(/\d+/g).map(Number)
+    assert.ok(m.text.includes('miles in') ? from * 8 === to * 5 : from * 5 === to * 8, 'Miles to Go')
+    assert.equal(Number(p.choices[p.answer]), b - a + 1, 'Page to Page')
+    for (const o of [m, p, wq.pairQuestion(wq.COLOUR_NAMES, x => x), wq.pairQuestion(wq.WEAR, x => x)]) assert.ok(new Set(o.choices).size === 4 && o.choices.every(x => x && x.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Snow Plough, Next or Double, Lemonade Stand, Goat Bridge, Dice Chess, Take in Line, Fancy Colours, What Goes Where?, Miles to Go and Page to Page checks passed')
+}
