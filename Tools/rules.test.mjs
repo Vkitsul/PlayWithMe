@@ -3806,3 +3806,32 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Ring Fence, Village Roads, Letter by Letter, Moon Shot, Jaguar, All Fours, Museums, Colours Abroad, Row Sums and Next Prime checks passed')
 }
+
+// Group sixty-one: Fleet Count, Jump Maze, Bid for It, Queens and Knights, three picture questions and three quizzes.
+{
+  const fc = await import('../docs/js/games/fleetcount.js'), jm = await import('../docs/js/games/jumpmaze.js'), gs = await import('../docs/js/games/goofspiel.js')
+  for (let i = 0; i < 60; i++) {
+    const on = fc.makeFleet(), less = new Set([...on].slice(1)), want = fc.counts(on)
+    assert.ok(fc.solved(want, on) && !fc.solved(want, less) && on.size === 10, 'Fleet Count: the fleet fits its numbers')
+    for (const n of jm.SIZES) { const d = jm.fewest(jm.makeBoard(n), n); assert.ok(d > n && d < n + 5, 'Jump Maze: it can be done') }
+    assert.deepEqual(gs.prizes().sort((a, b) => a - b), [1, 2, 3, 4, 5, 6, 7, 8, 9])
+  }
+  assert.equal(fc.ships(new Set([0, 7])), null, 'Fleet Count: ships touch at a corner')
+  assert.deepEqual(fc.ships(new Set([0, 1, 2, 12, 18])), [3, 2])
+  assert.deepEqual([gs.settle([4], [5, 5]), gs.settle([4, 7], [2, 9])], [{ who: -1, pot: [4] }, { who: 1, pot: [] }], 'Bid for It: equal bids leave the prize')
+
+  const { STARTS } = await import('../docs/js/games/queensknights.js'), chess = await import('../docs/js/rules/chess.js')
+  for (const f of STARTS) { const s = chess.fromFEN(f), n = c => s.board.filter(p => p && chess.typeOf(p) === c).length; assert.ok(n('q') === 2 && n('n') === 7 && n('k') === 2 && chess.legal(s).length > 15, 'Queens and Knights: the men') }
+
+  const cc = await import('../docs/js/games/coincount.js'), bg = await import('../docs/js/games/bounceguess.js'), mc = await import('../docs/js/games/mirrorclock.js')
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js'), mins = t => { const [h, m] = t.split(':').map(Number); return (h % 12) * 60 + m }
+  for (let i = 0; i < 600; i++) {
+    const c = cc.handful(), b = bg.throwIt(), m = mc.mirrored(), f = nq.partQuestion(), [p, q, n] = f.text.match(/\d+/g).map(Number)
+    assert.equal(c.choices[c.answer], `${c.coins.reduce((s, o) => s + o.v, 0)} c`, 'Small Change: right sum')
+    assert.ok(Math.floor((bg.heightAt(b, 270) - 186) / 45) === b.answer, 'Where Will It Bounce?: right gate')
+    assert.ok((mins(m.choices[m.answer]) + m.seen.h * 60 + m.seen.m) % 720 === 0, 'Mirror Clock: the mirrored time')
+    assert.equal(Number(f.choices[f.answer]) * q, p * n, 'Part of It: right answer')
+    for (const o of [c, b, m, f, ...[wq.BEASTS, wq.STATES].map(l => wq.pairQuestion(l, v => v))]) assert.ok(new Set(o.choices).size === 4 && o.choices.every(t => t && t.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Fleet Count, Jump Maze, Bid for It, Queens and Knights, Small Change, Where Will It Bounce?, Mirror Clock, Mythical Beasts, State Capitals and Part of It checks passed')
+}

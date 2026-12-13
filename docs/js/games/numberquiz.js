@@ -413,6 +413,12 @@ export function nextPrimeQuestion(random = Math.random) {
   return { ...numbers(right, [later, ...odd], random, odd[0]), text: `The next prime after ${from}?` }
 }
 
+/** Three quarters of sixty: share by the lower number, times the upper. One wrong answer forgets the upper one. */
+export function partQuestion(random = Math.random) {
+  const pick = (a, b) => a + Math.floor(random() * (b - a + 1)), [p, q] = [[2, 3], [3, 4], [2, 5], [3, 5], [4, 5], [5, 6], [3, 8], [5, 8], [7, 10], [3, 10]][pick(0, 9)], one = pick(2, 12), right = p * one
+  return { ...numbers(right, [right + one, right - 2, right + 2, right + q, right + 1], random, p > 2 ? one : right - 1), text: `${p}/${q} of ${q * one} = ?` }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -739,4 +745,10 @@ export class NextPrime extends LargestFraction {
   get hint() { return 'The next number that only 1 and itself divide · first to seven' }
   ask() { return nextPrimeQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'lake') }
+}
+
+export class FractionOf extends LargestFraction {
+  get hint() { return 'Share by the number below, times the number above · first to seven' }
+  ask() { return partQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'candy') }
 }

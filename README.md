@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 805 games (750 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 815 games (760 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -768,6 +768,16 @@ There are two versions:
 | Colours Abroad | Which colour is the word? | First to seven |
 | Row Sums | Add up a row of numbers | First to seven |
 | Next Prime | Which prime comes next? | First to seven |
+| Fleet Count | Find six ships from the numbers at the edge | First to find the fleet |
+| Jump Maze | Jump as far as the number under your feet says | First through three boards |
+| Bid for It | Nine secret bids for nine prizes | Most points |
+| Queens and Knights | Chess with two queens against seven knights | Checkmate |
+| Small Change | How much are the coins worth? | First to seven |
+| Where Will It Bounce? | Which gate does the ball reach? | First to seven |
+| Mirror Clock | Read the clock in the mirror | First to seven |
+| Mythical Beasts | Which creature is it? | First to seven |
+| State Capitals | The capitals of the states of the USA | First to seven |
+| Part of It | A fraction of a number | First to seven |
 
 ## Solo games
 

@@ -290,6 +290,12 @@ export const MUSEUMS = [['the Louvre', 'Paris'], ['the Prado', 'Madrid'], ['the 
 /** A colour in another language. */
 export const COLOURS = [['Spanish: rojo', 'red'], ['Spanish: verde', 'green'], ['Spanish: negro', 'black'], ['Spanish: naranja', 'orange'], ['French: bleu', 'blue'], ['French: jaune', 'yellow'], ['French: blanc', 'white'], ['French: gris', 'grey'], ['Italian: rosso', 'red'], ['Italian: giallo', 'yellow'], ['Italian: viola', 'purple'], ['Italian: marrone', 'brown'], ['German: gelb', 'yellow'], ['German: schwarz', 'black'], ['German: grün', 'green'], ['German: weiß', 'white'], ['German: braun', 'brown'], ['Portuguese: azul', 'blue'], ['Dutch: roze', 'pink'], ['Swedish: röd', 'red']]
 
+/** A beast out of the old stories. */
+export const BEASTS = [['Half man, half horse', 'centaur'], ['A horse with a horn', 'unicorn'], ['A horse with wings', 'Pegasus'], ['Born again from its ashes', 'phoenix'], ['Half woman, half fish', 'mermaid'], ['A dog with three heads', 'Cerberus'], ['A man with a bull’s head', 'minotaur'], ['Snakes for hair', 'Medusa'], ['A giant with one eye', 'Cyclops'], ['Half eagle, half lion', 'griffin'], ['It breathes fire', 'dragon'], ['Arms that pull ships down', 'kraken'], ['It lives under a bridge', 'troll'], ['A man at the full moon', 'werewolf'], ['Half goat, plays the pipes', 'faun'], ['Cut off a head, two grow', 'hydra']]
+
+/** A state of the USA, and its capital. */
+export const STATES = [['Texas', 'Austin'], ['California', 'Sacramento'], ['Colorado', 'Denver'], ['Massachusetts', 'Boston'], ['Georgia', 'Atlanta'], ['Arizona', 'Phoenix'], ['Hawaii', 'Honolulu'], ['New York State', 'Albany'], ['Ohio', 'Columbus'], ['Tennessee', 'Nashville'], ['Washington State', 'Olympia'], ['Oregon', 'Salem'], ['Virginia', 'Richmond'], ['Alaska', 'Juneau'], ['Idaho', 'Boise'], ['Minnesota', 'St Paul'], ['Wisconsin', 'Madison'], ['New Mexico', 'Santa Fe']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -918,4 +924,16 @@ export class ColoursAbroad extends Capitals {
   get hint() { return 'Which colour is it? · first to seven' }
   ask() { return pairQuestion(COLOURS, c => c) }
   drawStatic(ctx) { this.ground(ctx, 'candy') }
+}
+
+export class Mythical extends Capitals {
+  get hint() { return 'Which creature is it? · first to seven' }
+  ask() { return pairQuestion(BEASTS, b => b) }
+  drawStatic(ctx) { this.ground(ctx, 'haunted') }
+}
+
+export class StateCapitals extends Capitals {
+  get hint() { return 'What is the capital of the state? · first to seven' }
+  ask() { return pairQuestion(STATES, s => `${s}: the capital?`) }
+  drawStatic(ctx) { this.ground(ctx, 'western') }
 }
