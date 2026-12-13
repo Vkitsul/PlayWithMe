@@ -10,7 +10,7 @@ export const N = 3
 export function stack(random = Math.random) {
   const h = []
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-    const cap = Math.min(r ? h[(r - 1) * N + c] : 4, c ? h[r * N + c - 1] : 4)
+    const cap = Math.min(r ? h[(r - 1) * N + c] : 3, c ? h[r * N + c - 1] : 3)
     h.push(Math.floor(random() * (cap + 1)))
   }
   return h
@@ -30,6 +30,7 @@ export function question(random = Math.random) {
 const FACES = ['#FFD86B', '#E0A040', '#B87830']
 
 export class CubeCount extends ClockTime {
+  get tints() { return FACES }
   get hint() { return 'Count every cube, the hidden ones underneath too · first to seven' }
   ask() { return question() }
   drawStatic(ctx) { this.tabletop(ctx, 'room') }
@@ -55,9 +56,9 @@ export class CubeCount extends ClockTime {
         ctx.strokeStyle = C.ink
         ctx.stroke()
       }
-      face([[0, -dy], [dx, 0], [0, dy], [-dx, 0]], FACES[0])
-      face([[-dx, 0], [0, dy], [0, dy + s], [-dx, s]], FACES[1])
-      face([[dx, 0], [0, dy], [0, dy + s], [dx, s]], FACES[2])
+      face([[0, -dy], [dx, 0], [0, dy], [-dx, 0]], this.tints[0])
+      face([[-dx, 0], [0, dy], [0, dy + s], [-dx, s]], this.tints[1])
+      face([[dx, 0], [0, dy], [0, dy + s], [dx, s]], this.tints[2])
     }
     ctx.restore()
   }

@@ -4044,3 +4044,61 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Knight Swap, Mind the Platform, Rain Cloud, All Fives, Fighting Serpents, Hidden Spots, Match Numbers, National Flowers, Roman Names and Full Tank checks passed')
 }
+
+// Group sixty-six: Band Leader, Garden Grill, Sand Timers, Len Choa, Los Alamos Chess, two picture questions and three quizzes.
+{
+  const cd = await import('../docs/js/games/conductor.js'), gg = await import('../docs/js/games/grillflip.js'), st = await import('../docs/js/games/sandtimers.js')
+  const beats = cd.tune()
+  assert.ok(beats.length > 50 && beats.every((b, i) => b.t < cd.DURATION && cd.SPOTS[b.at] && (!i || b.t > beats[i - 1].t)), 'Band Leader: the beats follow each other')
+  assert.deepEqual([{ x: 189, y: 92 }, { x: 189, y: 140 }, { x: 10, y: 10 }, null].map(h => cd.worth(h, cd.SPOTS[0])), [2, 1, 0, 0])
+
+  const it = gg.fresh()[0], food = [{ art: 0, slow: 2 }], fry = s => { let r = null; for (let t = 0; t < s && r === null; t += 0.01) r = gg.cook(it, food, 0.01); return r }
+  fry(2.4)
+  assert.equal(gg.turn(it), null, 'Garden Grill: the first tap turns it')
+  fry(2.4)
+  assert.equal(gg.turn(it), 2, 'Garden Grill: two golden sides')
+  assert.equal(fry(9), -1, 'Garden Grill: forgotten food goes up in smoke')
+
+  // Four and seven minutes measure nine: both, turn the four, turn the seven, let the one minute in it run back.
+  const size = [4, 7], flip = (s, i) => st.flip(s, size, i)
+  let e = st.run(flip(flip(st.start(), 0), 1))
+  e = st.run(flip(e, 0))
+  e = st.run(flip(e, 1))
+  assert.deepEqual(e, { t: 8, top: [0, 6] })
+  assert.equal(st.run(flip(e, 1)).t, 9, 'Sand Timers: nine minutes')
+  assert.equal(st.reach(size).get(9), 4)
+  for (const n of [2, 3, 4]) { const g = st.egg(n); assert.equal(st.reach(g.size).get(g.goal), n) }
+
+  const lc = await import('../docs/js/rules/lenchoa.js'), la = await import('../docs/js/rules/losalamos.js')
+  assert.deepEqual([lc.NEAR[0], lc.NEAR[5].length, lc.NEAR[7].length], [[1, 2, 3], 4, 2], 'Len Choa: the lines')
+  const hunt = { ...lc.initial(0), board: [0, 1, -1, -1, -1, -1, -1, -1, -1, -1], turn: 0 }
+  const jump = lc.moves(hunt).find(m => m.over === 1), then = lc.play(hunt, jump)
+  assert.deepEqual([jump.to, then.taken, then.board[1], then.turn], [4, 1, -1, 1], 'Len Choa: the tiger jumps')
+  for (let g = 0; g < 60; g++) {
+    let s = lc.initial(g % 2), n = 0
+    while (lc.winner(s) === null) { assert.ok(n++ < 300); const m = lc.moves(s); assert.ok(m.length); s = lc.play(s, m[(g * 7 + n * 3) % m.length]) }
+    assert.ok(s.best, 'Len Choa: both are the tiger once')
+  }
+
+  assert.equal(la.moves(la.initial(0)).length, 10, 'Los Alamos Chess: six pawn moves and four knight moves')
+  const put = (o, turn) => { const board = Array(36).fill(null); for (const [i, v] of Object.entries(o)) board[i] = { pl: v === v.toUpperCase() ? 0 : 1, t: v.toLowerCase() }; return { board, turn, quiet: 0, seen: {} } }
+  assert.equal(la.winner(put({ 35: 'k', 28: 'Q', 21: 'K' }, 1)), 0, 'Los Alamos Chess: checkmate')
+  assert.equal(la.winner(put({ 35: 'k', 27: 'Q', 0: 'K' }, 1)), -1, 'Los Alamos Chess: stalemate')
+  assert.equal(la.winner(put({ 30: 'k', 20: 'Q', 0: 'K' }, 1)), null)
+  assert.equal(la.play(put({ 0: 'K', 5: 'k', 24: 'P' }, 0), { from: 24, to: 30 }).board[30].t, 'q', 'Los Alamos Chess: a pawn becomes a queen')
+  assert.ok(la.moves(put({ 0: 'K', 1: 'R', 5: 'r', 35: 'k' }, 0)).filter(m => m.from === 1).every(m => m.to < 6), 'Los Alamos Chess: a pinned rook stays in line')
+
+  const fs = await import('../docs/js/games/fruitsums.js'), tv = await import('../docs/js/games/fromthefront.js'), wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js')
+  assert.deepEqual([0, 1, 2].map(k => tv.seenFrom([3, 1, 1, 2, 1, 0, 0, 0, 0], k)), [5, 5, 5])
+  assert.deepEqual([0, 1, 2].map(k => tv.seenFrom([4, 0, 0, 1, 0, 0, 0, 0, 0], k)), [2, 4, 5])
+  assert.ok(wq.RADIO.every(([l, ...w]) => w.every(v => v[0] === l)), 'Radio Alphabet: every choice starts with the letter')
+  for (let i = 0; i < 400; i++) {
+    const f = fs.fruits(), v = tv.view(), b = nq.busQuestion(), [every, now] = [b.text, b.now].map((t, k) => Number(t.match(/\d+/g)[k]))
+    for (const [p, sign, n] of f.lines) assert.equal(f.n[p[0]] + (sign === '+' ? 1 : -1) * f.n[p[1]], n, 'Fruit Sums: the lines are true')
+    assert.equal(Number(f.choices[f.answer]), f.ask.reduce((s, k) => s + f.n[k], 0))
+    assert.equal(Number(v.choices[v.answer]), tv.seenFrom(v.h, v.side))
+    assert.equal((now + Number(b.choices[b.answer])) % every, 0, 'Next Bus: that is when it comes')
+    for (const o of [f, v, b, wq.formQuestion(wq.RADIO, x => x), wq.pairQuestion(wq.ANNIVERSARIES, x => x)]) assert.ok(new Set(o.choices).size === 4 && o.choices.every(c => c && c.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Band Leader, Garden Grill, Sand Timers, Len Choa, Los Alamos Chess, Fruit Sums, Three Views, Radio Alphabet, Anniversaries and Next Bus checks passed')
+}

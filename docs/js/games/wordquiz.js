@@ -317,6 +317,12 @@ export const FLOWERS = [['The tulip', 'Holland'], ['The rose', 'England'], ['The
 /** A Greek god or hero, and the Roman name. */
 export const ROMANS = [['Zeus', 'Jupiter'], ['Hera', 'Juno'], ['Ares', 'Mars'], ['Aphrodite', 'Venus'], ['Hermes', 'Mercury'], ['Poseidon', 'Neptune'], ['Hades', 'Pluto'], ['Athena', 'Minerva'], ['Artemis', 'Diana'], ['Dionysus', 'Bacchus'], ['Demeter', 'Ceres'], ['Eros', 'Cupid'], ['Hephaestus', 'Vulcan'], ['Heracles', 'Hercules'], ['Odysseus', 'Ulysses'], ['Hestia', 'Vesta'], ['Nike', 'Victoria'], ['Kronos', 'Saturn']]
 
+/** The radio alphabet: the letter, its word, and three words that only sound the part. */
+export const RADIO = [['A', 'Alfa', 'Apple', 'Action', 'Anchor'], ['B', 'Bravo', 'Baker', 'Beta', 'Boston'], ['C', 'Charlie', 'Cobra', 'Captain', 'Canada'], ['D', 'Delta', 'Dog', 'Denver', 'Diamond'], ['E', 'Echo', 'Easy', 'Eagle', 'Edison'], ['F', 'Foxtrot', 'Falcon', 'Fox', 'Florida'], ['G', 'Golf', 'Gamma', 'George', 'Gold'], ['H', 'Hotel', 'Harbour', 'Henry', 'Havana'], ['I', 'India', 'Italy', 'Item', 'Iris'], ['J', 'Juliett', 'Jupiter', 'Jazz', 'Johnny'], ['K', 'Kilo', 'King', 'Karate', 'Kappa'], ['L', 'Lima', 'Lion', 'London', 'Lambda'], ['M', 'Mike', 'Metro', 'Mother', 'Madrid'], ['N', 'November', 'Nancy', 'North', 'Nectar'], ['O', 'Oscar', 'Omega', 'Ocean', 'Orange'], ['P', 'Papa', 'Peter', 'Paris', 'Polo'], ['Q', 'Quebec', 'Queen', 'Quartz', 'Quick'], ['R', 'Romeo', 'Roger', 'Robot', 'Rodeo'], ['S', 'Sierra', 'Sugar', 'Samba', 'Sigma'], ['T', 'Tango', 'Tiger', 'Tokyo', 'Titan'], ['U', 'Uniform', 'Uncle', 'Union', 'Utah'], ['V', 'Victor', 'Viking', 'Vega', 'Victory'], ['X', 'X-ray', 'Xenon', 'Xylophone', 'Xerxes'], ['Y', 'Yankee', 'Yellow', 'Yoga', 'York'], ['Z', 'Zulu', 'Zebra', 'Zero', 'Zeta']]
+
+/** A wedding anniversary, and after how many years it comes. */
+export const ANNIVERSARIES = [['Paper', '1 year'], ['Cotton', '2 years'], ['Leather', '3 years'], ['Wooden', '5 years'], ['Tin', '10 years'], ['Crystal', '15 years'], ['China', '20 years'], ['Silver', '25 years'], ['Pearl', '30 years'], ['Coral', '35 years'], ['Ruby', '40 years'], ['Sapphire', '45 years'], ['Golden', '50 years'], ['Emerald', '55 years'], ['Diamond', '60 years']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -999,4 +1005,16 @@ export class RomanNames extends Capitals {
   get hint() { return 'What did the Romans call them? · first to seven' }
   ask() { return pairQuestion(ROMANS, g => `${g}, in Rome?`) }
   drawStatic(ctx) { this.ground(ctx, 'courtyard') }
+}
+
+export class RadioAlphabet extends Capitals {
+  get hint() { return 'Pilots spell with words: which one is it? · first to seven' }
+  ask() { return formQuestion(RADIO, l => `${l} on the radio?`) }
+  drawStatic(ctx) { this.ground(ctx, 'sky') }
+}
+
+export class Anniversaries extends Capitals {
+  get hint() { return 'After how many years is that wedding day? · first to seven' }
+  ask() { return pairQuestion(ANNIVERSARIES, w => `${w} wedding: after…?`) }
+  drawStatic(ctx) { this.tabletop(ctx, 'room') }
 }

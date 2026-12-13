@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 855 games (800 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 865 games (810 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -818,6 +818,16 @@ There are two versions:
 | National Flowers | Which country does it stand for? | First to seven |
 | Roman Names | What did the Romans call Zeus? | First to seven |
 | Full Tank | Litres for the trip | First to seven |
+| Band Leader | Be at the right place when the beat falls | Most points in 45 seconds |
+| Garden Grill | Turn the vegetables while they are golden | Most points in 45 seconds |
+| Sand Timers | Two glasses, and an egg that needs exactly so many minutes | First through three eggs |
+| Len Choa | One tiger against six leopards, then swap | More leopards taken, or the tiger free for longer |
+| Los Alamos Chess | Chess on six by six squares without bishops | Checkmate |
+| Fruit Sums | Find out what each fruit is worth | First to seven |
+| Three Views | Squares seen from above, left or right | First to seven |
+| Radio Alphabet | The word pilots say for a letter | First to seven |
+| Anniversaries | How many years for a silver wedding? | First to seven |
+| Next Bus | How long until the next one? | First to seven |
 
 ## Solo games
 

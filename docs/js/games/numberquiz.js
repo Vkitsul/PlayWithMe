@@ -461,13 +461,23 @@ export function fuelQuestion(random = Math.random) {
   return { ...numbers(right, [right + per, right - per, right * 2, right + per / 2, right + 10, right - per / 2], random), text: `${per} l per 100 km. ${km} km?` }
 }
 
+/** Buses every few minutes from the full hour; how long until the next one? How long since the last one is the trap. */
+export function busQuestion(random = Math.random) {
+  const every = [6, 7, 8, 9, 10, 12, 15, 20][Math.floor(random() * 8)], h = 6 + Math.floor(random() * 14)
+  let now
+  do now = 1 + Math.floor(random() * 58); while (now % every === 0 || now + every - (now % every) > 60)
+  const right = every - (now % every)
+  return { ...numbers(right, [right + 1, right - 1, right + 2, right - 2, right + 3, every], random, now % every), text: `Every ${every} min from ${h}:00`, now: `It is ${h}:${String(now).padStart(2, '0')}` }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'kitchen') }
   prompt(ctx, pl, a) {
     const p = this.sp(this.W / 2, 280, pl)
-    label(ctx, this.q.text, p.x, p.y, 28, { angle: a, fill: C.yellow })
+    // Long questions are written smaller, so that they fit across.
+    label(ctx, this.q.text, p.x, p.y, Math.min(28, 640 / this.q.text.length), { angle: a, fill: C.yellow })
   }
 }
 
@@ -828,4 +838,15 @@ export class Fuel extends LargestFraction {
   get hint() { return 'How many litres does the trip take? · first to seven' }
   ask() { return fuelQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'desert') }
+}
+
+export class NextBus extends LargestFraction {
+  get hint() { return 'How many minutes until the next bus? · first to seven' }
+  ask() { return busQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'city') }
+  prompt(ctx, pl, a) {
+    super.prompt(ctx, pl, a)
+    const p = this.sp(this.W / 2, 240, pl)
+    label(ctx, this.q.now, p.x, p.y, 28, { angle: a })
+  }
 }
