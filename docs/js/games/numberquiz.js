@@ -372,6 +372,17 @@ export function buyQuestion(random = Math.random) {
   return { text: 'Which is the best buy?', choices: u.map((v, i) => `${n[i]} for ${((v * n[i]) / 100).toFixed(2)}`), answer: u.indexOf(Math.min(...u)) }
 }
 
+/** A fraction with too big numbers; every wrong answer is worth something else. */
+export function shortenQuestion(random = Math.random) {
+  const pick = (a, b) => a + Math.floor(random() * (b - a + 1)), gcd = (x, y) => (y ? gcd(y, x % y) : x)
+  let a = 2, b = 4
+  while (gcd(a, b) > 1) { b = pick(3, 9); a = pick(1, b - 1) }
+  const k = pick(2, 9), wrong = []
+  for (const [x, y] of [[a + 1, b], [a, b + 1], [a - 1, b], [b - a, b], [a, b - 1], [a + 1, b + 1], [a + 1, b + 2], [a, b + 2]].map(v => [random(), v]).sort((u, v) => u[0] - v[0]).map(v => v[1])) if (x > 0 && x < y && ![[a, b], ...wrong].some(([u, v]) => u * y === v * x)) wrong.push([x, y])
+  const choices = [[a, b], ...wrong.slice(0, 3)].map(v => [random(), v.join('/')]).sort((u, v) => u[0] - v[0]).map(v => v[1])
+  return { text: `${a * k}/${b * k} is the same as…?`, choices, answer: choices.indexOf(`${a}/${b}`) }
+}
+
 export class LargestFraction extends ClockTime {
   get hint() { return 'Tap the biggest fraction · first to seven' }
   ask() { return fractionQuestion() }
@@ -668,4 +679,10 @@ export class BestBuy extends LargestFraction {
   get hint() { return 'Where does each one cost the least? · first to seven' }
   ask() { return buyQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'city') }
+}
+
+export class Shorten extends LargestFraction {
+  get hint() { return 'The same fraction with smaller numbers · first to seven' }
+  ask() { return shortenQuestion() }
+  drawStatic(ctx) { this.ground(ctx, 'candy') }
 }

@@ -257,6 +257,15 @@ export const SCORES = [['Forte', 'loud'], ['Piano', 'quiet'], ['Fortissimo', 've
 /** A volcano, and where it is. */
 export const VOLCANOES = [['Etna', 'Italy'], ['Vesuvius', 'Italy'], ['Stromboli', 'Italy'], ['Fuji', 'Japan'], ['Krakatoa', 'Indonesia'], ['Tambora', 'Indonesia'], ['Kilauea', 'Hawaii'], ['Mauna Loa', 'Hawaii'], ['Popocatépetl', 'Mexico'], ['Cotopaxi', 'Ecuador'], ['Hekla', 'Iceland'], ['Eyjafjallajökull', 'Iceland'], ['Teide', 'Spain'], ['Santorini', 'Greece'], ['Nyiragongo', 'Congo'], ['Erebus', 'Antarctica'], ['Villarrica', 'Chile'], ['Arenal', 'Costa Rica'], ['Elbrus', 'Russia']]
 
+/** Something done for the first time, and who did it. */
+export const FIRSTS = [['On the Moon', 'Armstrong'], ['In space', 'Gagarin'], ['Woman in space', 'Tereshkova'], ['Up Everest, with Tenzing', 'Hillary'], ['At the South Pole', 'Amundsen'], ['Flight with an engine', 'Wright'], ['Alone over the Atlantic by plane', 'Lindbergh'], ['Woman to fly the Atlantic alone', 'Earhart'], ['Woman with a Nobel Prize', 'Curie'], ['Telephone patent', 'Bell'], ['Printed books in Europe', 'Gutenberg'], ['Vaccine', 'Jenner'], ['Faster than sound', 'Yeager'], ['President of the USA', 'Washington'], ['Mile in under four minutes', 'Bannister'], ['Computer programmer', 'Lovelace'], ['Dog round the Earth', 'Laika'], ['Cloned sheep', 'Dolly']]
+
+/** An animal, and the country that has it as its own. */
+export const NATIONAL = [['Kangaroo', 'Australia'], ['Giant panda', 'China'], ['Bald eagle', 'USA'], ['Tiger', 'India'], ['Beaver', 'Canada'], ['Unicorn', 'Scotland'], ['Elephant', 'Thailand'], ['Komodo dragon', 'Indonesia'], ['Vicuña', 'Peru'], ['Quetzal', 'Guatemala'], ['Rooster', 'France'], ['Red dragon', 'Wales'], ['Bear', 'Russia'], ['Markhor goat', 'Pakistan'], ['Oryx', 'Qatar'], ['Takin', 'Bhutan'], ['Bull', 'Spain'], ['Dodo', 'Mauritius']]
+
+/** Two or three little words, and one that says the same. */
+export const PHRASES = [['Give up', 'quit'], ['Put off', 'postpone'], ['Turn down', 'refuse'], ['Find out', 'discover'], ['Carry on', 'continue'], ['Call off', 'cancel'], ['Set off', 'leave'], ['Get up', 'rise'], ['Look up to', 'admire'], ['Make up', 'invent'], ['Show up', 'arrive'], ['Put up with', 'tolerate'], ['Throw away', 'discard'], ['Go over', 'review'], ['Point out', 'mention'], ['Hold on', 'wait'], ['Let down', 'disappoint'], ['Look after', 'care for'], ['Hand out', 'distribute'], ['Cheer up', 'be happier']]
+
 /** Words that rhyme with each other and with no word of another family. */
 export const RHYMES = [['cat', 'hat', 'bat', 'mat', 'rat'], ['cake', 'lake', 'snake', 'rake', 'bake'], ['night', 'light', 'bright', 'fight', 'right'], ['bell', 'shell', 'well', 'smell', 'spell'], ['king', 'ring', 'sing', 'wing', 'swing'], ['clock', 'rock', 'sock', 'lock', 'block'], ['tree', 'bee', 'knee', 'free', 'three'], ['bug', 'rug', 'hug', 'mug', 'jug'], ['moon', 'spoon', 'soon', 'noon', 'balloon'], ['rain', 'train', 'chain', 'brain', 'plain'], ['pan', 'van', 'fan', 'man', 'can'], ['dog', 'frog', 'log', 'fog', 'jog']]
 
@@ -819,4 +828,22 @@ export class Volcanoes extends Capitals {
   get hint() { return 'Where is the volcano? · first to seven' }
   ask() { return pairQuestion(VOLCANOES, v => `Where is ${v}?`) }
   drawStatic(ctx) { this.ground(ctx, 'desert') }
+}
+
+export class Firsts extends Capitals {
+  get hint() { return 'Who was the first? · first to seven' }
+  ask() { return pairQuestion(FIRSTS, t => `First: ${t[0].toLowerCase()}${t.slice(1)}`) }
+  drawStatic(ctx) { this.ground(ctx, 'snow') }
+}
+
+export class NationalAnimals extends Capitals {
+  get hint() { return 'Which country has it as its animal? · first to seven' }
+  ask() { return pairQuestion(NATIONAL, a => `${a}: which country?`) }
+  drawStatic(ctx) { this.ground(ctx, 'jungle') }
+}
+
+export class Phrasal extends Capitals {
+  get hint() { return 'One word that says the same · first to seven' }
+  ask() { return pairQuestion(PHRASES, p => `“${p}” means…?`) }
+  drawStatic(ctx) { this.ground(ctx, 'city') }
 }

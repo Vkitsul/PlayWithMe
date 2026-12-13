@@ -9,7 +9,7 @@ player, each keeping your best score.
 
 There are two versions:
 
-- **Web app** (`docs/`), the main one, with all 765 games (710 for two, 55 solo): plain JavaScript and canvas, no build step,
+- **Web app** (`docs/`), the main one, with all 775 games (720 for two, 55 solo): plain JavaScript and canvas, no build step,
   served by GitHub Pages. On iPhone open it in Safari and use *Share → Add to Home Screen* to play full
   screen and offline.
 - **Native iOS app** (`PlayWithMe.xcodeproj`, `Sources/`): SwiftUI + SpriteKit, with the first four games only.
@@ -728,6 +728,16 @@ There are two versions:
 | Music Words | What does the music sheet want? | First to seven |
 | Volcanoes | Where is the volcano? | First to seven |
 | Best Buy | Which offer costs the least for each? | First to seven |
+| Planet Shield | Turn the shield to stop the stones | Hold out longer |
+| Peekaboo | Guess the picture while its tiles drop off | First to seven |
+| Lost in the Crowd | Find the one on the poster | First to seven |
+| Link Race | Join the twins without crossing a line | First through three boards |
+| Seven Stars | One star in every row, column and bed | First to plant all seven |
+| Few Discs | Reversi the wrong way round | Fewest discs |
+| World Firsts | Who was the first? | First to seven |
+| National Animals | Which country has it as its animal? | First to seven |
+| Phrasal Verbs | One word that says the same | First to seven |
+| Shorten It | The same fraction with smaller numbers | First to seven |
 
 ## Solo games
 

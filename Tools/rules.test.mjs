@@ -3646,3 +3646,31 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Balloon Sums, Sock Pairs, Echo Dive, Fence It Off, Sixty-Six, Pawn War, Idioms, Music Words, Volcanoes and Best Buy checks passed')
 }
+
+// Group fifty-seven: Planet Shield, Peekaboo, Lost in the Crowd, Link Race, Seven Stars, Few Discs and four quizzes.
+{
+  const ps = await import('../docs/js/games/planetshield.js'), all = ps.stones(400)
+  assert.ok(all.every((o, i) => !i || (o.t > all[i - 1].t && o.v > all[i - 1].v)) && Math.abs(ps.turned(3, -3)) < 0.3, 'Planet Shield: quicker and quicker')
+  const pb = await import('../docs/js/games/peekaboo.js'), wb = await import('../docs/js/games/wantedblob.js')
+  assert.equal(new Set(pb.KINDS.flat().map(k => k[1])).size, pb.KINDS.flat().length, 'Peekaboo: every picture has its own name')
+  for (let i = 0; i < 400; i++) {
+    const q = pb.picture()
+    assert.ok(new Set(q.choices).size === 4 && q.choices.every(c => c.length <= 10) && pb.KINDS.flat().some(([s, n]) => s === q.sign && n === q.choices[q.answer]) && new Set(q.order).size === pb.ACROSS ** 2, 'Peekaboo: right answer, every tile once')
+    const [who, ...rest] = wb.crowd()
+    assert.ok(rest.length === wb.CROWD - 1 && rest.every(o => o.c !== who.c || o.hat !== who.hat || o.tie !== who.tie), 'Lost in the Crowd: only one is wanted')
+  }
+  const lr = await import('../docs/js/games/linkrace.js'), dl = await import('../docs/js/games/dotlink.js')
+  for (const n of lr.SIZES) for (let i = 0; i < 10; i++) { const { pairs, answer } = dl.makeLinks(n); assert.ok(pairs.every(([a, b], k) => answer[k][0] === a && answer[k].at(-1) === b) && new Set(answer.flat()).size === n * n, 'Link Race: it can be joined without crossing') }
+  await import('../docs/js/games/starplot.js')
+  const sg = await import('../docs/js/games/stargarden.js')
+  for (let i = 0; i < 10; i++) { const { beds, stars } = sg.makePuzzle(), grid = Array(49).fill(0); stars.forEach((c, r) => (grid[r * 7 + c] = 1)); assert.ok(sg.solved(beds, grid), 'Seven Stars: there is an answer') }
+  const { FewDiscs } = await import('../docs/js/games/fewdiscs.js'), { Reversi } = await import('../docs/js/games/reversi.js')
+  assert.ok(FewDiscs.prototype instanceof Reversi)
+  const wq = await import('../docs/js/games/wordquiz.js'), nq = await import('../docs/js/games/numberquiz.js'), value = t => t.split('/').reduce((a, b) => a / b)
+  for (let i = 0; i < 800; i++) {
+    const q = nq.shortenQuestion(), v = value(q.text.match(/\d+\/\d+/)[0])
+    assert.ok(q.choices.every((c, k) => (Math.abs(value(c) - v) < 1e-9) === (k === q.answer)), 'Shorten It: only one answer is worth the same')
+    for (const o of [q, ...[wq.FIRSTS, wq.NATIONAL, wq.PHRASES].map(l => wq.pairQuestion(l, t => t))]) assert.ok(new Set(o.choices).size === 4 && o.choices.every(c => c && c.length <= 10), 'Quizzes: four short, different choices')
+  }
+  console.log('Planet Shield, Peekaboo, Lost in the Crowd, Link Race, Seven Stars, Few Discs, World Firsts, National Animals, Phrasal Verbs and Shorten It checks passed')
+}
