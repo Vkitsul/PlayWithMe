@@ -2,7 +2,6 @@
 // Animal Sounds take their wrong answers from the other entries of their list; Spelling Bee, Plurals and Past Tense
 // from made-up wrong forms that are not words; Rhymes from other rhyming families. So there is only one right one.
 
-import { C, label } from '../draw.js'
 import { ClockTime } from './clocktime.js'
 
 export const CAPITALS = [['France', 'Paris'], ['Italy', 'Rome'], ['Spain', 'Madrid'], ['Germany', 'Berlin'], ['Portugal', 'Lisbon'], ['Greece', 'Athens'], ['Austria', 'Vienna'], ['Hungary', 'Budapest'], ['Poland', 'Warsaw'], ['Ireland', 'Dublin'], ['Norway', 'Oslo'], ['Sweden', 'Stockholm'], ['Finland', 'Helsinki'], ['Denmark', 'Copenhagen'], ['Russia', 'Moscow'], ['Ukraine', 'Kyiv'], ['Egypt', 'Cairo'], ['Kenya', 'Nairobi'], ['Japan', 'Tokyo'], ['China', 'Beijing'], ['India', 'New Delhi'], ['Thailand', 'Bangkok'], ['Peru', 'Lima'], ['Chile', 'Santiago'], ['Cuba', 'Havana'], ['Canada', 'Ottawa'], ['Australia', 'Canberra'], ['Turkey', 'Ankara'], ['Belgium', 'Brussels'], ['the Netherlands', 'Amsterdam'], ['Switzerland', 'Bern'], ['Czechia', 'Prague'], ['Iceland', 'Reykjavik'], ['Morocco', 'Rabat'], ['Nigeria', 'Abuja'], ['Ghana', 'Accra'], ['Vietnam', 'Hanoi'], ['South Korea', 'Seoul'], ['Indonesia', 'Jakarta'], ['the Philippines', 'Manila'], ['Iran', 'Tehran'], ['Iraq', 'Baghdad'], ['Brazil', 'Brasília'], ['Colombia', 'Bogotá'], ['Venezuela', 'Caracas'], ['Romania', 'Bucharest'], ['Bulgaria', 'Sofia'], ['Serbia', 'Belgrade'], ['Croatia', 'Zagreb'], ['New Zealand', 'Wellington'], ['Pakistan', 'Islamabad'], ['Saudi Arabia', 'Riyadh'], ['the UK', 'London'], ['the USA', 'Washington']]
@@ -444,8 +443,7 @@ export class Capitals extends ClockTime {
   ask() { return pairQuestion(CAPITALS, c => `Capital of ${c}?`) }
   drawStatic(ctx) { this.ground(ctx, 'city') }
   prompt(ctx, pl, a) {
-    const p = this.sp(this.W / 2, 280, pl)
-    label(ctx, this.q.text, p.x, p.y, Math.min(28, Math.floor(620 / this.q.text.length)), { angle: a, fill: C.yellow })
+    this.card(ctx, pl, a, this.q.text)
   }
 }
 

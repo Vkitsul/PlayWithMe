@@ -11,6 +11,7 @@ import { sfx } from './sound.js'
 import { store } from './store.js'
 import { drawAmbience } from './ambience.js'
 import { blobSVG } from './icons.js'
+import { layout } from './screen.js'
 
 export { sfx }
 
@@ -44,16 +45,17 @@ export class Scene {
   /** Turn-based games start at once instead of counting down. */
   get countdown() { return true }
 
-  /** Lays out the field and builds the game. Called once by the host. */
+  /** Lays out the field and builds the game. Called once by the host. `notch`: nothing that matters may go in the margin. */
   start(w, h, insets, dpr) {
-    this.w = w
-    this.h = h
-    const edge = Math.max(insets.top, insets.bottom, 24) + 8
     // Symmetric field so neither player gets a bigger half.
-    this.field = { x: 12, y: edge, w: w - 24, h: h - 2 * edge }
+    const edge = Math.max(insets.top, insets.bottom, 24) + 8, fit = layout(w, h, edge, this.minHalf)
+    this.w = fit.w
+    this.h = fit.h
+    this.field = fit.field
+    this.notch = edge > 44
     this.W = this.field.w
     this.H = this.field.h / 2
-    this.midY = edge + this.H
+    this.midY = this.field.y + this.H
     this.world = new World()
     this.world.onHit = (...hit) => this.impact(...hit)
     this.time = 0
@@ -63,11 +65,15 @@ export class Scene {
     this.tweens = []
     this.fx = []
     this.owner = new Map()
+    this.presses = new Map()
+    this.lastTap = [null, null]
+    this.popAt = [-9, -9]
+    this.tallies = null
     this.hintAlpha = 1
     this.shakeAmp = 0
     this.slow = 0
     this.onFinish = null
-    this.dpr = dpr
+    this.dpr = dpr * fit.k
     this.build()
     this.paintBackground()
     if (this.countdown) this.runCountdown()
@@ -130,9 +136,6 @@ export class Scene {
   touchUp(id, x, y, pl, t) {}
 
   // MARK: Halves
-
-  /** Whether the margin around the field lies under a notch, where nothing that matters may go. */
-  get notch() { return this.field.y > 44 }
 
   sp(lx, ly, pl) {
     const f = this.field
@@ -254,6 +257,32 @@ export class Scene {
     })
     this.world.step(dt)
     if (this.live) this.tick(dt)
+    if (!this.solo) this.cheerPoints()
+  }
+
+  /** A player's points, wherever the game keeps them; null when it has none that can be read. */
+  pointsOf(pl) {
+    const me = this.p?.[pl]
+    return [this.score?.[pl], me?.score, me?.got, me?.pts, me?.n, me?.k].find(v => Number.isInteger(v)) ?? null
+  }
+
+  /** Every point gained is seen: a number rises from the finger, stars fly and the mascot jumps, unless the game did it. */
+  cheerPoints() {
+    const now = PLAYERS.map(pl => this.pointsOf(pl)), before = this.tallies
+    this.tallies = now
+    if (!before || !this.live || this.hush) return
+    for (const pl of PLAYERS) {
+      const gain = now[pl] - before[pl]
+      if (now[pl] === null || before[pl] === null || gain <= 0 || gain > 100) continue
+      // Counters that run all the time are no points.
+      this.gains = [...(this.gains ?? []), this.time].filter(t => this.time - t < 1.5)
+      if (this.gains.length > 7) return void (this.hush = true)
+      if (this.joy?.pl === pl && this.time - this.joy.t < 0.25) continue
+      const tap = this.lastTap[pl] ?? { x: this.W / 2, y: this.H * 0.4 }, at = { x: Math.max(40, Math.min(this.W - 40, tap.x)), y: Math.min(this.H - 24, tap.y + 46) }, p = this.sp(at.x, at.y, pl)
+      this.joy = { pl, t: this.time, x: p.x, y: p.y }
+      if (!this.seen) this.starTrail(p, this.sp(this.W / 2, 22, pl), 3)
+      if (this.time - this.popAt[pl] > 0.2) this.pop(`+${gain}`, { players: [pl], at, size: 26, color: C.yellow, hold: 0.25 })
+    }
   }
 
   /** Two things bumped: a spark where they touched, a sound, and a wobble for whoever was hit. */
@@ -349,6 +378,7 @@ export class Scene {
     ctx.drawImage(this.bg, 0, 0, this.w, this.h)
     this.draw(ctx)
     if (this.crowd) this.drawCrowd(ctx)
+    else if (!this.solo && !this.faces && !this.seen) this.drawPeek(ctx)
     if (this.mood && store.shadows !== 'off') drawAmbience(ctx, this.mood, this.w, this.h, this.time)
     this.fx = this.fx.filter(f => this.time - f.t0 < f.dur)
     for (const f of this.fx) f.draw(ctx, this.time - f.t0)
@@ -359,6 +389,23 @@ export class Scene {
 
   /** Where spectators sit behind each player, as [from, to] stretches across their end; null for none. */
   get crowd() { return null }
+
+  /** Where nothing else shows the players, their mascots look over the edge: they jump at a point and sulk at the other's. */
+  drawPeek(ctx) {
+    const t = this.time
+    this.peek ??= PLAYERS.map(pl => ['happy', 'sad'].map(mood => Object.assign(new Image(), { src: `data:image/svg+xml,${encodeURIComponent(blobSVG(pl, { mood, size: 160 }))}` })))
+    for (const pl of PLAYERS) {
+      const lost = this.over && this.won === other(pl), recent = this.joy && t - this.joy.t < 1
+      const glad = this.over ? this.won === pl : recent && this.joy.pl === pl, img = this.peek[pl][lost || (!this.over && recent && this.joy.pl !== pl) ? 1 : 0]
+      if (!img.complete || !img.naturalWidth) continue
+      const p = this.sp(this.W - 28, (this.notch ? 34 : 0) - this.field.y, pl), up = glad ? 18 + Math.abs(Math.sin(t * 9)) * 14 : 13 + Math.sin(t * 1.7 + pl * 2) * 2
+      ctx.save()
+      ctx.translate(p.x, p.y)
+      ctx.rotate(this.angle(pl))
+      ctx.drawImage(img, -22, -32 - up, 44, 55)
+      ctx.restore()
+    }
+  }
 
   /** Little fans peeping over both ends of the screen. They jump when their player does something good. */
   drawCrowd(ctx) {
@@ -549,6 +596,8 @@ export class Scene {
   pointerDown(id, x, y, t) {
     const pl = this.solo || y > this.midY ? BLUE : RED
     this.owner.set(id, pl)
+    this.presses.set(id, { x, y })
+    this.lastTap[pl] = this.lp(x, y, pl)
     if (!this.live) return
     this.fx.push({
       t0: this.time,
@@ -582,18 +631,19 @@ export class Scene {
   pointerUp(id, x, y, t) {
     const pl = this.owner.get(id)
     this.owner.delete(id)
+    this.presses.delete(id)
     if (pl !== undefined && this.live) this.touchUp(id, x, y, pl, t)
   }
 
-  /** A chunky pill button centered on a local point, facing the player. */
+  /** A chunky pill button centered on a local point, facing the player. It goes down under a finger. */
   button(ctx, text, local, pl, fill, w = 150) {
-    const p = this.sp(local.x, local.y, pl)
+    const p = this.sp(local.x, local.y, pl), down = [...this.presses.values()].some(f => Math.abs(f.x - p.x) < w / 2 && Math.abs(f.y - p.y) < 23) ? 3 : 0
     ctx.save()
     ctx.translate(p.x, p.y)
     ctx.rotate(this.angle(pl))
     box(ctx, -w / 2, -20, w, 40, C.ink, { r: 20 })
-    box(ctx, -w / 2, -23, w, 40, fill, { stroke: C.ink, line: 3, r: 20 })
-    label(ctx, text, 0, -3, 19, { fill: C.ink, outline: null })
+    box(ctx, -w / 2, -23 + down, w, 40, fill, { stroke: C.ink, line: 3, r: 20 })
+    label(ctx, text, 0, -3 + down, 19, { fill: C.ink, outline: null })
     ctx.restore()
   }
 
@@ -678,9 +728,11 @@ export class Scene {
     })
   }
 
-  /** A clock in each half that empties as time runs out; it turns yellow and throbs for the last ten seconds. */
+  /** A clock in each half that empties as time runs out; it throbs for the last ten seconds and ticks for the last five. */
   drawClock(ctx, left, total, lx, ly, r = 19) {
-    const late = left < 10, k = clamp01(left / total)
+    const late = left < 10, k = clamp01(left / total), second = Math.ceil(left)
+    if (this.live && second !== this.ticked && second > 0 && second <= 5) sfx('tick')
+    this.ticked = second
     for (const pl of PLAYERS) {
       const p = this.sp(lx, ly, pl)
       ctx.save()
@@ -698,7 +750,7 @@ export class Scene {
       ctx.moveTo(0, 0)
       ctx.arc(0, 0, r, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2)
       ctx.closePath()
-      ctx.fillStyle = late ? '#FFC93D' : '#8FD8A8'
+      ctx.fillStyle = left < 5 ? '#FF7A6B' : late ? '#FFC93D' : '#8FD8A8'
       ctx.fill()
       label(ctx, String(Math.max(0, Math.ceil(left))), 0, 1, r * 1.02, { fill: C.ink, outline: null })
       ctx.restore()
@@ -741,8 +793,23 @@ export class Scene {
     if (this.over) return
     for (const pl of PLAYERS) {
       const mine = pl === turn, p = this.sp(this.W / 2, ly, pl)
-      label(ctx, mine ? yours : 'Waiting…', p.x, p.y, 22,
-        { angle: this.angle(pl), alpha: mine ? 1 : 0.6 })
+      if (!mine) {
+        label(ctx, 'Waiting…', p.x, p.y, 18, { angle: this.angle(pl), alpha: 0.6 })
+        continue
+      }
+      // A plate in the player's color that pops up when the turn comes round.
+      if (this.turnAt?.pl !== pl) this.turnAt = { pl, t: this.time }
+      const age = this.time - this.turnAt.t
+      ctx.font = `900 20px ${FONT}`
+      const w = ctx.measureText(yours).width + 30
+      ctx.save()
+      ctx.translate(p.x, p.y)
+      ctx.rotate(this.angle(pl))
+      ctx.scale(1 + 0.25 * Math.exp(-7 * age) * Math.cos(age * 16), 1 + 0.25 * Math.exp(-7 * age) * Math.cos(age * 16))
+      box(ctx, -w / 2, -14, w, 32, C.ink, { r: 15 })
+      box(ctx, -w / 2, -16, w, 31, PLAYER_COLOR[pl], { stroke: C.ink, line: 3, r: 15 })
+      label(ctx, yours, 0, 0, 19)
+      ctx.restore()
     }
   }
 
@@ -853,6 +920,7 @@ export class Scene {
   /** Big text that pops in, in the middle of each listed half (both by default). `at` is local; `burst` is the color of a comic star behind it. */
   pop(str, { players = PLAYERS, at = null, size = 46, color = C.white, hold = 0.6, burst = null } = {}) {
     for (const pl of players) {
+      this.popAt[pl] = this.time
       const p = at ? this.sp(at.x, at.y, pl) : this.sp(this.W / 2, this.H / 2, pl)
       const angle = this.angle(pl)
       const dur = 0.24 + hold + 0.25

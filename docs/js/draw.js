@@ -21,7 +21,8 @@ const SHADOW = 'rgba(36,33,59,0.3)'
 
 export function circle(ctx, x, y, r) {
   ctx.beginPath()
-  ctx.arc(x, y, r, 0, Math.PI * 2)
+  // Things that shrink away may overshoot, and a negative radius would stop the game.
+  ctx.arc(x, y, Math.max(0, r), 0, Math.PI * 2)
 }
 
 /** Flat disc with an ink outline and a hard drop shadow. */
@@ -34,6 +35,15 @@ export function disc(ctx, x, y, r, fill, line = 3, shadow = true) {
   ctx.fillStyle = fill
   circle(ctx, x, y, r)
   ctx.fill()
+  if (line && r > 7) {
+    // A shaded belly, so that it reads as a solid piece.
+    ctx.beginPath()
+    ctx.arc(x, y, r, 0.25, Math.PI - 0.25)
+    ctx.quadraticCurveTo(x, y + r * 1.3, x + r * 0.97, y + r * 0.25)
+    ctx.fillStyle = 'rgba(36,33,59,0.17)'
+    ctx.fill()
+    circle(ctx, x, y, r)
+  }
   if (line) {
     ctx.lineWidth = line
     ctx.strokeStyle = C.ink
@@ -55,6 +65,19 @@ export function box(ctx, x, y, w, h, fill, { stroke = null, line = 0, r = 0 } = 
   if (fill) {
     ctx.fillStyle = fill
     ctx.fill()
+    if (stroke && line && w > 18 && h > 18 && fill[0] === '#') {
+      // A lit top edge and a shaded lower lip, as on a toy block. Mirrored drawings keep the light above.
+      const m = ctx.getTransform(), up = m.a * m.d - m.b * m.c < 0, d = Math.min(5, h * 0.1) + line / 2
+      for (const [lit, color] of [[true, 'rgba(255,255,255,0.4)'], [false, 'rgba(36,33,59,0.14)']]) {
+        ctx.beginPath()
+        ctx.roundRect(x, y, w, h, r)
+        ctx.roundRect(x, lit !== up ? y + d : y, w, h - d, r)
+        ctx.fillStyle = color
+        ctx.fill('evenodd')
+      }
+      ctx.beginPath()
+      ctx.roundRect(x, y, w, h, r)
+    }
   }
   if (stroke && line) {
     ctx.strokeStyle = stroke
@@ -74,7 +97,7 @@ export function seg(ctx, ax, ay, bx, by, color, width) {
 }
 
 /** Chunky rounded text with an ink outline, rotated to face its reader. */
-export function label(ctx, str, x, y, size, { fill = C.white, outline = C.ink, angle = 0, alpha = 1, scale = 1, align = 'center' } = {}) {
+export function label(ctx, str, x, y, size, { fill = C.white, outline = C.ink, angle = 0, alpha = 1, scale = 1, align = 'center', plate = /\bthem\b| · |\d of \d|^\d+ ?[–-] ?\d+$/.test(str) } = {}) {
   ctx.save()
   ctx.globalAlpha *= alpha
   ctx.translate(x, y)
@@ -83,11 +106,17 @@ export function label(ctx, str, x, y, size, { fill = C.white, outline = C.ink, a
   ctx.font = `900 ${size}px ${FONT}`
   ctx.textAlign = align
   ctx.textBaseline = 'middle'
+  // The line with the score lies on busy scenery: a dark plate keeps it readable.
+  if (plate && outline && size < 19 && align === 'center') {
+    const w = ctx.measureText(str).width + size * 1.3
+    box(ctx, -w / 2, -size * 0.85, w, size * 1.65, 'rgba(36,33,59,0.62)', { r: size * 0.82 })
+  }
   if (outline) {
     ctx.lineWidth = size * 0.16
     ctx.lineJoin = 'round'
     ctx.strokeStyle = outline
     ctx.strokeText(str, 0, 0)
+    if (size >= 18) ctx.strokeText(str, 0, size * 0.07)
   }
   ctx.fillStyle = fill
   ctx.fillText(str, 0, 0)

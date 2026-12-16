@@ -3,7 +3,6 @@
 // Time.)
 
 import { buzz, sfx } from '../engine.js'
-import { C, label } from '../draw.js'
 import { ClockTime, FREEZE } from './clocktime.js'
 
 export const COLORS = ['Red', 'Blue', 'Green', 'Yellow'], TRAP = 2.2, SLOW = 4
@@ -23,7 +22,7 @@ export class SimonSays extends ClockTime {
 
   touchDown(id, x, y, pl) {
     if (!this.live || this.over || this.wait || this.time - this.frozen[pl] < FREEZE || this.q.simon) return super.touchDown(id, x, y, pl)
-    const l = this.lp(x, y, pl), k = [0, 1, 2, 3].find(k => Math.abs(this.slot(k).x - l.x) < 70 && Math.abs(this.slot(k).y - l.y) < 24)
+    const l = this.lp(x, y, pl), k = [0, 1, 2, 3].find(k => Math.abs(this.slot(k).x - l.x) < 80 && Math.abs(this.slot(k).y - l.y) < 27)
     if (k === undefined) return
     // Simon didn't say.
     this.frozen[pl] = this.time
@@ -39,7 +38,6 @@ export class SimonSays extends ClockTime {
   }
 
   prompt(ctx, pl, a) {
-    const p = this.sp(this.W / 2, 280, pl)
-    label(ctx, this.q.text, p.x, p.y, this.q.simon ? 24 : 30, { angle: a, fill: this.q.simon ? C.yellow : C.white })
+    this.card(ctx, pl, a, this.q.text)
   }
 }

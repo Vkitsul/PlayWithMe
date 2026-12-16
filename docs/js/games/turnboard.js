@@ -22,6 +22,7 @@ export class TurnBoard extends Scene {
     this.s = this.rules.initial(Math.random() < 0.5 ? 0 : 1)
     this.pick = null
     this.walk = null
+    this.last = null
     this.setup()
   }
 
@@ -67,6 +68,7 @@ export class TurnBoard extends Scene {
     buzz(8)
     this.after(m.from === undefined || !this.slides ? 0.08 : this.step, () => {
       this.walk = null
+      this.last = [m.from, m.to].filter(i => i !== undefined && i !== null)
       const before = this.s
       this.s = this.rules.play(this.s, m)
       this.played?.(m, pl, before)
@@ -93,6 +95,15 @@ export class TurnBoard extends Scene {
 
   draw(ctx) {
     const t = this.time, s = this.s, ms = this.legal()
+    // Where the last move went, so that nobody has to ask.
+    for (const i of this.last ?? []) {
+      const q = this.spot(i)
+      if (!q) continue
+      circle(ctx, q.x, q.y, this.r * 1.22)
+      ctx.lineWidth = 3.5
+      ctx.strokeStyle = 'rgba(255,201,61,0.85)'
+      ctx.stroke()
+    }
     // Dots on every spot the picked piece can reach, or faint ones where a piece can be placed.
     for (const m of ms) {
       if (m.from !== undefined ? m.from !== this.pick : this.pick !== null) continue
@@ -119,7 +130,7 @@ export class TurnBoard extends Scene {
       const text = this.status(pl)
       if (!text) continue
       const p = this.sp(this.W / 2, 82, pl)
-      label(ctx, text, p.x, p.y, 15, { angle: this.angle(pl), alpha: 0.85 })
+      label(ctx, text, p.x, p.y, 15, { angle: this.angle(pl), plate: true })
     }
   }
 }

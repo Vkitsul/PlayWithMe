@@ -18,6 +18,18 @@ export function fit({ w, h, sw, sh, app, top, bottom }) {
   return notch ? { w, h, top: TOP, bottom: bottom || BOTTOM } : { w, h, top, bottom }
 }
 
+/** The half field every game is drawn for. A game that lays itself out in less says so in heights.js. */
+export const WIDE = 378, TALL = 405
+
+/**
+ * Real phones leave less room than that (browser bars, notch), so the whole picture shrinks until a half is `tall` again.
+ * Returns the scale `k`, the size of the picture in game units and the field in the middle of it.
+ */
+export function layout(w, h, edge, tall = TALL) {
+  const k = Math.min(1, (w - 24) / WIDE, (h - 2 * edge) / 2 / tall), fw = Math.min(w / k - 24, Math.max(WIDE, w - 24))
+  return { k, w: w / k, h: h / k, field: { x: (w / k - fw) / 2, y: edge / k, w: fw, h: (h - 2 * edge) / k } }
+}
+
 export function measure() {
   const s = getComputedStyle(document.querySelector('#probe'))
   return fit({

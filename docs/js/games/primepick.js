@@ -1,7 +1,6 @@
 // Prime Pick: four numbers, and only one of them is prime (it divides only by 1 and itself). Tap it first to score;
 // the others are odd too, so look closer. First to seven. (Scene from Clock Time.)
 
-import { C, label } from '../draw.js'
 import { ClockTime } from './clocktime.js'
 
 export const prime = n => n > 1 && [...Array(Math.floor(Math.sqrt(n)) + 1).keys()].slice(2).every(d => n % d)
@@ -24,7 +23,6 @@ export class PrimePick extends ClockTime {
   drawStatic(ctx) { this.ground(ctx, 'lab') }
 
   prompt(ctx, pl, a) {
-    const p = this.sp(this.W / 2, 280, pl)
-    label(ctx, 'Which one is prime?', p.x, p.y, 28, { angle: a, fill: C.yellow })
+    this.card(ctx, pl, a, 'Which one is prime?')
   }
 }

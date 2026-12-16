@@ -1,7 +1,6 @@
 // Biggest Sum: four little sums; tap the one that comes to the most. The totals are close, so add them up. First
 // right answer scores; first to seven. (Scene from Clock Time.)
 
-import { C, label } from '../draw.js'
 import { ClockTime } from './clocktime.js'
 
 export function question(random = Math.random) {
@@ -26,7 +25,6 @@ export class BiggestSum extends ClockTime {
   drawStatic(ctx) { this.ground(ctx, 'courtyard') }
 
   prompt(ctx, pl, a) {
-    const p = this.sp(this.W / 2, 280, pl)
-    label(ctx, 'Which is the biggest?', p.x, p.y, 28, { angle: a, fill: C.yellow })
+    this.card(ctx, pl, a, 'Which is the biggest?')
   }
 }

@@ -7,6 +7,7 @@ import { UI, blobSVG } from './icons.js'
 import { sfx, unlock } from './sound.js'
 import { store, save, record, resetStats, HATS, unlocked, nextHat } from './store.js'
 import { MOOD } from './ambience.js'
+import { HEIGHTS } from './heights.js'
 import { formatScore, lowerIsBetter } from './solo.js'
 import * as cups from './rules/cup.js'
 
@@ -1228,6 +1229,7 @@ async function startGame(g, ready = null) {
   paused = false
   scene = new Game()
   scene.mood = MOOD[g.file]
+  scene.minHalf = HEIGHTS[g.file]
   scene.best = best(g)
   $('#game').classList.toggle('solo', !!g.solo)
   survey()
@@ -1398,13 +1400,14 @@ function paint() {
 }
 
 function loop(t) {
+  // Asked for first: one bad frame must not freeze the game.
+  requestAnimationFrame(loop)
   const dt = Math.min((t - last) / 1000, 1 / 30)
   last = t
   if (scene) {
     if (!paused) scene.frame(dt)
     paint()
   }
-  requestAnimationFrame(loop)
 }
 
 // Test hook: drives games from a script, since animation frames stop while the page is hidden.

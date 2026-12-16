@@ -1,9 +1,9 @@
 // Clock Time: a clock shows a time and four digital times sit under it. Tap the one it shows; tricky wrong ones swap
 // the hands or are five minutes out. First right answer scores, a wrong tap freezes you for a while, so that
-// guessing does not pay. First to seven.
+// guessing does not pay. Every fifth question is golden and counts twice. First to seven.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, seg, wrapLines } from '../draw.js'
 
 export const GOAL = 7, FREEZE = 2.5
 
@@ -27,39 +27,99 @@ export class ClockTime extends Scene {
   build() {
     this.score = [0, 0]
     this.frozen = [-9, -9]
+    this.missed = [[], []]
+    this.qn = 1
     this.q = this.ask()
   }
+
+  get golden() { return this.qn % 5 === 0 }
 
   /** The next question: { choices, answer } plus whatever `prompt` draws. */
   ask() { return question() }
 
   drawStatic(ctx) { this.ground(ctx, 'courtyard') }
 
-  slot(k) { return { x: this.W / 2 + (k % 2 ? 80 : -80), y: k < 2 ? 130 : 75 } }
+  slot(k) { return { x: this.W / 2 + (k % 2 ? 82 : -82), y: k < 2 ? 130 : 75 } }
 
   touchDown(id, x, y, pl) {
     if (!this.live || this.over || this.wait || this.time - this.frozen[pl] < FREEZE) return
-    const l = this.lp(x, y, pl), k = [0, 1, 2, 3].find(k => Math.abs(this.slot(k).x - l.x) < 70 && Math.abs(this.slot(k).y - l.y) < 24)
-    if (k === undefined) return
+    const l = this.lp(x, y, pl), k = [0, 1, 2, 3].find(k => Math.abs(this.slot(k).x - l.x) < 80 && Math.abs(this.slot(k).y - l.y) < 27)
+    if (k === undefined || this.missed[pl].includes(k)) return
     if (k !== this.q.answer) {
       this.frozen[pl] = this.time
+      this.missed[pl].push(k)
       sfx('splat')
       return buzz(30)
     }
-    this.score[pl]++
-    sfx('pop')
-    this.pop(this.q.choices[k], { players: [pl], size: 30, color: PLAYER_COLOR[pl], hold: 0.3 })
+    this.score[pl] += this.golden ? 2 : 1
+    sfx('cheer')
+    this.joy = { pl, t: this.time }
+    const p = this.sp(this.slot(k).x, this.slot(k).y, pl), mine = this.sp(this.W / 2 - 60, 24, pl)
+    this.spark(p.x, p.y, 1, C.yellow)
+    this.starTrail(p, mine, this.golden ? 7 : 4)
+    this.pop(this.golden ? '+2!' : ['Yes!', 'Right!', 'Got it!'][this.qn % 3], { players: [pl], size: 30, color: C.yellow, hold: 0.3, at: { x: this.W / 2, y: 182 } })
     if (this.score[pl] >= GOAL) return this.finish(pl)
     this.wait = true
     this.after(0.9, () => {
       this.wait = false
       this.frozen = [-9, -9]
+      this.missed = [[], []]
+      this.qn++
       this.q = this.ask()
     })
   }
 
   /** The clock, in the player's half. */
   prompt(ctx, pl, a) { this.clock(ctx, pl, a, this.q.time, this.W / 2, 270, 78) }
+
+  /** A question written on a card, in as many lines as it takes. */
+  card(ctx, pl, a, text) {
+    const p = this.sp(this.W / 2, Math.min(264, this.H - 80), pl), w = this.W - 40, size = text.length > 44 ? 22 : 26, lines = wrapLines(ctx, text, size, w - 36)
+    ctx.save()
+    ctx.translate(p.x, p.y)
+    ctx.rotate(a)
+    box(ctx, -w / 2, -52, w, 114, C.ink, { r: 22 })
+    box(ctx, -w / 2, -58, w, 114, this.golden ? '#FFE9A8' : C.cream, { stroke: C.ink, line: 4, r: 22 })
+    box(ctx, -62, -74, 124, 28, this.golden ? C.yellow : PLAYER_COLOR[pl], { stroke: C.ink, line: 3, r: 14 })
+    label(ctx, this.golden ? '★ 2 points' : `Question ${this.qn}`, 0, -60, 15, this.golden ? { fill: C.ink, outline: null } : {})
+    lines.forEach((l, i) => label(ctx, l, 0, 6 + (i - (lines.length - 1) / 2) * size * 1.2, size, { fill: C.ink, outline: null }))
+    ctx.restore()
+  }
+
+  /** An answer, as a toy block that goes down under a finger. */
+  answer(ctx, text, slot, pl, a, fill, dim) {
+    const p = this.sp(slot.x, slot.y, pl), down = [...this.presses.values()].some(f => Math.abs(f.x - p.x) < 78 && Math.abs(f.y - p.y) < 25) ? 4 : 0
+    ctx.save()
+    ctx.translate(p.x, p.y)
+    ctx.rotate(a)
+    if (dim) ctx.globalAlpha = 0.55
+    box(ctx, -77, -19, 154, 45, C.ink, { r: 15 })
+    box(ctx, -77, -24 + down, 154, 45, fill, { stroke: C.ink, line: 3.5, r: 15 })
+    label(ctx, text, 0, -1 + down, text.length > 9 ? 20 : 23, { fill: C.ink, outline: null })
+    ctx.restore()
+  }
+
+  /** Seven stars to fill in each half: mine on the left, theirs on the right. */
+  stars(ctx, pl, a) {
+    const c = this.sp(this.W / 2, 24, pl)
+    box(ctx, c.x - 118, c.y - 13, 236, 26, 'rgba(36,33,59,0.62)', { r: 13 })
+    for (const who of PLAYERS) for (let i = 0; i < GOAL; i++) {
+      const side = who === pl ? -1 : 1, p = this.sp(this.W / 2 + side * (14 + i * 15), 24, pl), on = i < this.score[who]
+      ctx.save()
+      ctx.translate(p.x, p.y)
+      ctx.rotate(a)
+      ctx.beginPath()
+      for (let s = 0; s < 10; s++) ctx.lineTo(Math.sin(s * Math.PI / 5) * (s % 2 ? 4 : 8.5), -Math.cos(s * Math.PI / 5) * (s % 2 ? 4 : 8.5))
+      ctx.closePath()
+      ctx.lineJoin = 'round'
+      ctx.lineWidth = 4
+      ctx.strokeStyle = C.ink
+      ctx.stroke()
+      ctx.fillStyle = on ? PLAYER_COLOR[who] : 'rgba(255,255,255,0.45)'
+      ctx.fill()
+      ctx.restore()
+    }
+  }
 
   /** A clock face showing h:m at local (x, ly) with radius r, twelve towards the middle. */
   clock(ctx, pl, a, { h, m }, x, ly, r) {
@@ -81,10 +141,19 @@ export class ClockTime extends Scene {
     for (const pl of PLAYERS) {
       const a = this.angle(pl)
       this.prompt(ctx, pl, a)
-      const frozen = this.time - this.frozen[pl] < FREEZE
-      this.q.choices.forEach((txt, k) => this.button(ctx, txt, this.slot(k), pl, this.wait && k === this.q.answer ? '#9BD37E' : frozen ? '#E8B0B8' : '#FFFDF7', 130))
-      const t = this.sp(this.W / 2, 22, pl)
-      label(ctx, `${this.score[pl]} of ${GOAL} · them ${this.score[1 - pl]}`, t.x, t.y, 15, { angle: a })
+      const cold = 1 - (this.time - this.frozen[pl]) / FREEZE, frozen = cold > 0 && !this.wait
+      this.q.choices.forEach((text, k) => {
+        const right = k === this.q.answer && (this.wait || this.over), out = this.missed[pl].includes(k)
+        this.answer(ctx, text, this.slot(k), pl, a, right ? '#9BE37E' : out ? '#FF9AA5' : frozen ? '#CFE6F5' : C.white, !right && (out || this.wait))
+      })
+      // The time left until a wrong tap is forgiven.
+      if (frozen) {
+        const b = this.sp(this.W / 2, 166, pl)
+        box(ctx, b.x - 80, b.y - 5, 160, 10, C.ink, { r: 5 })
+        box(ctx, b.x - 78 * cold, b.y - 3, 156 * cold, 6, '#8FD8FF', { r: 3 })
+      }
+      this.stars(ctx, pl, a)
+      this.drawMascot(ctx, pl, !frozen)
     }
   }
 }

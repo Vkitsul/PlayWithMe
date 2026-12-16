@@ -568,9 +568,7 @@ export class LargestFraction extends ClockTime {
   ask() { return fractionQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'kitchen') }
   prompt(ctx, pl, a) {
-    const p = this.sp(this.W / 2, 280, pl)
-    // Long questions are written smaller, so that they fit across.
-    label(ctx, this.q.text, p.x, p.y, Math.min(28, 640 / this.q.text.length), { angle: a, fill: C.yellow })
+    this.card(ctx, pl, a, this.q.text)
   }
 }
 
@@ -939,7 +937,7 @@ export class NextBus extends LargestFraction {
   drawStatic(ctx) { this.ground(ctx, 'city') }
   prompt(ctx, pl, a) {
     super.prompt(ctx, pl, a)
-    const p = this.sp(this.W / 2, 240, pl)
+    const p = this.sp(this.W / 2, 188, pl)
     label(ctx, this.q.now, p.x, p.y, 28, { angle: a })
   }
 }

@@ -4554,3 +4554,15 @@ console.log(`${listed.length} games, each with its cover`)
   }
   console.log('Windy Washing, Dig Down, Sandwiches, Cut in Half, Daldøs, Call It, Host Cities, Same Both Ways, Heads and Legs and Straight Home checks passed')
 }
+
+// Every half keeps the size its game was drawn for, on any phone.
+{
+  const { layout, TALL, WIDE } = await import('../docs/js/screen.js'), { HEIGHTS } = await import('../docs/js/heights.js'), { existsSync } = await import('node:fs')
+  for (const [w, h, edge] of [[402, 874, 106], [393, 659, 32], [375, 553, 32], [440, 956, 106], [402, 874, 32]]) for (const tall of [TALL, 307]) {
+    const l = layout(w, h, edge, tall), f = l.field
+    assert.ok(f.h / 2 >= tall - 1e-6 && f.w >= WIDE - 1e-6 && l.k <= 1, `layout ${w}x${h}`)
+    assert.ok(Math.abs(l.w * l.k - w) < 1e-6 && Math.abs(l.h * l.k - h) < 1e-6 && f.x >= 12 - 1e-6 && Math.abs(f.x * 2 + f.w - l.w) < 1e-6 && Math.abs(f.y * 2 + f.h - l.h) < 1e-6, 'the field sits in the middle')
+  }
+  for (const [file, tall] of Object.entries(HEIGHTS)) assert.ok(tall < TALL && existsSync(new URL(`../docs/js/games/${file}.js`, import.meta.url)), `heights.js: ${file}`)
+  console.log('Layout checks passed')
+}
