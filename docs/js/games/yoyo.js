@@ -3,7 +3,7 @@
 // too late and the string tangles for a moment. Most points in 40 seconds.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, circle, disc, label, seg } from '../draw.js'
 
 export const TIME = 40, START = 0.6, FASTEST = 0.3, FASTER = 0.95, WIN = 0.11, SPOT = 0.04, TANGLE = 1, TOP = 80, BOTTOM = 330
 
@@ -84,12 +84,27 @@ export class YoYo extends Scene {
       else if (me.state === 'tangle') f = 0.6
       // Measured from the hand near the middle down towards the player.
       const hand = this.sp(this.W / 2, BOTTOM + 40, pl), yo = this.sp(this.W / 2 + (me.state === 'tangle' ? Math.sin(this.time * 30) * 6 : 0), BOTTOM - (BOTTOM - TOP) * f, pl)
-      blob(ctx, hand.x, hand.y, 22, PLAYER_COLOR[pl], { angle: a })
-      seg(ctx, hand.x, hand.y, yo.x, yo.y, C.white, 2)
-      disc(ctx, yo.x, yo.y, 20, me.state === 'tangle' ? '#999' : '#E0364F', 3.5)
-      disc(ctx, yo.x, yo.y, 7, '#FFD86B', 2, false)
+      blob(ctx, hand.x, hand.y, 22, PLAYER_COLOR[pl], { angle: a, look: yo, mood: me.state === 'tangle' ? 'sad' : me.streak > 2 ? 'wow' : 'happy' })
+      seg(ctx, hand.x, hand.y, yo.x, yo.y, C.ink, 5)
+      seg(ctx, hand.x, hand.y, yo.x, yo.y, C.white, 2.5)
+      if (me.state === 'tangle') for (let k = 0; k < 3; k++) { circle(ctx, yo.x + Math.sin(k * 2) * 14, yo.y + (pl ? 26 : -26) + Math.cos(k * 2) * 8, 11); ctx.lineWidth = 2.5; ctx.strokeStyle = C.white; ctx.stroke() }
+      // The yo-yo turns as it goes: a star on its side shows it.
+      ctx.save()
+      ctx.translate(yo.x, yo.y)
+      ctx.rotate(f * 12 + (me.state === 'hand' ? 0 : this.time * 8))
+      disc(ctx, 0, 0, 22, me.state === 'tangle' ? '#A7A3B8' : PLAYER_COLOR[pl], 4)
+      disc(ctx, 0, 0, 15, C.white, 2.5, false)
+      ctx.beginPath()
+      for (let k = 0; k < 10; k++) ctx.lineTo(Math.sin(k * 0.628) * (k % 2 ? 5 : 12), -Math.cos(k * 0.628) * (k % 2 ? 5 : 12))
+      ctx.closePath()
+      ctx.fillStyle = C.yellow
+      ctx.fill()
+      ctx.lineWidth = 2
+      ctx.strokeStyle = C.ink
+      ctx.stroke()
+      ctx.restore()
       const floor = this.sp(this.W / 2, TOP - 22, pl)
-      seg(ctx, floor.x - 40, floor.y, floor.x + 40, floor.y, 'rgba(255,255,255,0.5)', 3)
+      box(ctx, floor.x - 46, floor.y - 5, 92, 10, '#C98A4A', { stroke: C.ink, line: 3, r: 5 })
       const l = this.sp(this.W / 2, 22, pl)
       label(ctx, `${me.pts} points · them ${this.p[1 - pl].pts} · ${Math.ceil(left)} s${me.streak > 2 ? ` · streak ${me.streak}` : ''}`, l.x, l.y, 15, { angle: a })
     }

@@ -2,7 +2,7 @@
 // a golden pumpkin is 3, and chopping a stone costs 2. Most points when time runs out wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, circle, disc, label, seg } from '../draw.js'
 
 export const TIME = 40, R = 22
 const G = 760
@@ -29,7 +29,17 @@ export class VeggieChop extends Scene {
     this.next = [0, 0]
   }
 
-  drawStatic(ctx) { this.ground(ctx, 'kitchen') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'kitchen')
+    // A chopping board on each side.
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
+      const w = this.W - 24, h = this.H - 66, y = -this.H + 10
+      box(ctx, -w / 2, y, w, h, '#E2AC68', { stroke: C.ink, line: 4.5, r: 22 })
+      box(ctx, -w / 2 + 10, y + 10, w - 20, h - 20, null, { stroke: 'rgba(138,82,48,0.4)', line: 4, r: 15 })
+      for (let k = 1; k < 5; k++) seg(ctx, -w / 2 + 30, y + (h * k) / 5, w / 2 - 30, y + (h * k) / 5 + (k % 2 ? 5 : -5), 'rgba(138,82,48,0.22)', 3)
+      box(ctx, -19, y + 18, 38, 13, 'rgba(36,33,59,0.35)', { r: 6 })
+    })
+  }
 
   touchDown(id, x, y, pl) { this.cuts.set(id, { pl, ...this.lp(x, y, pl) }) }
   touchUp(id) { this.cuts.delete(id) }
@@ -75,12 +85,23 @@ export class VeggieChop extends Scene {
       const p = this.sp(it.x, it.y, it.pl), a = this.angle(it.pl)
       if (it.cut) {
         const k = (this.time - it.cut) * 60
-        disc(ctx, p.x - k, p.y, R * 0.6, it.c, 2)
-        disc(ctx, p.x + k, p.y, R * 0.6, it.c, 2)
+        // Two halves fly apart, with drops of juice.
+        for (const side of [-1, 1]) this.facing(ctx, it.x, it.y, it.pl, () => {
+          ctx.globalAlpha = Math.max(0, 1 - k / 40)
+          ctx.translate(side * k * 1.3, 0)
+          ctx.rotate(side * k * 0.03)
+          ctx.beginPath()
+          ctx.rect(side < 0 ? -50 : 0, -50, 50, 100)
+          ctx.clip()
+          label(ctx, it.e, 0, 0, R * 2, { outline: null, plate: false })
+        })
+        for (let i = 0; i < 7; i++) disc(ctx, p.x + Math.cos(i * 0.9) * k * 2.2, p.y + Math.sin(i * 0.9) * k * 2.2, Math.max(0.5, 5 - k * 0.15), it.c, 0, false)
         continue
       }
-      disc(ctx, p.x, p.y, R, it.c, 3)
-      label(ctx, it.e, p.x, p.y, R * 1.1, { angle: a, outline: null })
+      circle(ctx, p.x, p.y, R + 5)
+      ctx.fillStyle = it.pts > 1 ? `rgba(255,201,61,${0.55 + Math.sin(this.time * 9) * 0.2})` : it.pts < 0 ? 'rgba(36,33,59,0.3)' : 'rgba(255,255,255,0.55)'
+      ctx.fill()
+      label(ctx, it.e, p.x, p.y, R * 2, { angle: a + Math.sin(this.time * 3 + it.x) * 0.4, outline: null, plate: false })
     }
     for (const t of this.trails) {
       const a = this.sp(t.a.x, t.a.y, t.pl), b = this.sp(t.b.x, t.b.y, t.pl)

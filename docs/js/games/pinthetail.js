@@ -2,7 +2,7 @@
 // you think the star was. The closer tap wins the round; five rounds, the same donkey for both.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
 
 export const ROUNDS = 5, SHOW = 1.6
 
@@ -55,20 +55,44 @@ export class PinTheTail extends Scene {
   draw(ctx) {
     const dark = !this.reveal && this.time - this.shownAt >= SHOW
     for (const pl of PLAYERS) {
-      const a = this.angle(pl), d = this.d, b = this.sp(d.x, d.y, pl), t = tailOf(d), tp = this.sp(t.x, t.y, pl)
+      const a = this.angle(pl), d = this.d, t = tailOf(d), tp = this.sp(t.x, t.y, pl)
       if (dark) {
         const p = this.sp(this.W / 2, 220, pl)
         box(ctx, p.x - this.W / 2, p.y - 180, this.W, 360, 'rgba(20,18,40,0.85)', { r: 20 })
         if (!this.taps[pl]) label(ctx, 'Tap where the star was!', p.x, p.y, 20, { angle: a, fill: C.yellow })
       } else {
-        blob(ctx, b.x, b.y, 48 * d.s, '#9A8A7A', { angle: a })
-        const ear = this.sp(d.x + (d.flip ? -30 : 30) * d.s, d.y + 52 * d.s, pl)
-        disc(ctx, ear.x, ear.y, 11 * d.s, '#9A8A7A', 2.5)
-        disc(ctx, tp.x, tp.y, 9, C.yellow, 2.5)
+        this.facing(ctx, d.x, d.y, pl, () => {
+          // A donkey from the side: legs, body, mane and a head with long ears, facing away from the star.
+          ctx.scale(d.s * (d.flip ? -1 : 1), d.s)
+          const grey = '#A79B93', part = (x, y, w, h, r, col = grey) => box(ctx, x, y, w, h, col, { stroke: C.ink, line: 4, r })
+          for (const x of [-44, -24, 10, 28]) part(x, 18, 14, 38, 6), part(x, 46, 14, 11, 4, '#4A4350')
+          part(-56, -26, 100, 54, 26)
+          box(ctx, -40, 6, 64, 18, '#C9BEB5', { r: 9 })
+          part(22, -56, 26, 50, 11)
+          for (const x of [34, 52]) ctx.save(), ctx.translate(x, -64), ctx.rotate(x === 34 ? -0.25 : 0.2), part(-6, -30, 12, 36, 6), box(ctx, -2.5, -24, 5, 22, '#F2B8C0', { r: 2 }), ctx.restore()
+          for (let k = 0; k < 4; k++) disc(ctx, 24 - k * 2, -56 + k * 13, 7, '#5B4A44', 3, false)
+          part(26, -70, 46, 38, 17)
+          part(54, -56, 28, 25, 11, '#E3D8CE')
+          disc(ctx, 50, -54, 6, C.white, 2.5, false)
+          disc(ctx, 52, -54, 2.8, C.ink, 0, false)
+          disc(ctx, 74, -47, 2.2, C.ink, 0, false)
+          seg(ctx, 64, -37, 74, -38, C.ink, 3)
+        })
+        const r = 14 + Math.sin(this.time * 7) * 1.5
+        ctx.beginPath()
+        for (let k = 0; k < 10; k++) ctx.lineTo(tp.x + Math.sin(k * 0.628) * (k % 2 ? r * 0.48 : r), tp.y - Math.cos(k * 0.628) * (k % 2 ? r * 0.48 : r))
+        ctx.closePath()
+        ctx.lineJoin = 'round'
+        ctx.fillStyle = C.yellow
+        ctx.fill()
+        ctx.lineWidth = 3
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
       }
       if (this.reveal) for (const who of PLAYERS) {
         const q = this.sp(this.taps[who].x, this.taps[who].y, pl)
-        disc(ctx, q.x, q.y, 9, PLAYER_COLOR[who], 2.5)
+        for (const [w, col] of [[9, C.ink], [5, PLAYER_COLOR[who]]]) { ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.quadraticCurveTo(q.x + 12, q.y + (pl ? -10 : 10), q.x + 6, q.y + (pl ? -26 : 26)); ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.strokeStyle = col; ctx.stroke() }
+        disc(ctx, q.x, q.y, 6, C.white, 2.5, false)
       }
       const l = this.sp(this.W / 2, 22, pl)
       label(ctx, `Round ${Math.min(this.round + 1, ROUNDS)} of ${ROUNDS} · ${this.score[pl]} – ${this.score[1 - pl]}`, l.x, l.y, 15, { angle: a })

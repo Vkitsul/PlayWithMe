@@ -2,7 +2,7 @@
 // Tap while the music plays and you sit out the round. First to three chairs wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, runner, seg } from '../draw.js'
 
 export const GOAL = 3, CHAIR = 60
 
@@ -61,12 +61,24 @@ export class MusicalChairs extends Scene {
     if (!this.playing && this.taken === null) {
       box(ctx, cx - CHAIR - 8, cy - CHAIR - 8, CHAIR * 2 + 16, CHAIR * 2 + 16, 'rgba(255,201,61,0.35)', { r: 24 })
     }
-    box(ctx, cx - 40, cy - 40, 80, 80, '#C98B4F', { stroke: C.ink, line: 4, r: 12 })
-    box(ctx, cx - 30, cy - 30, 60, 60, '#E9B57A', { r: 8 })
+    // A stool seen from above, so that it looks the same from both ends.
+    for (const x of [-1, 1]) for (const y of [-1, 1]) box(ctx, cx + x * 40 - 9, cy + y * 40 - 9, 18, 18, '#8A5230', { stroke: C.ink, line: 4, r: 7 })
+    box(ctx, cx - 42, cy - 42, 84, 84, '#C98B4F', { stroke: C.ink, line: 4, r: 16 })
+    box(ctx, cx - 33, cy - 33, 66, 66, '#E86A8A', { stroke: C.ink, line: 3, r: 22 })
+    for (const [x, y] of [[-14, -14], [14, -14], [-14, 14], [14, 14], [0, 0]]) disc(ctx, cx + x, cy + y, 3.5, '#FFD1DC', 2, false)
+    // Notes float out of it while the music plays.
+    if (this.playing) for (let k = 0; k < 8; k++) {
+      const u = (this.time * 0.35 + k / 8) % 1, t = k * 0.785 + this.time * 0.5, x = cx + Math.cos(t) * (48 + u * 90), y = cy + Math.sin(t) * (48 + u * 60), side = y < cy ? -1 : 1
+      ctx.globalAlpha = Math.sin(u * Math.PI)
+      seg(ctx, x + 5 * side, y, x + 5 * side, y - 17 * side, C.white, 3)
+      seg(ctx, x + 5 * side, y - 17 * side, x + 12 * side, y - 12 * side, C.white, 3)
+      disc(ctx, x, y, 5.5, [C.yellow, '#8BE3A4', '#FF9EB8'][k % 3], 2, false)
+      ctx.globalAlpha = 1
+    }
     if (this.taken !== null) blob(ctx, cx, cy, 32, PLAYER_COLOR[this.taken], { angle: this.angle(this.taken), mood: 'happy' })
     for (const pl of PLAYERS) {
       const a = this.angle(pl), me = this.sp(this.W / 2 + Math.sin(this.time * 2 + pl * 3) * 70, 150 + hop, pl)
-      if (this.taken !== pl) blob(ctx, me.x, me.y, 28, PLAYER_COLOR[pl], { angle: a, mood: this.out[pl] ? 'sad' : this.playing ? 'happy' : 'wow' })
+      if (this.taken !== pl) runner(ctx, me.x, me.y, 26, PLAYER_COLOR[pl], { angle: a, stride: this.playing ? this.time * 7.5 : 0.6, mood: this.out[pl] ? 'sad' : this.playing ? 'happy' : 'wow' })
       const t = this.sp(this.W / 2, 60, pl)
       label(ctx, this.out[pl] ? 'Sitting out' : this.playing ? '♪ ♫ ♪' : 'GO!', t.x, t.y, 22, { angle: a, fill: C.white })
       const s = this.sp(this.W / 2, 96, pl)

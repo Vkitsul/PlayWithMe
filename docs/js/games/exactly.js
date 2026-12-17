@@ -2,7 +2,7 @@
 // too few and you start that number again. The same numbers for both. First to finish five.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label } from '../draw.js'
 
 export const GOAL = 5, PAUSE = 0.9
 
@@ -45,11 +45,23 @@ export class Exactly extends Scene {
   draw(ctx) {
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl), on = this.live || this.over, hot = this.time - me.last < 0.08 && me.n
-      const b = this.sp(this.W / 2, 150, pl), w = this.sp(this.W / 2, 288, pl), t = this.sp(this.W / 2, 34, pl)
+      const b = this.sp(this.W / 2, 150, pl), t = this.sp(this.W / 2, 34, pl)
       disc(ctx, b.x, b.y, 78, '#3B3654', 6)
-      disc(ctx, b.x, b.y, hot ? 56 : 62, hot ? '#C93A48' : '#FF5A5A', 6)
-      label(ctx, 'Tap', b.x, b.y, 26, { angle: a })
-      if (on) label(ctx, `${this.all[me.k]}`, w.x, w.y, 76, { angle: a, fill: C.yellow })
+      // A big buzzer in a striped ring, with a face that jumps at every tap.
+      for (let k = 0; k < 16; k++) {
+        ctx.beginPath()
+        ctx.arc(b.x, b.y, 69, (k * Math.PI) / 8, ((k + 1) * Math.PI) / 8)
+        ctx.lineWidth = 11
+        ctx.strokeStyle = k % 2 ? C.yellow : '#3B3654'
+        ctx.stroke()
+      }
+      blob(ctx, b.x, b.y - (hot ? 0 : pl ? -4 : 4), hot ? 54 : 60, hot ? '#C93A48' : PLAYER_COLOR[pl], { angle: a, mood: hot ? 'wow' : me.said && this.time - me.at < 1.6 ? 'sad' : 'happy' })
+      if (on) this.facing(ctx, this.W / 2, 282, pl, () => {
+        box(ctx, -52, -37, 104, 74, C.cream, { stroke: C.ink, line: 5, r: 18 })
+        box(ctx, -44, -29, 88, 58, '#3B3654', { stroke: C.ink, line: 3, r: 12 })
+        label(ctx, `${this.all[me.k]}`, 0, 1, 50, { fill: C.yellow, plate: false })
+      })
+      for (let k = 0; k < GOAL; k++) { const q = this.sp(this.W / 2 - 110, 250 + k * 16, pl); disc(ctx, q.x, q.y, 6, k < me.k ? C.yellow : 'rgba(255,255,255,0.6)', 2.5, false) }
       if (me.said && this.time - me.at < 1.6) { const s = this.sp(this.W / 2 + 120, 288, pl); label(ctx, `You did ${me.said}`, s.x, s.y, 18, { angle: a }) }
       label(ctx, `Number ${me.k + 1} of ${GOAL} · them ${this.p[1 - pl].k + 1}`, t.x, t.y, 18, { angle: a })
     }

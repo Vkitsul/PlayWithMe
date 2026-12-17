@@ -3,7 +3,7 @@
 // it and you start again from below. The same holes for both. First to three.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
 
 export const GOAL = 3, HOLE = 16, BALL = 10, LOW = 62, HIGH = 372, ROLL = 620, DRAG = 0.9, LIFT = 230, EDGE = 24
 
@@ -37,7 +37,14 @@ export class LevelLift extends Scene {
 
   lowered() { return { l: LOW, r: LOW, toL: LOW, toR: LOW, s: 0, v: 0 } }
 
-  drawStatic(ctx) { this.ground(ctx, 'arcade') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'arcade')
+    // The two rails the bar slides on.
+    for (const pl of PLAYERS) for (const x of [EDGE, this.W - EDGE]) this.facing(ctx, x, 0, pl, () => {
+      box(ctx, -8, -this.H + 12, 16, this.H - 62, '#3B3654', { stroke: C.ink, line: 3, r: 8 })
+      for (let y = 70; y < this.H - 24; y += 22) seg(ctx, -4, -y, 4, -y, 'rgba(255,255,255,0.35)', 2.5)
+    })
+  }
 
   touchDown(id, x, y, pl) {
     const l = this.lp(x, y, pl), side = l.x < this.W / 2 ? 'L' : 'R', me = this.p[pl]
@@ -89,13 +96,22 @@ export class LevelLift extends Scene {
       this.holes.forEach((h, i) => {
         const p = this.sp(h.x, h.y, pl)
         if (i === want) disc(ctx, p.x, p.y, HOLE + 7 + Math.sin(this.time * 6) * 2, C.yellow, 3, false)
-        disc(ctx, p.x, p.y, HOLE, C.ink, 0, false)
+        disc(ctx, p.x, p.y, HOLE + 2, i === want ? '#FFF3C4' : '#8A93B8', 3, false)
+        disc(ctx, p.x, p.y, HOLE - 2, C.ink, 0, false)
+        if (i === want) this.facing(ctx, h.x, h.y, pl, () => label(ctx, '▼', 0, -HOLE - 12 - Math.abs(Math.sin(this.time * 5)) * 6, 15, { fill: C.yellow, plate: false }))
       })
       const l = this.sp(EDGE, me.l, pl), r = this.sp(this.W - EDGE, me.r, pl), b = this.ball(me), q = this.sp(b.x, b.y, pl)
       seg(ctx, l.x, l.y, r.x, r.y, C.ink, 13)
       seg(ctx, l.x, l.y, r.x, r.y, PLAYER_COLOR[pl], 7)
-      for (const e of [l, r]) disc(ctx, e.x, e.y, 13, C.cream, 4, false)
-      if (this.time >= me.rest) disc(ctx, q.x, q.y, BALL, '#C9D2DE', 3, false)
+      for (const e of [l, r]) disc(ctx, e.x, e.y, 14, C.cream, 4, false), disc(ctx, e.x, e.y, 6, PLAYER_COLOR[pl], 2.5, false)
+      if (this.time >= me.rest) {
+        disc(ctx, q.x, q.y, BALL + 1, '#C9D2DE', 3, false)
+        ctx.beginPath()
+        ctx.arc(q.x, q.y, BALL - 4, b.x * 0.09, b.x * 0.09 + 1.8)
+        ctx.lineWidth = 2.5
+        ctx.strokeStyle = C.white
+        ctx.stroke()
+      }
       const t = this.sp(this.W / 2, 24, pl)
       label(ctx, `Holes ${me.score} of ${GOAL} · them ${this.p[1 - pl].score}`, t.x, t.y, 17, { angle: a })
     }

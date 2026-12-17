@@ -3,7 +3,7 @@
 // fish; first to six wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, circle, disc, label, runner, seg } from '../draw.js'
 
 export const GOAL = 6, BITE = 0.55, NIBBLE = 0.45, SCARED = 2.5
 
@@ -61,7 +61,23 @@ export class IceFishing extends Scene {
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl), c = this.sp(this.W / 2, 220, pl)
       disc(ctx, c.x, c.y, 70, '#BFE6FF', 4, false)
-      disc(ctx, c.x, c.y, 56, '#2F7FB8', 0, false)
+      disc(ctx, c.x, c.y, 58, '#2F7FB8', 3, false)
+      // Shadows of fish going round under the ice hole, and cracks round it.
+      for (let k = 0; k < 8; k++) { const u = k * 0.785 + 0.3; seg(ctx, c.x + Math.cos(u) * 74, c.y + Math.sin(u) * 74, c.x + Math.cos(u + 0.08) * (88 + (k % 3) * 8), c.y + Math.sin(u + 0.08) * (88 + (k % 3) * 8), 'rgba(90,150,200,0.7)', 3) }
+      for (let k = 0; k < 3; k++) {
+        const u = now * (0.5 + k * 0.15) + k * 2.2, r = 24 + k * 10
+        ctx.save()
+        ctx.translate(c.x + Math.cos(u) * r, c.y + Math.sin(u) * r)
+        ctx.rotate(u + Math.PI / 2)
+        ctx.fillStyle = now - me.scared < SCARED ? 'rgba(16,40,80,0)' : 'rgba(16,40,80,0.35)'
+        ctx.beginPath()
+        ctx.ellipse(0, 0, 11, 5, 0, 0, Math.PI * 2)
+        ctx.moveTo(-9, 0)
+        ctx.lineTo(-18, -6)
+        ctx.lineTo(-18, 6)
+        ctx.fill()
+        ctx.restore()
+      }
       const scared = now - me.scared < SCARED, e = scared ? null : tugAt(this.fish, now)
       let dip = 0, wob = 0
       if (e && !me.used.has(e)) {
@@ -71,6 +87,12 @@ export class IceFishing extends Scene {
       }
       // The bobber: red top, white bottom; a bite pulls it down into the water.
       const b = this.sp(this.W / 2 + wob * 8, 220, pl), r = 14 * (1 - dip * 0.75)
+      // The angler on a stool, with the rod and line to the bobber and rings where it moves.
+      const tip = this.sp(this.W / 2 + 78, 158 - dip * 14, pl), hand = this.sp(this.W / 2 + 106, 112, pl)
+      for (let k = 0; k < 2; k++) if (e && !scared) { const u = (now * 2.5 + k / 2) % 1; circle(ctx, b.x, b.y, 14 + u * 28); ctx.lineWidth = 3; ctx.strokeStyle = `rgba(255,255,255,${0.8 * (1 - u)})`; ctx.stroke() }
+      seg(ctx, tip.x, tip.y, b.x, b.y, 'rgba(255,255,255,0.9)', 2)
+      for (const [w, col] of [[8, C.ink], [4, '#C98A4A']]) seg(ctx, hand.x, hand.y, tip.x, tip.y, col, w)
+      this.facing(ctx, this.W / 2 + 124, 98, pl, () => runner(ctx, 0, 0, 19, PLAYER_COLOR[pl], { stride: 0.5, look: { x: -124, y: -122 }, mood: scared ? 'sad' : dip > 0 ? 'wow' : 'happy' }))
       disc(ctx, b.x, b.y, r, '#E0364F', 2.5)
       if (dip < 0.5) disc(ctx, b.x, b.y, r * 0.5, C.white, 0, false)
       if (scared) {
@@ -78,8 +100,22 @@ export class IceFishing extends Scene {
         label(ctx, `Fish scared · ${Math.ceil(SCARED - (now - me.scared))}`, s.x, s.y, 18, { angle: a, fill: '#FFB3BB' })
       }
       for (let k = 0; k < GOAL; k++) {
-        const f = this.sp(this.W / 2 + (k - (GOAL - 1) / 2) * 34, 330, pl)
-        box(ctx, f.x - 13, f.y - 7, 26, 14, k < me.caught ? '#FF9A3D' : 'rgba(36,33,59,0.25)', { r: 7 })
+        this.facing(ctx, this.W / 2 + (k - (GOAL - 1) / 2) * 34, 330, pl, () => {
+          ctx.beginPath()
+          ctx.ellipse(2, 0, 11, 7, 0, 0, Math.PI * 2)
+          ctx.moveTo(-7, 0)
+          ctx.lineTo(-15, -7)
+          ctx.lineTo(-15, 7)
+          ctx.closePath()
+          ctx.fillStyle = k < me.caught ? '#FF9A3D' : 'rgba(36,33,59,0.2)'
+          ctx.fill()
+          if (k >= me.caught) return
+          ctx.lineWidth = 2.5
+          ctx.lineJoin = 'round'
+          ctx.strokeStyle = C.ink
+          ctx.stroke()
+          disc(ctx, 7, -2, 1.8, C.ink, 0, false)
+        })
       }
       const t = this.sp(this.W / 2, 40, pl)
       label(ctx, `${me.caught} of ${GOAL} · them ${this.p[1 - pl].caught}`, t.x, t.y, 18, { angle: a })

@@ -2,7 +2,7 @@
 // quicker, and five that get through are too many. The same stones for both; whoever holds out longer wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, circle, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, circle, disc, label, seg } from '../draw.js'
 
 export const LIVES = 5, HALF = 0.58
 const X = 189, Y = 214, PLANET = 40, SHIELD = 76, FAR = 190, TURN = 10
@@ -74,6 +74,16 @@ export class PlanetShield extends Scene {
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl), c = this.sp(X, Y, pl), t = this.sp(this.W / 2, 24, pl), hurt = this.time - me.hit < 0.3
       blob(ctx, c.x + (hurt ? Math.sin(this.time * 70) * 4 : 0), c.y, PLANET, hurt ? '#FF8A7A' : '#6CCB6F', { angle: a, mood: hurt ? 'sad' : 'happy' })
+      // Land on the planet, its track and the moon that keeps watch.
+      this.facing(ctx, X, Y, pl, () => {
+        for (const [x, y, w, h] of [[-27, -20, 15, 10], [17, -28, 18, 9], [20, 18, 14, 9], [-30, 14, 10, 12]]) box(ctx, x - w / 2, y - h / 2, w, h, 'rgba(45,120,70,0.75)', { r: 5 })
+        circle(ctx, 0, 0, SHIELD)
+        ctx.setLineDash([4, 9])
+        ctx.lineWidth = 2.5
+        ctx.strokeStyle = 'rgba(255,255,255,0.35)'
+        ctx.stroke()
+        ctx.setLineDash([])
+      })
       for (const [w, col] of [[17, C.ink], [10, PLAYER_COLOR[pl]]]) {
         ctx.beginPath()
         // Local y grows upwards on the screen of the bottom player, so angles run the other way there.
@@ -83,15 +93,16 @@ export class PlanetShield extends Scene {
         ctx.lineCap = 'round'
         ctx.strokeStyle = col
         ctx.stroke()
+        if (w === 10) (ctx.lineWidth = 3, ctx.strokeStyle = 'rgba(255,255,255,0.7)', ctx.stroke())
       }
       this.all.forEach((o, i) => {
         const r = this.far(o)
         if (o.t > this.t || me.met.has(i) || r < PLANET) return
         const p = this.sp(X + Math.cos(o.a) * r, Y + Math.sin(o.a) * r, pl), q = this.sp(X + Math.cos(o.a) * (r + 15), Y + Math.sin(o.a) * (r + 15), pl)
-        circle(ctx, q.x, q.y, 7)
-        ctx.fillStyle = 'rgba(255,190,90,0.6)'
-        ctx.fill()
-        disc(ctx, p.x, p.y, 10, '#B98A6A', 4, false)
+        const dx = (q.x - p.x) / 15, dy = (q.y - p.y) / 15
+        for (const [side, len, col] of [[-5, 20, '#FF8F3A'], [5, 20, '#FF8F3A'], [0, 30, C.yellow]]) seg(ctx, p.x - dy * side, p.y + dx * side, p.x + dx * len - dy * side, p.y + dy * len + dx * side, col, 7)
+        disc(ctx, p.x, p.y, 11, '#B98A6A', 4, false)
+        for (const [x, y, e] of [[-4, -3, 2.6], [4, 1, 3], [-2, 5, 2]]) disc(ctx, p.x + x, p.y + y, e, 'rgba(36,33,59,0.35)', 0, false)
       })
       label(ctx, `${'♥'.repeat(me.lives) || '–'} · them ${this.p[1 - pl].lives}`, t.x, t.y, 19, { angle: a, fill: '#FF9DB0' })
     }

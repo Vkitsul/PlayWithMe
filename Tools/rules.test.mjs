@@ -4566,3 +4566,12 @@ console.log(`${listed.length} games, each with its cover`)
   for (const [file, tall] of Object.entries(HEIGHTS)) assert.ok(tall < TALL && existsSync(new URL(`../docs/js/games/${file}.js`, import.meta.url)), `heights.js: ${file}`)
   console.log('Layout checks passed')
 }
+
+// What the engine fills in by itself (`this.name ??=` in Scene) must not be taken by a game, or both break.
+{
+  const { readdirSync, readFileSync } = await import('node:fs'), at = p => new URL(`../docs/js/${p}`, import.meta.url)
+  const scene = readFileSync(at('engine.js'), 'utf8').split('export class Scene')[1], own = new Set([...scene.matchAll(/this\.(\w+) \?\?=/g)].map(m => m[1]))
+  assert.ok(own.size > 1, 'the engine has lazy fields')
+  for (const f of readdirSync(at('games'))) for (const [, name] of readFileSync(at(`games/${f}`), 'utf8').matchAll(/this\.(\w+) (?:\?\?)?= /g)) assert.ok(!own.has(name), `${f} takes the engine's this.${name}`)
+  console.log('Engine names checks passed')
+}

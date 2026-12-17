@@ -2,7 +2,7 @@
 // and only when you let go do you see your line. Straight, and to the right place: up to 100. Five lines, the same for both.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, circle, disc, label, seg } from '../draw.js'
 
 export const LINES = 5, TIME = 8
 
@@ -90,8 +90,19 @@ export class StraightLine extends Scene {
       if (me.id === null) {
         if (me.mark !== null) seg(ctx, f.x, f.y, g.x, g.y, 'rgba(255,255,255,0.8)', 4)
         for (const [w, col] of [[10, C.ink], [5, PLAYER_COLOR[pl]]]) me.line.slice(1).forEach((q, i) => { const p = this.sp(me.line[i].x, me.line[i].y, pl), r = this.sp(q.x, q.y, pl); seg(ctx, p.x, p.y, r.x, r.y, col, w) })
+        // The goal is a flag in a ring, the start is the mascot looking at it.
+        circle(ctx, g.x, g.y, 24 + Math.sin(this.time * 5) * 2)
+        ctx.setLineDash([6, 7])
+        ctx.lineWidth = 3
+        ctx.strokeStyle = C.white
+        ctx.stroke()
+        ctx.setLineDash([])
         disc(ctx, g.x, g.y, 14, C.white, 5)
-        disc(ctx, f.x, f.y, 18, PLAYER_COLOR[pl], 5)
+        this.facing(ctx, this.all[this.k][1].x, this.all[this.k][1].y, pl, () => {
+          seg(ctx, 0, 0, 0, -34, C.ink, 5)
+          box(ctx, 1, -36, 22 + Math.sin(this.time * 5) * 2, 14, C.yellow, { stroke: C.ink, line: 2.5, r: 3 })
+        })
+        blob(ctx, f.x, f.y, 20, PLAYER_COLOR[pl], { angle: a, look: g, mood: me.mark === null || me.mark >= 50 ? 'happy' : 'sad' })
       }
       label(ctx, me.mark !== null ? `${me.mark} points` : me.id !== null ? 'Let go at the other post' : `Start at your colour · ${Math.max(0, Math.ceil(TIME - this.t))} s`, m.x, m.y, 18, { angle: a, fill: C.yellow })
     }

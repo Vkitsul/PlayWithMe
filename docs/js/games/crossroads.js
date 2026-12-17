@@ -3,7 +3,7 @@
 // costing points and blocking the crossing for a moment. Both crossings get the same traffic. 45 seconds.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
 
 export const TIME = 45, SPEED = 150, GAP = 38, BOX = 26, CRASH = 3, CLEAR = 1.5
 
@@ -89,14 +89,46 @@ export class Crossroads extends Scene {
       box(ctx, Math.min(h0.x, h1.x), Math.min(h0.y, h1.y), this.W, 44, '#5A5A6E', { r: 0 })
       const v0 = this.sp(this.W / 2 - 22, 0, pl), v1 = this.sp(this.W / 2 + 22, this.H, pl)
       box(ctx, Math.min(v0.x, v1.x), Math.min(v0.y, v1.y), 44, this.H, '#5A5A6E', { r: 0 })
+      // Kerbs, lane marks and zebra crossings round the junction.
+      this.facing(ctx, this.W / 2, this.cy, pl, () => {
+        const up = this.cy - this.H + 6, down = this.cy - 50
+        for (const side of [-1, 1]) {
+          seg(ctx, side * 23, 24, side * 23, down, '#C9CDD8', 4)
+          seg(ctx, side * 23, -24, side * 23, up, '#C9CDD8', 4)
+          for (const y of [-23, 23]) seg(ctx, side * 24, y, side * (this.W / 2), y, '#C9CDD8', 4)
+          for (let x = 46; x < this.W / 2 - 10; x += 26) seg(ctx, side * x, 0, side * (x + 11), 0, 'rgba(255,255,255,0.7)', 3)
+          for (const v of [-15, -5, 5, 15]) {
+            seg(ctx, side * 28, v, side * 37, v, C.white, 5)
+            seg(ctx, v, side * 28, v, side * 37, C.white, 5)
+          }
+        }
+        for (let y = -46; y > up + 12; y -= 26) seg(ctx, 0, y, 0, y - 11, 'rgba(255,255,255,0.7)', 3)
+      })
       // The two lights: one per road, beside its stop line.
       const blocked = this.time - me.blocked < CLEAR
       const l0 = this.sp(this.W / 2 - 50, this.cy + 40, pl), l1 = this.sp(this.W / 2 + 40, this.cy + 52, pl)
-      disc(ctx, l0.x, l0.y, 11, me.green === 0 && !blocked ? '#3FBF5A' : '#E0364F', 3)
-      disc(ctx, l1.x, l1.y, 11, me.green === 1 && !blocked ? '#3FBF5A' : '#E0364F', 3)
+      for (const [k, l] of [l0, l1].entries()) {
+        const go = me.green === k && !blocked
+        ctx.save()
+        ctx.translate(l.x, l.y)
+        ctx.rotate(a)
+        box(ctx, -12, -22, 24, 44, '#3B3F55', { stroke: C.ink, line: 3, r: 9 })
+        disc(ctx, 0, -10, 7.5, go ? '#6B3540' : '#FF4A5E', 2, false)
+        disc(ctx, 0, 10, 7.5, go ? '#5BE37A' : '#2F5540', 2, false)
+        ctx.restore()
+      }
       for (const c of me.cars) {
         const q = this.at(c), p = this.sp(q.x, q.y, pl), long = c.road === 0
-        box(ctx, p.x - (long ? 15 : 10), p.y - (long ? 10 : 15), long ? 30 : 20, long ? 20 : 30, c.road ? '#FFC93D' : '#3FBF5A', { stroke: C.ink, line: 2.5, r: 6 })
+        ctx.save()
+        ctx.translate(p.x, p.y)
+        ctx.rotate(a + (long ? Math.PI / 2 : Math.PI))
+        // Seen from above, the bonnet first.
+        for (const side of [-1, 1]) for (const y of [-11, 5]) box(ctx, side * 10 - 2.5, y, 5, 8, C.ink, { r: 2 })
+        box(ctx, -10, -16, 20, 32, c.road ? C.yellow : '#4CC17E', { stroke: C.ink, line: 2.5, r: 7 })
+        box(ctx, -7, -8, 14, 6, '#BFE6FF', { stroke: C.ink, line: 1.8, r: 2 })
+        box(ctx, -6.5, 8, 13, 4, '#BFE6FF', { stroke: C.ink, line: 1.5, r: 2 })
+        for (const side of [-1, 1]) disc(ctx, side * 6, -14, 2, '#FFF6C8', 0, false)
+        ctx.restore()
       }
       const t = this.sp(this.W / 2, 30, pl), now = this.t0 === null ? 0 : this.time - this.t0
       label(ctx, `${me.through - CRASH * me.crashes} points · ${Math.max(0, Math.ceil(TIME - now))} s`, t.x, t.y, 17, { angle: a })

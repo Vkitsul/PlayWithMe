@@ -403,10 +403,10 @@ export class Scene {
   /** Where nothing else shows the players, their mascots look over the edge: they jump at a point and sulk at the other's. */
   drawPeek(ctx) {
     const t = this.time
-    this.peek ??= PLAYERS.map(pl => ['happy', 'sad'].map(mood => Object.assign(new Image(), { src: `data:image/svg+xml,${encodeURIComponent(blobSVG(pl, { mood, size: 160 }))}` })))
+    this.peekFaces ??= PLAYERS.map(pl => ['happy', 'sad'].map(mood => Object.assign(new Image(), { src: `data:image/svg+xml,${encodeURIComponent(blobSVG(pl, { mood, size: 160 }))}` })))
     for (const pl of PLAYERS) {
       const lost = this.over && this.won === other(pl), recent = this.joy && t - this.joy.t < 1
-      const glad = this.over ? this.won === pl : recent && this.joy.pl === pl, img = this.peek[pl][lost || (!this.over && recent && this.joy.pl !== pl) ? 1 : 0]
+      const glad = this.over ? this.won === pl : recent && this.joy.pl === pl, img = this.peekFaces[pl][lost || (!this.over && recent && this.joy.pl !== pl) ? 1 : 0]
       if (!img.complete || !img.naturalWidth) continue
       const p = this.sp(this.W - 28, (this.notch ? 34 : 0) - this.field.y, pl), up = glad ? 18 + Math.abs(Math.sin(t * 9)) * 14 : 13 + Math.sin(t * 1.7 + pl * 2) * 2
       ctx.save()

@@ -2,7 +2,7 @@
 // one. A clean hit cracks it twice, a glancing one once. Six cracks and a conker breaks.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, circle, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, disc, label, seg } from '../draw.js'
 
 export const HP = 6
 const SWING = 0.55, HIT = 0.18
@@ -60,15 +60,24 @@ export class Conkers extends Scene {
   conker(ctx, pl, th, reach) {
     const top = this.sp(this.W / 2, 50, pl), l = this.len + reach
     const end = this.sp(this.W / 2 + Math.sin(th) * l, 50 + Math.cos(th) * l, pl)
-    seg(ctx, top.x, top.y, end.x, end.y, '#F7E3BC', 3)
-    disc(ctx, end.x, end.y, 26, '#8A4B22', 4)
-    circle(ctx, end.x - 8, end.y - 9, 6)
-    ctx.fillStyle = 'rgba(255,255,255,0.35)'
-    ctx.fill()
+    seg(ctx, top.x, top.y, end.x, end.y, C.ink, 7)
+    seg(ctx, top.x, top.y, end.x, end.y, '#F7E3BC', 3.5)
+    // A shiny chestnut with its pale cap and a face that feels the cracks.
+    blob(ctx, end.x, end.y, 28, '#9A5426', { angle: this.angle(pl), look: this.sp(this.W / 2, this.H * 1.4, pl), mood: this.hp[pl] <= 2 ? 'sad' : reach > 20 ? 'wow' : 'happy' })
+    this.facing(ctx, this.W / 2 + Math.sin(th) * l, 50 + Math.cos(th) * l, pl, () => {
+      ctx.rotate(th)
+      ctx.beginPath()
+      ctx.ellipse(0, 23, 12, 5, 0, 0, Math.PI * 2)
+      ctx.fillStyle = '#EBD2A8'
+      ctx.fill()
+      ctx.lineWidth = 3
+      ctx.strokeStyle = C.ink
+      ctx.stroke()
+    })
     // Cracks show the damage taken.
     for (let k = 0; k < HP - this.hp[pl]; k++) {
       const a = k * 2.1 + pl
-      seg(ctx, end.x, end.y, end.x + Math.cos(a) * 22, end.y + Math.sin(a) * 22, C.ink, 2.5)
+      seg(ctx, end.x + Math.cos(a) * 26, end.y + Math.sin(a) * 26, end.x + Math.cos(a + 0.25) * 17, end.y + Math.sin(a + 0.25) * 17, C.ink, 3), seg(ctx, end.x + Math.cos(a + 0.25) * 17, end.y + Math.sin(a + 0.25) * 17, end.x + Math.cos(a - 0.1) * 9, end.y + Math.sin(a - 0.1) * 9, C.ink, 2.5)
     }
     disc(ctx, top.x, top.y, 13, PLAYER_COLOR[pl], 3)
   }

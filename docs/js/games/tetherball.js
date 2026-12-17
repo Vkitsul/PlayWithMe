@@ -2,7 +2,7 @@
 // knock it your way: Blue winds it one way, Red the other. Wind the rope all the way round the pole to win.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, runner, seg } from '../draw.js'
 
 export const WIN = 4 * 2 * Math.PI, ROPE = 170, WRAP = 4.2, PUSH = 3.6, MAXSPIN = 7, COOL = 0.35, TIME = 60
 const DRAG = 0.25
@@ -29,7 +29,22 @@ export class Tetherball extends Scene {
 
   drawStatic(ctx) {
     this.ground(ctx, 'courtyard')
-    disc(ctx, this.w / 2, this.midY, 14, '#8A5230', 4)
+    // The court: a ring split between the two players.
+    for (const pl of PLAYERS) {
+      ctx.beginPath()
+      ctx.arc(this.w / 2, this.midY, ROPE + 24, pl ? Math.PI : 0, pl ? Math.PI * 2 : Math.PI)
+      ctx.closePath()
+      ctx.fillStyle = pl ? 'rgba(255,90,107,0.22)' : 'rgba(62,139,255,0.22)'
+      ctx.fill()
+    }
+    for (const [w, col] of [[8, C.ink], [4, C.white]]) {
+      ctx.beginPath()
+      ctx.arc(this.w / 2, this.midY, ROPE + 24, 0, Math.PI * 2)
+      ctx.lineWidth = w
+      ctx.strokeStyle = col
+      ctx.stroke()
+      seg(ctx, this.w / 2 - ROPE - 24, this.midY, this.w / 2 + ROPE + 24, this.midY, col, w)
+    }
   }
 
   touchDown(id, x, y, pl) {
@@ -57,8 +72,27 @@ export class Tetherball extends Scene {
 
   draw(ctx) {
     const b = this.ball()
+    seg(ctx, this.w / 2, this.midY, b.x, b.y, C.ink, 6)
     seg(ctx, this.w / 2, this.midY, b.x, b.y, '#FFFDF7', 3)
-    disc(ctx, b.x, b.y, 20, C.yellow, 3)
+    // The pole from above, with the rope already wound on it.
+    disc(ctx, this.w / 2, this.midY, 15 + Math.min(9, Math.abs(this.wound) * 0.35), '#E9DDC2', 4)
+    disc(ctx, this.w / 2, this.midY, 11, '#B9773F', 3, false)
+    ctx.save()
+    ctx.translate(b.x, b.y)
+    ctx.rotate(this.ang * 2)
+    disc(ctx, 0, 0, 21, C.yellow, 3.5)
+    for (const u of [0, Math.PI]) {
+      ctx.beginPath()
+      ctx.arc(Math.cos(u) * 24, Math.sin(u) * 24, 17, u + Math.PI - 0.95, u + Math.PI + 0.95)
+      ctx.lineWidth = 3
+      ctx.strokeStyle = C.ink
+      ctx.stroke()
+    }
+    ctx.restore()
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 108, pl, () => {
+      const p = this.lp(b.x, b.y, pl), hit = this.cool[pl] > this.time
+      runner(ctx, Math.max(-70, Math.min(70, (p.x - this.W / 2) * 0.5)), hit ? -12 : 0, 20, PLAYER_COLOR[pl], { look: { x: p.x - this.W / 2, y: 108 - p.y }, mood: hit ? 'wow' : 'happy' })
+    })
     // How far round each player has wound it.
     for (const pl of PLAYERS) {
       const share = Math.max(0, (pl ? -this.wound : this.wound) / WIN), a = this.angle(pl), p = this.sp(this.W / 2, 40, pl)

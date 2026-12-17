@@ -3,7 +3,7 @@
 // slow down. Same channel and wind for both; first to the finish wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, chequers, disc, label, seg } from '../draw.js'
 
 export const FINISH = 2400, VMAX = 140, TURN = 1.6, NOGO = 0.6, BOAT = 120
 
@@ -58,21 +58,59 @@ export class SailRace extends Scene {
       }
       for (const side of [-1, 1]) {
         const b0 = this.sp(this.W / 2 + side * (this.half + 30), 0, pl), b1 = this.sp(this.W / 2 + side * (this.half + 26), this.H, pl)
-        box(ctx, Math.min(b0.x, b1.x) - 10, Math.min(b0.y, b1.y), 20, Math.abs(b1.y - b0.y), '#E9C79A', { r: 6 })
+        box(ctx, Math.min(b0.x, b1.x) - 14, Math.min(b0.y, b1.y), 32, Math.abs(b1.y - b0.y), '#E9C79A', { stroke: C.ink, line: 3, r: 8 })
+        // Palms, rocks and buoys go by on the banks.
+        for (let k = 0; k < 6; k++) {
+          const ly = ((((k * 74 - me.d) % 444) + 444) % 444) - 20
+          if (ly < 60 || ly > this.H - 26) continue
+          this.facing(ctx, this.W / 2 + side * (this.half + 28), ly, pl, () => {
+            if ((k + (side > 0)) % 3 === 0) { for (let i = 0; i < 6; i++) seg(ctx, 0, 0, Math.cos(i * 1.05) * 13, Math.sin(i * 1.05) * 13, C.ink, 8), seg(ctx, 0, 0, Math.cos(i * 1.05) * 13, Math.sin(i * 1.05) * 13, '#4CB25C', 4.5); disc(ctx, 0, 0, 4, '#8A5230', 2, false) }
+            else if ((k + (side > 0)) % 3 === 1) { disc(ctx, 0, 0, 8, '#A7A3B8', 2.5, false); disc(ctx, 6, 5, 5, '#C3C0D0', 2.5, false) }
+            else { disc(ctx, -side * 26, 0, 7, C.white, 2.5, false); disc(ctx, -side * 26, 0, 3.5, C.red, 0, false) }
+          })
+        }
       }
       const fy = BOAT + FINISH - me.d
       if (fy > 0 && fy < this.H) {
         const f = this.sp(this.W / 2, fy, pl)
-        box(ctx, f.x - this.half, f.y - 4, 2 * this.half, 8, C.white, { stroke: C.ink, line: 2, r: 4 })
+        chequers(ctx, f.x, f.y, 2 * this.half)
       }
       const p = this.sp(this.W / 2 + me.x, BOAT, pl), flap = Math.abs(me.a) < NOGO
       ctx.save()
       ctx.translate(p.x, p.y)
       ctx.rotate(a + (pl ? -me.a : me.a))
-      box(ctx, -12, -28, 24, 56, t - me.bump < 0.4 ? '#E0364F' : '#FFF4DE', { stroke: C.ink, line: 3, r: 12 })
-      box(ctx, -3, -22 + (flap ? Math.sin(t * 30) * 3 : 0), flap ? 6 : 18 * Math.sign(-me.a || 1), 34, PLAYER_COLOR[pl], { r: 3 })
+      // The wake, a pointed hull, the sailor at the back and a sail that fills on the side away from the wind.
+      for (const side of [-1, 1]) seg(ctx, side * 10, 26, side * (14 + me.v * 0.07), 34 + me.v * 0.16, 'rgba(255,255,255,0.7)', 4)
+      const hull = r => {
+        ctx.beginPath()
+        ctx.moveTo(0, -37 + r)
+        ctx.quadraticCurveTo(19 - r, -8, 13 - r, 28 - r)
+        ctx.lineTo(-13 + r, 28 - r)
+        ctx.quadraticCurveTo(-19 + r, -8, 0, -37 + r)
+        ctx.lineJoin = 'round'
+      }
+      hull(0)
+      ctx.fillStyle = t - me.bump < 0.4 ? '#E0364F' : '#C98A4A'
+      ctx.fill()
+      ctx.lineWidth = 3.5
+      ctx.strokeStyle = C.ink
+      ctx.stroke()
+      hull(6)
+      ctx.fillStyle = '#F2D5A8'
+      ctx.fill()
+      blob(ctx, 0, 14, 10, PLAYER_COLOR[pl], { mood: flap ? 'wow' : 'happy' })
+      const full = flap ? Math.sin(t * 30) * 5 : 17 * Math.sign(-me.a || 1), end = flap ? 0 : full * 0.75
+      ctx.beginPath()
+      ctx.moveTo(0, -22)
+      ctx.quadraticCurveTo(full * 1.5, -6, end, 22)
+      ctx.lineTo(0, -22)
+      ctx.fillStyle = C.white
+      ctx.fill()
+      ctx.lineWidth = 3
+      ctx.stroke()
+      seg(ctx, 0, -22, end, 22, C.ink, 3.5)
+      disc(ctx, 0, -22, 4, PLAYER_COLOR[pl], 2, false)
       ctx.restore()
-      blob(ctx, p.x, p.y + (pl ? -14 : 14), 9, PLAYER_COLOR[pl], { angle: a })
       const q = this.sp(this.W / 2, 30, pl), share = s => Math.min(100, Math.floor((s.d / FINISH) * 100))
       label(ctx, flap ? 'Sails flapping! Turn away' : `${share(me)}% · them ${share(this.p[1 - pl])}%`, q.x, q.y, 16, { angle: a, fill: flap ? '#FFE28A' : C.white })
     }
