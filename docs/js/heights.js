@@ -56,12 +56,14 @@ const MEASURED = {
     wheelie whichdoctor whichkind whichsign wildttt winds wordhalves wordhuntrace words workplaces worldclocks
     worldfood worm xiangqi yote zeros`,
   331: `
+    pondrescue straightline pinwheel warmercolder
     arm balloonorder biggestsum blackpath bookorder bottleflip bugloop catapult claw coinslide colorclash colourmix
     cornertiles dicepoker dicetotal dig dinonest dodgem dominochain dotdash echopads exactchange exactly fairshare
     garbage goatbridge grillflip handslap jaguar kites knightswap mailsort maketen mostdots nailit neutron numberline
     oddshade onestroke paintshop palace photofinish pizzaspin primepick pumpkincart rainbowrow raincloud roundmaze
     sandcastle sevens shotput sunflower tollgate tunnelrace twinkeys typeit unitedlands untanglerace whatsgone`,
   365: `
+    hanoi postround fishschool hedgetrim lasso hookaduck
     balance batting bounceguess boxrace bridgerace camprace clearview clocktime coincount conductor cookiecutter
     countsides countup cowlift craterace crazyeights cubecount cutwire daynight dialit digdown dominohunt durak
     elevator ferriswheel fishtanks fivequeens flags followthearrows foxholes fractionpie fromthefront fullbus futorace
