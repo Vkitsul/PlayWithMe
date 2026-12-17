@@ -1577,6 +1577,10 @@ console.log(`${listed.length} games, each with its cover`)
   for (let z = 0; z < 4; z++) down.board[z * 16 + 5] = 0
   assert.equal(cf.winner(down), 0, 'Cube Four: straight through the layers wins')
   const hb = await import('../docs/js/rules/hackenbush.js')
+  for (let k = 0; k < 200; k++) {
+    const { nodes, edges } = hb.garden(), mid = edges.map(([a, b]) => ({ side: nodes[a].side, x: (nodes[a].x + nodes[b].x) / 2, y: (nodes[a].y + nodes[b].y) / 2 }))
+    mid.forEach((m, i) => mid.slice(i + 1).forEach(n => assert.ok(m.side !== n.side || Math.hypot(m.x - n.x, m.y - n.y) > 0.03, 'Hackenbush: no two stems on top of each other')))
+  }
   const g = { nodes: [{ x: 0, y: 0 }, { x: 0.5, y: 0, side: 0 }, { x: 0.5, y: 0.3, side: 0 }, { x: 0.5, y: 0.6, side: 0 }], edges: [[1, 2], [2, 3]] }
   const cut = hb.play(hb.initial(0, g), { to: 0 })
   assert.deepEqual(cut.alive, [false, false], 'Hackenbush: snipping the bottom stem drops the one above')

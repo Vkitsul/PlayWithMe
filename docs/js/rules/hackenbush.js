@@ -9,8 +9,14 @@ export function garden(random = Math.random, plants = 6) {
     const side = p % 2, x0 = (Math.floor(p / 2) + 0.5 + (side ? 0.25 : -0.25)) / each
     const mine = [nodes.push({ x: x0, y: 0, side }) - 1], size = 2 + Math.floor(random() * 3)
     for (let k = 0; k < size; k++) {
-      const from = mine[Math.floor(random() * mine.length)], f = nodes[from]
-      const to = nodes.push({ x: Math.min(0.97, Math.max(0.03, f.x + (random() - 0.5) * (0.7 / each))), y: Math.min(0.95, f.y + 0.2 + random() * 0.14), side }) - 1
+      // A dozen ways to grow: the first that keeps clear of the stems already there, so that a finger can tell them apart.
+      const ways = Array.from({ length: 12 }, () => {
+        const from = mine[Math.floor(random() * mine.length)], f = nodes[from]
+        const node = { x: Math.min(0.97, Math.max(0.03, f.x + (random() - 0.5) * (0.9 / each))), y: Math.min(0.95, f.y + 0.2 + random() * 0.14), side }
+        const gaps = edges.filter(([a]) => nodes[a].side === side && a).map(([a, b]) => Math.hypot((nodes[a].x + nodes[b].x - f.x - node.x) / 2, (nodes[a].y + nodes[b].y - f.y - node.y) / 2))
+        return { from, node, room: Math.min(1, ...gaps) }
+      }), grow = ways.find(w => w.room > 0.085) ?? ways.reduce((a, b) => (b.room > a.room ? b : a))
+      const { from } = grow, to = nodes.push(grow.node) - 1
       edges.push([from, to])
       mine.push(to)
     }

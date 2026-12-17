@@ -1,7 +1,7 @@
 // Hackenbush (rules in rules/hackenbush.js): snip a stem; whatever loses touch with the ground falls. Snip the last one.
 
 import { buzz, sfx } from '../engine.js'
-import { C, box, circle, seg } from '../draw.js'
+import { C, box, circle, disc, seg } from '../draw.js'
 import { TurnBoard } from './turnboard.js'
 import * as rules from '../rules/hackenbush.js'
 
@@ -67,8 +67,10 @@ export class Hackenbush extends TurnBoard {
     g.nodes.forEach((n, i) => {
       if (!i || !g.edges.some(([a, b], k) => this.s.alive[k] && (a === i || b === i))) return
       const p = this.node(i), tip = !g.edges.some(([a], k) => this.s.alive[k] && a === i)
-      circle(ctx, p.x, p.y, tip ? 8 : 4.5)
-      ctx.fillStyle = tip ? ['#FF7FA8', '#FFC93D', '#B98CFF'][i % 3] : '#3E8A3A'
+      // The end of a plant is a flower.
+      if (tip) for (let k = 0; k < 5; k++) disc(ctx, p.x + Math.cos(k * 1.257 + i) * 8, p.y + Math.sin(k * 1.257 + i) * 8, 5.5, ['#FF7FA8', '#FFC93D', '#B98CFF'][i % 3], 2, false)
+      circle(ctx, p.x, p.y, tip ? 5.5 : 4.5)
+      ctx.fillStyle = tip ? C.white : '#3E8A3A'
       ctx.fill()
       ctx.lineWidth = 2.5
       ctx.strokeStyle = C.ink
