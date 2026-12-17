@@ -2,7 +2,7 @@
 // touch a trail, their own neither, nor the edge of the garden. Trails have small gaps to slip through. First to three rounds.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
 
 export const GOAL = 3, TURN = 2.9, NEAR = 9, STEP = 5, YOUNG = 6
 const GAP_EVERY = 2.2, GAP = 0.3
@@ -70,9 +70,11 @@ export class SnailTrails extends Scene {
 
   draw(ctx) {
     const f = this.field
-    ctx.strokeStyle = C.ink
-    ctx.lineWidth = 6
-    ctx.strokeRect(f.x, f.y, f.w, f.h)
+    for (const [w, col] of [[12, C.ink], [6, '#D99A5B']]) {
+      ctx.strokeStyle = col
+      ctx.lineWidth = w
+      ctx.strokeRect(f.x, f.y, f.w, f.h)
+    }
     ctx.lineCap = ctx.lineJoin = 'round'
     for (const pl of PLAYERS) {
       const me = this.p[pl]
@@ -82,14 +84,25 @@ export class SnailTrails extends Scene {
         if (q) pen ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)
         pen = !!q
       }
-      for (const [col, w] of [[C.ink, 10], [PLAYER_COLOR[pl], 5]]) (ctx.strokeStyle = col), (ctx.lineWidth = w), ctx.stroke()
+      for (const [col, w] of [[C.ink, 11], [PLAYER_COLOR[pl], 6.5], ['rgba(255,255,255,0.55)', 2]]) (ctx.strokeStyle = col), (ctx.lineWidth = w), ctx.stroke()
     }
     for (const pl of PLAYERS) {
-      const me = this.p[pl], cx = Math.cos(me.dir), cy = Math.sin(me.dir)
-      for (const e of [-1, 1]) disc(ctx, me.x + cx * 12 - cy * 5 * e, me.y + cy * 12 + cx * 5 * e, 4, C.cream, 2.5, false)
-      disc(ctx, me.x + cx * 5, me.y + cy * 5, 7, C.cream, 3, false)
-      disc(ctx, me.x - cx * 4, me.y - cy * 4, 11, me.out ? '#8A8FA3' : PLAYER_COLOR[pl], 4, false)
-      disc(ctx, me.x - cx * 4, me.y - cy * 4, 4, C.cream, 2, false)
+      const me = this.p[pl]
+      // From above: a long body, eyes on stalks that sway and a shell with a spiral.
+      ctx.save()
+      ctx.translate(me.x, me.y)
+      ctx.rotate(me.dir)
+      const sway = Math.sin(this.time * 6 + pl) * 1.5
+      for (const e of [-1, 1]) seg(ctx, 10, e * 3, 20, e * 7 + sway, C.ink, 5), seg(ctx, 10, e * 3, 20, e * 7 + sway, C.cream, 2.2)
+      box(ctx, -19, -7.5, 33, 15, C.cream, { stroke: C.ink, line: 3, r: 7.5 })
+      for (const e of [-1, 1]) disc(ctx, 20, e * 7 + sway, 4, C.white, 2.2, false), disc(ctx, 21, e * 7 + sway, 1.7, C.ink, 0, false)
+      disc(ctx, -5, 0, 12.5, me.out ? '#8A8FA3' : PLAYER_COLOR[pl], 4, false)
+      ctx.beginPath()
+      for (let u = 0; u < 9; u += 0.4) ctx.lineTo(-5 + Math.cos(u) * u, Math.sin(u) * u)
+      ctx.lineWidth = 2.5
+      ctx.strokeStyle = C.white
+      ctx.stroke()
+      ctx.restore()
       const t = this.sp(this.W / 2, 22, pl)
       label(ctx, `You ${this.score[pl]} · them ${this.score[1 - pl]} · first to ${GOAL}`, t.x, t.y, 17, { angle: this.angle(pl) })
     }

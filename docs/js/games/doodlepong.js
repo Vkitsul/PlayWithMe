@@ -3,7 +3,7 @@
 // to five.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
 
 export const GOAL = 5, R = 14, LONG = 125, SHORT = 24, LASTS = 2.5, START = 250, FASTER = 1.05, TOP = 560, EDGE = 44
 
@@ -34,9 +34,19 @@ export class DoodlePong extends Scene {
 
   drawStatic(ctx) {
     this.ground(ctx, 'gym')
+    // Chalk lines of a court.
+    for (const [w, col] of [[7, 'rgba(36,33,59,0.25)'], [3.5, 'rgba(255,255,255,0.85)']]) {
+      ctx.beginPath()
+      ctx.arc(this.w / 2, this.midY, 58, 0, Math.PI * 2)
+      ctx.lineWidth = w
+      ctx.strokeStyle = col
+      ctx.stroke()
+      seg(ctx, this.w / 2 - this.W / 2 + 8, this.midY, this.w / 2 + this.W / 2 - 8, this.midY, col, w)
+    }
     for (const pl of PLAYERS) {
       const a = this.sp(0, EDGE, pl), b = this.sp(this.W, EDGE, pl)
-      seg(ctx, a.x, a.y, b.x, b.y, PLAYER_COLOR[pl], 5)
+      seg(ctx, a.x, a.y, b.x, b.y, C.ink, 11)
+      seg(ctx, a.x, a.y, b.x, b.y, PLAYER_COLOR[pl], 6)
     }
   }
 
@@ -103,10 +113,29 @@ export class DoodlePong extends Scene {
         ctx.globalAlpha = 0.45
         seg(ctx, pen.a.x, pen.a.y, pen.b.x, pen.b.y, PLAYER_COLOR[pl], 9)
         ctx.globalAlpha = 1
+        // A crayon at the finger.
+        ctx.save()
+        ctx.translate(pen.b.x, pen.b.y)
+        ctx.rotate(this.angle(pl) + 0.6)
+        box(ctx, -7, -54, 14, 42, PLAYER_COLOR[pl], { stroke: C.ink, line: 3, r: 3 })
+        box(ctx, -7, -42, 14, 16, C.white, { stroke: C.ink, line: 2.5 })
+        ctx.beginPath()
+        for (const [x, y] of [[-7, -12], [0, 0], [7, -12]]) ctx.lineTo(x, y)
+        ctx.closePath()
+        ctx.fillStyle = PLAYER_COLOR[pl]
+        ctx.fill()
+        ctx.lineWidth = 3
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+        ctx.restore()
       }
       const t = this.sp(this.W / 2, 22, pl)
       label(ctx, `You ${this.score[pl]} · them ${this.score[1 - pl]} · first to ${GOAL}`, t.x, t.y, 17, { angle: this.angle(pl) })
     }
-    disc(ctx, this.ball.x, this.ball.y, R, C.yellow, 4)
+    // A tail shows where the ball comes from.
+    const b = this.ball, l = Math.hypot(b.vx ?? 0, b.vy ?? 0) || 1
+    for (let k = 4; k; k--) disc(ctx, b.x - ((b.vx ?? 0) / l) * k * 9, b.y - ((b.vy ?? 0) / l) * k * 9, R - k * 2.4, `rgba(255,201,61,${0.5 - k * 0.1})`, 0, false)
+    disc(ctx, b.x, b.y, R, C.yellow, 4)
+    disc(ctx, b.x - 4, b.y - 5, 3.5, 'rgba(255,255,255,0.9)', 0, false)
   }
 }

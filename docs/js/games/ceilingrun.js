@@ -2,7 +2,7 @@
 // both, and they come faster and faster. The same thorns for both. The last one running takes the round; first to three.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, label, runner, seg } from '../draw.js'
 
 export const GOAL = 3, FLOOR = 84, ROOF = 330, R = 17, FLIP = 820, WIDE = 34, HIGH = 88
 const AT = 78
@@ -96,10 +96,23 @@ export class CeilingRun extends Scene {
           ctx.lineJoin = 'round'
           ctx.strokeStyle = C.ink
           ctx.stroke()
+          // Smaller thorns at its foot, and a light side.
+          for (const dx of [2, WIDE - 12]) {
+            ctx.beginPath()
+            ctx.moveTo(th.x + dx - 5, base)
+            ctx.lineTo(th.x + dx + 5, base + s * HIGH * 0.34)
+            ctx.lineTo(th.x + dx + 15, base)
+            ctx.closePath()
+            ctx.fillStyle = '#3FA53B'
+            ctx.fill()
+            ctx.lineWidth = 3
+            ctx.stroke()
+          }
+          seg(ctx, th.x + WIDE / 2 - 3, base + s * HIGH * 0.78, th.x + WIDE / 2 - 7, base + s * HIGH * 0.48, 'rgba(255,255,255,0.55)', 3.5)
         }
       })
       const p = this.sp(AT, me.y, pl)
-      if (!me.out) blob(ctx, p.x, p.y, R, PLAYER_COLOR[pl], { angle: a + (me.up ? Math.PI : 0) })
+      if (!me.out) runner(ctx, p.x, p.y, R - 2, PLAYER_COLOR[pl], { angle: a + (me.up ? Math.PI : 0), stride: this.gone * 0.08 })
       const t = this.sp(this.W / 2, 44, pl)
       label(ctx, `You ${this.score[pl]} · them ${this.score[1 - pl]} · first to ${GOAL}`, t.x, t.y, 17, { angle: a })
     }

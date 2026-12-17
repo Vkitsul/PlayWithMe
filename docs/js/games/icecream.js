@@ -2,7 +2,7 @@
 // it again. The same scoops and orders for both; most cones in fifty seconds.
 
 import { Scene, PLAYERS, buzz, leader, sfx } from '../engine.js'
-import { C, box, circle, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, circle, disc, label, seg } from '../draw.js'
 
 export const DURATION = 50, SCOOPS = 3
 const FLAVOUR = ['#FF9EB8', '#9BE0A8', '#FFE38A', '#B98A62'], CONE = 92, R = 19
@@ -90,6 +90,14 @@ export class IceCreamOrder extends Scene {
       const me = this.p[pl], a = this.angle(pl), t = this.sp(this.W / 2, 20, pl), order = this.all.orders[me.n % 40]
       if (this.live || this.over) {
         this.all.falls.forEach((s, i) => { const y = height(s, this.now, this.H - 6); if (this.now >= s.t && y > 34 && !me.took.has(i)) this.scoop(ctx, pl, s.x, y, s.f) })
+        // The ice cream seller holds the cone.
+        this.facing(ctx, me.x, 62, pl, () => {
+          const right = me.held > 0
+          blob(ctx, -30, 4, 17, PLAYER_COLOR[pl], { mood: right ? 'happy' : 'wow', look: { x: 60, y: -260 } })
+          box(ctx, -45, -20, 30, 9, C.white, { stroke: C.ink, line: 3, r: 4 })
+          seg(ctx, -14, 6, -2, 2, C.ink, 9)
+          seg(ctx, -14, 6, -2, 2, PLAYER_COLOR[pl], 4.5)
+        })
         this.cone(ctx, pl, me.x, CONE - 8)
         for (let k = 0; k < me.held; k++) this.scoop(ctx, pl, me.x, CONE + 2 + k * 22, order[k])
         // The order, on a card at the side.

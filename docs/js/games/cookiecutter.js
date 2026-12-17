@@ -2,7 +2,7 @@
 // Cookies must not overlap or stick out. Three rounds with a smaller cutter each time; most cookies wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, circle, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, circle, disc, label } from '../draw.js'
 
 export const DOUGH = 146, CUTTERS = [45, 38, 32, 27], ROUNDS = 3, TIME = 11
 const MID = 210
@@ -74,17 +74,38 @@ export class CookieCutter extends Scene {
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl), m = this.sp(this.W / 2, MID, pl), r = this.r, bad = this.time - me.bad < 0.7
       disc(ctx, m.x, m.y, DOUGH, '#F6DDAA', 6)
+      // Flour on the dough, the same specks every time.
+      for (let k = 0; k < 26; k++) { const u = k * 2.4, d = 14 + ((k * 37) % 122); disc(ctx, m.x + Math.cos(u) * d, m.y + Math.sin(u) * d, 1.5 + (k % 3), 'rgba(255,255,255,0.85)', 0, false) }
+      circle(ctx, m.x, m.y, DOUGH - 9)
+      ctx.lineWidth = 3
+      ctx.strokeStyle = 'rgba(201,147,90,0.4)'
+      ctx.stroke()
       for (const q of me.cut) {
         const p = this.sp(this.W / 2 + q.x, MID + q.y, pl)
-        disc(ctx, p.x, p.y, r - 1, '#D9934B', 3.5, false)
-        for (const [x, y] of [[-0.4, 0.2], [0.35, 0.35], [0.05, -0.45]]) disc(ctx, p.x + x * r, p.y + y * r, r * 0.12, '#6B4128', 0, false)
+        // A baked cookie with chips and a smile.
+        disc(ctx, p.x, p.y, r - 1, '#C97F38', 3.5, false)
+        disc(ctx, p.x, p.y, r - 6, '#E5A55C', 0, false)
+        this.facing(ctx, this.W / 2 + q.x, MID + q.y, pl, () => {
+          for (const [x, y] of [[-0.6, 0.15], [0.55, 0.3], [0.1, -0.62], [-0.35, -0.5], [0.62, -0.25], [-0.1, 0.66]]) disc(ctx, x * r, y * r, r * 0.11, '#6B4128', 0, false)
+          for (const side of [-1, 1]) disc(ctx, side * r * 0.22, -r * 0.1, r * 0.09, C.ink, 0, false)
+          ctx.beginPath()
+          ctx.arc(0, r * 0.08, r * 0.2, 0.4, Math.PI - 0.4)
+          ctx.lineWidth = 2.5
+          ctx.strokeStyle = C.ink
+          ctx.stroke()
+        })
       }
       if (me.id !== null || bad) {
         const p = this.sp(this.W / 2 + me.x, MID + me.y, pl)
         circle(ctx, p.x, p.y, r)
-        ctx.lineWidth = 5
-        ctx.strokeStyle = bad ? '#E0364F' : PLAYER_COLOR[pl]
-        ctx.stroke()
+        ctx.fillStyle = bad ? 'rgba(224,54,79,0.25)' : 'rgba(255,255,255,0.3)'
+        ctx.fill()
+        for (const [w, col] of [[10, C.ink], [5, bad ? '#E0364F' : '#DCE3EA']]) {
+          ctx.lineWidth = w
+          ctx.strokeStyle = col
+          ctx.stroke()
+        }
+        this.facing(ctx, this.W / 2 + me.x, MID + me.y, pl, () => box(ctx, -15, -r - 9, 30, 13, PLAYER_COLOR[pl], { stroke: C.ink, line: 3, r: 6 }))
       }
       const t = this.sp(this.W / 2, 34, pl), left = this.live && !this.shown ? Math.max(0, Math.ceil(TIME - this.time + this.t0)) : 0
       label(ctx, `Cookies ${this.total[pl]} · them ${this.total[1 - pl]}${left ? ` · ${left} s` : ''}`, t.x, t.y, 18, { angle: a })

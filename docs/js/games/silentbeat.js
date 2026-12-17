@@ -2,7 +2,7 @@
 // your taps, the more points, up to a hundred a round. Five rounds, each at its own speed. Most points wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, circle, disc, label, seg } from '../draw.js'
 
 export const ROUNDS = 5, CLICKS = 4, BEATS = 4
 
@@ -63,9 +63,24 @@ export class SilentBeat extends Scene {
     const listening = this.clicks < CLICKS || this.time < this.t0 + (CLICKS - 0.5) * this.gaps[this.n], lit = this.time - (this.ping ?? -9) < 0.14
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl), hit = this.time - me.flash < 0.12, m = this.sp(this.W / 2, 200, pl)
-      disc(ctx, m.x, m.y, 74, '#5A3A7A', 5)
-      disc(ctx, m.x, m.y, hit || (listening && lit) ? 62 : 54, hit ? PLAYER_COLOR[pl] : listening && lit ? C.yellow : C.cream, 4, false)
-      label(ctx, me.got !== null ? `+${me.got}` : listening ? 'Listen' : 'Tap!', m.x, m.y, 27, { angle: a })
+      // A drum from above: its lacing, the skin and a ring that jumps out at each beat.
+      for (let k = 0; k < 14; k++) disc(ctx, m.x + Math.cos(k * 0.449) * 76, m.y + Math.sin(k * 0.449) * 76, 6, C.yellow, 3, false)
+      disc(ctx, m.x, m.y, 74, PLAYER_COLOR[pl], 5)
+      disc(ctx, m.x, m.y, 60, hit ? C.yellow : listening && lit ? '#FFE9A8' : C.cream, 4, false)
+      if (hit || (listening && lit)) { circle(ctx, m.x, m.y, 92); ctx.lineWidth = 6; ctx.strokeStyle = hit ? PLAYER_COLOR[pl] : C.yellow; ctx.stroke() }
+      this.facing(ctx, this.W / 2, 200, pl, () => {
+        // Two sticks: they play the clicks, then wait for the player.
+        const down = hit || (listening && lit)
+        for (const side of [-1, 1]) {
+          ctx.save()
+          ctx.translate(side * 96, 66)
+          ctx.rotate(side * (down ? -0.95 : -0.6))
+          for (const [w, col] of [[10, C.ink], [5.5, '#D99A5B']]) seg(ctx, 0, 0, 0, -78, col, w)
+          disc(ctx, 0, -80, 7, '#F2C88E', 3, false)
+          ctx.restore()
+        }
+      })
+      label(ctx, me.got !== null ? `+${me.got}` : listening ? 'Listen' : 'Tap!', m.x, m.y, 27, { angle: a, plate: false })
       for (let k = 0; k < CLICKS + BEATS; k++) {
         // The first four dots are the clicks, the other four your own taps.
         const p = this.sp(this.W / 2 + (k - 3.5) * 34, 318, pl), on = k < CLICKS ? k < this.clicks : k - CLICKS < me.taps.length

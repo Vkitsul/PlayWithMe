@@ -2,7 +2,7 @@
 // never cross, and in the end all islands hang together. The same seas for both. First to finish two.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, circle, disc, label, seg } from '../draw.js'
 import { COLS, ROWS, crosses, makeBridges, neighbours, solved } from './bridges.js'
 
 export const SEAS = [7, 10]
@@ -61,7 +61,16 @@ export class BridgeRace extends Scene {
       all.forEach((o, i) => {
         const p = at(o), n = this.has(me, i)
         if (me.pick === i) disc(ctx, p.x, p.y, 22, C.yellow, 0, false)
-        disc(ctx, p.x, p.y, 17, n === o.n ? '#8FE08A' : n > o.n ? '#FF8A7A' : C.cream, 4)
+        // An island: foam, sand, then its number; a palm when it is done.
+        circle(ctx, p.x, p.y, 21 + Math.sin(this.time * 2 + i) * 1.5)
+        ctx.fillStyle = 'rgba(255,255,255,0.45)'
+        ctx.fill()
+        disc(ctx, p.x, p.y, 17.5, n === o.n ? '#8FE08A' : n > o.n ? '#FF8A7A' : '#F5DDA6', 4)
+        if (n === o.n) this.facing(ctx, this.xy(o).x + 12, this.xy(o).y + 9, pl, () => {
+          seg(ctx, 0, 4, 2, -8, C.ink, 6)
+          seg(ctx, 0, 4, 2, -8, '#A8642F', 3)
+          for (const u of [-2.6, -1.9, -1.1, -0.4]) seg(ctx, 2, -9, 2 + Math.cos(u) * 9, -9 + Math.sin(u) * 7, C.ink, 5.5), seg(ctx, 2, -9, 2 + Math.cos(u) * 9, -9 + Math.sin(u) * 7, '#37A34A', 3)
+        })
         label(ctx, `${o.n}`, p.x, p.y, 20, { angle: a })
       })
     }

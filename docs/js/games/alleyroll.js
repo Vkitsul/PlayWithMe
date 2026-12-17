@@ -2,7 +2,7 @@
 // score 10 to 50 from the outside in, and the two little corner cups score 100. Nine balls each; the best total wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 
 export const BALLS = 9, RINGS = [[12, 50], [26, 40], [42, 30], [60, 20], [80, 10]], CUP = 12, MINV = 300
 
@@ -66,13 +66,23 @@ export class AlleyRoll extends Scene {
       const me = this.p[pl], a = this.angle(pl)
       const l0 = this.sp(this.W / 2 - 60, 40, pl), l1 = this.sp(this.W / 2 + 60, this.ramp, pl)
       box(ctx, Math.min(l0.x, l1.x), Math.min(l0.y, l1.y), 120, Math.abs(l1.y - l0.y), '#E9C79A', { stroke: C.ink, line: 3, r: 10 })
+      // Boards and arrows on the alley, lamps along its sides.
+      this.facing(ctx, this.W / 2, 40, pl, () => {
+        const long = this.ramp - 40
+        for (const x of [-36, -12, 12, 36]) seg(ctx, x, -6, x, -long + 10, 'rgba(138,82,48,0.35)', 2.5)
+        for (let k = 1; k < 4; k++) { const y = -(long * k) / 4; seg(ctx, -9, y + 6, 0, y - 4, C.red, 5), seg(ctx, 9, y + 6, 0, y - 4, C.red, 5) }
+        for (const side of [-1, 1]) for (let k = 0; k < 6; k++) disc(ctx, side * 68, -8 - (k * (long - 16)) / 5, 4.5, (Math.floor(this.time * 5) + k) % 3 ? '#8A93B8' : C.yellow, 2, false)
+      })
       const r = this.sp(this.W / 2, this.ramp, pl)
       box(ctx, r.x - 60, r.y - 8, 120, 16, '#8A5A2B', { stroke: C.ink, line: 3, r: 6 })
       const m = this.sp(this.mid.x, this.mid.y, pl)
-      for (const [rad] of [...RINGS].reverse()) disc(ctx, m.x, m.y, rad, rad === 12 ? '#E0364F' : rad % 4 ? '#FFE9C2' : '#FFC93D', 2.5, false)
+      for (const [i, [rad]] of [...RINGS].reverse().entries()) disc(ctx, m.x, m.y, rad, ['#4FA0FF', '#FFE9C2', '#FFC93D', '#FFE9C2', '#E0364F'][i], 3, false)
       for (const [cx, cy] of this.cups) {
         const c = this.sp(this.mid.x + cx, this.mid.y + cy, pl)
-        disc(ctx, c.x, c.y, CUP, '#3F7FE0', 2.5, false)
+        disc(ctx, c.x, c.y, CUP + 4, C.yellow, 3, false)
+        disc(ctx, c.x, c.y, CUP - 1, '#23305E', 2.5, false)
+        const q = this.sp(this.mid.x + cx, this.mid.y + cy - 25, pl)
+        label(ctx, '100', q.x, q.y, 12, { angle: a, fill: C.yellow, plate: false })
       }
       const b = me.ball
       if (b) {
@@ -80,10 +90,10 @@ export class AlleyRoll extends Scene {
         const k = Math.min(1, (this.time - b.t0) / 1.1), up = Math.min(1, k / 0.55), hop = Math.max(0, (k - 0.55) / 0.45)
         const lx = this.W / 2 + (b.land.x - this.W / 2) * hop, ly = 60 + (this.ramp - 60) * up + (b.land.y - this.ramp) * hop
         const p = this.sp(lx, ly, pl)
-        disc(ctx, p.x, p.y, 9 + Math.sin(hop * Math.PI) * 6, '#8A6A55', 2.5)
+        blob(ctx, p.x, p.y, 10 + Math.sin(hop * Math.PI) * 6, PLAYER_COLOR[pl], { angle: a + (hop ? 0 : up * 14), mood: 'wow' })
       } else if (me.score.length < BALLS) {
         const p = this.sp(this.W / 2, 60, pl)
-        disc(ctx, p.x, p.y, 9, '#8A6A55', 2.5)
+        blob(ctx, p.x, p.y, 11, PLAYER_COLOR[pl], { angle: a })
       }
       const t = this.sp(this.W / 2, 20, pl), total = me.score.reduce((s, v) => s + v, 0)
       label(ctx, `Ball ${Math.min(BALLS, me.score.length + 1)} of ${BALLS} · ${total} · them ${this.p[1 - pl].score.reduce((s, v) => s + v, 0)}`, t.x, t.y, 15, { angle: a })

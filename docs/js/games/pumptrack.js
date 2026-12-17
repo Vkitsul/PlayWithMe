@@ -2,7 +2,7 @@
 // let go going up, or holding will slow you down. Same track for both of you. First to the end wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, disc, label, seg } from '../draw.js'
 
 export const LENGTH = 6000, PUSH = 400, DRAG = 0.35, SLOW = 60, FAST = 520, START = 150, RIDER_X = 120, GROUND = 150
 
@@ -62,6 +62,18 @@ export class PumpTrack extends Scene {
       ctx.lineWidth = 5
       ctx.strokeStyle = C.ink
       ctx.stroke()
+      // Grass along the top, and stones and tufts in the earth that slide by.
+      ctx.beginPath()
+      for (let lx = 0; lx <= this.W; lx += 6) { const p = this.sp(lx, GROUND + height(me.x - RIDER_X + lx) - 5, pl); lx ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y) }
+      ctx.lineWidth = 7
+      ctx.strokeStyle = '#7CC46B'
+      ctx.stroke()
+      ctx.strokeStyle = C.ink
+      ctx.lineWidth = 5
+      for (let k = Math.ceil((me.x - RIDER_X) / 46); k * 46 < me.x - RIDER_X + this.W; k++) {
+        const lx = k * 46 - me.x + RIDER_X, top = GROUND + height(k * 46), p = this.sp(lx, Math.max(52, top - 28 - ((k * 37) % 40)), pl)
+        if (lx > 8 && lx < this.W - 8) disc(ctx, p.x, p.y, 4 + (k % 3) * 2, k % 2 ? '#A85C2A' : '#E0A066', 2, false)
+      }
       const end = LENGTH - me.x + RIDER_X
       if (end < this.W) {
         const f = this.sp(end, GROUND + height(LENGTH) + 70, pl), g = this.sp(end, GROUND + height(LENGTH), pl)
@@ -72,12 +84,19 @@ export class PumpTrack extends Scene {
         disc(ctx, f.x, f.y, 8, C.yellow, 3, false)
       }
       const h = GROUND + height(me.x), tilt = Math.atan(slope(me.x))
-      for (const dx of [-18, 18]) {
-        const w = this.sp(RIDER_X + dx, h + 12 + dx * Math.tan(tilt), pl)
-        disc(ctx, w.x, w.y, 12, '#FFFDF7', 4, false)
-      }
+      // The bike: two spoked wheels, a frame and the bars, leaning with the slope.
+      this.facing(ctx, RIDER_X, h + 12, pl, () => {
+        ctx.rotate(-tilt)
+        if (me.v > 330) for (const y of [-34, -18, -4]) seg(ctx, -44, y, -62 - (this.time * 90 + y * 7) % 18, y, 'rgba(255,255,255,0.8)', 3.5)
+        for (const dx of [-19, 19]) {
+          disc(ctx, dx, 0, 12.5, '#FFFDF7', 4.5, false)
+          for (let k = 0; k < 3; k++) { const u = me.x / 12 + k * 1.047; seg(ctx, dx - Math.cos(u) * 9, -Math.sin(u) * 9, dx + Math.cos(u) * 9, Math.sin(u) * 9, '#9AA3B8', 2) }
+        }
+        for (const [w, col] of [[8, C.ink], [4, C.yellow]]) for (const [ax, ay, bx, by] of [[-19, 0, -5, -16], [-5, -16, 13, -16], [13, -16, 19, 0], [-19, 0, 2, 0], [2, 0, 13, -16], [13, -16, 11, -25]]) seg(ctx, ax, ay, bx, by, col, w)
+        seg(ctx, 6, -26, 18, -27, C.ink, 5)
+      })
       const body = this.sp(RIDER_X, h + (me.id !== null ? 30 : 40), pl)
-      blob(ctx, body.x, body.y, 17, PLAYER_COLOR[pl], { angle: a })
+      blob(ctx, body.x, body.y, 17, PLAYER_COLOR[pl], { angle: a - tilt * 0.6, mood: me.v > 400 ? 'wow' : me.v < 100 ? 'sad' : 'happy' })
       const t = this.sp(this.W / 2, 22, pl), pct = x => Math.min(100, Math.round((100 * x) / LENGTH))
       label(ctx, `${Math.round(me.v / 10)} km/h · you ${pct(me.x)}% · them ${pct(this.p[1 - pl].x)}%`, t.x, t.y, 16, { angle: a })
     }

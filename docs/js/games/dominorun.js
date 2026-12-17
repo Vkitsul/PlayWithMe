@@ -3,7 +3,7 @@
 // its length is your points. Three rounds, each faster, the same hand for both.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 
 export const ROUNDS = 3, COUNT = 10, REACH = 38, CLOSE = 9, EDGE = 18
 const FLOOR = 130, TALL = 46, PACE = [78, 100, 124], STEP = 0.09
@@ -70,20 +70,27 @@ export class DominoRun extends Scene {
   draw(ctx) {
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl), l = this.sp(0, FLOOR, pl), r = this.sp(this.W, FLOOR, pl), { from, n } = falls(me.xs)
-      seg(ctx, l.x, l.y, r.x, r.y, C.ink, 7)
+      this.facing(ctx, this.W / 2, FLOOR, pl, () => {
+        // A wooden shelf.
+        box(ctx, -this.W / 2 + 4, -3, this.W - 8, 15, '#D99A5B', { stroke: C.ink, line: 3.5, r: 5 })
+        for (let k = 0; k < 7; k++) seg(ctx, -this.W / 2 + 24 + k * 52, 5, -this.W / 2 + 50 + k * 52, 6, 'rgba(138,82,48,0.5)', 2.5)
+      })
       me.xs.forEach((x, i) => {
         const k = i - from
         const p = this.sp(x, FLOOR, pl), t = this.falling === null || k < 0 || k >= n ? 0 : Math.max(0, Math.min(1, (this.time - this.falling - k * STEP) / 0.16))
         ctx.save()
         ctx.translate(p.x, p.y)
         ctx.rotate(a + t * t * (k === n - 1 ? 1.5 : 1.05))
-        box(ctx, -4, -TALL, 8, TALL - 3, PLAYER_COLOR[pl], { stroke: C.ink, line: 3, r: 3 })
+        box(ctx, -5, -TALL, 10, TALL - 3, i % 2 ? PLAYER_COLOR[pl] : C.cream, { stroke: C.ink, line: 3, r: 3 })
+        seg(ctx, -3, -TALL / 2 - 1, 3, -TALL / 2 - 1, C.ink, 2)
+        for (const y of [-TALL * 0.75, -TALL * 0.27]) disc(ctx, 0, y, 2, i % 2 ? C.white : C.ink, 0, false)
         ctx.restore()
       })
       if (this.falling === null) {
         const h = this.sp(this.hand, FLOOR + 84, pl), g = this.sp(this.hand, FLOOR + 56, pl), done = me.xs.length >= COUNT
         seg(ctx, h.x, h.y, g.x, g.y, C.ink, 5)
-        box(ctx, h.x - 13, h.y - 13, 26, 26, done ? '#B8BFCE' : C.yellow, { stroke: C.ink, line: 4, r: 9 })
+        blob(ctx, h.x, h.y, 17, done ? '#B8BFCE' : PLAYER_COLOR[pl], { angle: a, look: g })
+        if (!done) this.facing(ctx, this.hand, FLOOR + 56, pl, () => box(ctx, -5, -6, 10, TALL - 8, me.xs.length % 2 ? PLAYER_COLOR[pl] : C.cream, { stroke: C.ink, line: 3, r: 3 }))
       }
       const t = this.sp(this.W / 2, 24, pl), q = this.sp(this.W / 2, 62, pl)
       label(ctx, `Round ${this.round + 1} of ${ROUNDS} · you ${me.score} · them ${this.p[1 - pl].score}`, t.x, t.y, 17, { angle: a })

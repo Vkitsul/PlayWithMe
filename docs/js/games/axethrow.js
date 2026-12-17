@@ -3,7 +3,7 @@
 // Five throws each; the most points wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, runner, seg } from '../draw.js'
 
 export const THROWS = 5, SPIN = 2.2, STICK = 0.16, RINGS = [[18, 5], [36, 3], [56, 1]], MINV = 250, MAXV = 1500
 
@@ -59,11 +59,37 @@ export class AxeThrow extends Scene {
     }
   }
 
+  /** An axe by its balance point, the blade to the right. */
+  axe(ctx) {
+    box(ctx, -4, -16, 8, 48, '#A8642F', { stroke: C.ink, line: 2.5, r: 4 })
+    box(ctx, -4, 20, 8, 12, C.red, { stroke: C.ink, line: 2.5, r: 4 })
+    ctx.beginPath()
+    ctx.moveTo(-7, -14)
+    ctx.lineTo(6, -14)
+    ctx.quadraticCurveTo(14, -16, 20, -22)
+    ctx.quadraticCurveTo(27, -8, 19, 5)
+    ctx.quadraticCurveTo(13, -2, 6, -3)
+    ctx.lineTo(-7, -3)
+    ctx.closePath()
+    ctx.lineJoin = 'round'
+    ctx.fillStyle = '#C7D0DA'
+    ctx.fill()
+    ctx.lineWidth = 3
+    ctx.strokeStyle = C.ink
+    ctx.stroke()
+    seg(ctx, 18, -15, 18, 0, C.white, 2.5)
+  }
+
   draw(ctx) {
     const tg = this.target
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl), c = this.sp(tg.x, tg.y, pl)
-      disc(ctx, c.x, c.y, 62, '#C98A4A', 4)
+      this.facing(ctx, tg.x, tg.y, pl, () => {
+        // A slice of a trunk with bark, on two crossed legs.
+        for (const side of [-1, 1]) for (const [w, col] of [[16, C.ink], [10, '#8A5230']]) seg(ctx, side * 30, 40, side * 52, 84, col, w)
+        for (let k = 0; k < 20; k++) disc(ctx, Math.cos(k * 0.314) * 63, Math.sin(k * 0.314) * 63, 7, '#7A4A2A', 3, false)
+      })
+      disc(ctx, c.x, c.y, 63, '#C98A4A', 4, false)
       for (const [r] of [...RINGS].reverse()) disc(ctx, c.x, c.y, r, r === 18 ? '#E0364F' : r === 36 ? C.white : '#FFE9C2', 2.5, false)
       const ax = me.axe
       if (ax) {
@@ -74,13 +100,14 @@ export class AxeThrow extends Scene {
         ctx.save()
         ctx.translate(p.x, p.y)
         ctx.rotate(a + turn)
-        box(ctx, -3, -4, 6, 34, '#8A5A2B', { stroke: C.ink, line: 2, r: 3 })
-        box(ctx, -12, -14, 24, 14, '#B8C2CC', { stroke: C.ink, line: 2.5, r: 4 })
+        this.axe(ctx)
         ctx.restore()
       } else if (me.score.length < THROWS) {
-        const p = this.sp(this.hand.x, this.hand.y, pl)
-        box(ctx, p.x - 12, p.y - 20, 24, 14, '#B8C2CC', { stroke: C.ink, line: 2.5, r: 4 })
-        box(ctx, p.x - 3, p.y - 8, 6, 30, '#8A5A2B', { stroke: C.ink, line: 2, r: 3 })
+        this.facing(ctx, this.hand.x, this.hand.y, pl, () => {
+          runner(ctx, -26, 6, 18, PLAYER_COLOR[pl], { stride: 0.5, look: { x: 0, y: -200 } })
+          ctx.rotate(me.swipe ? 0 : Math.sin(this.time * 2) * 0.12)
+          this.axe(ctx)
+        })
       }
       const t = this.sp(this.W / 2, 24, pl), total = me.score.reduce((s, v) => s + v, 0)
       label(ctx, `Throw ${Math.min(THROWS, me.score.length + 1)} of ${THROWS} · ${total} points · them ${this.p[1 - pl].score.reduce((s, v) => s + v, 0)}`, t.x, t.y, 15, { angle: a })

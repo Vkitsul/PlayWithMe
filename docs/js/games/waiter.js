@@ -3,7 +3,7 @@
 // empty-handed you may run. First to five trays.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, runner, seg } from '../draw.js'
 
 export const GOAL = 5, EDGE = 46, SPILL = 0.45, OOPS = 0.8
 const FOLLOW = 45, BRAKE = 13, LEAN = 0.02, SPRING = 36, CALM = 3.2
@@ -27,7 +27,21 @@ export class WobblyWaiter extends Scene {
     for (const pl of PLAYERS) {
       for (const [x, text, c] of [[EDGE, 'Kitchen', '#FFE2A8'], [this.W - EDGE, 'Table', '#F6B8C4']]) {
         const p = this.sp(x, 118, pl), t = this.sp(x, 78, pl)
-        box(ctx, p.x - 40, p.y - 22, 80, 44, c, { stroke: C.ink, line: 4, r: 10 })
+        this.facing(ctx, x, 118, pl, () => {
+          if (x === EDGE) {
+            // The hatch to the kitchen, under an awning.
+            box(ctx, -40, -22, 80, 44, c, { stroke: C.ink, line: 4, r: 8 })
+            box(ctx, -30, -6, 60, 22, '#5B4A44', { stroke: C.ink, line: 3, r: 5 })
+            for (let k = 0; k < 5; k++) box(ctx, -42 + k * 16.8, -30, 16.8, 18, k % 2 ? C.white : C.red, { stroke: C.ink, line: 2.5, r: 5 })
+          } else {
+            // A table laid for guests.
+            for (const side of [-1, 1]) box(ctx, side * 26 - 5, 4, 10, 24, '#8A5230', { stroke: C.ink, line: 3, r: 3 })
+            box(ctx, -40, -14, 80, 24, c, { stroke: C.ink, line: 4, r: 8 })
+            for (let k = 0; k < 4; k++) disc(ctx, -30 + k * 20, 10, 7, c, 2.5, false)
+            box(ctx, -5, -30, 10, 16, '#BFE6FF', { stroke: C.ink, line: 2.5, r: 3 })
+            disc(ctx, 0, -34, 6, '#FF7FA8', 2.5, false)
+          }
+        })
         label(ctx, text, t.x, t.y, 15, { angle: this.angle(pl) })
       }
     }
@@ -80,7 +94,13 @@ export class WobblyWaiter extends Scene {
   draw(ctx) {
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl), p = this.sp(me.x, 190, pl)
-      blob(ctx, p.x, p.y, 24, PLAYER_COLOR[pl], { angle: a, mood: this.time - me.oops < OOPS ? 'sad' : 'happy' })
+      runner(ctx, p.x, p.y, 23, PLAYER_COLOR[pl], { angle: a, stride: me.x * 0.09, mood: this.time - me.oops < OOPS ? 'sad' : me.tray && Math.abs(me.lean) > SPILL * 0.6 ? 'wow' : 'happy' })
+      this.facing(ctx, me.x, 190, pl, () => {
+        // A bow tie, and broken glass after a spill.
+        for (const side of [-1, 1]) { ctx.beginPath(); for (const [x, y] of [[0, 20], [side * 10, 14], [side * 10, 26]]) ctx.lineTo(x, y); ctx.closePath(); ctx.fillStyle = C.ink; ctx.fill() }
+        const u = (this.time - me.oops) / OOPS
+        if (u < 1) for (let k = 0; k < 9; k++) disc(ctx, (k - 4) * 14 * (0.4 + u), -50 - 46 * u + 140 * u * u + (k % 3) * 6, 4.5, ['#FFC93D', '#7BD88F', '#BFE6FF'][k % 3], 2, false)
+      })
       if (me.tray) {
         ctx.save()
         ctx.translate(p.x, p.y)
@@ -93,7 +113,10 @@ export class WobblyWaiter extends Scene {
           ctx.save()
           ctx.translate(x, 0)
           ctx.rotate(me.lean)
-          box(ctx, -8, -44, 16, 42, near > 0.7 ? C.red : ['#FFC93D', '#7BD88F', '#FF9EC4'][i], { stroke: C.ink, line: 3, r: 4 })
+          box(ctx, -8.5, -44, 17, 42, 'rgba(235,247,255,0.85)', { stroke: C.ink, line: 3, r: 4 })
+          box(ctx, -6.5, -32, 13, 28, near > 0.7 ? C.red : ['#FFC93D', '#7BD88F', '#FF9EC4'][i], { r: 3 })
+          seg(ctx, 2, -20, 9, -56, C.ink, 5)
+          seg(ctx, 2, -20, 9, -56, C.white, 2.5)
           ctx.restore()
         })
         ctx.restore()

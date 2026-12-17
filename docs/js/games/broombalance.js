@@ -2,7 +2,7 @@
 // lasts, the heavier it pulls. Whose broom falls first loses the round. First to win three.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, label, runner, seg } from '../draw.js'
 
 export const GOAL = 3, LONG = 200
 const HAND = 96, SPEED = 900
@@ -81,7 +81,9 @@ export class BroomBalance extends Scene {
       for (const v of [-18, -9, 0, 9, 18]) { const p = at(LONG - 34, v * 0.5), q = at(LONG + 18, v); seg(ctx, p.x, p.y, q.x, q.y, '#FFD34D', 7) }
       const r1 = at(LONG - 34, -14), r2 = at(LONG - 34, 14)
       seg(ctx, r1.x, r1.y, r2.x, r2.y, '#E0364F', 7)
-      disc(ctx, h.x, h.y, 20, PLAYER_COLOR[pl], 5)
+      // The mascot looks up at the broom it balances on its head.
+      runner(ctx, h.x, h.y + (pl ? -12 : 12), 24, PLAYER_COLOR[pl], { angle: a, stride: me.x * 0.1, look: top, mood: Math.abs(x) > LONG * 0.45 ? 'wow' : 'happy' })
+      if (Math.abs(x) > LONG * 0.45) for (const v of [26, 36]) { const p = at(LONG - 10, Math.sign(x) * v), q = at(LONG - 46, Math.sign(x) * v); seg(ctx, p.x, p.y, q.x, q.y, 'rgba(255,90,107,0.8)', 4) }
       const t = this.sp(this.W / 2, 34, pl), s = this.sp(this.W / 2, 350, pl)
       label(ctx, `You ${this.score[pl]} · them ${this.score[1 - pl]} · first to ${GOAL}`, t.x, t.y, 18, { angle: a })
       if (this.t < 0 && !this.over) label(ctx, 'Get your hand ready…', s.x, s.y, 20, { angle: a, fill: C.yellow })
