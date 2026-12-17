@@ -3,7 +3,7 @@
 // with two marks to win. After eight rounds the most marks wins.
 
 import { Scene, PLAYERS, Flick, other, leader, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, circle, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, circle, disc, label, seg } from '../draw.js'
 import { speed } from '../physics.js'
 
 export const BEDS = 4, MARKS = 2
@@ -56,6 +56,9 @@ export class ShovePenny extends Scene {
     for (let k = 0; k <= BEDS; k++) seg(ctx, x0, this.bedTop(k), x1, this.bedTop(k), C.ink, 3)
     seg(ctx, x0, this.bedTop(0), x0, this.bedTop(BEDS), C.ink, 3)
     seg(ctx, x1, this.bedTop(0), x1, this.bedTop(BEDS), C.ink, 3)
+    // Every other bed is a lighter wood, and brass screws hold the corners.
+    for (let k = 0; k < BEDS; k += 2) box(ctx, x0 + 2, Math.min(this.bedTop(k), this.bedTop(k + 1)) + 2, x1 - x0 - 4, this.bh - 4, 'rgba(255,240,205,0.45)')
+    for (const x of [f.x + 26, f.x + f.w - 26]) for (const y of [f.y + 26, f.y + f.h - 26]) disc(ctx, x, y, 6, '#F2C14E', 2.5, false), seg(ctx, x - 3, y - 3, x + 3, y + 3, C.ink, 2)
     for (const pl of PLAYERS) this.local(ctx, pl, () => {
       seg(ctx, 10, START_Y + 38, this.W - 10, START_Y + 38, PLAYER_COLOR[pl], 4)
       circle(ctx, this.W / 2, START_Y, R + 8)
@@ -169,9 +172,6 @@ export class ShovePenny extends Scene {
 
   coinAt(ctx, x, y, r, pl, lift) {
     disc(ctx, x, y - lift, r, '#F2C14E', 3)
-    circle(ctx, x, y - lift, r * 0.62)
-    ctx.lineWidth = 3
-    ctx.strokeStyle = PLAYER_COLOR[pl]
-    ctx.stroke()
+    blob(ctx, x, y - lift, r * 0.66, PLAYER_COLOR[pl], { angle: this.angle(pl) })
   }
 }

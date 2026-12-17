@@ -2,7 +2,7 @@
 // the car: a barrier that comes down on it costs a point, and so does one that slips through. The same cars for both, faster and faster.
 
 import { Scene, PLAYERS, buzz, leader, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 
 export const DURATION = 45
 const GATE = 236, ROAD = 190, LIFT = 6, PAINT = ['#5BC0EB', '#FFB84D', '#B388EB', '#7BD389']
@@ -109,8 +109,9 @@ export class TollGate extends Scene {
       const b = me.up * 1.35, hx = GATE + 4, hy = ROAD - 54, e = this.sp(hx + Math.sin(b) * 104, hy + Math.cos(b) * 104, pl), h = this.sp(hx, hy, pl)
       seg(ctx, h.x, h.y, e.x, e.y, C.ink, 15)
       for (let k = 0; k < 6; k++) seg(ctx, h.x + ((e.x - h.x) * k) / 6, h.y + ((e.y - h.y) * k) / 6, h.x + ((e.x - h.x) * (k + 1)) / 6, h.y + ((e.y - h.y) * (k + 1)) / 6, k % 2 ? C.white : '#E8485A', 8)
-      disc(ctx, h.x, h.y, 17, PLAYER_COLOR[pl], 4)
-      for (const d of [-1, 1]) { const q = this.sp(hx + d * 6, hy + 3, pl); disc(ctx, q.x, q.y, 2.3, C.ink, 0, false) }
+      // The keeper at the gate, in a peaked cap.
+      blob(ctx, h.x, h.y, 19, PLAYER_COLOR[pl], { angle: a, mood: me.up > 0.5 ? 'wow' : 'happy' })
+      this.facing(ctx, hx, hy, pl, () => { box(ctx, -13, -27, 26, 12, '#3B4A8A', { stroke: C.ink, line: 3, r: 5 }); box(ctx, -18, -17, 36, 6, '#3B4A8A', { stroke: C.ink, line: 3, r: 3 }); disc(ctx, 0, -22, 3, C.yellow, 0, false) })
       label(ctx, `${me.n} points · them ${this.p[1 - pl].n}`, t.x, t.y, 17, { angle: a })
     }
     this.drawClock(ctx, this.timeLeft, DURATION, 44, 24)

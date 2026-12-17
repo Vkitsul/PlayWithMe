@@ -2,7 +2,7 @@
 // the point. First to five.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 
 export const GOAL = 5, LATE = 1.5
 
@@ -65,13 +65,23 @@ export class TunnelTime extends Scene {
       car(nose - 108, '#4C9BFF', 44)
       car(nose - 60, '#7BD88F', 44)
       car(nose, '#E0564A', 56)
-      disc(ctx, x(nose - 13), y, 8, '#42405E', 4)
+      // The funnel puffs smoke; the mascots ride in the wagons, looking at their own player's side.
+      disc(ctx, x(nose - 13), y, 9, '#42405E', 4)
+      for (let k = 0; k < 3; k++) { const u = (this.time * 1.4 + k / 3) % 1; disc(ctx, x(nose - 16 - u * 46), y - Math.sin(u * 3 + k) * 6, 6 + u * 9, `rgba(255,255,255,${0.85 - u * 0.75})`, 0, false) }
       box(ctx, Math.min(x(nose - 50), x(nose - 32)), y - 15, 18, 30, C.yellow, { stroke: C.ink, line: 3, r: 4 })
+      for (const [k, d] of [[0, 130], [1, 82]]) blob(ctx, x(nose - d), y, 14, PLAYER_COLOR[k], { angle: this.angle(k), mood: 'wow' })
       // The hill, seen through once both have tapped.
       ctx.save()
       ctx.globalAlpha = this.told ? 0.35 : 1
       const a = x(g.hill), b = x(this.w + 30)
       box(ctx, Math.min(a, b), y - 52, Math.abs(a - b), 104, '#6DB65B', { stroke: C.ink, line: 5, r: 34 })
+      // The mouth of the tunnel in brick, and bushes and flowers on the hill.
+      box(ctx, Math.min(a, x(g.hill + 16)), y - 34, 16, 68, '#B9764F', { stroke: C.ink, line: 4, r: 6 })
+      for (let d = g.hill + 44, k = 0; d < this.w + 10; d += 34, k++) {
+        const v = y + (k % 2 ? 26 : -26)
+        for (const [ox, oy, r] of [[-8, 3, 8], [8, 3, 8], [0, -4, 10]]) disc(ctx, x(d) + ox, v + oy, r, '#4F9E5A', 3, false)
+        disc(ctx, x(d) + 14, y + (k % 2 ? -14 : 14), 4, k % 3 ? '#FF9EC4' : C.yellow, 2, false)
+      }
       ctx.restore()
       seg(ctx, x(g.flag), y - 62, x(g.flag), y + 62, C.ink, 7)
       seg(ctx, x(g.flag), y - 62, x(g.flag), y + 62, C.yellow, 3)

@@ -2,7 +2,7 @@
 // on your side, and you tap the candy to keep it. Thirty whacks burst it in a shower of candy. Most candy wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, circle, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, runner, seg } from '../draw.js'
 
 export const HP = 30
 const COOL = 0.16, CANDY = ['#FF7FA8', '#FFC93D', '#6CCB5F', '#4FB4FF', '#B98CFF', '#FF8F3A']
@@ -85,14 +85,23 @@ export class Pinata extends Scene {
       ctx.rotate(wob)
       // A paper donkey-ish star: five fringed points round a body.
       for (let k = 0; k < 5; k++) {
-        const a = (k / 5) * Math.PI * 2 - Math.PI / 2
-        disc(ctx, Math.cos(a) * 30, Math.sin(a) * 30, 15, CANDY[k], 3)
+        ctx.save()
+        ctx.rotate((k / 5) * Math.PI * 2)
+        // A paper cone with bands and a tassel at its tip.
+        for (const [x, l] of [[-5, 11], [0, 15], [5, 11]]) seg(ctx, 0, -60, x, -60 - l, CANDY[(k + 2) % 6], 4)
+        ctx.beginPath()
+        for (const [x, y] of [[-17, -22], [0, -64], [17, -22]]) ctx.lineTo(x, y)
+        ctx.closePath()
+        ctx.lineJoin = 'round'
+        ctx.fillStyle = CANDY[k]
+        ctx.fill()
+        ctx.lineWidth = 4
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+        for (const [y, w] of [[-34, 9], [-46, 5]]) seg(ctx, -w, y, w, y, 'rgba(255,255,255,0.75)', 4)
+        ctx.restore()
       }
-      disc(ctx, 0, 0, 30, '#FF5A6B', 4)
-      circle(ctx, -9, -5, 4)
-      circle(ctx, 9, -5, 4)
-      ctx.fillStyle = C.ink
-      ctx.fill()
+      blob(ctx, 0, 0, 31, '#FF5A6B', { mood: this.time - this.hit < 0.35 ? 'wow' : this.hp < HP / 3 ? 'sad' : 'happy' })
       ctx.restore()
       // The health bar shrinks as it takes hits.
       for (const pl of PLAYERS) {
@@ -102,6 +111,15 @@ export class Pinata extends Scene {
       }
     }
     for (const pl of PLAYERS) {
+      // The mascot waits with a striped stick and swings it at each whack.
+      const swing = Math.max(0, this.cool[pl] - this.time) / COOL
+      this.facing(ctx, 70, 92, pl, () => {
+        runner(ctx, 0, 0, 20, PLAYER_COLOR[pl], { stride: 0.5, look: { x: this.W / 2 - 70, y: -200 }, mood: swing ? 'wow' : 'happy' })
+        ctx.translate(20, 2)
+        ctx.rotate(0.35 + swing * 1.1)
+        for (const [w, col] of [[12, C.ink], [7, C.white]]) seg(ctx, 0, 0, 0, -56, col, w)
+        for (const y of [-10, -24, -38, -52]) seg(ctx, -1, y, 1, y - 5, C.red, 7)
+      })
       const t = this.sp(this.W / 2, 30, pl)
       label(ctx, `🍬 ${this.score[pl]}`, t.x, t.y, 22, { angle: this.angle(pl), fill: PLAYER_COLOR[pl] })
     }

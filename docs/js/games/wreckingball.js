@@ -2,7 +2,7 @@
 // the ball up to them. Two crates stand there at a time, the same for both; first to fifteen.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, label, seg } from '../draw.js'
 
 export const GOAL = 15, ROPE = 222, BALL = 23, CRATE = 34
 const RAIL = 366, GRAVITY = 1900, EASE = 0.22, ENDS = [128, 250]
@@ -72,11 +72,12 @@ export class WreckingBall extends Scene {
         }
         for (const [w, col] of [[7, C.ink], [3, '#C9D3E0']]) seg(ctx, me.x, RAIL, b.x, b.y, col, w)
         box(ctx, me.x - 24, RAIL - 12, 48, 26, '#F2B632', { stroke: C.ink, line: 4, r: 8 })
-        disc(ctx, me.x, RAIL + 1, 12, PLAYER_COLOR[pl], 3)
-        for (const d of [-1, 1]) disc(ctx, me.x + d * 4.5, RAIL + 3, 1.9, C.ink, 0, false)
-        disc(ctx, b.x, b.y, BALL, '#59617A', 5)
-        disc(ctx, b.x - 8, b.y + 8, 5, 'rgba(255,255,255,0.55)', 0, false)
+        // Stripes of a building site along the cab.
+        for (const d of [-16, -4, 8]) seg(ctx, me.x + d, RAIL - 8, me.x + d + 8, RAIL + 10, 'rgba(36,33,59,0.35)', 5)
       })
+      const cab = this.sp(me.x, RAIL + 1, pl), iron = this.sp(b.x, b.y, pl), fast = Math.abs(me.w) > 1.5
+      blob(ctx, cab.x, cab.y, 15, PLAYER_COLOR[pl], { angle: this.angle(pl), look: iron })
+      blob(ctx, iron.x, iron.y, BALL, '#7A84A0', { angle: this.angle(pl) + me.th * (pl ? 1 : -1), mood: fast ? 'wow' : 'happy' })
       label(ctx, `${me.n} of ${GOAL} crates · them ${this.p[1 - pl].n}`, t.x, t.y, 17, { angle: this.angle(pl) })
     }
   }

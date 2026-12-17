@@ -53,33 +53,52 @@ export class Windsurf extends Scene {
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl)
       // The wind sock: a big arrow across your half showing where the wind blows.
-      const tip = this.sp(this.W / 2 + Math.sin(w) * 60, 300 + Math.cos(w) * 60, pl), tail = this.sp(this.W / 2 - Math.sin(w) * 60, 300 - Math.cos(w) * 60, pl)
-      seg(ctx, tail.x, tail.y, tip.x, tip.y, C.ink, 12)
-      seg(ctx, tail.x, tail.y, tip.x, tip.y, C.white, 6)
-      ctx.fillStyle = C.white
-      ctx.beginPath()
-      ctx.arc(tip.x, tip.y, 10, 0, Math.PI * 2)
-      ctx.fill()
+      this.facing(ctx, this.W / 2, 300, pl, () => {
+        ctx.rotate(w)
+        for (const x of [-46, 46]) { const u = (this.time * 1.5 + (x > 0 ? 0.5 : 0)) % 1; seg(ctx, x, 30 - u * 60, x, 8 - u * 60, `rgba(255,255,255,${0.9 - u * 0.7})`, 5) }
+        ctx.beginPath()
+        for (const [x, y] of [[-9, 56], [9, 56], [9, -18], [30, -18], [0, -60], [-30, -18], [-9, -18]]) ctx.lineTo(x, y)
+        ctx.closePath()
+        ctx.lineJoin = 'round'
+        ctx.fillStyle = C.white
+        ctx.fill()
+        ctx.lineWidth = 5
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+      })
       // Waves slide by as you go.
       for (let k = 0; k < 6; k++) {
         const y = (((k * 71 - me.d * 0.5) % 300) + 300) % 300 + 20, p = this.sp(40 + ((k * 113) % (this.W - 80)), y, pl), q = this.sp(70 + ((k * 113) % (this.W - 80)), y, pl)
         seg(ctx, p.x, p.y, q.x, q.y, 'rgba(255,255,255,0.7)', 4)
       }
-      const b = this.sp(this.W / 2, BOARD_Y, pl), m = this.sp(this.W / 2 + Math.sin(me.sail) * 55, BOARD_Y + Math.cos(me.sail) * 55, pl)
-      seg(ctx, this.sp(this.W / 2, BOARD_Y - 30, pl).x, this.sp(this.W / 2, BOARD_Y - 30, pl).y, this.sp(this.W / 2, BOARD_Y + 30, pl).x, this.sp(this.W / 2, BOARD_Y + 30, pl).y, C.ink, 16)
-      seg(ctx, b.x, b.y, m.x, m.y, C.ink, 6)
-      ctx.fillStyle = PLAYER_COLOR[pl]
-      ctx.strokeStyle = C.ink
-      ctx.lineWidth = 3
-      const side = this.sp(this.W / 2 + Math.sin(me.sail + 0.6) * 40, BOARD_Y + Math.cos(me.sail + 0.6) * 40, pl)
-      ctx.beginPath()
-      ctx.moveTo(b.x, b.y)
-      ctx.lineTo(m.x, m.y)
-      ctx.lineTo(side.x, side.y)
-      ctx.closePath()
-      ctx.fill()
-      ctx.stroke()
-      blob(ctx, b.x, b.y, 13, PLAYER_COLOR[pl], { angle: a })
+      this.facing(ctx, this.W / 2, BOARD_Y, pl, () => {
+        // The board with its wake, the rider behind the mast and a striped sail.
+        const go = speed(me.sail, w) / TOP
+        for (const e of [-1, 1]) if (go > 0.15) seg(ctx, e * 14, 34, e * (20 + go * 12), 44 + go * 26, 'rgba(255,255,255,0.85)', 5)
+        ctx.beginPath()
+        ctx.moveTo(0, -48)
+        ctx.quadraticCurveTo(22, -20, 15, 38)
+        ctx.lineTo(-15, 38)
+        ctx.quadraticCurveTo(-22, -20, 0, -48)
+        ctx.lineJoin = 'round'
+        ctx.fillStyle = '#FFD34D'
+        ctx.fill()
+        ctx.lineWidth = 4
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+        seg(ctx, 0, -34, 0, 30, C.white, 4)
+        blob(ctx, 0, 16, 16, PLAYER_COLOR[pl], { mood: go > 0.85 ? 'wow' : go < 0.2 ? 'sad' : 'happy' })
+        ctx.rotate(me.sail)
+        ctx.beginPath()
+        ctx.moveTo(0, 0)
+        ctx.quadraticCurveTo(34, -30, 0, -66)
+        ctx.closePath()
+        ctx.fillStyle = PLAYER_COLOR[pl]
+        ctx.fill()
+        ctx.stroke()
+        seg(ctx, 5, -24, 14, -32, C.white, 5)
+        seg(ctx, 0, 6, 0, -68, C.ink, 6)
+      })
       const v = Math.round((100 * speed(me.sail, w)) / TOP), t = this.sp(this.W / 2, 22, pl)
       label(ctx, `Speed ${v}% · you ${Math.min(100, Math.round(me.d / 40))}% · them ${Math.min(100, Math.round(this.p[1 - pl].d / 40))}%`, t.x, t.y, 15, { angle: a })
     }

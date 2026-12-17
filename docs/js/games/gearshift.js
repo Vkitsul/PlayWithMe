@@ -2,7 +2,7 @@
 // late and the needle sticks at the top and you gain nothing. Shift right at the end of the green. First to three races.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, chequers, disc, label, seg } from '../draw.js'
 
 export const GOAL = 3, TOPS = [70, 118, 172, 232, 300], PULL = [105, 70, 50, 37, 28], LONG = 1500, CLUTCH = 0.22, GREEN = [0.8, 0.97]
 
@@ -75,13 +75,21 @@ export class GearShift extends Scene {
       // Both cars on the road, yours in front of you.
       for (const who of PLAYERS) {
         const y = who === pl ? 262 : 322, road0 = this.sp(20, y - 20, pl), road1 = this.sp(this.W - 20, y - 20, pl), c = this.sp(38 + (Math.min(LONG, this.p[who].s) / LONG) * (this.W - 76), y, pl)
-        seg(ctx, road0.x, road0.y, road1.x, road1.y, '#FFFFFF', 4)
+        seg(ctx, road0.x, road0.y, road1.x, road1.y, C.ink, 22)
+        seg(ctx, road0.x, road0.y, road1.x, road1.y, '#6C7386', 15)
+        for (let k = 1; k < 9; k++) { const x = road0.x + ((road1.x - road0.x) * k) / 9; seg(ctx, x - 8, road0.y, x + 8, road0.y, '#E8EBF2', 3) }
+        chequers(ctx, road1.x - 8, road1.y - 8, 16)
         ctx.save()
         ctx.translate(c.x, c.y)
         ctx.rotate(a)
-        box(ctx, -15, -20, 26, 14, '#BFE9FF', { stroke: C.ink, line: 3, r: 6 })
-        box(ctx, -24, -9, 48, 16, PLAYER_COLOR[who], { stroke: C.ink, line: 3, r: 7 })
-        for (const dx of [-14, 14]) disc(ctx, dx, 8, 7, '#3A3A4A', 3, false)
+        // An open racing car with its driver, a number and the wind behind it.
+        if (this.p[who].v > 60) for (const v of [-10, -2, 6]) seg(ctx, -38, v, -38 - this.p[who].v * 0.07, v, 'rgba(255,255,255,0.7)', 3.5)
+        seg(ctx, -30, -18, -24, -6, C.ink, 5)
+        box(ctx, -38, -24, 16, 8, PLAYER_COLOR[who], { stroke: C.ink, line: 3, r: 3 })
+        blob(ctx, -3, -15, 11, PLAYER_COLOR[who], { mood: this.p[who].v > 200 ? 'wow' : 'happy' })
+        box(ctx, -30, -10, 60, 18, PLAYER_COLOR[who], { stroke: C.ink, line: 3.5, r: 8 })
+        disc(ctx, 0, -1, 6.5, C.white, 2, false)
+        for (const dx of [-17, 18]) disc(ctx, dx, 8, 8.5, '#3A3A4A', 3, false), disc(ctx, dx, 8, 3.5, '#C9D2DE', 0, false)
         ctx.restore()
       }
       const t = this.sp(X, 22, pl)

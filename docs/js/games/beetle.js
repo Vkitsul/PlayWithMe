@@ -3,7 +3,7 @@
 // head. First to finish the beetle wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, circle, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, circle, disc, label, notebook, seg } from '../draw.js'
 import { pips } from '../dice3.js'
 
 export const PARTS = { 6: ['body', 1], 5: ['head', 1], 4: ['tail', 1], 3: ['legs', 6], 2: ['feelers', 2], 1: ['eyes', 2] }
@@ -26,7 +26,16 @@ export class BeetleDrive extends Scene {
     this.dice = PLAYERS.map(() => ({ n: 6, t0: -9 }))
   }
 
-  drawStatic(ctx) { this.tabletop(ctx, 'picnic') }
+  drawStatic(ctx) {
+    this.tabletop(ctx, 'picnic')
+    // A sheet of paper each, with the whole beetle drawn faintly on it.
+    for (const pl of PLAYERS) {
+      this.facing(ctx, this.W / 2, this.H * 0.52, pl, () => notebook(ctx, -104, -132, 208, 246))
+      ctx.globalAlpha = 0.14
+      this.beetle(ctx, pl, { body: 1, head: 1, tail: 1, legs: 6, feelers: 2, eyes: 2 })
+      ctx.globalAlpha = 1
+    }
+  }
 
   touchDown(id, x, y, pl) {
     const d = this.dice[pl]

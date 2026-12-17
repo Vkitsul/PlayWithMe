@@ -2,7 +2,7 @@
 // wobble too far and it falls, and you lose a little ground while you pick it up. First to the finish wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, runner } from '../draw.js'
 
 export const GOAL = 2600
 const CALM = 620, SPRING = 10, DAMP = 1.6, PICKUP = 1.2
@@ -65,10 +65,13 @@ export class EggSpoon extends Scene {
       // The lane scrolls under the walker.
       for (let k = -1; k < 8; k++) {
         const p = this.sp(this.W / 2, ((k * 70 - me.dist) % 560 + 560) % 560 + 40, pl)
-        box(ctx, p.x - 70, p.y - 3, 140, 6, 'rgba(255,255,255,0.35)', { r: 3 })
+        const y = ((k * 70 - me.dist) % 560 + 560) % 560 + 40
+        if (y > this.H - 12) continue
+        box(ctx, p.x - 70, p.y - 3, 140, 6, 'rgba(255,255,255,0.45)', { r: 3 })
+        for (const e of [-1, 1]) disc(ctx, p.x + e * 84, p.y, 7, k % 2 ? C.red : C.white, 3, false)
       }
       const body = this.sp(this.W / 2, 110, pl)
-      blob(ctx, body.x, body.y, 30, PLAYER_COLOR[pl], { angle: a, mood: down ? 'sad' : Math.abs(me.w) > 0.6 ? 'wow' : 'happy' })
+      runner(ctx, body.x, body.y, 28, PLAYER_COLOR[pl], { angle: a, stride: me.dist * 0.05, look: this.sp(this.W / 2, 200, pl), mood: down ? 'sad' : Math.abs(me.w) > 0.6 ? 'wow' : 'happy' })
       // The spoon held out toward the middle, with the egg tipping on it.
       const s = this.sp(this.W / 2, 170, pl)
       ctx.save()
@@ -88,8 +91,11 @@ export class EggSpoon extends Scene {
         ctx.fillStyle = '#FFFDF2'
         ctx.fill()
         ctx.stroke()
+        for (const e of [-1, 1]) disc(ctx, me.w * 14 + e * 5, -19, 2.4, C.ink, 0, false)
       }
       ctx.restore()
+      // A dropped egg lies broken in front.
+      if (down) this.facing(ctx, this.W / 2 + 34, 178, pl, () => { for (const [x, y, r] of [[0, 0, 15], [13, 5, 10], [-12, 5, 10]]) disc(ctx, x, y, r + 3, C.ink, 0, false); for (const [x, y, r] of [[0, 0, 15], [13, 5, 10], [-12, 5, 10]]) disc(ctx, x, y, r, C.white, 0, false); disc(ctx, 0, 0, 8, C.yellow, 2.5, false) })
       const bar = this.sp(22, 60, pl), len = this.H - 100
       const top = this.sp(22, 60 + len, pl)
       box(ctx, bar.x - 7, Math.min(bar.y, top.y), 14, len, 'rgba(255,255,255,0.3)', { stroke: C.ink, line: 2, r: 7 })
