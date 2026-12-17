@@ -130,9 +130,21 @@ export class PostRound extends Scene {
           ctx.lineWidth = 4
           ctx.strokeStyle = C.ink
           ctx.stroke()
+          this.facing(ctx, this.map[i].x, this.map[i].y, pl, () => {
+            // A door, a lit window and a letter once the post is in.
+            box(ctx, -10, -1, 9, 13, '#8A5230', { stroke: C.ink, line: 2.5, r: 2 })
+            box(ctx, 3, -2, 8, 8, seen ? C.yellow : '#BFE6FF', { stroke: C.ink, line: 2.5, r: 2 })
+            if (seen) box(ctx, 10, -24, 16, 11, C.white, { stroke: C.ink, line: 2.5, r: 2 }), seg(ctx, 11, -23, 18, -18, C.ink, 2), seg(ctx, 25, -23, 18, -18, C.ink, 2)
+          })
         })
         const b = at(me.end === null ? me.way.at(-1) : 0)
-        blob(ctx, b.x + 18, b.y, 12, PLAYER_COLOR[pl], { angle: a })
+        blob(ctx, b.x + 18, b.y, 14, PLAYER_COLOR[pl], { angle: a })
+        ctx.save()
+        ctx.translate(b.x + 18, b.y)
+        ctx.rotate(a)
+        box(ctx, -13, -14, 26, 6, '#3B4A8A', { stroke: C.ink, line: 2.5, r: 3 })
+        box(ctx, -8, -21, 16, 9, '#3B4A8A', { stroke: C.ink, line: 2.5, r: 4 })
+        ctx.restore()
       }
       label(ctx, `You ${this.score[pl]} · them ${this.score[1 - pl]} · first to ${GOAL}`, t.x, t.y, 17, { angle: a })
       const more = me.end === null ? null : Math.round((length(this.map, me.way) / this.top - 1) * 100)

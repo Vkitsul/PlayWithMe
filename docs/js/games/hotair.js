@@ -2,7 +2,7 @@
 // pick your height to drift over the landing pad, then come down gently on it. Most landings in the time wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, circle, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, circle, disc, label, seg } from '../draw.js'
 
 export const TIME = 60, PAD = 34
 const LIFT = 90, SINK = 55, MAXV = 70, BANDS = 4
@@ -71,16 +71,29 @@ export class HotAirRace extends Scene {
     for (const pl of PLAYERS) {
       const me = this.b[pl], a = this.angle(pl), pad = this.sp(me.pad, 22, pl)
       box(ctx, pad.x - PAD, pad.y - 6, PAD * 2, 12, C.yellow, { stroke: C.ink, line: 3, r: 6 })
-      const p = this.sp(me.x, me.y + 34, pl), basket = this.sp(me.x, me.y, pl)
-      seg(ctx, p.x, p.y, basket.x, basket.y, C.ink, 2)
-      circle(ctx, p.x, p.y, 26)
-      ctx.fillStyle = PLAYER_COLOR[pl]
-      ctx.fill()
-      ctx.strokeStyle = C.ink
-      ctx.lineWidth = 3
-      ctx.stroke()
-      box(ctx, basket.x - 9, basket.y - 8, 18, 16, '#C98B4F', { stroke: C.ink, line: 2.5, r: 3 })
-      if (me.hold !== null) label(ctx, '🔥', (p.x + basket.x) / 2, (p.y + basket.y) / 2, 14, { outline: null })
+      for (const x of [-18, 0, 18]) box(ctx, pad.x + x - 5, pad.y - 3, 10, 6, C.red, { r: 2 })
+      // Streaks blow along each height, so the wind can be seen.
+      for (let k = 1; k < BANDS; k++) {
+        const w = wind((k + 0.5) / BANDS), y = 30 + (this.sky * (k + 0.5)) / BANDS
+        for (let i = 0; i < 3; i++) {
+          const x = (((this.time * w * 1.6 + (i * this.W) / 3 + k * 40) % this.W) + this.W) % this.W, l = Math.abs(w) * 0.8, p = this.sp(Math.max(14, x - l / 2), y + (i - 1) * 12, pl), q = this.sp(Math.min(this.W - 14, x + l / 2), y + (i - 1) * 12, pl)
+          seg(ctx, p.x, p.y, q.x, q.y, 'rgba(255,255,255,0.55)', 4)
+        }
+      }
+      this.facing(ctx, me.x, me.y, pl, () => {
+        // A striped balloon, the pilot in the basket and the burner's flame.
+        for (const e of [-1, 1]) seg(ctx, e * 8, -6, e * 17, -24, C.ink, 3)
+        if (me.hold !== null) for (const [w, col] of [[10, C.orange], [5, C.yellow]]) seg(ctx, 0, -12, 0, -18 - Math.random() * 5, col, w)
+        disc(ctx, 0, -38, 27, PLAYER_COLOR[pl], 4)
+        ctx.save()
+        circle(ctx, 0, -38, 25)
+        ctx.clip()
+        for (const x of [-19, 0, 19]) box(ctx, x - 4.5, -66, 9, 56, 'rgba(255,255,255,0.75)')
+        ctx.restore()
+        blob(ctx, 0, -3, 8, PLAYER_COLOR[pl], { mood: me.vy < -40 ? 'wow' : 'happy' })
+        box(ctx, -12, 0, 24, 13, '#C98B4F', { stroke: C.ink, line: 3, r: 4 })
+        seg(ctx, -8, 6, 8, 6, 'rgba(138,82,48,0.7)', 2)
+      })
       const s = this.sp(40, 46, pl)
       label(ctx, `${me.landed}`, s.x, s.y, 24, { angle: a, fill: PLAYER_COLOR[pl] })
     }

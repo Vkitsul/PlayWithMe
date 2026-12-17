@@ -3,7 +3,7 @@
 // drop back to 15.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, disc, label, runner, seg } from '../draw.js'
 
 export const GOAL = 21, BUST = 15, GRAB = 16, HALF = 56
 const RUNGS = [0.62, 0.74, 0.86], DECEL = 900
@@ -27,11 +27,11 @@ export class LadderToss extends Scene {
     for (const pl of PLAYERS) {
       const a = this.sp(this.W / 2 - HALF, this.H * 0.56, pl), b = this.sp(this.W / 2 - HALF, this.H * 0.92, pl)
       const c = this.sp(this.W / 2 + HALF, this.H * 0.56, pl), d = this.sp(this.W / 2 + HALF, this.H * 0.92, pl)
-      seg(ctx, a.x, a.y, b.x, b.y, '#FFFDF7', 6)
-      seg(ctx, c.x, c.y, d.x, d.y, '#FFFDF7', 6)
+      for (const [p, q] of [[a, b], [c, d]]) seg(ctx, p.x, p.y, q.x, q.y, C.ink, 15), seg(ctx, p.x, p.y, q.x, q.y, '#D99A5B', 9)
       RUNGS.forEach((r, k) => {
         const p = this.sp(this.W / 2 - HALF, r * this.H, pl), q = this.sp(this.W / 2 + HALF, r * this.H, pl), t = this.sp(this.W / 2 + HALF + 18, r * this.H, pl)
-        seg(ctx, p.x, p.y, q.x, q.y, '#FFFDF7', 5)
+        seg(ctx, p.x, p.y, q.x, q.y, C.ink, 12)
+        seg(ctx, p.x, p.y, q.x, q.y, ['#8EE6A5', '#FFD34D', '#FF8A7A'][k], 6.5)
         label(ctx, String(k + 1), t.x, t.y, 16, { angle: this.angle(pl) })
       })
     }
@@ -88,16 +88,17 @@ export class LadderToss extends Scene {
       const me = this.l[pl], a = this.angle(pl)
       for (const h of me.hung) {
         const p = this.sp(h.x, RUNGS[h.r] * this.H, pl)
-        disc(ctx, p.x - 6, p.y + 10, 6, PLAYER_COLOR[pl], 2)
-        disc(ctx, p.x + 6, p.y + 12, 6, PLAYER_COLOR[pl], 2)
+        // The string over the rung, a ball on each side swinging a little.
+        this.facing(ctx, h.x, RUNGS[h.r] * this.H, pl, () => { const s = Math.sin(this.time * 3 + h.x) * 2; for (const e of [-1, 1]) { const y = e > 0 ? 19 : 13; seg(ctx, e * 3, -3, e * 8 + s, y, C.ink, 3); disc(ctx, e * 8 + s, y, 7.5, PLAYER_COLOR[pl], 3, false) } })
       }
       const b = me.bola ?? (this.over ? null : { x: this.W / 2, y: 60, spin: 0 })
       if (b) {
         const p = this.sp(b.x, b.y, pl), dx = Math.cos(b.spin) * 14, dy = Math.sin(b.spin) * 14
-        seg(ctx, p.x - dx, p.y - dy, p.x + dx, p.y + dy, C.ink, 2)
-        disc(ctx, p.x - dx, p.y - dy, 7, PLAYER_COLOR[pl], 2.5)
-        disc(ctx, p.x + dx, p.y + dy, 7, PLAYER_COLOR[pl], 2.5)
+        seg(ctx, p.x - dx, p.y - dy, p.x + dx, p.y + dy, C.ink, 6)
+        seg(ctx, p.x - dx, p.y - dy, p.x + dx, p.y + dy, C.cream, 2.5)
+        for (const e of [-1, 1]) disc(ctx, p.x + e * dx, p.y + e * dy, 8.5, PLAYER_COLOR[pl], 3)
       }
+      this.facing(ctx, this.W / 2 - 46, 66, pl, () => runner(ctx, 0, 0, 18, PLAYER_COLOR[pl], { stride: 0.5, look: { x: b ? b.x - this.W / 2 + 46 : 46, y: b ? 66 - b.y : -200 }, mood: me.bola ? 'wow' : 'happy' }))
       const s = this.sp(this.W / 2, 22, pl)
       label(ctx, `${me.score} / ${GOAL}`, s.x, s.y, 20, { angle: a, fill: PLAYER_COLOR[pl] })
     }

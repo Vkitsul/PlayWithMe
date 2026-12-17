@@ -2,7 +2,7 @@
 // lob a bean bag: in the hole scores three, on the board one. Eight bags each, then the higher total wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, circle, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, circle, disc, runner, seg } from '../draw.js'
 
 const BAGS = 8, PULL = 140, FLY = 0.62
 
@@ -33,6 +33,8 @@ export class BagToss extends Scene {
       box(ctx, c.x - b.w / 2 + 4, c.y - b.h / 2 + 10, b.w, b.h, 'rgba(36,33,59,0.3)', { r: 10 })
       box(ctx, c.x - b.w / 2, c.y - b.h / 2, b.w, b.h, '#E9B872', { stroke: C.ink, line: 4, r: 10 })
       box(ctx, c.x - b.w / 2 + 10, c.y - b.h / 2 + 10, b.w - 20, b.h - 20, PLAYER_COLOR[pl] + '55', { r: 8 })
+      for (const x of [-0.17, 0.17]) seg(ctx, c.x + x * b.w, c.y - b.h / 2 + 6, c.x + x * b.w, c.y + b.h / 2 - 6, 'rgba(138,82,48,0.35)', 2.5)
+      disc(ctx, hole.x, hole.y, b.hr + 7, C.yellow, 3.5, false)
       circle(ctx, hole.x, hole.y, b.hr)
       ctx.fillStyle = '#2A2140'
       ctx.fill()
@@ -97,7 +99,9 @@ export class BagToss extends Scene {
     ctx.translate(x, y)
     ctx.rotate(spin)
     box(ctx, -13 * s, -11 * s, 26 * s, 22 * s, PLAYER_COLOR[pl], { stroke: C.ink, line: 3, r: 7 * s })
-    seg(ctx, -7 * s, -11 * s, -7 * s, 11 * s, 'rgba(36,33,59,0.35)', 2)
+    // Stitches down one side and a patch.
+    for (const y of [-7, 0, 7]) seg(ctx, -9 * s, y * s, -5 * s, y * s, C.white, 2)
+    box(ctx, 0, -5 * s, 8 * s, 9 * s, 'rgba(255,255,255,0.55)', { r: 2 * s })
     ctx.restore()
   }
 
@@ -114,6 +118,8 @@ export class BagToss extends Scene {
       if (k > 20) seg(ctx, s.x, s.y, e.x, e.y, 'rgba(255,255,255,0.7)', 5)
     }
     for (const pl of PLAYERS) {
+      const flying = this.bags.some(b => b.pl === pl && !b.done)
+      this.facing(ctx, this.from.x - 46, this.from.y, pl, () => runner(ctx, 0, 0, 18, PLAYER_COLOR[pl], { stride: 0.5, look: { x: 46, y: -200 }, mood: flying ? 'wow' : 'happy' }))
       for (let i = 0; i < this.left[pl]; i++) {
         const p = this.sp(26 + i * 20, 26, pl)
         this.bag(ctx, p.x, p.y, pl, 0.62, 0)

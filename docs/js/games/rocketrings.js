@@ -2,7 +2,7 @@
 // two points for the middle, one for nearly, and a point lost for a miss. The same rockets for both. First to thirty.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, circle, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, circle, label, rocket as drawRocket, seg } from '../draw.js'
 
 export const GOAL = 30, NEAR = 30, RIGHT = 12
 const LOW = 70, TOP = 384, LANE = 118, PAINT = ['#FF8A5C', '#FFD34D', '#7BE0D0'], REST = 0.45
@@ -48,17 +48,13 @@ export class RocketRings extends Scene {
 
   draw(ctx) {
     for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl), up = pl ? 1 : -1, on = this.live || this.over
+      const me = this.p[pl], a = this.angle(pl), on = this.live || this.over
       me.lanes.forEach((lane, k) => {
-        const x = this.W / 2 + (k - 1) * LANE, r = this.now(lane, k), p = this.sp(x, r.y, pl), q = this.sp(x, r.ring, pl), f = this.sp(x, 58, pl)
+        const x = this.W / 2 + (k - 1) * LANE, r = this.now(lane, k), q = this.sp(x, r.ring, pl), f = this.sp(x, 58, pl)
         box(ctx, f.x - 50, f.y - 9, 100, 18, PAINT[k], { stroke: C.ink, line: 4, r: 8 })
         if (!on || this.over || lane.t < 0) return
         for (const [w, col] of [[10, C.ink], [5, PAINT[k]]]) { circle(ctx, q.x, q.y, 27); ctx.lineWidth = w; ctx.strokeStyle = col; ctx.stroke() }
-        seg(ctx, p.x, p.y - up * 14, p.x, p.y - up * (32 + Math.sin(this.time * 40) * 5), '#FFB347', 9)
-        box(ctx, p.x - 10, p.y - 17, 20, 34, C.white, { stroke: C.ink, line: 3.5, r: 9 })
-        circle(ctx, p.x, p.y + up * 9, 6)
-        ctx.fillStyle = '#FF5A5A'
-        ctx.fill()
+        this.facing(ctx, x, r.y, pl, () => { ctx.scale(0.72, 0.72); drawRocket(ctx, PLAYER_COLOR[pl], { trim: PAINT[k], flame: 26 + Math.sin(this.time * 40) * 6, mood: Math.abs(r.y - r.ring) < NEAR ? 'wow' : 'happy' }) })
       })
       for (const b of me.bursts) {
         const t = (this.time - b.t) / 0.7, p = this.sp(this.W / 2 + (b.k - 1) * LANE, b.y, pl)

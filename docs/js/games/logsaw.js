@@ -2,7 +2,7 @@
 // the blade sticks for a moment. Three logs; first through them all wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 
 export const LOGS = 3, MIN = 40, JAM = 1500, STICK = 0.6, TURN = 6
 
@@ -73,16 +73,39 @@ export class LogSaw extends Scene {
       const me = this.p[pl], a = this.angle(pl), jam = this.time < me.jam, cy = 150, R = 70
       // The log end-on, cut down from the top as far as the depth.
       const c = this.sp(this.W / 2, cy, pl)
-      disc(ctx, c.x, c.y, R, '#A8632F', 4)
+      this.facing(ctx, this.W / 2, cy, pl, () => {
+        // The sawhorse: two crossed pairs of legs; bark round the log.
+        for (const [w, col] of [[16, C.ink], [10, '#D99A5B']]) for (const e of [-1, 1]) seg(ctx, e * 78, -34, e * 22, 92, col, w), seg(ctx, e * 22, 60, e * 84, 92, col, w)
+        for (let k = 0; k < 22; k++) disc(ctx, Math.cos(k * 0.2856) * (R + 1), Math.sin(k * 0.2856) * (R + 1), 7.5, '#7A4A2A', 3, false)
+      })
+      disc(ctx, c.x, c.y, R, '#A8632F', 3, false)
       disc(ctx, c.x, c.y, R * 0.8, '#E9C78F', 0, false)
       for (const f of [0.55, 0.3]) disc(ctx, c.x, c.y, R * f, 'rgba(0,0,0,0)', 2, false)
       const depth = Math.min(1, me.depth / 100) * 2 * R, top = this.sp(this.W / 2, cy + R, pl), bot = this.sp(this.W / 2, cy + R - depth, pl)
       seg(ctx, top.x, top.y, bot.x, bot.y, '#3B2A1E', 6)
       // The saw follows the finger along the cut.
-      const sx = me.x ?? this.W / 2, s1 = this.sp(sx - 90, cy + R - depth + 8, pl), s2 = this.sp(sx + 90, cy + R - depth + 8, pl)
-      seg(ctx, s1.x, s1.y, s2.x, s2.y, jam ? '#E0364F' : '#C9CED6', 12)
-      const h = this.sp(sx + 100, cy + R - depth + 8, pl)
-      box(ctx, h.x - 14, h.y - 10, 28, 20, PLAYER_COLOR[pl], { stroke: C.ink, line: 3, r: 6 })
+      const sx = me.x ?? this.W / 2
+      this.facing(ctx, sx, cy + R - depth + 8, pl, () => {
+        const shake = jam ? Math.sin(this.time * 50) * 2 : 0
+        ctx.translate(shake, 0)
+        ctx.beginPath()
+        ctx.moveTo(-96, -8)
+        ctx.lineTo(92, -22)
+        ctx.lineTo(92, 6)
+        for (let x = 92; x > -96; x -= 12) ctx.lineTo(x - 6, 13), ctx.lineTo(x - 12, 5)
+        ctx.closePath()
+        ctx.lineJoin = 'round'
+        ctx.fillStyle = jam ? '#FF8A7A' : '#DCE3EA'
+        ctx.fill()
+        ctx.lineWidth = 3.5
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+        seg(ctx, -80, -5, 80, -15, 'rgba(255,255,255,0.9)', 2.5)
+        box(ctx, 84, -24, 30, 34, '#A8642F', { stroke: C.ink, line: 3.5, r: 9 })
+        blob(ctx, 100, -38, 18, PLAYER_COLOR[pl], { mood: jam ? 'sad' : me.x !== null ? 'wow' : 'happy' })
+      })
+      // Sawdust falls while the blade moves.
+      if (me.id !== null && !jam) this.facing(ctx, this.W / 2, cy + R - depth, pl, () => { for (let k = 0; k < 7; k++) { const u = (this.time * 1.6 + k / 7) % 1; disc(ctx, (k - 3) * 5 * (1 + u * 2), 12 + u * 90, 3.5 - u * 2, '#F2D9A8', 0, false) } })
       const t = this.sp(this.W / 2, 40, pl)
       label(ctx, jam ? 'Stuck! Slower strokes' : `Log ${Math.min(LOGS, me.logs + 1)} of ${LOGS} · ${Math.floor(me.depth)}%`, t.x, t.y, 17, { angle: a, fill: jam ? '#FFB3BB' : C.white })
     }

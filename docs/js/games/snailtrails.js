@@ -2,7 +2,7 @@
 // touch a trail, their own neither, nor the edge of the garden. Trails have small gaps to slip through. First to three rounds.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, label, snail } from '../draw.js'
 
 export const GOAL = 3, TURN = 2.9, NEAR = 9, STEP = 5, YOUNG = 6
 const GAP_EVERY = 2.2, GAP = 0.3
@@ -92,16 +92,7 @@ export class SnailTrails extends Scene {
       ctx.save()
       ctx.translate(me.x, me.y)
       ctx.rotate(me.dir)
-      const sway = Math.sin(this.time * 6 + pl) * 1.5
-      for (const e of [-1, 1]) seg(ctx, 10, e * 3, 20, e * 7 + sway, C.ink, 5), seg(ctx, 10, e * 3, 20, e * 7 + sway, C.cream, 2.2)
-      box(ctx, -19, -7.5, 33, 15, C.cream, { stroke: C.ink, line: 3, r: 7.5 })
-      for (const e of [-1, 1]) disc(ctx, 20, e * 7 + sway, 4, C.white, 2.2, false), disc(ctx, 21, e * 7 + sway, 1.7, C.ink, 0, false)
-      disc(ctx, -5, 0, 12.5, me.out ? '#8A8FA3' : PLAYER_COLOR[pl], 4, false)
-      ctx.beginPath()
-      for (let u = 0; u < 9; u += 0.4) ctx.lineTo(-5 + Math.cos(u) * u, Math.sin(u) * u)
-      ctx.lineWidth = 2.5
-      ctx.strokeStyle = C.white
-      ctx.stroke()
+      snail(ctx, me.out ? '#8A8FA3' : PLAYER_COLOR[pl], { sway: Math.sin(this.time * 6 + pl) * 1.5 })
       ctx.restore()
       const t = this.sp(this.W / 2, 22, pl)
       label(ctx, `You ${this.score[pl]} · them ${this.score[1 - pl]} · first to ${GOAL}`, t.x, t.y, 17, { angle: this.angle(pl) })

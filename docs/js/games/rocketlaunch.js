@@ -2,11 +2,13 @@
 // stop; it should stop right on the orbit line. Five launches, each to a new orbit; the smallest total miss wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, rocket, seg } from '../draw.js'
 
 export const ROUNDS = 5, THRUST = 400, GRAVITY = 200, PAD = 40, LOW = 170, HIGH = 350
 
 /** Where a rocket at y moving up at v will stop once the engine is off. */
+// Everything is drawn this much higher, so that the score line stays free.
+const RAISE = 20
 export const apex = (y, v) => y + (v * v) / (2 * GRAVITY)
 
 export class RocketLaunch extends Scene {
@@ -69,7 +71,7 @@ export class RocketLaunch extends Scene {
   draw(ctx) {
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl)
-      const l1 = this.sp(20, this.orbit, pl), l2 = this.sp(this.W - 20, this.orbit, pl)
+      const l1 = this.sp(20, this.orbit + RAISE, pl), l2 = this.sp(this.W - 20, this.orbit + RAISE, pl)
       ctx.strokeStyle = C.yellow
       ctx.lineWidth = 4
       ctx.setLineDash([14, 10])
@@ -78,35 +80,24 @@ export class RocketLaunch extends Scene {
       ctx.lineTo(l2.x, l2.y)
       ctx.stroke()
       ctx.setLineDash([])
-      const p = this.sp(this.W / 2, Math.min(this.H, me.y), pl)
+      // A satellite waits on the orbit, and the pad with its tower on the ground.
+      this.facing(ctx, 52, this.orbit + RAISE, pl, () => {
+        ctx.rotate(Math.sin(this.time) * 0.15)
+        for (const e of [-1, 1]) { seg(ctx, e * 8, 0, e * 16, 0, C.ink, 5); box(ctx, e * 24 - 9, -8, 18, 16, '#6FC4FF', { stroke: C.ink, line: 3, r: 3 }); seg(ctx, e * 24, -7, e * 24, 7, C.ink, 2) }
+        box(ctx, -9, -11, 18, 22, C.yellow, { stroke: C.ink, line: 3, r: 5 })
+        disc(ctx, 0, 0, 4, C.red, 2, false)
+      })
+      this.facing(ctx, this.W / 2, PAD + RAISE - 26, pl, () => {
+        for (const [w, col] of [[8, C.ink], [4, '#8A93B8']]) { seg(ctx, 40, 0, 40, -72, col, w); for (const y of [-18, -42, -66]) seg(ctx, 40, y, 24, y, col, w) }
+        box(ctx, -50, -5, 100, 14, '#8A93B8', { stroke: C.ink, line: 3.5, r: 5 })
+      })
+      const p = this.sp(this.W / 2, Math.min(this.H, me.y + RAISE), pl)
       ctx.save()
       ctx.translate(p.x, p.y)
       ctx.rotate(a)
-      if (me.id !== null) {
-        ctx.fillStyle = C.orange
-        ctx.beginPath()
-        ctx.moveTo(-10, 26)
-        ctx.lineTo(0, 46 + Math.random() * 14)
-        ctx.lineTo(10, 26)
-        ctx.fill()
-      }
-      ctx.beginPath()
-      ctx.moveTo(0, -34)
-      ctx.quadraticCurveTo(16, -16, 14, 26)
-      ctx.lineTo(-14, 26)
-      ctx.quadraticCurveTo(-16, -16, 0, -34)
-      ctx.fillStyle = C.white
-      ctx.fill()
-      ctx.lineWidth = 4
-      ctx.strokeStyle = C.ink
-      ctx.stroke()
-      ctx.beginPath()
-      ctx.arc(0, -6, 7, 0, Math.PI * 2)
-      ctx.fillStyle = PLAYER_COLOR[pl]
-      ctx.fill()
-      ctx.stroke()
+      rocket(ctx, PLAYER_COLOR[pl], { flame: me.id !== null ? 24 + Math.random() * 14 : 0, mood: me.v > 120 ? 'wow' : 'happy' })
       ctx.restore()
-      const t = this.sp(this.W / 2, 22, pl)
+      const t = this.sp(this.W / 2, 14, pl)
       label(ctx, `Launch ${Math.min(ROUNDS, this.round + 1)} of ${ROUNDS} · missed by ${me.miss} · them ${this.p[1 - pl].miss}`, t.x, t.y, 15, { angle: a })
     }
   }

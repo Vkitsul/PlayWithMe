@@ -351,3 +351,31 @@ export function boat(ctx, x, y, len, hull, color, { angle = 0, dip = 0, mood } =
   for (const s of [-1, 1]) box(ctx, s * len * 0.46 - 7, -w * 0.5 - 10, 14, 20, '#FF8F3A', { stroke: C.ink, line: 3, r: 6 })
   ctx.restore()
 }
+
+/** A snail seen from above at the origin, its head to the right; hidden leaves only the shell. */
+export function snail(ctx, color, { sway = 0, hidden = false } = {}) {
+  if (!hidden) {
+    for (const e of [-1, 1]) seg(ctx, 10, e * 3, 20, e * 7 + sway, C.ink, 5), seg(ctx, 10, e * 3, 20, e * 7 + sway, C.cream, 2.2)
+    box(ctx, -19, -7.5, 33, 15, C.cream, { stroke: C.ink, line: 3, r: 7.5 })
+    for (const e of [-1, 1]) disc(ctx, 20, e * 7 + sway, 4, C.white, 2.2, false), disc(ctx, 21, e * 7 + sway, 1.7, C.ink, 0, false)
+  }
+  disc(ctx, -5, 0, 12.5, color, 4, false)
+  ctx.beginPath()
+  for (let u = 0; u < 9; u += 0.4) ctx.lineTo(-5 + Math.cos(u) * u, Math.sin(u) * u)
+  ctx.lineWidth = 2.5
+  ctx.strokeStyle = C.white
+  ctx.stroke()
+}
+
+/** A rocket at the origin, its nose up, with the mascot at the porthole; flame is the length of its fire. */
+export function rocket(ctx, color, { flame = 0, trim = color, mood = 'happy' } = {}) {
+  ctx.lineJoin = 'round'
+  ctx.strokeStyle = C.ink
+  const shape = (fill, line, paint) => { ctx.beginPath(); paint(); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = line; if (line) ctx.stroke() }
+  if (flame) for (const [k, fill, line] of [[1, C.orange, 3], [0.55, C.yellow, 0]]) shape(fill, line, () => { ctx.moveTo(-10 * k, 26); ctx.quadraticCurveTo(-12 * k, 34, 0, 28 + flame * k); ctx.quadraticCurveTo(12 * k, 34, 10 * k, 26) })
+  for (const e of [-1, 1]) shape(trim, 3.5, () => { ctx.moveTo(e * 12, 4); ctx.quadraticCurveTo(e * 27, 12, e * 25, 32); ctx.lineTo(e * 11, 25) })
+  const body = () => { ctx.moveTo(0, -36); ctx.quadraticCurveTo(18, -16, 14, 26); ctx.lineTo(-14, 26); ctx.quadraticCurveTo(-18, -16, 0, -36) }
+  shape(C.white, 4, body)
+  shape(trim, 3.5, () => { ctx.moveTo(0, -36); ctx.quadraticCurveTo(9, -27, 11.5, -17); ctx.lineTo(-11.5, -17); ctx.quadraticCurveTo(-9, -27, 0, -36) })
+  blob(ctx, 0, 2, 10, color, { mood })
+}

@@ -3,7 +3,7 @@
 // longest one wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, label, seg } from '../draw.js'
 
 export const SPITS = 3
 const SWING = 1.3, FLY = 0.7, START = 70
@@ -65,10 +65,19 @@ export class SeedSpit extends Scene {
     // Every seed that landed, flagged in its spitter's color.
     for (const pl of PLAYERS) this.spits[pl].forEach((d, k) => {
       if (d < 0) return
-      const p = this.sp(this.W / 2 + (k - 1) * 30, START + d, pl)
-      box(ctx, p.x - 4, p.y - 6, 8, 12, '#2A2140', { r: 4 })
-      box(ctx, p.x - 1, p.y - 26, 2, 20, C.ink)
-      box(ctx, p.x + 1, p.y - 26, 14, 9, PLAYER_COLOR[pl], { stroke: C.ink, line: 1.5, r: 2 })
+      this.facing(ctx, this.W / 2 + (k - 1) * 30, START + d, pl, () => {
+        box(ctx, -4, -6, 8, 12, '#2A2140', { r: 4 })
+        seg(ctx, 0, -4, 0, -32, C.ink, 4)
+        ctx.beginPath()
+        for (const [x, y] of [[1, -33], [20, -26], [1, -18]]) ctx.lineTo(x, y)
+        ctx.closePath()
+        ctx.lineJoin = 'round'
+        ctx.fillStyle = PLAYER_COLOR[pl]
+        ctx.fill()
+        ctx.lineWidth = 3
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+      })
     })
     const s = this.seed
     if (s) {
@@ -78,6 +87,19 @@ export class SeedSpit extends Scene {
     for (const pl of PLAYERS) {
       const a = this.angle(pl), me = this.sp(this.W / 2, 30, pl), puff = this.breath && pl === this.turn ? power(this.time - this.breath.t0) : 0
       blob(ctx, me.x, me.y, 26 + puff * 8, PLAYER_COLOR[pl], { angle: a, mood: puff ? 'wow' : 'happy' })
+      // A slice of watermelon in hand.
+      this.facing(ctx, this.W / 2 - 54, 34, pl, () => {
+        ctx.rotate(0.25)
+        for (const [r, fill, line] of [[25, '#4FB35A', 4], [19, '#E9F7C9', 0], [16, '#FF5A6B', 0]]) {
+          ctx.beginPath()
+          ctx.arc(0, -8, r, 0, Math.PI)
+          ctx.closePath()
+          ctx.fillStyle = fill
+          ctx.fill()
+          if (line) { ctx.lineWidth = line; ctx.strokeStyle = C.ink; ctx.lineJoin = 'round'; ctx.stroke() }
+        }
+        for (const [x, y] of [[-8, -3], [0, 1], [8, -3]]) box(ctx, x - 1.5, y - 2, 3, 5, C.ink, { r: 1.5 })
+      })
       // The power meter beside the spitter, with the out zone marked.
       const g = this.sp(this.W - 26, 40, pl), top = this.sp(this.W - 26, 40 + 140, pl), y0 = Math.min(g.y, top.y)
       box(ctx, g.x - 8, y0, 16, 140, 'rgba(255,255,255,0.3)', { stroke: C.ink, line: 2, r: 8 })

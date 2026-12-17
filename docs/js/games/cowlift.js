@@ -2,10 +2,10 @@
 // above it, or down it falls. The same animals for both; most points in forty-five seconds.
 
 import { Scene, PLAYERS, buzz, leader, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, circle, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, circle, disc, label, seg } from '../draw.js'
 
 export const DURATION = 45
-const SKY = 322, GRASS = 96, KINDS = [{ art: '🐑', v: 34, points: 1 }, { art: '🐄', v: 62, points: 2 }, { art: '🐇', v: 118, points: 4 }]
+const SKY = 322, GRASS = 96, KINDS = [{ v: 34, points: 1 }, { v: 62, points: 2 }, { v: 118, points: 4 }]
 
 /** The animals, one after another: where each starts, and when it turns round. */
 export function herd(random = Math.random) {
@@ -60,9 +60,31 @@ export class CowLift extends Scene {
     if (this.timeLeft <= 0) this.finish(leader(this.p.map(p => p.n)))
   }
 
+  /** A sheep, a cow or a rabbit at the origin, looking at the player. */
+  animal(ctx, kind, up) {
+    const mood = up ? 'wow' : 'happy', foot = (x, y, col) => box(ctx, x - 3.5, y, 7, 10, col, { stroke: C.ink, line: 2.5, r: 3 })
+    if (kind === 2) {
+      for (const e of [-1, 1]) box(ctx, e * 6 - 4, -32, 8, 24, '#E6DCCB', { stroke: C.ink, line: 3, r: 4 }), box(ctx, e * 6 - 1.5, -28, 3, 14, '#FFB3C7', { r: 1.5 })
+      disc(ctx, 11, 9, 5, C.white, 2.5, false)
+      return blob(ctx, 0, 0, 13, '#E6DCCB', { mood })
+    }
+    for (const x of [-10, 10]) foot(x, 10, kind ? C.white : '#4B4468')
+    if (!kind) {
+      for (let k = 0; k < 8; k++) disc(ctx, Math.cos(k * 0.785) * 14, Math.sin(k * 0.785) * 11, 8, C.white, 3, false)
+      disc(ctx, 0, 0, 14, C.white, 0, false)
+      for (const e of [-1, 1]) box(ctx, e * 12 - 5, -4, 10, 6, '#E9C9B0', { stroke: C.ink, line: 2.5, r: 3 })
+      return blob(ctx, 0, 1, 10, '#F6DCC6', { mood })
+    }
+    box(ctx, -19, -10, 38, 25, C.white, { stroke: C.ink, line: 3.5, r: 11 })
+    disc(ctx, -12, 6, 5, C.ink, 0, false)
+    for (const e of [-1, 1]) seg(ctx, e * 10, -16, e * 15, -24, C.ink, 7), seg(ctx, e * 10, -16, e * 15, -24, C.cream, 3), box(ctx, e * 18 - 6, -14, 12, 7, '#4B4468', { stroke: C.ink, line: 2.5, r: 3 })
+    blob(ctx, 0, -6, 14, C.white, { mood })
+    box(ctx, -8, 0, 16, 9, '#FFB3C7', { stroke: C.ink, line: 2.5, r: 4.5 })
+  }
+
   draw(ctx) {
     for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl), u = this.sp(me.x, SKY, pl), t = this.sp(this.W / 2, 24, pl), up = pl ? 1 : -1
+      const me = this.p[pl], a = this.angle(pl), t = this.sp(this.W / 2, 24, pl)
       if (me.id !== null && this.live) {
         const [p, q, r, s] = [[-14, SKY], [14, SKY], [27, GRASS - 16], [-27, GRASS - 16]].map(([x, y]) => this.sp(me.x + x, y, pl))
         ctx.beginPath()
@@ -73,15 +95,21 @@ export class CowLift extends Scene {
         ctx.fill()
       }
       for (const o of me.on) {
-        const p = this.sp(o.x, o.y, pl), g = this.sp(o.x, GRASS - 16, pl)
+        const g = this.sp(o.x, GRASS - 16, pl)
         circle(ctx, g.x, g.y, 11)
         ctx.fillStyle = 'rgba(36,33,59,0.18)'
         ctx.fill()
-        label(ctx, KINDS[o.kind].art, p.x, p.y, o.kind === 1 ? 40 : 31, { angle: a + (o.y > GRASS + 4 ? Math.sin(o.t * 14) * 0.25 : 0), outline: null })
+        this.facing(ctx, o.x, o.y, pl, () => { ctx.rotate(o.y > GRASS + 4 ? Math.sin(o.t * 14) * 0.25 : 0); this.animal(ctx, o.kind, o.y > GRASS + 4) })
       }
-      disc(ctx, u.x, u.y + up * 8, 17, '#CFEBFA', 4)
-      box(ctx, u.x - 36, u.y - 10, 72, 20, '#9AA6C4', { stroke: C.ink, line: 4, r: 10 })
-      for (const k of [-22, 0, 22]) disc(ctx, u.x + k, u.y, 4.5, PLAYER_COLOR[pl], 2, false)
+      this.facing(ctx, me.x, SKY, pl, () => {
+        // The pilot under a glass dome, and lamps that run round the rim.
+        ctx.rotate((me.want - me.x) * 0.002)
+        disc(ctx, 0, -10, 21, '#CFEBFA', 4)
+        blob(ctx, 0, -11, 14, PLAYER_COLOR[pl], { look: { x: 0, y: 200 }, mood: me.id !== null ? 'wow' : 'happy' })
+        box(ctx, -16, 4, 32, 12, '#7C86A0', { stroke: C.ink, line: 3.5, r: 6 })
+        box(ctx, -40, -9, 80, 19, '#B9C4E0', { stroke: C.ink, line: 4, r: 9.5 })
+        for (let k = 0; k < 5; k++) disc(ctx, -28 + k * 14, 0, 4.5, (Math.floor(this.time * 6) + k) % 5 ? '#8A93B8' : C.yellow, 2, false)
+      })
       label(ctx, `${me.n} points · them ${this.p[1 - pl].n}`, t.x, t.y, 18, { angle: a })
     }
     this.drawClock(ctx, this.timeLeft, DURATION, 44, 24)

@@ -2,7 +2,7 @@
 // hides in its shell for a moment. First to the lettuce wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, circle, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, disc, label, snail } from '../draw.js'
 
 export const STEPS = 34, CALM = 0.28, HIDE = 1.1
 
@@ -20,8 +20,8 @@ export class SnailRace extends Scene {
 
   drawStatic(ctx) {
     this.ground(ctx, 'garden')
-    disc(ctx, this.w / 2, this.midY, 30, '#8FD46B', 4)
-    disc(ctx, this.w / 2, this.midY, 18, '#B5E59A', 0)
+    // The lettuce: ruffled leaves round a heart.
+    for (const [n, d, r, col] of [[9, 26, 12, '#5FB84E'], [7, 15, 11, '#8FD46B'], [5, 6, 9, '#C6EFA8']]) for (let k = 0; k < n; k++) { const u = (k / n) * Math.PI * 2; disc(ctx, this.w / 2 + Math.cos(u) * d, this.midY + Math.sin(u) * d, r, col, 3, false) }
   }
 
   touchDown(id, x, y, pl) {
@@ -46,6 +46,8 @@ export class SnailRace extends Scene {
     for (const pl of PLAYERS) {
       const me = this.snails[pl], a = this.angle(pl), hidden = this.time < me.hide
       const ly = 90 + (this.H - 130) * (me.n / STEPS), p = this.sp(this.W / 2, ly, pl)
+      // Pebbles along the path, one for every few steps.
+      for (let k = 0; k < 9; k++) for (const side of [-1, 1]) { const q = this.sp(this.W / 2 + side * (44 + (k % 3) * 5), 90 + ((this.H - 150) * k) / 8, pl); disc(ctx, q.x, q.y, 5 + (k % 2) * 2, k % 2 ? '#C7D0DA' : '#E3D6C4', 2.5, false) }
       // A slime trail back to the start.
       const s0 = this.sp(this.W / 2, 90, pl)
       ctx.beginPath()
@@ -57,16 +59,9 @@ export class SnailRace extends Scene {
       ctx.save()
       ctx.translate(p.x, p.y)
       ctx.rotate(a)
-      if (!hidden) {
-        disc(ctx, 0, 14, 12, '#F2C79A', 3)
-        disc(ctx, 0, 26, 9, '#F2C79A', 3)
-        for (const dx of [-5, 5]) disc(ctx, dx, 38, 3.5, C.ink, 0)
-      }
-      disc(ctx, 0, 0, 22, PLAYER_COLOR[pl], 4)
-      circle(ctx, 0, 0, 12)
-      ctx.lineWidth = 3
-      ctx.strokeStyle = 'rgba(36,33,59,0.5)'
-      ctx.stroke()
+      ctx.rotate(-Math.PI / 2)
+      ctx.scale(1.8, 1.8)
+      snail(ctx, PLAYER_COLOR[pl], { hidden, sway: Math.sin(this.time * 6 + pl) * 1.5 })
       ctx.restore()
       const t = this.sp(this.W / 2, 40, pl)
       label(ctx, hidden ? 'Hiding… wait' : 'Tap, tap, tap…', t.x, t.y, 18, { angle: a, fill: C.white })

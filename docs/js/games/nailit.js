@@ -2,7 +2,7 @@
 // but hit at the very top and the nail bends and you start a new one. First to drive in five nails wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 
 export const NAILS = 5, BEND = 0.92, RATE = 1.4
 
@@ -20,8 +20,14 @@ export class NailIt extends Scene {
   drawStatic(ctx) {
     this.ground(ctx, 'western')
     for (const pl of PLAYERS) {
-      const p = this.sp(this.W / 2, this.H * 0.3, pl)
-      box(ctx, p.x - this.W * 0.38, p.y - 50, this.W * 0.76, 100, '#C98B4F', { stroke: C.ink, line: 4, r: 8 })
+      this.facing(ctx, this.W / 2, this.H * 0.3, pl, () => {
+        // A beam with its grain and knots, on two trestles.
+        const w = this.W * 0.76
+        for (const e of [-1, 1]) box(ctx, e * w * 0.34 - 10, 40, 20, 46, '#8A5230', { stroke: C.ink, line: 3.5, r: 5 })
+        box(ctx, -w / 2, -50, w, 100, '#D99A5B', { stroke: C.ink, line: 4, r: 8 })
+        for (const y of [-28, -6, 16, 36]) seg(ctx, -w / 2 + 14, y, w / 2 - 14 - ((y + 40) % 50), y + 2, 'rgba(138,82,48,0.4)', 2.5)
+        for (const x of [-0.32, 0.3]) disc(ctx, x * w, 6, 9, '#B9763F', 2.5, false), disc(ctx, x * w, 6, 4, '#8A5230', 0, false)
+      })
     }
   }
 
@@ -57,14 +63,23 @@ export class NailIt extends Scene {
       // Nails already in, then the current one standing up out of the plank.
       for (let k = 0; k < me.done; k++) {
         const p = this.sp(this.W / 2 + (k - 2) * 34, wood - 6, pl)
-        label(ctx, '●', p.x, p.y, 12, { fill: '#9AA5B1', outline: null })
+        box(ctx, p.x - 10, p.y - 4, 20, 8, '#C9C4DA', { stroke: C.ink, line: 3, r: 4 })
       }
       const bent = this.time < me.bent, top = wood + len * (1 - me.depth), b = this.sp(this.W / 2, wood, pl), t = this.sp(this.W / 2 + (bent ? 18 : 0), top, pl)
-      seg(ctx, b.x, b.y, t.x, t.y, C.ink, 7)
-      seg(ctx, b.x, b.y, t.x, t.y, '#C9C4DA', 4)
-      const swung = this.time - me.swing < 0.15, hx = this.W / 2 + 40, hy = swung ? top + 14 : top + 70, h = this.sp(hx, hy, pl), hd = this.sp(hx - 34, hy, pl)
-      seg(ctx, h.x, h.y, hd.x, hd.y, '#8A5230', 8)
-      box(ctx, hd.x - 14, hd.y - 14, 28, 28, '#5C6370', { stroke: C.ink, line: 3, r: 5 })
+      seg(ctx, b.x, b.y, t.x, t.y, C.ink, 10)
+      seg(ctx, b.x, b.y, t.x, t.y, '#C9C4DA', 5)
+      box(ctx, t.x - 11, t.y - 4, 22, 8, '#E6E2F2', { stroke: C.ink, line: 3, r: 4 })
+      const swung = this.time - me.swing < 0.15, hx = this.W / 2 + 40, hy = swung ? top + 14 : top + 70
+      // The mascot on the beam swings a claw hammer; stars fly from a good hit.
+      this.facing(ctx, hx + 46, wood + 18, pl, () => blob(ctx, 0, 0, 20, PLAYER_COLOR[pl], { look: { x: -80, y: -30 }, mood: bent ? 'sad' : swung ? 'wow' : 'happy' }))
+      this.facing(ctx, hx - 34, hy, pl, () => {
+        ctx.rotate(swung ? 0 : 0.35)
+        for (const [w, col] of [[11, C.ink], [6, '#E5B073']]) seg(ctx, 8, 0, 66, 0, col, w)
+        box(ctx, 40, -6, 28, 12, PLAYER_COLOR[pl], { stroke: C.ink, line: 3, r: 5 })
+        box(ctx, -13, -20, 24, 36, '#7C86A0', { stroke: C.ink, line: 3.5, r: 6 })
+        box(ctx, -16, 8, 30, 12, '#9AA3B8', { stroke: C.ink, line: 3.5, r: 4 })
+        if (swung) for (const [x, y] of [[-34, 10], [-24, 30], [26, 32]]) label(ctx, '★', x, y, 18, { fill: C.yellow })
+      })
       // The power meter, with the bend zone in red at the top.
       const m = this.sp(this.W - 30, this.H * 0.5, pl), mh = 140, p = meter(this.time + me.t0)
       ctx.save()

@@ -71,6 +71,9 @@ export class RulerDrop extends Scene {
         const p = this.sp(x, HAND, pl), q = this.sp(x - s * 60, HAND - 26, pl)
         seg(ctx, q.x, q.y, p.x, p.y, C.ink, 30)
         seg(ctx, q.x, q.y, p.x, p.y, PLAYER_COLOR[pl], 22)
+        // A white cuff, and the lines between the fingers.
+        this.facing(ctx, x - s * 34, HAND - 15, pl, () => { ctx.rotate(-s * 0.41); for (const [w, col] of [[15, C.ink], [8, C.white]]) seg(ctx, 0, -11, 0, 11, col, w) })
+        this.facing(ctx, x, HAND, pl, () => { for (const y of [-4, 3]) seg(ctx, -s * 4, y, s * 8, y, 'rgba(36,33,59,0.45)', 2.5) })
       }
       const open = got === null ? 17 : 10
       hand(this.W / 2 - 24 - open, 1)
@@ -85,7 +88,7 @@ export class RulerDrop extends Scene {
       }
       hand(this.W / 2 + 24 + open, -1)
       const face = this.sp(62, 190, pl), s = this.sp(this.W / 2, 36, pl)
-      blob(ctx, face.x, face.y, 34, PLAYER_COLOR[pl], { angle: a })
+      blob(ctx, face.x, face.y, 34, PLAYER_COLOR[pl], { angle: a, look: this.sp(this.W / 2, HAND, pl), mood: got === null ? (t > 0 ? 'wow' : 'happy') : got < 0 || got === Infinity ? 'sad' : 'happy' })
       if (got !== null) { const r = this.sp(this.W / 2 + 112, 190, pl); label(ctx, got < 0 ? 'Too early' : got === Infinity ? 'Missed' : `${fallen(got).toFixed(1)} cm`, r.x, r.y, 24, { angle: a, fill: C.yellow }) }
       label(ctx, `You ${this.score[pl]} · them ${this.score[1 - pl]} · first to ${GOAL}`, s.x, s.y, 18, { angle: a })
     }
