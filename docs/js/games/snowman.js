@@ -2,7 +2,7 @@
 // it will not stack; roll past the size and it cracks in half. Base, body, head: first snowman done wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, circle, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, circle, disc, label, runner, seg } from '../draw.js'
 
 /** Sizes each ball must reach, and how far past them it may go. */
 export const SIZES = [1, 0.75, 0.5], SLACK = 0.12, GROW = 0.0009
@@ -68,8 +68,28 @@ export class SnowmanRace extends Scene {
       let y = this.H * 0.45
       for (let k = 0; k < me.part; k++) {
         const r = SIZES[k] * u * 0.6, p = this.sp(this.W * 0.76, y + r, pl)
-        disc(ctx, p.x, p.y, r, '#FFFFFF', 3)
-        if (k === 2) label(ctx, '•ᴗ•', p.x, p.y, r * 0.7, { angle: a, fill: C.ink, outline: null })
+        disc(ctx, p.x, p.y, r, '#FFFFFF', 3.5)
+        this.facing(ctx, this.W * 0.76, y + r, pl, () => {
+          ctx.beginPath()
+          ctx.arc(0, 0, r * 0.75, 0.4, 1.7)
+          ctx.lineWidth = r * 0.2
+          ctx.lineCap = 'round'
+          ctx.strokeStyle = '#DCE8F7'
+          ctx.stroke()
+          if (k === 1) {
+            // Buttons and twig arms on the body.
+            for (const v of [-0.35, 0.1, 0.5]) disc(ctx, 0, v * r, r * 0.1, C.ink, 0, false)
+            for (const side of [-1, 1]) for (const [w, col] of [[7, C.ink], [3.5, '#8A5230']]) seg(ctx, side * r * 0.9, -r * 0.1, side * r * 1.6, -r * 0.7, col, w), seg(ctx, side * r * 1.35, -r * 0.48, side * r * 1.7, -r * 0.3, col, w)
+          }
+          if (k === 2) {
+            // Coal eyes, a carrot, a scarf in the player's color and a hat.
+            for (const side of [-1, 1]) disc(ctx, side * r * 0.32, -r * 0.2, r * 0.13, C.ink, 0, false)
+            for (const [w, col] of [[r * 0.42, C.ink], [r * 0.22, C.orange]]) seg(ctx, 0, r * 0.12, r * 0.5, r * 0.2, col, w)
+            box(ctx, -r * 0.95, r * 0.68, r * 1.9, r * 0.45, PLAYER_COLOR[pl], { stroke: C.ink, line: 3, r: 5 })
+            box(ctx, -r * 0.55, -r * 1.75, r * 1.1, r * 0.9, '#3B3654', { stroke: C.ink, line: 3, r: 4 })
+            box(ctx, -r, -r * 0.95, r * 2, r * 0.26, '#3B3654', { stroke: C.ink, line: 3, r: 4 })
+          }
+        })
         y += r * 2 - 4
       }
       if (me.part >= SIZES.length) continue
@@ -80,8 +100,9 @@ export class SnowmanRace extends Scene {
       ctx.lineWidth = SLACK * u
       ctx.stroke()
       disc(ctx, c.x, c.y, me.size * u, '#FFFFFF', 3)
-      const dot = this.sp(this.W * 0.34 + Math.cos(me.roll) * me.size * u * 0.6, this.H * 0.5 + Math.sin(me.roll) * me.size * u * 0.6, pl)
-      disc(ctx, dot.x, dot.y, 3, '#B9C6E0', 0)
+      // Marks in the snow turn with the ball, and the mascot pushes it.
+      for (const [u, d, s] of [[0, 0.6, 0.13], [2.1, 0.45, 0.1], [4, 0.68, 0.11], [5.2, 0.25, 0.08]]) { const q = this.sp(this.W * 0.34 + Math.cos(me.roll + u) * me.size * u * d, this.H * 0.5 + Math.sin(me.roll + u) * me.size * u * d, pl); disc(ctx, q.x, q.y, Math.max(2, me.size * u * s), '#CFDDF2', 0, false) }
+      this.facing(ctx, this.W * 0.34 - me.size * u - 17, this.H * 0.5 - 4, pl, () => runner(ctx, 0, 0, 16, PLAYER_COLOR[pl], { stride: me.roll * 2, look: { x: 60, y: 0 }, mood: me.size > want / u + SLACK * 0.6 ? 'wow' : 'happy' }))
       this.button(ctx, 'Stack', this.stackAt(), pl, PLAYER_COLOR[pl], 140)
       const t = this.sp(this.W / 2, 130, pl)
       label(ctx, ['Base', 'Body', 'Head'][me.part], t.x, t.y, 18, { angle: a, alpha: 0.85 })

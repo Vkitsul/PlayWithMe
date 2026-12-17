@@ -2,7 +2,7 @@
 // left or right. Look where it must be going. Both foxes sneak the same way. First to catch six.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, disc, label, seg } from '../draw.js'
 
 export const GOAL = 6, HOLES = 6, LOOK = 0.95
 const GAP = 60, LOW = 150
@@ -45,11 +45,31 @@ export class FoxHoles extends Scene {
       const me = this.p[pl], a = this.angle(pl), looking = this.time < me.until
       for (let i = 0; i < HOLES; i++) {
         const p = this.sp(this.x(i), LOW, pl), here = looking && i === me.seen
-        disc(ctx, p.x, p.y, 27, '#9C6B43', 4, false)
-        disc(ctx, p.x, p.y, 20, C.ink, 0, false)
+        this.facing(ctx, this.x(i), LOW, pl, () => {
+          // Earth thrown up round the burrow, with grass at its edge.
+          for (let k = 0; k < 9; k++) disc(ctx, Math.cos(k * 0.698) * 24, Math.sin(k * 0.698) * 22, 7, k % 2 ? '#B9814F' : '#9C6B43', 3, false)
+          disc(ctx, 0, 0, 22, '#7A4E2E', 0, false)
+          disc(ctx, 0, 1, 18, C.ink, 0, false)
+          for (const u of [-18, -11, 13, 20]) seg(ctx, u, 25, u + (u > 0 ? 3 : -3), 14, '#57AE62', 4)
+        })
         if (here && me.caught) {
-          for (const e of [-1, 1]) { const q = this.sp(this.x(i) + e * 13, LOW + 20, pl); disc(ctx, q.x, q.y, 8, '#FF8A3D', 3, false) }
-          blob(ctx, p.x, p.y, 20, '#FF8A3D', { angle: a })
+          this.facing(ctx, this.x(i), LOW + 4, pl, () => {
+            // The fox: pointed ears, white cheeks and a black nose.
+            for (const e of [-1, 1]) {
+              ctx.beginPath()
+              for (const [x, y] of [[e * 20, -4], [e * 19, -34], [e * 3, -17]]) ctx.lineTo(x, y)
+              ctx.closePath()
+              ctx.lineJoin = 'round'
+              ctx.fillStyle = '#FF8A3D'
+              ctx.fill()
+              ctx.lineWidth = 3
+              ctx.strokeStyle = C.ink
+              ctx.stroke()
+            }
+            blob(ctx, 0, 0, 21, '#FF8A3D', { mood: 'wow' })
+            for (const e of [-1, 1]) disc(ctx, e * 11, 9, 6.5, C.white, 0, false)
+            disc(ctx, 0, 5, 3.6, C.ink, 0, false)
+          })
         } else if (here) label(ctx, '×', p.x, p.y, 28, { angle: a })
         else if (!looking) for (const e of [-6, 6]) { const q = this.sp(this.x(i) + e, LOW + 2, pl); disc(ctx, q.x, q.y, 2.5, 'rgba(255,255,255,0.35)', 0, false) }
       }

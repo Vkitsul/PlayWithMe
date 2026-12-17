@@ -2,7 +2,7 @@
 // it too far. Standing scores one, landing on the cap scores three. First to seven.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, label, runner } from '../draw.js'
 
 const GOAL = 7, SPIN = (2 * Math.PI) / 0.9, TILT = 0.55
 
@@ -28,8 +28,12 @@ export class BottleFlip extends Scene {
   drawStatic(ctx) {
     this.tabletop(ctx, 'room')
     for (const pl of PLAYERS) {
-      const p = this.sp(this.W / 2, 120, pl)
-      box(ctx, p.x - 110, p.y - 10, 220, 20, '#B5794A', { stroke: C.ink, line: 4, r: 8 })
+      this.facing(ctx, this.W / 2, 120, pl, () => {
+        // A little table with a cloth over it.
+        for (const side of [-1, 1]) box(ctx, side * 88 - 7, 6, 14, 52, '#8A5230', { stroke: C.ink, line: 3.5, r: 4 })
+        for (let k = 0; k < 8; k++) box(ctx, -104 + k * 26, 2, 26, 22, k % 2 ? C.white : PLAYER_COLOR[pl], { stroke: C.ink, line: 3, r: 8 })
+        box(ctx, -110, -10, 220, 20, '#C98A4A', { stroke: C.ink, line: 4, r: 8 })
+      })
     }
   }
 
@@ -101,6 +105,9 @@ export class BottleFlip extends Scene {
         this.bottle(ctx, q.x, q.y, a + Math.PI)
       }
       else this.bottle(ctx, base.x, base.y, a)
+      // The mascot stands by and follows the bottle.
+      const top = b.state === 'fly' ? 170 + Math.sin(Math.min(1, (this.time - b.t0) / b.T) * Math.PI) * (90 + b.p * 260) : 170
+      this.facing(ctx, 44, 118, pl, () => runner(ctx, 0, 0, 19, PLAYER_COLOR[pl], { stride: 0.5, look: { x: this.W / 2 - 44, y: 118 - top }, mood: b.state === 'fly' ? 'wow' : b.state === 'fall' ? 'sad' : 'happy' }))
       const g = this.sp(this.W - 26, 60, pl), gh = 150, dir = pl ? 1 : -1
       box(ctx, g.x - 8, Math.min(g.y, g.y + dir * gh), 16, gh, 'rgba(255,255,255,0.25)', { stroke: C.ink, line: 2, r: 8 })
       const sweet = this.sp(this.W - 26, 60 + gh * 0.52, pl)

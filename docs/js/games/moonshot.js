@@ -2,7 +2,7 @@
 // as a dotted line. The same sky for both; first to the star gets the point. First to five.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, disc, label, seg } from '../draw.js'
 
 export const GOAL = 5, SPEED = 250
 export const HOME = { x: 189, y: 104 }
@@ -115,7 +115,14 @@ export class MoonShot extends Scene {
       const me = this.p[pl], a = this.angle(pl), at = q => this.sp(q.x, q.y, pl), t = this.sp(this.W / 2, 30, pl), h = at(HOME)
       for (const q of me.way) { const p = at(q); disc(ctx, p.x, p.y, 3, 'rgba(255,255,255,0.55)', 0, false) }
       if (on) {
-        this.sky.planets.forEach((q, i) => { const p = at(q); disc(ctx, p.x, p.y, q.r * 1.7, 'rgba(255,255,255,0.08)', 0, false); disc(ctx, p.x, p.y, q.r, COLORS[i], 5) })
+        this.sky.planets.forEach((q, i) => { const p = at(q); disc(ctx, p.x, p.y, q.r * 1.7, 'rgba(255,255,255,0.08)', 0, false); disc(ctx, p.x, p.y, q.r * 1.35, 'rgba(255,255,255,0.1)', 0, false)
+          this.facing(ctx, q.x, q.y, pl, () => {
+            // Each planet has a face; the first has craters, the second a ring, the third bands.
+            blob(ctx, 0, 0, q.r, COLORS[i], { mood: me.b ? 'wow' : 'happy', look: me.b ? { x: me.b.x - q.x, y: q.y - me.b.y } : null })
+            if (i === 1) for (const [w, col] of [[9, C.ink], [4.5, C.cream]]) { ctx.beginPath(); ctx.ellipse(0, q.r * 0.45, q.r * 1.55, q.r * 0.4, -0.15, -0.1, Math.PI + 0.1); ctx.lineWidth = w; ctx.strokeStyle = col; ctx.stroke() }
+            else for (const [x, y, e] of i ? [[-0.6, -0.5, 0.1], [0.55, 0.6, 0.14]] : [[-0.5, 0.62, 0.15], [0.6, -0.55, 0.12], [0.2, -0.78, 0.08]]) disc(ctx, x * q.r, y * q.r, e * q.r, 'rgba(36,33,59,0.28)', 0, false)
+          })
+        })
         const s = at(this.sky.star)
         label(ctx, '★', s.x, s.y, 36 + Math.sin(this.time * 4) * 3, { angle: a, fill: C.yellow })
       }
@@ -123,6 +130,12 @@ export class MoonShot extends Scene {
       const s = me.id !== null && this.aim(me)
       if (s) for (let k = 1; k < 6; k++) { const p = this.sp(HOME.x + Math.cos(s.a) * k * 13 * s.power, HOME.y + Math.sin(s.a) * k * 13 * s.power, pl); disc(ctx, p.x, p.y, 6 - k * 0.7, C.yellow, 2, false) }
       const b = me.b ? at(me.b) : h
+      // A sling shot under the mascot, its band pulled while aiming.
+      this.facing(ctx, HOME.x, HOME.y, pl, () => {
+        const pull = s ? { x: -Math.cos(s.a) * 24 * s.power, y: Math.sin(s.a) * 24 * s.power } : { x: 0, y: 4 }
+        for (const [w, col] of [[10, C.ink], [5.5, '#A8642F']]) seg(ctx, 0, 24, 0, 44, col, w), seg(ctx, 0, 24, -20, 0, col, w), seg(ctx, 0, 24, 20, 0, col, w)
+        if (!me.b) for (const side of [-1, 1]) seg(ctx, side * 20, 0, pull.x, pull.y, C.ink, 6), seg(ctx, side * 20, 0, pull.x, pull.y, C.red, 3)
+      })
       blob(ctx, b.x, b.y, 14, PLAYER_COLOR[pl], { angle: a, mood: 'happy' })
       label(ctx, `You ${this.score[pl]} · them ${this.score[1 - pl]} · first to ${GOAL}`, t.x, t.y, 17, { angle: a })
     }

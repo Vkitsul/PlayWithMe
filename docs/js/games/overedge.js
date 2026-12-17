@@ -2,7 +2,7 @@
 // on it, or everything comes down and the round is worth nothing. The same planks for both; three rounds, the farthest reach in all wins.
 
 import { Scene, PLAYERS, buzz, leader, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, label, seg } from '../draw.js'
 
 export const ROUNDS = 3, PLANKS = 5, TIME = 22
 const EDGE = 150, TOP = 112, THICK = 21, CARRY = 292
@@ -123,6 +123,8 @@ export class OverEdge extends Scene {
           label(ctx, `${far} cm`, n.x, n.y, 18, { angle: a })
         }
       }
+      // The mascot sits on the table end and watches the planks.
+      this.facing(ctx, 30, TOP + 10, pl, () => blob(ctx, 0, 0, 16, PLAYER_COLOR[pl], { mood: me.fell ? 'sad' : me.stack.length > 2 ? 'wow' : 'happy', look: { x: 100, y: -60 } }))
       label(ctx, `Round ${Math.min(ROUNDS, this.round + 1)} of ${ROUNDS} · you ${this.sum[pl]} · them ${this.sum[1 - pl]}`, t.x, t.y, 16, { angle: a })
     }
     this.drawClock(ctx, this.timeLeft, TIME, 44, 24)

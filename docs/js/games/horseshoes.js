@@ -3,7 +3,7 @@
 // Both pits have the stake at the same spot, which changes every throw. Six shoes each; most points wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, runner, seg } from '../draw.js'
 
 export const SHOES = 6, RINGER = 10, CLOSE = 34, SPEED = 0.16, FLIGHT = 0.9
 
@@ -76,7 +76,12 @@ export class Horseshoes extends Scene {
       box(ctx, pit.x - 90, pit.y - 85, 180, 170, '#D9B27A', { stroke: C.ink, line: 3, r: 12 })
       const s = this.sp(st.x, st.y, pl)
       disc(ctx, s.x, s.y, CLOSE, 'rgba(255,255,255,0.25)', 0, false)
-      disc(ctx, s.x, s.y, 5, '#6B6B7A', 2.5)
+      // Raked sand, then the stake standing in it with a ribbon.
+      this.facing(ctx, this.W / 2, 290, pl, () => { for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.arc(0, 110, 60 + k * 30, Math.PI * 1.3, Math.PI * 1.7); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(138,82,48,0.25)'; ctx.stroke() } })
+      this.facing(ctx, st.x, st.y, pl, () => {
+        for (const [w, col] of [[11, C.ink], [6, '#B9C2D0']]) seg(ctx, 0, 0, 0, -32, col, w)
+        box(ctx, 1, -34, 18 + Math.sin(this.time * 5) * 2, 11, PLAYER_COLOR[pl], { stroke: C.ink, line: 2.5, r: 3 })
+      })
       const line0 = this.sp(40, 60, pl), line1 = this.sp(this.W - 40, 60, pl)
       seg(ctx, line0.x, line0.y, line1.x, line1.y, 'rgba(255,255,255,0.7)', 4)
       const last = me.shoes.at(-1)
@@ -90,6 +95,11 @@ export class Horseshoes extends Scene {
         this.shoe(ctx, p.x, p.y - Math.sin(f * Math.PI) * 30, a + f * 9, PLAYER_COLOR[pl])
       } else if (me.shoes.length < SHOES) {
         const p = this.sp(this.W / 2, 50, pl)
+        this.facing(ctx, this.W / 2 - 46, 70, pl, () => {
+          runner(ctx, 0, 0, 18, PLAYER_COLOR[pl], { stride: 0.5, look: { x: 60, y: -180 } })
+          box(ctx, -24, -20, 48, 8, '#A8642F', { stroke: C.ink, line: 3, r: 4 })
+          box(ctx, -13, -33, 26, 16, '#A8642F', { stroke: C.ink, line: 3, r: 7 })
+        })
         this.shoe(ctx, p.x, p.y, a, PLAYER_COLOR[pl])
       }
       const t = this.sp(this.W / 2, 22, pl), sum = m => m.shoes.reduce((s, q) => s + q.got, 0)

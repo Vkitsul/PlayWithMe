@@ -2,7 +2,7 @@
 // out of your pad and you lose.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, circle, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, circle, label } from '../draw.js'
 
 const R = 46, SLIP = 0.12, GRACE = 2.5
 
@@ -69,12 +69,9 @@ export class FingerHold extends Scene {
       circle(ctx, p.x, p.y + 6, R)
       ctx.fillStyle = 'rgba(36,33,59,0.25)'
       ctx.fill()
-      circle(ctx, p.x, p.y, R)
-      ctx.fillStyle = held ? PLAYER_COLOR[pl] : '#FFFFFF'
-      ctx.fill()
-      ctx.lineWidth = 5
-      ctx.strokeStyle = C.ink
-      ctx.stroke()
+      // The pad is a cloud with a face: puffs round it, the mascot's color once it is held.
+      for (const ink of [true, false]) for (let k = 0; k < 8; k++) { circle(ctx, p.x + Math.cos(k * 0.785 + 0.4) * R * 0.86, p.y + Math.sin(k * 0.785 + 0.4) * R * 0.86, R * 0.36 + (ink ? 4.5 : 0)); ctx.fillStyle = ink ? C.ink : held ? '#DCEBFF' : C.white; ctx.fill() }
+      blob(ctx, p.x, p.y, R, held ? PLAYER_COLOR[pl] : '#FFFFFF', { angle: this.angle(pl), mood: held ? 'happy' : waiting ? 'wow' : 'sad' })
       if (!held) {
         circle(ctx, p.x, p.y, R + 8 + Math.sin(this.time * 6) * 4)
         ctx.lineWidth = 3

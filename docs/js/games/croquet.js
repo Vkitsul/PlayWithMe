@@ -2,7 +2,7 @@
 // same time; a stroke can only start once your ball has stopped. First to hit the peg wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, runner, seg } from '../draw.js'
 
 export const R = 10, GAP = 24, POST = 4
 const FRICTION = 1.6, STOP = 12
@@ -25,17 +25,34 @@ export class Croquet extends Scene {
 
   drawStatic(ctx) {
     this.ground(ctx, 'garden')
+    // A mown lawn in stripes.
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => { for (let k = 0; k < 8; k++) box(ctx, -this.W / 2 + 14 + (k * (this.W - 28)) / 8, -this.H + 8, (this.W - 28) / 8, this.H - 44, k % 2 ? 'rgba(255,255,255,0.16)' : 'rgba(40,120,50,0.12)') })
     for (const pl of PLAYERS) COURSE.forEach((c, k) => {
       const h = this.at(k), a = this.angle(pl)
       if (c.peg) {
         const p = this.sp(h.x, h.y, pl)
         disc(ctx, p.x, p.y, 9, C.yellow, 3)
+        this.facing(ctx, h.x, h.y, pl, () => { for (const [y, col] of [[0, C.white], [-8, C.red], [-16, C.yellow], [-24, '#3E8BFF']]) box(ctx, -6, y - 8, 12, 9, col, { stroke: C.ink, line: 2.5, r: 2 }); disc(ctx, 0, -35, 6.5, C.yellow, 2.5, false) })
         return
       }
       const l = this.sp(h.x - GAP, h.y, pl), r = this.sp(h.x + GAP, h.y, pl), t = this.sp(h.x, h.y - 22, pl)
       seg(ctx, l.x, l.y, r.x, r.y, 'rgba(255,255,255,0.35)', 2)
-      disc(ctx, l.x, l.y, POST, '#FFFDF7', 2)
-      disc(ctx, r.x, r.y, POST, '#FFFDF7', 2)
+      this.facing(ctx, h.x, h.y, pl, () => {
+        // A hoop standing up, with its shadow on the grass.
+        for (const [dx, dy, w, col] of [[7, 5, 6, 'rgba(36,33,59,0.2)'], [0, 0, 11, C.ink], [0, 0, 6, k ? '#FF9EB8' : '#FFFDF7']]) {
+          ctx.beginPath()
+          ctx.moveTo(-GAP + dx, dy)
+          ctx.lineTo(-GAP + dx, -20 + dy)
+          ctx.quadraticCurveTo(-GAP + dx, -34 + dy, dx, -34 + dy)
+          ctx.quadraticCurveTo(GAP + dx, -34 + dy, GAP + dx, -20 + dy)
+          ctx.lineTo(GAP + dx, dy)
+          ctx.lineWidth = w
+          ctx.lineCap = 'round'
+          ctx.strokeStyle = col
+          ctx.stroke()
+        }
+      })
+      for (const q of [l, r]) disc(ctx, q.x, q.y, POST, '#FFFDF7', 2)
       label(ctx, String(k + 1), t.x, t.y, 14, { angle: a, alpha: 0.8 })
     })
   }
@@ -97,6 +114,18 @@ export class Croquet extends Scene {
       const me = this.b[pl], p = this.sp(me.x, me.y, pl), a = this.angle(pl), h = this.at(Math.min(me.next, COURSE.length - 1)), q = this.sp(h.x, h.y, pl)
       disc(ctx, q.x, q.y, 18 + Math.sin(this.time * 5) * 2, 'rgba(255,214,74,0.25)', 0)
       disc(ctx, p.x, p.y, R, PLAYER_COLOR[pl], 3)
+      ctx.beginPath()
+      ctx.arc(p.x, p.y, R * 0.6, (me.x + me.y) * 0.08, (me.x + me.y) * 0.08 + 2)
+      ctx.lineWidth = 2.5
+      ctx.strokeStyle = C.white
+      ctx.stroke()
+      // The player with the mallet, beside a ball that lies still.
+      if (Math.hypot(me.vx, me.vy) < STOP && !this.over) this.facing(ctx, me.x, me.y, pl, () => {
+        const side = me.x < 60 ? 1 : -1
+        runner(ctx, side * 34, 12, 15, PLAYER_COLOR[pl], { stride: 0.5, look: { x: side * 34 + h.x - me.x, y: 12 - h.y + me.y } })
+        for (const [w, col] of [[7, C.ink], [3.5, '#D99A5B']]) seg(ctx, side * 20, 8, side * 8, 20, col, w)
+        box(ctx, side * 6 - 11, 17, 22, 11, '#C97F38', { stroke: C.ink, line: 2.5, r: 3 })
+      })
       const s = this.sp(this.W / 2, 22, pl)
       label(ctx, `Strokes ${me.strokes}`, s.x, s.y, 15, { angle: a, alpha: 0.85 })
     }

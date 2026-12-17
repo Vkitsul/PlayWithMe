@@ -3,7 +3,7 @@
 // slips from your hands. First to six.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 
 export const GOAL = 6, GRAVITY = 520, LONG = 170, SHORT = 30, R = 13, RIM = 34, RIM_Y = 215, KICK = 430, FLOOR = 46
 
@@ -90,19 +90,33 @@ export class BounceBlanket extends Scene {
       ctx.lineJoin = 'round'
       ctx.strokeStyle = C.ink
       ctx.stroke()
-      seg(ctx, l.x, l.y, r.x, r.y, PLAYER_COLOR[pl], 6)
+      this.facing(ctx, x, RIM_Y, pl, () => {
+        // The weave of the basket and its rim.
+        for (const y of [13, 27]) seg(ctx, -RIM + y * 0.28 + 3, y, RIM - y * 0.28 - 3, y, 'rgba(138,82,48,0.55)', 3)
+        for (const u of [-18, -6, 6, 18]) seg(ctx, u * 1.15, 6, u * 0.85, 38, 'rgba(138,82,48,0.55)', 3)
+        box(ctx, -RIM - 5, -6, RIM * 2 + 10, 12, PLAYER_COLOR[pl], { stroke: C.ink, line: 3.5, r: 6 })
+        ctx.translate(0, -24 - Math.abs(Math.sin(this.time * 4)) * 6)
+        for (const side of [-1, 1]) seg(ctx, side * 9, -7, 0, 3, C.ink, 8), seg(ctx, side * 9, -7, 0, 3, C.yellow, 4)
+      })
       const hands = [...me.hands.values()].map(h => this.sp(h.x, h.y, pl))
       if (hands.length === 2) {
         const d = Math.hypot(hands[0].x - hands[1].x, hands[0].y - hands[1].y), ok = d <= LONG && d >= SHORT
         ctx.globalAlpha = ok ? 1 : 0.3
-        seg(ctx, hands[0].x, hands[0].y, hands[1].x, hands[1].y, C.ink, 14)
-        seg(ctx, hands[0].x, hands[0].y, hands[1].x, hands[1].y, PLAYER_COLOR[pl], 8)
+        seg(ctx, hands[0].x, hands[0].y, hands[1].x, hands[1].y, C.ink, 16)
+        seg(ctx, hands[0].x, hands[0].y, hands[1].x, hands[1].y, PLAYER_COLOR[pl], 10)
+        // Patches on the blanket.
+        for (let k = 1; k < 6; k += 2) { const f = k / 6, g = (k + 0.7) / 6, at = u => [hands[0].x + (hands[1].x - hands[0].x) * u, hands[0].y + (hands[1].y - hands[0].y) * u]; seg(ctx, ...at(f), ...at(g), C.white, 6) }
         ctx.globalAlpha = 1
       }
-      for (const h of hands) disc(ctx, h.x, h.y, 11, C.cream, 3, false)
+      for (const h of hands) blob(ctx, h.x, h.y, 16, PLAYER_COLOR[pl], { angle: a, look: me.ball ? this.sp(me.ball.x, me.ball.y, pl) : null })
       if (me.ball) {
         const b = this.sp(me.ball.x, me.ball.y, pl)
         disc(ctx, b.x, b.y, R, C.yellow, 4, false)
+        ctx.beginPath()
+        ctx.arc(b.x, b.y, R * 0.6, me.ball.x * 0.08, me.ball.x * 0.08 + 2)
+        ctx.lineWidth = 3
+        ctx.strokeStyle = C.red
+        ctx.stroke()
       }
       const t = this.sp(this.W / 2, 22, pl)
       label(ctx, `In ${me.score} of ${GOAL} · them ${this.p[1 - pl].score}`, t.x, t.y, 17, { angle: a })
