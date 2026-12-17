@@ -39,19 +39,19 @@ const MEASURED = {
     paperboat paperfootball paperplanes papersoccer parachute pastashapes pastnoon pasttense patolli pawnwar payday
     pegdrop pegduel pegs penalty percentof perfectcircle petalwords phobias photosafari phrasal phutball picaria
     pickfifteen pig pillowfight pinball pingpong pinthetail pipes pishti planethop planets planetshield plantparts
-    plumber plumpick plurals pogo polevault pondrescue ponghauki pool popcorn potion pottery pourit powers prefixes
-    pretwa proverbs puddlejump pumptrack push queen queensknights quickdraw racingkings radioalphabet ratios recipe
-    recycling redlight relatives relay remainders reversi rhymes righttool rivers rocketlaunch rodeo romannames
-    romannumerals ropeclimb roundfield roundit roundtheedge rowing rowsum rps rubamazzo sackrace sailrace sandcastle
-    scopa scramble sea seedspit seega seesaw senet serpents settemezzo shadeout shadowmatch shareout shatranj sheep
-    shisima shooter shorten shortforms shovepenny silentletters sim simonsays sixstones skatepark ski skijump skip
-    skipping slalom sling slotcars snailrace snailtrails snake snakes snap snort snowball soccer sockpairs solidshapes
-    sort sos soundalikes spacewalk spacewhat speed speedskating speedstack spellingbee spindarts splattherat
-    spokenthere sportskit sportstalk squarenumbers squareroots squaretake stack stargarden starpictures starshooter
-    starsigns statecapitals steadyhand sticks storyfolk straighthome straightline sudoku sudokurace sumo supertic
-    surakarta surfride sushi swap sweeper swingset synonyms tablut tag takeinline tallymarks tanks tapalempat teamsize
-    teatiles tennis tetherball thankyou thirdangle thirtyone threechecks thumbwar tictactoe tiddlywinks tigers till
-    tilttable timesfirst timestables toads togyz tops towers trafficlights trains trampoline trapcat trees tressette
+    plumber plumpick plurals pogo polevault pondrescue ponghauki pool popcorn potion pottery powers prefixes pretwa
+    proverbs puddlejump pumptrack push queen queensknights quickdraw racingkings radioalphabet ratios recipe recycling
+    redlight relatives relay remainders reversi rhymes righttool rivers rocketlaunch rodeo romannames romannumerals
+    ropeclimb roundfield roundit roundtheedge rowing rowsum rps rubamazzo sackrace sailrace scopa scramble sea
+    seedspit seega seesaw senet serpents settemezzo shadeout shadowmatch shareout shatranj sheep shisima shooter
+    shorten shortforms shovepenny silentletters sim simonsays sixstones skatepark ski skijump skip skipping slalom
+    sling slotcars snailrace snailtrails snake snakes snap snort snowball soccer sockpairs solidshapes sort sos
+    soundalikes spacewalk spacewhat speed speedskating speedstack spellingbee spindarts splattherat spokenthere
+    sportskit sportstalk squarenumbers squareroots squaretake stack stargarden starpictures starshooter starsigns
+    statecapitals steadyhand sticks storyfolk straighthome straightline sudoku sudokurace sumo supertic surakarta
+    surfride sushi swap sweeper swingset synonyms tablut tag takeinline tallymarks tanks tapalempat teamsize teatiles
+    tennis tetherball thankyou thirdangle thirtyone threechecks thumbwar tictactoe tiddlywinks tigers till tilttable
+    timesfirst timestables toads togyz tops towers trafficlights trains trampoline trapcat trees tressette
     trianglearea tsoro tuberace tubes tug tunneltime turtleflip twomeanings twounknowns umbrella units unorin untangle
     upsidedown uptothousand ur vectorrace velodrome viking vines volcanoes volley waiter wallclimb warmercolder
     washing water watergun watermelon wearit webspinner weekday weighin wheelie whichdoctor whichkind whichsign
@@ -62,8 +62,8 @@ const MEASURED = {
     cornertiles dicepoker dicetotal dig dinonest dodgem dominochain dotdash echopads exactchange exactly fairshare
     garbage goatbridge grillflip handslap jaguar kites knightswap mailsort maketen mostdots nailit neutron numberline
     oddshade onestroke paintshop palace photofinish pizzaspin postround primepick pumpkincart rainbowrow raincloud
-    reelin roundmaze sevens shotput snorkel sunflower tollgate tunnelrace twinkeys typeit unitedlands untanglerace
-    whatsgone`,
+    reelin roundmaze sandcastle sevens shotput snorkel sunflower tollgate tunnelrace twinkeys typeit unitedlands
+    untanglerace whatsgone`,
   365: `
     balance batting bounceguess boxrace bridgerace camprace clearview clocktime coincount conductor cookiecutter
     countsides countup cowlift craterace crazyeights cubecount cutwire daynight dialit digdown dominohunt durak

@@ -2,7 +2,7 @@
 // red and you are sent back. Yellow warns you first.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, circle, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, circle, label, runner } from '../draw.js'
 
 const STEP = 13, BACK = 110, GRACE = 0.12
 
@@ -77,7 +77,7 @@ export class RedLight extends Scene {
     })
     for (const pl of PLAYERS) {
       const p = this.sp(this.W / 2, this.pos[pl], pl), bounce = Math.max(0, 1 - (t - this.hop[pl]) * 6) * 8
-      blob(ctx, p.x, p.y - (pl ? -bounce : bounce), 22, PLAYER_COLOR[pl], { angle: this.angle(pl), mood: this.light === 'red' ? 'wow' : 'happy' })
+      runner(ctx, p.x, p.y - (pl ? -bounce : bounce), 22, PLAYER_COLOR[pl], { angle: this.angle(pl), mood: this.light === 'red' ? 'wow' : 'happy' })
       const q = this.sp(this.W / 2, 30, pl)
       label(ctx, this.light === 'green' ? 'RUN!' : this.light === 'yellow' ? 'Careful…' : 'FREEZE!', q.x, q.y, 22, { angle: this.angle(pl), fill: this.light === 'green' ? '#B8F5A8' : this.light === 'yellow' ? C.yellow : '#FFB3BB' })
     }

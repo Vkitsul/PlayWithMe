@@ -4,7 +4,7 @@
 // First to seven.
 
 import { Scene, PLAYERS, Flick, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, circle, disc, label, seg } from '../draw.js'
 
 export const GOAL = 7, DOG = 190, CATCH = 34, GRAB = 300, LAND = 80, DRAG = 0.9, MAX = 820
 
@@ -21,7 +21,12 @@ export class Fetch extends Scene {
     this.disc = null
   }
 
-  drawStatic(ctx) { this.ground(ctx, 'meadow') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'meadow')
+    seg(ctx, 20, this.midY, this.w - 20, this.midY, 'rgba(255,255,255,0.85)', 5)
+    circle(ctx, this.w / 2, this.midY, 46)
+    ctx.stroke()
+  }
 
   mine(y, pl) { return pl ? y < this.midY : y > this.midY }
   inside(x, y) { const f = this.field; return x > f.x && x < f.x + f.w && y > f.y && y < f.y + f.h }
@@ -98,19 +103,51 @@ export class Fetch extends Scene {
 
   draw(ctx) {
     const b = this.disc
-    if (b) {
-      const sp = Math.hypot(b.vx, b.vy), lift = Math.min(1, sp / GRAB)
-      disc(ctx, b.x + 6 * lift, b.y + 10 * lift, 13, 'rgba(36,33,59,0.25)', 0, false)
-      disc(ctx, b.x, b.y, 13 + lift * 3, sp < GRAB ? '#FFD64A' : '#FF8F3A', 3)
-    }
     for (const pl of PLAYERS) {
-      const d = this.dogs[pl], a = this.angle(pl)
-      // A blob dog: floppy ears, and the disc in its mouth when it holds it.
-      for (const s of [-1, 1]) disc(ctx, d.x + s * 16, d.y - 10 * (pl ? -1 : 1), 8, '#8A5230', 2.5)
-      blob(ctx, d.x, d.y, 20, PLAYER_COLOR[pl], { angle: a, mood: this.holder === pl ? 'happy' : 'wow' })
-      if (this.holder === pl) disc(ctx, d.x, d.y + (pl ? -1 : 1) * 18, 11, '#FFD64A', 3)
-      const t = this.sp(this.W / 2, 30, pl)
-      label(ctx, this.holder === pl ? 'Flick to throw!' : `${this.points[pl]} – ${this.points[1 - pl]}`, t.x, t.y, 18, { angle: a })
+      const d = this.dogs[pl], l = this.lp(d.x, d.y, pl), run = d.to && Math.hypot(d.to.x - d.x, d.to.y - d.y) > 3, mine = this.holder === pl
+      this.facing(ctx, l.x, l.y, pl, () => {
+        // A dog: a wagging tail, four trotting paws, floppy ears and a snout.
+        const wag = Math.sin(this.time * (mine ? 22 : 9)) * 9, col = PLAYER_COLOR[pl]
+        for (const [w, c] of [[11, C.ink], [5, col]]) seg(ctx, 0, 18, wag, 34, c, w)
+        for (const [x, y, p] of [[-13, -10, 0], [13, -10, Math.PI], [-13, 15, Math.PI], [13, 15, 0]]) disc(ctx, x, y + (run ? Math.sin(this.time * 24 + p) * 6 : 0), 6, C.white, 3, false)
+        blob(ctx, 0, 0, 21, col, { mood: mine ? 'happy' : 'wow' })
+        for (const s of [-1, 1]) {
+          ctx.beginPath()
+          ctx.ellipse(s * 19, -9, 7, 13, s * 0.5 + (run ? Math.sin(this.time * 12) * 0.15 : 0), 0, Math.PI * 2)
+          ctx.fillStyle = '#8A5230'
+          ctx.fill()
+          ctx.lineWidth = 3
+          ctx.strokeStyle = C.ink
+          ctx.stroke()
+        }
+        if (mine) disc(ctx, 0, 11, 12, '#FFD64A', 3)
+      })
+      const t = this.sp(this.W / 2, 22, pl)
+      label(ctx, `You ${this.points[pl]} · them ${this.points[1 - pl]}`, t.x, t.y, 16, { angle: this.angle(pl) })
+      if (!mine || this.over) continue
+      const q = this.sp(this.W / 2, 210, pl)
+      label(ctx, 'Flick to throw!', q.x, q.y, 24 + Math.sin(this.time * 8) * 1.5, { angle: this.angle(pl), fill: C.yellow })
     }
+    if (!b) return
+    const sp = Math.hypot(b.vx, b.vy), lift = Math.min(1, sp / GRAB), slow = sp < GRAB
+    circle(ctx, b.x + 6 * lift, b.y + 12 * lift, 13)
+    ctx.fillStyle = 'rgba(36,33,59,0.25)'
+    ctx.fill()
+    for (let k = 3; k; k--) {
+      circle(ctx, b.x - b.vx * k * 0.018, b.y - b.vy * k * 0.018, 14 - k * 3)
+      ctx.fillStyle = `rgba(255,255,255,${0.4 - k * 0.1})`
+      ctx.fill()
+    }
+    disc(ctx, b.x, b.y, 14 + lift * 4, slow ? '#FFD64A' : '#FF8F3A', 3.5)
+    circle(ctx, b.x, b.y, 8)
+    ctx.lineWidth = 2.5
+    ctx.strokeStyle = 'rgba(36,33,59,0.5)'
+    ctx.stroke()
+    if (!slow) return
+    // Slow enough to catch.
+    circle(ctx, b.x, b.y, CATCH - 4 + Math.sin(this.time * 14) * 2)
+    ctx.lineWidth = 4
+    ctx.strokeStyle = C.yellow
+    ctx.stroke()
   }
 }

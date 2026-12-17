@@ -2,7 +2,7 @@
 // socks and back to where you were. A long jump may skip a whole island. The same puddles for both. First past fifteen.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, label, runner } from '../draw.js'
 
 export const GOAL = 15, POWER = 250, MOST = 300, FLY = 0.38, WET = 0.9
 const AT = 70, LOW = 130
@@ -76,7 +76,7 @@ export class PuddleJump extends Scene {
         }
       })
       const p = this.sp(AT, LOW + 18 - low * 8 + up - (wet ? 22 : 0), pl)
-      blob(ctx, p.x, p.y, 19 - low * 4, wet ? '#7ED0F5' : PLAYER_COLOR[pl], { angle: a })
+      runner(ctx, p.x, p.y, 19 - low * 4, wet ? '#7ED0F5' : PLAYER_COLOR[pl], { angle: a })
       const bar = this.sp(this.W / 2, 215, pl), t = this.sp(this.W / 2, 34, pl)
       box(ctx, bar.x - 100, bar.y - 11, 200, 22, 'rgba(255,255,255,0.8)', { stroke: C.ink, line: 4, r: 11 })
       if (low > 0.04) box(ctx, pl ? bar.x + 97 - 194 * low : bar.x - 97, bar.y - 8, 194 * low, 16, PLAYER_COLOR[pl], { r: 8 })

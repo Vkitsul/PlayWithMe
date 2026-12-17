@@ -2,7 +2,7 @@
 // (4), a little off is a hit (1), more off is a strike. Slow pitches and fast ones are mixed; most runs wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, circle, disc, label, runner, seg } from '../draw.js'
 
 export const PITCHES = 10, HOMER = 0.045, HIT = 0.11, GAP = 1.6, PLATE = 70, MOUND = 340
 
@@ -58,23 +58,49 @@ export class Batting extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl)
-      const pl0 = this.sp(this.W / 2, PLATE, pl), mound = this.sp(this.W / 2, MOUND, pl)
-      disc(ctx, mound.x, mound.y, 26, '#C9A27A', 2.5, false)
-      seg(ctx, pl0.x - 18, pl0.y, pl0.x + 18, pl0.y, C.white, 6)
-      const bat = this.sp(this.W / 2 - 40, PLATE - 10, pl)
-      blob(ctx, bat.x, bat.y, 16, PLAYER_COLOR[pl], { angle: a })
-      if (me.k < PITCHES && me.t0 !== null && this.time >= me.t0) {
-        const p = this.list[me.k], f = (this.time - me.t0) / p.time
-        if (me.swung === null || me.swung === 9 || f < 1.6) {
-          const y = MOUND + (PLATE - MOUND) * Math.min(f, 1.6), x = this.W / 2 + Math.sin(Math.min(f, 1) * Math.PI) * p.curve * 0.5
-          const b = this.sp(x, y, pl)
-          disc(ctx, b.x, b.y, 7, C.white, 2.5)
-        }
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
+      const me = this.p[pl], since = me.t0 === null ? -1 : this.time - me.t0, p = this.list[Math.min(me.k, PITCHES - 1)], swing = me.swung !== null && me.swung !== 9 ? Math.min(1, (since - p.time - me.swung) / 0.16) : 0
+      // The infield: grass diamond, sandy corners, white bases.
+      ctx.save()
+      ctx.translate(0, -(PLATE + MOUND) / 2 + 8)
+      ctx.rotate(Math.PI / 4)
+      box(ctx, -104, -104, 208, 208, '#D9A76A', { stroke: C.ink, line: 4, r: 16 })
+      box(ctx, -76, -76, 152, 152, '#7CC85A', { r: 8 })
+      for (const [x, y] of [[-90, -90], [90, -90], [-90, 90]]) box(ctx, x - 9, y - 9, 18, 18, C.white, { stroke: C.ink, line: 2.5, r: 3 })
+      ctx.restore()
+      disc(ctx, 0, -MOUND + 60, 25, '#E0B983', 3, false)
+      const wind = since > -0.35 && since < 0.15
+      runner(ctx, 0, -MOUND + 48, 16, PLAYER_COLOR[1 - pl], { angle: Math.PI, stride: wind ? Math.PI / 2 : 0 })
+      ctx.beginPath()
+      for (const [x, y] of [[-13, -8], [13, -8], [13, 4], [0, 14], [-13, 4]]) ctx.lineTo(x, -PLATE + y)
+      ctx.closePath()
+      ctx.fillStyle = C.white
+      ctx.fill()
+      ctx.lineWidth = 3
+      ctx.strokeStyle = C.ink
+      ctx.stroke()
+      runner(ctx, -46, -PLATE + 8, 19, PLAYER_COLOR[pl], { mood: me.swung !== null && !runs(me.swung) ? 'sad' : 'happy' })
+      ctx.save()
+      ctx.translate(-30, -PLATE + 2)
+      ctx.rotate(-1.2 + swing * 2.4)
+      for (const [w, col] of [[13, C.ink], [8, '#E8B36B']]) seg(ctx, 8, 0, 46, 0, col, w)
+      ctx.restore()
+      if (me.k < PITCHES && since >= 0) {
+        const hit = me.swung !== null && me.swung !== 9 ? runs(me.swung) : 0, f = since / p.time, gone = me.swung === null ? 0 : since - p.time - me.swung
+        if (hit) disc(ctx, me.swung * 900 + me.swung * gone * 900, -PLATE - gone * (hit === 4 ? 900 : 420), 8 + gone * 14, C.white, 2.5)
+        else if (f < 1.5) disc(ctx, Math.sin(Math.min(f, 1) * Math.PI) * p.curve * 0.5, -(MOUND - 60 + (PLATE - MOUND + 60) * f), 8, C.white, 2.5)
       }
-      const t = this.sp(this.W / 2, 22, pl)
-      label(ctx, `Pitch ${Math.min(PITCHES, me.k + 1)} of ${PITCHES} · ${me.runs} runs · them ${this.p[1 - pl].runs}`, t.x, t.y, 15, { angle: a })
-    }
+      // One dot for every pitch.
+      for (let i = 0; i < PITCHES; i++) {
+        const r = me.log[i]
+        circle(ctx, -81 + i * 18, -42, 6)
+        ctx.fillStyle = r === undefined ? 'rgba(255,255,255,0.5)' : r === 4 ? C.yellow : r ? '#9BE37E' : '#FF9AA5'
+        ctx.fill()
+        ctx.lineWidth = 2.5
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+      }
+      label(ctx, `Pitch ${Math.min(PITCHES, me.k + 1)} of ${PITCHES} · ${me.runs} runs · them ${this.p[1 - pl].runs}`, 0, -20, 15)
+    })
   }
 }

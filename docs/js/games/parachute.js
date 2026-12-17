@@ -3,7 +3,7 @@
 // wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, runner } from '../draw.js'
 
 export const JUMPS = 3, FALL = 7, STEER = 260, DAMP = 1.6, WIND = 120
 
@@ -74,7 +74,7 @@ export class ParachuteDrop extends Scene {
         const c = this.sp(me.x, ly + 34, pl)
         box(ctx, c.x - 30, c.y - 12, 60, 24, PLAYER_COLOR[pl], { stroke: C.ink, line: 3, r: 12 })
       }
-      blob(ctx, p.x, p.y, 13, PLAYER_COLOR[pl], { angle: a })
+      runner(ctx, p.x, p.y, 13, PLAYER_COLOR[pl], { angle: a })
       // A windsock: which way the gust blows right now.
       const into = this.t0 === null ? 0 : Math.max(0, this.time - this.t0), w = wind(this.gust, into) / WIND
       const s0 = this.sp(this.W / 2, this.H - 14, pl), s1 = this.sp(this.W / 2 + w * 40, this.H - 14, pl)

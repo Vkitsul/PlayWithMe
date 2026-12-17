@@ -2,7 +2,7 @@
 // move your keeper along the line; the keeper can't teleport, so read the curl early. Twenty shots; most saves wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, circle, disc, label, runner, seg } from '../draw.js'
 
 export const SHOTS = 20, LINE = 70, GOAL = 300, SPEED = 480, REACH = 44
 
@@ -23,7 +23,24 @@ export class Goalkeeper extends Scene {
     this.gap = 0.9
   }
 
-  drawStatic(ctx) { this.ground(ctx, 'meadow') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'meadow')
+    const g = GOAL / 2 + 6, white = 'rgba(255,255,255,0.85)'
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
+      // The boxes painted on the grass, and a goal with a net behind the line.
+      box(ctx, -g - 14, -this.H + 60, 2 * g + 28, this.H - 100, null, { stroke: white, line: 4, r: 2 })
+      circle(ctx, 0, -190, 5)
+      ctx.fillStyle = C.white
+      ctx.fill()
+      box(ctx, -g, -46, 2 * g, 38, 'rgba(36,33,59,0.3)', { r: 4 })
+      for (let x = -g + 10; x < g; x += 12) seg(ctx, x, -46, x, -8, 'rgba(255,255,255,0.55)', 1.5)
+      for (let y = -40; y < -8; y += 10) seg(ctx, -g, y, g, y, 'rgba(255,255,255,0.55)', 1.5)
+      for (const [w, col] of [[13, C.ink], [7, C.white]]) {
+        seg(ctx, -g, -46, g, -46, col, w)
+        for (const side of [-1, 1]) seg(ctx, side * g, -46, side * g, -8, col, w)
+      }
+    })
+  }
 
   touchDown(id, x, y, pl) { this.aim[pl] = this.lp(x, y, pl).x }
   touchMove(id, x, y, pl) { this.aim[pl] = this.lp(x, y, pl).x }
@@ -58,25 +75,35 @@ export class Goalkeeper extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
-      const a = this.angle(pl), g = this.sp(this.W / 2, 32, pl)
-      ctx.save()
-      ctx.translate(g.x, g.y)
-      ctx.rotate(a)
-      box(ctx, -GOAL / 2 - 6, -22, GOAL + 12, 34, 'rgba(255,255,255,0.35)', { stroke: C.white, line: 6, r: 4 })
-      ctx.restore()
-      const kp = this.sp(this.keeper[pl], LINE, pl)
-      blob(ctx, kp.x, kp.y, 24, PLAYER_COLOR[pl], { angle: a })
-      for (const side of [-1, 1]) {
-        const h = this.sp(this.keeper[pl] + side * 30, LINE + 4, pl)
-        disc(ctx, h.x, h.y, 9, '#FFFDF7', 2.5)
-      }
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
+      const kx = this.keeper[pl] - this.W / 2, move = this.aim[pl] - this.keeper[pl]
+      runner(ctx, kx, -LINE, 25, PLAYER_COLOR[pl], { angle: Math.max(-0.35, Math.min(0.35, move / 120)), stride: Math.abs(move) > 4 ? this.time * 18 : 0 })
+      for (const side of [-1, 1]) disc(ctx, kx + side * 34, -LINE - 8, 12, '#FFC93D', 3)
       if (this.cur) {
-        const b = at(this.cur, Math.min(1, this.cur.t / this.cur.dur), this.H - 30), p = this.sp(b.x, b.y, pl)
-        disc(ctx, p.x, p.y, 12, '#FFFDF7', 3)
+        const s = this.cur, f = Math.min(1, s.t / s.dur), far = this.H - 30
+        for (let i = 5; i >= 0; i--) {
+          const b = at(s, Math.max(0, f - i * 0.03), far), x = b.x - this.W / 2
+          if (i) {
+            circle(ctx, x, -b.y, 12 - i * 1.6)
+            ctx.fillStyle = `rgba(255,255,255,${0.4 - i * 0.06})`
+            ctx.fill()
+            continue
+          }
+          disc(ctx, x, -b.y, 14, C.white, 3)
+          ctx.save()
+          ctx.translate(x, -b.y)
+          ctx.rotate(this.time * 9)
+          circle(ctx, 0, 0, 4.5)
+          ctx.fillStyle = C.ink
+          ctx.fill()
+          for (let n = 0; n < 5; n++) {
+            const a = (n * Math.PI * 2) / 5
+            seg(ctx, Math.cos(a) * 5, Math.sin(a) * 5, Math.cos(a) * 11, Math.sin(a) * 11, C.ink, 2)
+          }
+          ctx.restore()
+        }
       }
-      const t = this.sp(this.W / 2, 110, pl)
-      label(ctx, `Shot ${Math.min(this.k + 1, SHOTS)} of ${SHOTS} · saves ${this.saves[pl]} – ${this.saves[1 - pl]}`, t.x, t.y, 15, { angle: a })
-    }
+      label(ctx, `Shot ${Math.min(this.k + 1, SHOTS)} of ${SHOTS} · saves ${this.saves[pl]} – ${this.saves[1 - pl]}`, 0, -122, 15)
+    })
   }
 }

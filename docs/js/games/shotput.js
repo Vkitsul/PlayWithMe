@@ -2,7 +2,7 @@
 // flies. Around 40 degrees goes furthest. Three throws each; the longest wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, disc, label, seg, box } from '../draw.js'
+import { C, PLAYER_COLOR, box, circle, disc, label, runner, seg } from '../draw.js'
 
 export const THROWS = 3, POWER_T = 1.1, ANGLE_T = 1.3, MAXV = 14
 
@@ -54,36 +54,52 @@ export class ShotPut extends Scene {
   }
 
   draw(ctx) {
-    const ground = 110, k = 14
-    for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl), x0 = 40, t = this.time - me.t0
-      const g0 = this.sp(10, ground, pl), g1 = this.sp(this.W - 10, ground, pl)
-      seg(ctx, g0.x, g0.y, g1.x, g1.y, '#6B8F3A', 5)
-      for (const m of [10, 15, 20]) {
-        const p = this.sp(x0 + m * k, ground - 10, pl)
-        label(ctx, `${m}`, p.x, p.y, 12, { angle: a, alpha: 0.7 })
+    const floor = 110, k = Math.min(14, (this.W - 60) / 23)
+    for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
+      const me = this.p[pl], x0 = 40, t = this.time - me.t0, them = this.p[1 - pl].throws, aiming = !me.fly && me.throws.length < THROWS
+      // Seen from the side: the sandy landing strip with its metre marks, and flags at the throws so far.
+      box(ctx, 12, -floor, this.W - 24, 46, '#E7C68C', { stroke: C.ink, line: 4, r: 12 })
+      box(ctx, 16, -floor + 3, 52, 14, '#CFCBD8', { r: 6 })
+      for (let m = 5; m <= 20; m += 5) {
+        seg(ctx, x0 + m * k, -floor + 4, x0 + m * k, -floor + 18, C.white, 3)
+        label(ctx, `${m} m`, x0 + m * k, -floor + 30, 13)
       }
-      const me0 = this.sp(x0, ground + 18, pl)
-      blob(ctx, me0.x, me0.y, 16, PLAYER_COLOR[pl], { angle: a })
+      const flag = (m, col) => {
+        const x = x0 + m * k
+        seg(ctx, x, -floor, x, -floor - 26, C.ink, 3)
+        box(ctx, x, -floor - 27, 16, 11, col, { stroke: C.ink, line: 2, r: 2 })
+      }
+      for (const m of them) flag(m, PLAYER_COLOR[1 - pl])
+      for (const m of me.throws) flag(m, PLAYER_COLOR[pl])
+      const r = (angleAt(t) * Math.PI) / 180, hold = { x: x0 + 20, y: -floor - 46 }
+      runner(ctx, x0, -floor - 24, 22, PLAYER_COLOR[pl], { angle: me.fly ? 0.25 : me.phase === 'power' && aiming ? -0.3 * powerAt(t) : 0 })
       if (me.fly) {
-        const f = Math.min(1, (this.time - me.fly.t0) / 1.2), d = me.fly.m * k
-        const s = this.sp(x0 + d * f, ground + 30 + Math.sin(f * Math.PI) * d * Math.tan((me.deg * Math.PI) / 180) * 0.25, pl)
-        disc(ctx, s.x, s.y, 8, '#4A4A5A', 2.5)
-      } else if (me.throws.length < THROWS) {
-        const m = this.sp(this.W / 2, 230, pl)
+        const at = f => {
+          const d = me.fly.m * k
+          return [hold.x + (d - 20) * f, -floor - 46 * (1 - f) - Math.sin(f * Math.PI) * d * Math.tan((me.deg * Math.PI) / 180) * 0.25]
+        }
+        const f = Math.min(1, (this.time - me.fly.t0) / 1.2)
+        for (let i = 1; i < f * 14; i++) {
+          circle(ctx, ...at(i / 14), 3)
+          ctx.fillStyle = 'rgba(255,255,255,0.8)'
+          ctx.fill()
+        }
+        disc(ctx, ...at(f), 11, '#5A5A6E', 3)
+      } else if (aiming) {
+        disc(ctx, hold.x, hold.y, 11, '#5A5A6E', 3)
+        const mx = this.W / 2
         if (me.phase === 'power') {
-          box(ctx, m.x - 80, m.y - 9, 160, 18, 'rgba(36,33,59,0.4)', { r: 9 })
-          box(ctx, m.x - 80, m.y - 9, 160 * powerAt(t), 18, '#FFC93D', { r: 9 })
+          const p = powerAt(t)
+          box(ctx, mx - 90, -236, 180, 24, C.cream, { stroke: C.ink, line: 4, r: 12 })
+          if (p > 0.06) box(ctx, mx - 86, -232, 172 * p, 16, p > 0.85 ? '#FF5A6B' : '#FFC93D', { r: 8 })
+          label(ctx, 'Tap for power', mx, -254, 17)
         } else {
-          const deg = angleAt(t), r = (deg * Math.PI) / 180, e = this.sp(this.W / 2 + Math.cos(r) * 70, 200 + Math.sin(r) * 70, pl), o = this.sp(this.W / 2, 200, pl)
-          seg(ctx, o.x, o.y, e.x, e.y, '#E0364F', 5)
-          const lb = this.sp(this.W / 2, 290, pl)
-          label(ctx, `${Math.round(deg)}°`, lb.x, lb.y, 18, { angle: a })
+          for (const [w, col] of [[11, C.ink], [5, '#FF5A6B']]) seg(ctx, hold.x, hold.y, hold.x + Math.cos(r) * 74, hold.y - Math.sin(r) * 74, col, w)
+          label(ctx, `Tap for the angle · ${Math.round(angleAt(t))}°`, mx + 20, -254, 17)
         }
       }
-      const best = me.throws.length ? Math.max(...me.throws).toFixed(2) : '–', them = this.p[1 - pl].throws
-      const tx = this.sp(this.W / 2, 30, pl)
-      label(ctx, `Throw ${Math.min(THROWS, me.throws.length + 1)} of ${THROWS} · best ${best} m · them ${them.length ? Math.max(...them).toFixed(2) : '–'}`, tx.x, tx.y, 15, { angle: a })
-    }
+      const best = me.throws.length ? Math.max(...me.throws).toFixed(2) : '–'
+      label(ctx, `Throw ${Math.min(THROWS, me.throws.length + 1)} of ${THROWS} · best ${best} m · them ${them.length ? Math.max(...them).toFixed(2) : '–'}`, this.W / 2, -30, 15)
+    })
   }
 }

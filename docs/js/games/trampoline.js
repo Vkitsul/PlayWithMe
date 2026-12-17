@@ -3,7 +3,7 @@
 // Forty seconds; the most points wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, label, runner, seg } from '../draw.js'
 
 export const TIME = 40, G = 900, MIN = 60, MAX = 320, BOOST = 1.25, LOSS = 0.85, WINDOW = 0.15, FLIP = 0.55, STUN = 1
 
@@ -69,20 +69,47 @@ export class Trampoline extends Scene {
   }
 
   draw(ctx) {
-    const t = this.time
-    for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl), mat = 70
-      const m0 = this.sp(this.W / 2 - 80, mat, pl), m1 = this.sp(this.W / 2 + 80, mat - 10, pl)
-      box(ctx, Math.min(m0.x, m1.x), Math.min(m0.y, m1.y), 160, 10, '#24213B', { r: 5 })
-      // Height of the jumper: a parabola over the air time; the drawing maps 320 to the far end of the half.
-      const k = Math.min(1, (t - me.t0) / air(me.h)), up = 4 * me.h * k * (1 - k), scale = (this.H - mat - 60) / MAX
-      const p = this.sp(this.W / 2, mat + 20 + up * scale, pl)
-      const spin = me.flip !== null ? ((t - me.flip) / FLIP) * Math.PI * 2 : 0
-      blob(ctx, p.x, p.y, 20, PLAYER_COLOR[pl], { angle: a + spin, mood: t - me.stun < STUN ? 'wow' : 'happy' })
-      const bar = this.sp(this.W - 30, mat, pl), hb = (me.h / MAX) * 120
-      box(ctx, bar.x - 8, pl ? bar.y : bar.y - hb, 16, hb, '#FFC93D', { stroke: C.ink, line: 2, r: 6 })
-      const q = this.sp(this.W / 2, 30, pl), secs = Math.max(0, Math.ceil((this.end ?? t + TIME) - t))
-      label(ctx, `${me.score} points · ${me.spins} flips · ${secs} s`, q.x, q.y, 17, { angle: a })
-    }
+    const t = this.time, mat = 78, scale = (this.H - mat - 70) / MAX
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
+      const me = this.p[pl], k = Math.min(1, (t - me.t0) / air(me.h)), up = 4 * me.h * k * (1 - k), near = this.left(me) < WINDOW
+      const dent = Math.max(0, 1 - up / 26) * 12, spin = me.flip !== null ? ((t - me.flip) / FLIP) * Math.PI * 2 : 0
+      // How high: rungs on a pole, with this bounce marked.
+      seg(ctx, 138, -mat, 138, -mat - 20 - MAX * scale, C.ink, 7)
+      for (let h = 0; h <= MAX; h += 80) {
+        seg(ctx, 130, -mat - 20 - h * scale, 146, -mat - 20 - h * scale, C.ink, 5)
+        label(ctx, String(points(h)), 160, -mat - 20 - h * scale, 13)
+      }
+      const top = -mat - 20 - me.h * scale
+      ctx.beginPath()
+      ctx.moveTo(132, top)
+      ctx.lineTo(112, top - 9)
+      ctx.lineTo(112, top + 9)
+      ctx.closePath()
+      ctx.fillStyle = C.yellow
+      ctx.fill()
+      ctx.lineWidth = 3
+      ctx.strokeStyle = C.ink
+      ctx.stroke()
+      // The trampoline: legs, rim, springs, and a mat that gives under the feet and glows when a push counts.
+      for (const x of [-84, 84]) seg(ctx, x, -mat + 4, x * 1.08, -mat + 30, C.ink, 8)
+      for (let i = -4; i <= 4; i++) seg(ctx, i * 22, -mat, i * 18, -mat + 4, '#DDE4F0', 3)
+      ctx.beginPath()
+      ctx.moveTo(-82, -mat)
+      ctx.quadraticCurveTo(0, -mat + dent * 2, 82, -mat)
+      ctx.lineWidth = 15
+      ctx.lineCap = 'round'
+      ctx.stroke()
+      ctx.lineWidth = 8
+      ctx.strokeStyle = near ? C.yellow : '#5B6CE0'
+      ctx.stroke()
+      ctx.save()
+      ctx.translate(0, -mat - 22 - up * scale + dent)
+      ctx.rotate(spin)
+      runner(ctx, 0, 0, 22, PLAYER_COLOR[pl], { stride: up > 12 ? Math.PI / 2 : 0, mood: t - me.stun < STUN ? 'sad' : 'happy' })
+      ctx.restore()
+      if (near && me.flip === null && this.live) label(ctx, 'Push!', -118, -mat - 4, 20, { fill: C.yellow })
+      const secs = Math.max(0, Math.ceil((this.end ?? t + TIME) - t))
+      label(ctx, `${me.score} points · ${me.spins} flips · ${secs} s`, 0, -24, 16)
+    })
   }
 }

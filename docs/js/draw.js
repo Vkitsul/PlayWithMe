@@ -205,7 +205,8 @@ export function blob(ctx, x, y, r, color, { angle = 0, look = null, blink = fals
     ctx.restore()
   }
   ctx.beginPath()
-  if (mood === 'happy') ctx.arc(0, r * 0.1, r * 0.2, Math.PI * 0.2, Math.PI * 0.8)
+  if (mood === 'wow') ctx.ellipse(0, r * 0.3, r * 0.11, r * 0.14, 0, 0, Math.PI * 2)
+  else if (mood === 'happy') ctx.arc(0, r * 0.1, r * 0.2, Math.PI * 0.2, Math.PI * 0.8)
   else ctx.arc(0, r * 0.38, r * 0.2, Math.PI * 1.2, Math.PI * 1.8)
   ctx.strokeStyle = C.ink
   ctx.lineWidth = Math.max(2, r * 0.08)
@@ -264,4 +265,89 @@ export function crayon(ctx, ax, ay, bx, by, color, width) {
     ctx.stroke()
     ctx.restore()
   }
+}
+
+/** The mascot as an athlete: shoes and hands that swing with `stride`, by default as it moves across the screen. */
+export function runner(ctx, x, y, r, color, { angle = 0, stride = ((x + y) / r) * 1.3, ...face } = {}) {
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.rotate(angle)
+  const s = Math.sin(stride)
+  ctx.lineWidth = Math.max(2, r * 0.11)
+  ctx.strokeStyle = C.ink
+  for (const side of [-1, 1]) {
+    ctx.beginPath()
+    ctx.ellipse(side * r * 0.45, r * (0.9 + side * s * 0.32), r * 0.32, r * 0.4, 0, 0, Math.PI * 2)
+    ctx.fillStyle = C.white
+    ctx.fill()
+    ctx.stroke()
+    circle(ctx, side * r * 1.1, r * (0.12 - side * s * 0.5), r * 0.25)
+    ctx.fillStyle = color
+    ctx.fill()
+    ctx.stroke()
+  }
+  blob(ctx, 0, 0, r, color, face)
+  ctx.restore()
+}
+
+/** A strip of ground from (x, y) with lines that run by as `shift` grows. */
+export function road(ctx, x, y, w, h, fill, { shift = 0, line = 'rgba(255,255,255,0.75)', lanes = 1 } = {}) {
+  box(ctx, x, y, w, h, fill, { r: 12 })
+  ctx.save()
+  ctx.beginPath()
+  ctx.roundRect(x, y, w, h, 12)
+  ctx.clip()
+  ctx.fillStyle = line
+  for (let k = 1; k <= lanes; k++) for (let d = (((shift % 44) + 44) % 44) - 44; d < h; d += 44) ctx.fillRect(x + (w * k) / (lanes + 1) - 2, y + d, 4, 22)
+  ctx.restore()
+  box(ctx, x, y, w, h, null, { stroke: C.ink, line: 4, r: 12 })
+}
+
+/** A chequered line centered on (x, y). */
+export function chequers(ctx, x, y, w) {
+  const n = Math.round(w / 8), s = w / n
+  for (let i = 0; i < n * 2; i++) {
+    ctx.fillStyle = ((i % n) + (i >= n ? 1 : 0)) % 2 ? C.ink : C.white
+    ctx.fillRect(x - w / 2 + (i % n) * s, y - s + (i >= n ? s : 0), s + 0.3, s + 0.3)
+  }
+}
+
+/** A racket held at the origin and pointing up. */
+export function racket(ctx, handle = 16) {
+  for (const [w, col] of [[8, C.ink], [4, '#8A5A34']]) seg(ctx, 0, 0, 0, -handle, col, w)
+  ctx.beginPath()
+  ctx.ellipse(0, -handle - 14, 12, 16, 0, 0, Math.PI * 2)
+  ctx.fillStyle = 'rgba(255,255,255,0.55)'
+  ctx.fill()
+  ctx.lineWidth = 5
+  ctx.strokeStyle = C.ink
+  ctx.stroke()
+  for (let i = -1; i <= 1; i++) {
+    seg(ctx, i * 5, -handle - 26, i * 5, -handle - 2, 'rgba(36,33,59,0.5)', 1.2)
+    seg(ctx, -9, -handle - 14 + i * 7, 9, -handle - 14 + i * 7, 'rgba(36,33,59,0.5)', 1.2)
+  }
+}
+
+/** A pointed boat seen from above with the mascot in it; `dip` in -1..1 puts the paddle in on the left or right. */
+export function boat(ctx, x, y, len, hull, color, { angle = 0, dip = 0, mood } = {}) {
+  const w = len * 0.24
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.rotate(angle)
+  ctx.beginPath()
+  ctx.moveTo(0, -len / 2)
+  ctx.quadraticCurveTo(w * 1.5, 0, 0, len / 2)
+  ctx.quadraticCurveTo(-w * 1.5, 0, 0, -len / 2)
+  ctx.lineJoin = 'round'
+  ctx.fillStyle = hull
+  ctx.fill()
+  ctx.lineWidth = 4
+  ctx.strokeStyle = C.ink
+  ctx.stroke()
+  seg(ctx, 0, -len * 0.36, 0, -len * 0.24, 'rgba(255,255,255,0.7)', 5)
+  blob(ctx, 0, 2, w * 0.8, color, { mood })
+  ctx.rotate(dip * 0.5)
+  for (const [lw, col] of [[8, C.ink], [4, '#E8B36B']]) seg(ctx, -len * 0.42, -w * 0.5, len * 0.42, -w * 0.5, col, lw)
+  for (const s of [-1, 1]) box(ctx, s * len * 0.46 - 7, -w * 0.5 - 10, 14, 20, '#FF8F3A', { stroke: C.ink, line: 3, r: 6 })
+  ctx.restore()
 }

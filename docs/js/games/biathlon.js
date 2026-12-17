@@ -3,7 +3,7 @@
 // finish; first there wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, runner } from '../draw.js'
 
 export const LEG = 1500, LOOP = 250, KICK = 34, MAXV = 230, GLIDE = 0.7, TARGETS = 5, HIT = 13, WOBBLE = 34
 
@@ -70,7 +70,7 @@ export class Biathlon extends Scene {
       const rng = this.sp(40 + bar * share(LEG), 70, pl)
       box(ctx, rng.x - 3, rng.y - 12, 6, 24, '#E0364F', { r: 3 })
       const me0 = this.sp(40 + bar * Math.min(1, share(me.d)), 70, pl)
-      blob(ctx, me0.x, me0.y, 12, PLAYER_COLOR[pl], { angle: a })
+      runner(ctx, me0.x, me0.y, 12, PLAYER_COLOR[pl], { angle: a })
       const them = this.p[1 - pl], t0 = this.sp(40 + bar * Math.min(1, them.d / them.total), 92, pl)
       disc(ctx, t0.x, t0.y, 6, PLAYER_COLOR[1 - pl], 2, false)
       if (me.phase === 'shoot') {
@@ -88,7 +88,7 @@ export class Biathlon extends Scene {
         ctx.stroke()
       } else {
         const p = this.sp(this.W / 2, 220, pl)
-        blob(ctx, p.x, p.y, 28, PLAYER_COLOR[pl], { angle: a })
+        runner(ctx, p.x, p.y, 28, PLAYER_COLOR[pl], { angle: a })
         for (const side of [0, 1]) {
           const q = this.sp(this.W / 2 + (side ? 90 : -90), 220, pl)
           box(ctx, q.x - 8, q.y - 40, 16, 80, me.last === side ? '#FFE28A' : C.white, { stroke: C.ink, line: 2.5, r: 8 })

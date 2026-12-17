@@ -3,7 +3,7 @@
 // each round; knock it or fall and you are out. Both out in the same round goes again, three times at most.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, label, runner, seg } from '../draw.js'
 
 export const WALK = 3, UNDER = 0.45, RISE = 1.1, DROP = 1.6, TIRE = 0.75, REST = 0.3
 
@@ -84,7 +84,7 @@ export class Limbo extends Scene {
       // The body leans back: the head drops toward the ground the further you lean.
       const head = down ? 100 : 100 + 150 * (1 - me.lean), feet = this.sp(x, 92, pl), hd = this.sp(x - (down ? 60 : 50 * me.lean), head, pl)
       seg(ctx, feet.x, feet.y, hd.x, hd.y, PLAYER_COLOR[pl], 14)
-      blob(ctx, hd.x, hd.y, 16, PLAYER_COLOR[pl], { angle: a })
+      runner(ctx, hd.x, hd.y, 16, PLAYER_COLOR[pl], { angle: a })
       const m = this.sp(this.W / 2, 340, pl)
       box(ctx, m.x - 70, m.y - 7, 140, 14, 'rgba(36,33,59,0.4)', { r: 7 })
       box(ctx, m.x - 70, m.y - 7, 140 * me.strength, 14, me.strength > 0.3 ? '#9BD37E' : '#E0364F', { r: 7 })

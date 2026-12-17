@@ -3,7 +3,7 @@
 // 42 kilometres; first to finish wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, road, runner } from '../draw.js'
 
 export const DIST = 42, FAST = 1.35, CRUISE = 0.85, WALK = 0.4, BURN = 11, REST = 4, RECOVER = 8, BACK = 30, CUPS = [10, 20, 30, 40], CUP = 0.8, DRINK = 30
 
@@ -55,27 +55,50 @@ export class Marathon extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl), them = this.p[1 - pl]
-      const bar = this.sp(this.W / 2, 90, pl)
-      box(ctx, bar.x - 150, bar.y - 8, 300, 16, 'rgba(36,33,59,0.35)', { r: 8 })
+    const KM = 70, top = this.H - 10, at = 168
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
+      const me = this.p[pl], them = this.p[1 - pl]
+      ctx.save()
+      ctx.beginPath()
+      ctx.rect(-this.W / 2, -top, this.W, top - 122)
+      ctx.clip()
+      // The road runs by under the runner, with trees, kilometre signs and drink tables along it.
+      for (let k = Math.floor(me.d) - 2; k < me.d + 4; k++) for (const side of [-1, 1]) {
+        const y = -at - (k + (side > 0 ? 0.5 : 0) - me.d) * KM
+        disc(ctx, side * (158 + (k % 2) * 8), y, 19, '#57B86A', 3)
+      }
+      road(ctx, -88, -top - 20, 176, top, '#8C8798', { shift: me.d * KM })
+      for (let k = Math.max(5, Math.floor((me.d - 2) / 5) * 5); k < me.d + 4; k += 5) {
+        const y = -at - (k - me.d) * KM
+        box(ctx, -146, y - 14, 50, 28, '#FFFDF7', { stroke: C.ink, line: 3, r: 6 })
+        label(ctx, `${k} km`, -121, y, 14, { fill: C.ink, outline: null })
+      }
       for (const c of CUPS) {
-        const q = this.sp(this.W / 2 - 150 + (300 * c) / DIST, 90, pl)
-        disc(ctx, q.x, q.y, 5, '#4FB4FF', 0, false)
+        const y = -at - (c - me.d) * KM
+        if (Math.abs(c - me.d) > 3) continue
+        box(ctx, 96, y - 26, 46, 52, '#FFFDF7', { stroke: C.ink, line: 3, r: 6 })
+        if (!me.drunk.has(c)) for (const dy of [-12, 12]) disc(ctx, 119, y + dy, 8, '#4FB4FF', 2.5)
       }
-      const mine = this.sp(this.W / 2 - 150 + (300 * Math.min(me.d, DIST)) / DIST, 90, pl), theirs = this.sp(this.W / 2 - 150 + (300 * Math.min(them.d, DIST)) / DIST, 112, pl)
-      blob(ctx, mine.x, mine.y, 12, PLAYER_COLOR[pl], { angle: a })
-      blob(ctx, theirs.x, theirs.y, 8, PLAYER_COLOR[1 - pl], { angle: a })
-      const en = this.sp(this.W / 2, 150, pl)
-      box(ctx, en.x - 90, en.y - 8, 180, 16, 'rgba(36,33,59,0.4)', { r: 8 })
-      box(ctx, en.x - 90, en.y - 8, 1.8 * me.e, 16, me.tired ? '#E0364F' : me.e > 30 ? '#9BD37E' : '#FFC93D', { r: 8 })
+      runner(ctx, 40, Math.max(-top + 30, Math.min(-128, -at - (them.d - me.d) * KM)), 15, PLAYER_COLOR[1 - pl], { stride: them.d * 22 })
+      runner(ctx, -38, -at, 25, PLAYER_COLOR[pl], { stride: me.d * 22, mood: me.tired ? 'sad' : 'happy' })
+      if (me.held && !me.tired) for (let i = 0; i < 3; i++) {
+        ctx.fillStyle = 'rgba(255,255,255,0.7)'
+        ctx.fillRect(-62 + i * 22, -at + 34 + ((this.time * 160 + i * 17) % 26), 3, 14)
+      }
+      ctx.restore()
       if (this.cupNear(me) !== undefined) {
-        const c = this.sp(this.W - 70, 200, pl)
-        disc(ctx, c.x, c.y, 34, '#BFE6FF', 3)
-        label(ctx, 'Drink!', c.x, c.y, 14, { angle: a, fill: C.ink, outline: null })
+        const r = 36 + Math.sin(this.time * 10) * 3
+        disc(ctx, this.W / 2 - 70, -200, r, '#BFE6FF', 4)
+        label(ctx, 'Drink!', this.W / 2 - 70, -200, 18, { fill: C.ink, outline: null })
       }
-      const t = this.sp(this.W / 2, 30, pl)
-      label(ctx, `${me.d.toFixed(1)} km of ${DIST}${me.tired ? ' · walking' : me.held ? ' · running fast' : ' · cruising'}`, t.x, t.y, 15, { angle: a })
-    }
+      box(ctx, -120, -108, 240, 20, C.ink, { r: 10 })
+      box(ctx, -117, -105, Math.max(12, 2.34 * me.e), 14, me.tired ? '#E0364F' : me.e > 30 ? '#9BE37E' : '#FFC93D', { r: 7 })
+      label(ctx, me.tired ? 'Out of breath' : 'Energy', 0, -98, 13)
+      box(ctx, -122, -66, 244, 9, 'rgba(36,33,59,0.6)', { r: 5 })
+      for (const c of CUPS) disc(ctx, -120 + (240 * c) / DIST, -61, 4, '#4FB4FF', 0, false)
+      blob(ctx, -120 + (240 * Math.min(them.d, DIST)) / DIST, -61, 8, PLAYER_COLOR[1 - pl])
+      blob(ctx, -120 + (240 * Math.min(me.d, DIST)) / DIST, -61, 11, PLAYER_COLOR[pl])
+      label(ctx, `${me.d.toFixed(1)} km of ${DIST}${me.tired ? ' · walking' : me.held ? ' · running fast' : ' · cruising'}`, 0, -28, 15)
+    })
   }
 }

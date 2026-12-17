@@ -3,7 +3,7 @@
 // the next bound; tapping too soon or too late is a stumble that ends the jump. Best of three jumps wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, circle, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, circle, label, runner, seg } from '../draw.js'
 
 export const TRIES = 3, BOARD = 90, PX = 16, RUN = 1.7, SPEED = 80, FOUL = 6, FLY = 0.55, WIN = 0.22, BASE = [5.6, 4.6, 5.8], LANE = 200
 
@@ -16,16 +16,14 @@ export class TripleJump extends Scene {
   build() { this.p = PLAYERS.map(() => ({ tries: 0, best: 0, marks: [], phase: 'wait', t0: null, at: 0, k: 0, len: 0 })) }
 
   drawStatic(ctx) {
-    this.ground(ctx, 'gym')
-    for (const pl of PLAYERS) {
-      const a = this.sp(0, LANE, pl), b = this.sp(this.W, LANE, pl)
-      const x0 = Math.min(a.x, b.x), y = a.y
-      box(ctx, x0, y - 22, this.W, 44, '#C9774A', { r: 0 })
-      const pit = this.sp(BOARD + 10 * PX, LANE, pl), end = this.sp(this.W, LANE, pl)
-      box(ctx, Math.min(pit.x, end.x), y - 22, Math.abs(end.x - pit.x), 44, '#F2D49B', { r: 0 })
-      const bd = this.sp(BOARD, LANE, pl)
-      box(ctx, bd.x - 3, y - 22, 6, 44, C.white, { r: 0 })
-    }
+    this.ground(ctx, 'meadow')
+    for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
+      const pit = BOARD + 10 * PX
+      box(ctx, -8, -LANE - 24, this.W + 16, 48, '#D9744F', { stroke: C.ink, line: 4, r: 0 })
+      for (let x = 0; x < pit; x += 40) seg(ctx, x, -LANE, x + 20, -LANE, 'rgba(255,255,255,0.5)', 3)
+      box(ctx, pit, -LANE - 24, this.W - pit + 8, 48, '#F2D49B', { stroke: C.ink, line: 4, r: 0 })
+      box(ctx, BOARD - 5, -LANE - 24, 10, 48, C.white, { stroke: C.ink, line: 3, r: 2 })
+    })
   }
 
   runUp(me) {
@@ -88,35 +86,40 @@ export class TripleJump extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl), t = this.time - me.t0
+    for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
+      const me = this.p[pl], t = this.time - me.t0
       for (const m of me.marks) {
-        const q = this.sp(BOARD + m * PX, LANE - 26, pl)
-        box(ctx, q.x - 2, q.y - 6, 4, 12, m >= me.best ? C.yellow : 'rgba(255,255,255,0.6)', { r: 2 })
+        const x = BOARD + m * PX
+        seg(ctx, x, -LANE + 24, x, -LANE + 48, C.ink, 3)
+        box(ctx, x, -LANE + 38, 14, 11, m >= me.best ? C.yellow : C.white, { stroke: C.ink, line: 2, r: 2 })
       }
-      let x = BOARD - SPEED * RUN, up = 0
+      let x = BOARD - SPEED * RUN, up = 0, f = 0
       if (me.phase === 'run') x = BOARD - SPEED * (RUN - t)
       if (me.phase === 'air') {
-        const f = Math.min(1, t / FLY)
+        f = Math.min(1, t / FLY)
         x = BOARD + (me.at + me.len * f) * PX
         up = Math.sin(f * Math.PI) * (me.k === 2 ? 40 : 28)
         // The shrinking ring shows when you land.
-        if (me.k < 2) {
-          const ring = this.sp(BOARD + (me.at + me.len) * PX, LANE, pl)
-          circle(ctx, ring.x, ring.y, 12 + 40 * Math.max(0, 1 - f))
-          ctx.lineWidth = 3
-          ctx.strokeStyle = PLAYER_COLOR[pl]
+        if (me.k < 2) for (const [w, col] of [[9, C.ink], [5, C.yellow]]) {
+          circle(ctx, BOARD + (me.at + me.len) * PX, -LANE, 14 + 40 * Math.max(0, 1 - f))
+          ctx.lineWidth = w
+          ctx.strokeStyle = col
           ctx.stroke()
         }
       }
-      const p = this.sp(x, LANE + up, pl)
-      blob(ctx, p.x, p.y, 16, PLAYER_COLOR[pl], { angle: a })
-      const l = this.sp(this.W / 2, 30, pl)
-      label(ctx, `Jump ${Math.min(me.tries + 1, TRIES)} of ${TRIES} · best ${me.best.toFixed(2)} m · them ${this.p[1 - pl].best.toFixed(2)} m`, l.x, l.y, 15, { angle: a })
-      if (me.phase === 'air' && me.k < 2) {
-        const h = this.sp(this.W / 2, 330, pl)
-        label(ctx, me.k ? 'Step… tap as you land!' : 'Hop… tap as you land!', h.x, h.y, 17, { angle: a, fill: C.yellow })
-      }
-    }
+      ctx.beginPath()
+      ctx.ellipse(x, -LANE + 18, 17 - up * 0.2, 6, 0, 0, Math.PI * 2)
+      ctx.fillStyle = 'rgba(36,33,59,0.28)'
+      ctx.fill()
+      runner(ctx, x, -LANE - up, 20, PLAYER_COLOR[pl], { angle: me.phase === 'air' ? 0.35 - f * 0.6 : 0.1, stride: me.phase === 'air' ? Math.PI / 2 + me.k * Math.PI : x / 8 })
+      // Hop, step and jump light up one after the other.
+      ;['Hop', 'Step', 'Jump'].forEach((word, i) => {
+        const on = me.phase === 'air' && me.k === i
+        box(ctx, this.W / 2 - 126 + i * 86, -LANE + 72, 80, 28, on ? C.yellow : C.cream, { stroke: C.ink, line: 3, r: 10 })
+        label(ctx, word, this.W / 2 - 86 + i * 86, -LANE + 86, 16, { fill: C.ink, outline: null })
+      })
+      label(ctx, `Jump ${Math.min(me.tries + 1, TRIES)} of ${TRIES} · best ${me.best.toFixed(2)} m · them ${this.p[1 - pl].best.toFixed(2)} m`, this.W / 2, -34, 15)
+      if (me.phase === 'air' && me.k < 2) label(ctx, 'Tap as you land!', this.W / 2, -LANE - 92, 20, { fill: C.yellow })
+    })
   }
 }

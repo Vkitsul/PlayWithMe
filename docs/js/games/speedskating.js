@@ -3,7 +3,7 @@
 // wobbles. 500 metres; first over the line wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, chequers, label, road, runner, seg } from '../draw.js'
 
 export const DIST = 500, BEST = 0.5, SPREAD = 0.22, KICK = 2.2, DRAG = 0.09, START = 0.4
 
@@ -48,24 +48,28 @@ export class SpeedSkating extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl), them = this.p[1 - pl]
-      // Both lanes, side by side, with the finish at the far end.
-      for (const [k, who] of [[0, me], [1, them]]) {
-        const x = this.W / 2 + (k ? 50 : -50), y = 60 + (who.d / DIST) * (this.H - 120)
-        const l0 = this.sp(x, 50, pl), l1 = this.sp(x, this.H - 50, pl)
-        seg(ctx, l0.x, l0.y, l1.x, l1.y, 'rgba(120,170,220,0.5)', 34)
-        const s = this.sp(x, y, pl)
-        blob(ctx, s.x, s.y, k ? 10 : 14, PLAYER_COLOR[k ? 1 - pl : pl], { angle: a })
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
+      const me = this.p[pl], len = this.H - 130
+      for (const [x, w, r, who, col] of [[-58, 88, 20, me, pl], [60, 64, 13, this.p[1 - pl], 1 - pl]]) {
+        road(ctx, x - w / 2, -86 - len - 20, w, len + 44, '#BFE3FA', { lanes: 0 })
+        for (let m = 100; m < DIST; m += 100) seg(ctx, x - w / 2 + 4, -86 - (len * m) / DIST, x + w / 2 - 4, -86 - (len * m) / DIST, m % 200 ? 'rgba(79,125,246,0.35)' : 'rgba(224,54,79,0.45)', 3)
+        chequers(ctx, x, -86 - len, w - 5)
+        // The skater leans from side to side, carving a groove with every push.
+        const side = who.last === null ? 0 : who.last ? 1 : -1, glide = Math.min(1, (this.time - who.at) / 0.5), y = -86 - (who.d / DIST) * len, lean = side * Math.sin(glide * Math.PI)
+        if (who.v > 1) for (const s of [-1, 1]) seg(ctx, x + lean * r * 0.5 + s * 7, y + r, x + s * 7 - lean * 4, y + r + 8 + who.v * 1.6, 'rgba(255,255,255,0.9)', 3)
+        runner(ctx, x + lean * r * 0.5, y, r, PLAYER_COLOR[col], { angle: lean * 0.35, stride: side * Math.sin(glide * Math.PI) * 1.5 })
       }
-      const f0 = this.sp(this.W / 2 - 80, this.H - 50, pl), f1 = this.sp(this.W / 2 + 80, this.H - 50, pl)
-      seg(ctx, f0.x, f0.y, f1.x, f1.y, C.ink, 4)
-      // How good the last push was.
-      const g = this.sp(this.W / 2, 25, pl)
-      box(ctx, g.x - 60, g.y - 6, 120, 12, 'rgba(36,33,59,0.4)', { r: 6 })
-      box(ctx, g.x - 60, g.y - 6, 120 * me.q, 12, me.q > 0.7 ? '#9BD37E' : '#FFC93D', { r: 6 })
-      const t = this.sp(this.W / 2, 45, pl)
-      label(ctx, `${Math.round(me.d)} m · ${Math.round(me.v * 3.6)} km/h`, t.x, t.y, 15, { angle: a })
-    }
+      // When to push: the ring fills as the glide runs out.
+      const ready = me.v < 2 ? 1 : push(this.time - me.at)
+      for (const s of [-1, 1]) {
+        const next = me.last === null || (me.last ? 1 : -1) !== s
+        box(ctx, s * 134 - 32, -84, 64, 56, C.ink, { r: 18 })
+        box(ctx, s * 134 - 32, -88, 64, 56, !next ? '#CFC8BC' : ready > 0.7 ? '#9BE37E' : '#FFF3DE', { stroke: C.ink, line: 3.5, r: 18 })
+        label(ctx, s < 0 ? 'L' : 'R', s * 134, -60, 26, { fill: C.ink, outline: null, alpha: next ? 1 : 0.4 })
+      }
+      box(ctx, -70, -48, 140, 14, C.ink, { r: 7 })
+      if (me.q > 0.06) box(ctx, -67, -45, 134 * me.q, 8, me.q > 0.7 ? '#9BE37E' : '#FFC93D', { r: 4 })
+      label(ctx, `${Math.round(me.d)} m of ${DIST} · ${Math.round(me.v * 3.6)} km/h`, 0, -20, 15)
+    })
   }
 }

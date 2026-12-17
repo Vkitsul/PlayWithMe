@@ -62,21 +62,46 @@ export class Weightlift extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl), k = Math.min(me.k, LIFTS - 1), body = this.sp(this.W / 2, 110, pl)
-      blob(ctx, body.x, body.y, 30, PLAYER_COLOR[pl], { angle: a, mood: me.held >= 0 ? 'wow' : 'happy' })
-      const ly = 150 + me.up * 90, half = 120, c = Math.cos(me.tilt), s = Math.sin(me.tilt)
-      const l = this.sp(this.W / 2 - half * c, ly - half * s, pl), r = this.sp(this.W / 2 + half * c, ly + half * s, pl)
-      seg(ctx, l.x, l.y, r.x, r.y, '#5C6370', 8)
-      for (const e of [l, r]) for (let j = 0; j <= k; j++) disc(ctx, e.x + (e === l ? 1 : -1) * j * 9 * (pl ? -1 : 1), e.y, 18 - j * 2, '#3B3950', 3)
-      const t = this.sp(this.W / 2, 34, pl), held = me.held >= 0
-      const left = held ? Math.max(0, HOLD - (this.time - me.held)).toFixed(1) + ' s' : `${Math.round(me.up * 100)}%`
-      label(ctx, me.k >= LIFTS ? 'Done!' : `Lift ${me.k + 1} of ${LIFTS} · ${held ? 'hold it ' : 'lift it '}${left}`, t.x, t.y, 17, { angle: a })
-      if (held) {
-        const g = this.sp(this.W / 2, 330, pl)
-        box(ctx, g.x - 60, g.y - 6, 120, 12, 'rgba(36,33,59,0.35)', { r: 6 })
-        disc(ctx, g.x + (me.tilt / DROP) * 60 * (pl ? -1 : 1), g.y, 9, Math.abs(me.tilt) > DROP * 0.7 ? '#E0364F' : '#9BD37E', 2.5)
+    const PLATES = ['#E0364F', '#FFC93D', '#4FB4FF']
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
+      const me = this.p[pl], k = Math.min(me.k, LIFTS - 1), held = me.held >= 0, tilt = -me.tilt, half = 112
+      const strain = !held && me.up > 0.15 ? Math.sin(this.time * 45) * me.up * 1.5 : 0, bar = -112 - me.up * 92, c = Math.cos(tilt), s = Math.sin(tilt)
+      // The platform, the lifter, two strong arms, then the bar in their hands.
+      box(ctx, -130, -84, 260, 24, '#8A6BBE', { stroke: C.ink, line: 4, r: 8 })
+      for (const side of [-1, 1]) {
+        ctx.beginPath()
+        ctx.ellipse(side * 15, -86, 13, 8, 0, 0, Math.PI * 2)
+        ctx.fillStyle = C.white
+        ctx.fill()
+        ctx.lineWidth = 3
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
       }
-    }
+      const hands = [-1, 1].map(side => [side * 40 * c + strain, bar + side * 40 * s])
+      for (const [w, col] of [[17, C.ink], [10, PLAYER_COLOR[pl]]]) hands.forEach(([x, y], i) => seg(ctx, (i ? 1 : -1) * 24, -116, x, y, col, w))
+      blob(ctx, strain, -120, 32, PLAYER_COLOR[pl], { mood: held ? 'wow' : 'happy' })
+      box(ctx, -28, -142, 56, 8, C.white, { stroke: C.ink, line: 2.5, r: 4 })
+      ctx.save()
+      ctx.translate(strain, bar)
+      ctx.rotate(tilt)
+      seg(ctx, -half - 14, 0, half + 14, 0, C.ink, 11)
+      seg(ctx, -half - 14, 0, half + 14, 0, '#C9D2DE', 5)
+      for (const side of [-1, 1]) for (let j = 0; j <= k; j++) {
+        const h = 58 - j * 10
+        box(ctx, side * (half - 20 + j * 14) - 6, -h / 2, 12, h, PLATES[j], { stroke: C.ink, line: 3, r: 5 })
+      }
+      ctx.restore()
+      for (const [x, y] of hands) disc(ctx, x, y, 10, PLAYER_COLOR[pl], 3)
+      const left = held ? Math.max(0, HOLD - (this.time - me.held)).toFixed(1) + ' s' : `${Math.round(me.up * 100)}%`
+      label(ctx, me.k >= LIFTS ? 'Done!' : `Lift ${me.k + 1} of ${LIFTS} · ${held ? 'hold it ' : 'lift it '}${left} · them ${this.p[1 - pl].k}`, 0, -30, 16)
+      if (held) {
+        // Lean to the green: tap the side that rises.
+        const x = (me.tilt / DROP) * 72, bad = Math.abs(me.tilt) > DROP * 0.6
+        box(ctx, -84, -280, 168, 20, C.cream, { stroke: C.ink, line: 4, r: 10 })
+        box(ctx, -32, -277, 64, 14, '#9BE37E', { r: 7 })
+        disc(ctx, x, -270, 12, bad ? '#E0364F' : C.yellow, 3)
+        if (bad) label(ctx, 'Tap!', Math.sign(me.tilt) * 128, -190, 24 + Math.sin(this.time * 16) * 2, { fill: C.yellow })
+      } else if (me.k < LIFTS && me.up < 0.3) label(ctx, 'Tap fast!', 0, -236, 24 + Math.sin(this.time * 14) * 2, { fill: C.yellow })
+    })
   }
 }

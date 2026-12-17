@@ -3,7 +3,7 @@
 // blob wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, circle, label, runner, seg } from '../draw.js'
 
 export const TIME = 40, FALL = 260, HEAD = 62, CANOPY = 150, WIDE = 44, BODY = 18
 
@@ -69,32 +69,58 @@ export class Umbrella extends Scene {
 
   draw(ctx) {
     const top = this.H - 10
-    for (const pl of PLAYERS) {
-      const a = this.angle(pl)
+    for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
+      // Puddles grow as the rain goes on.
+      const grown = Math.min(1, this.wet[pl] / 30)
+      for (const [x, s] of [[70, 1], [this.W - 90, 0.8], [this.W / 2, 0.6]]) {
+        ctx.beginPath()
+        ctx.ellipse(x, -44, s * (16 + 34 * grown), s * (5 + 9 * grown), 0, 0, Math.PI * 2)
+        ctx.fillStyle = 'rgba(124,196,240,0.75)'
+        ctx.fill()
+      }
       for (const d of this.drops) {
         if (d.hit[pl]) continue
-        const x = dropX(d.x0, top, d.y, d.w), p = this.sp(x, d.y, pl), q = this.sp(x - d.w * 12, d.y + 12, pl)
-        seg(ctx, p.x, p.y, q.x, q.y, '#7CC4F0', 3)
+        const x = dropX(d.x0, top, d.y, d.w)
+        for (const [w, col] of [[7, C.ink], [4, '#8FD3FF']]) seg(ctx, x, -d.y, x - d.w * 14, -d.y - 14, col, w)
       }
-      const b = this.sp(this.walker.x, 40, pl)
-      blob(ctx, b.x, b.y, 22, PLAYER_COLOR[pl], { angle: a, mood: this.wet[pl] > 10 ? 'sad' : undefined })
-      // The umbrella: a dome with a handle down to the blob's height.
-      const u = this.sp(this.brolly[pl], CANOPY, pl), h = this.sp(this.brolly[pl], 70, pl)
-      seg(ctx, u.x, u.y, h.x, h.y, C.ink, 4)
+      const soaked = this.wet[pl] > 10, u = this.brolly[pl]
+      runner(ctx, this.walker.x, -46, 22, PLAYER_COLOR[pl], { stride: this.walker.x / 5, mood: soaked ? 'sad' : 'happy' })
+      // The umbrella: ribs, a scalloped edge, a hooked handle.
       ctx.save()
-      ctx.translate(u.x, u.y)
-      ctx.rotate(a)
+      ctx.translate(u, -CANOPY)
+      ctx.rotate(this.wind * 0.12)
+      for (const [w, col] of [[8, C.ink], [3.5, C.white]]) {
+        ctx.beginPath()
+        ctx.moveTo(0, -4)
+        ctx.lineTo(0, 66)
+        ctx.arc(8, 66, 8, Math.PI, 0, true)
+        ctx.lineWidth = w
+        ctx.lineCap = 'round'
+        ctx.strokeStyle = col
+        ctx.stroke()
+      }
       ctx.beginPath()
       ctx.arc(0, 0, WIDE, Math.PI, 0)
+      for (let i = 0; i < 4; i++) ctx.quadraticCurveTo(WIDE - (i + 0.5) * (WIDE / 2), -9, WIDE - (i + 1) * (WIDE / 2), 0)
       ctx.closePath()
+      ctx.lineJoin = 'round'
       ctx.fillStyle = PLAYER_COLOR[pl]
       ctx.fill()
       ctx.lineWidth = 4
       ctx.strokeStyle = C.ink
       ctx.stroke()
+      ctx.beginPath()
+      ctx.moveTo(-WIDE / 2, 0)
+      ctx.quadraticCurveTo(-WIDE / 2.2, -WIDE * 0.75, 0, -WIDE)
+      ctx.quadraticCurveTo(WIDE / 2.2, -WIDE * 0.75, WIDE / 2, 0)
+      ctx.lineWidth = 2.5
+      ctx.stroke()
+      circle(ctx, 0, -WIDE - 4, 4)
+      ctx.fillStyle = C.ink
+      ctx.fill()
       ctx.restore()
-      const left = this.t0 === null ? TIME : Math.max(0, TIME - (this.time - this.t0)), l = this.sp(this.W / 2, 22, pl)
-      label(ctx, `Wet ${this.wet[pl]} · them ${this.wet[1 - pl]} · ${Math.ceil(left)} s`, l.x, l.y, 15, { angle: a })
-    }
+      const left = this.t0 === null ? TIME : Math.max(0, TIME - (this.time - this.t0))
+      label(ctx, `Wet ${this.wet[pl]} · them ${this.wet[1 - pl]} · ${Math.ceil(left)} s`, this.W / 2, -18, 15)
+    })
   }
 }

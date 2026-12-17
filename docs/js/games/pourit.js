@@ -3,7 +3,7 @@
 // each; the best total wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, circle, label, seg } from '../draw.js'
 
 export const GLASSES = 5, DRIP = 0.25
 
@@ -56,22 +56,73 @@ export class PourIt extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl), g = this.glasses[Math.min(me.k, GLASSES - 1)], w = 110, h = 200
-      const c = this.sp(this.W / 2, 90 + h / 2, pl), x0 = c.x - w / 2, y0 = c.y - h / 2
-      const lvl = Math.min(1.08, me.k < GLASSES ? me.level : 0), up = pl ? 1 : -1
-      box(ctx, x0, y0, w, h, 'rgba(255,255,255,0.35)', { stroke: C.ink, line: 4, r: 10 })
-      // The juice rises from the player's side of the glass.
-      const fill = Math.min(1, lvl) * (h - 8), base = pl ? y0 + 4 : y0 + h - 4
-      box(ctx, x0 + 4, up < 0 ? base - fill : base, w - 8, fill, '#FF9F2E', { r: 6 })
-      const ly = pl ? y0 + g.line * h : y0 + h - g.line * h
-      box(ctx, x0 - 12, ly - 2, w + 24, 4, C.white, { r: 2 })
-      if (me.id !== null || (me.off !== null && this.time - me.off < DRIP)) {
-        const top = pl ? y0 + h + 30 : y0 - 30
-        box(ctx, c.x - 4, Math.min(top, pl ? base + fill : base - fill), 8, Math.abs(top - (pl ? base + fill : base - fill)), '#FF9F2E', { r: 4 })
+    const w = 116, h = 196, foot = -88
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
+      const me = this.p[pl], done = me.k >= GLASSES, g = this.glasses[Math.min(me.k, GLASSES - 1)], lvl = done ? 0 : Math.min(1, me.level)
+      const pouring = me.id !== null || (me.off !== null && this.time - me.off < DRIP), surface = foot - 6 - lvl * (h - 8), wave = pouring ? Math.sin(this.time * 18) * 3 : 0
+      ctx.beginPath()
+      ctx.ellipse(0, foot + 2, 84, 12, 0, 0, Math.PI * 2)
+      ctx.fillStyle = 'rgba(36,33,59,0.22)'
+      ctx.fill()
+      box(ctx, -w / 2, foot - h, w, h, 'rgba(255,255,255,0.45)', { r: 14 })
+      if (pouring) {
+        seg(ctx, 0, foot - h - 40, 0, surface, C.ink, 14)
+        seg(ctx, 0, foot - h - 40, 0, surface, '#FFB347', 8)
       }
-      const t = this.sp(this.W / 2, 34, pl)
-      label(ctx, me.k >= GLASSES ? `Done · ${me.score} points` : `Glass ${me.k + 1} of ${GLASSES} · ${me.score} points`, t.x, t.y, 17, { angle: a })
-    }
+      if (lvl > 0.01) {
+        ctx.beginPath()
+        ctx.moveTo(-w / 2 + 5, surface + wave)
+        ctx.quadraticCurveTo(0, surface - wave, w / 2 - 5, surface + wave)
+        ctx.lineTo(w / 2 - 5, foot - 12)
+        ctx.quadraticCurveTo(w / 2 - 5, foot - 5, w / 2 - 14, foot - 5)
+        ctx.lineTo(-w / 2 + 14, foot - 5)
+        ctx.quadraticCurveTo(-w / 2 + 5, foot - 5, -w / 2 + 5, foot - 12)
+        ctx.closePath()
+        ctx.fillStyle = '#FF9F2E'
+        ctx.fill()
+        ctx.fillStyle = 'rgba(255,255,255,0.5)'
+        for (let i = 0; i < 7; i++) {
+          const y = foot - 12 - ((this.time * 34 + i * 37) % Math.max(14, lvl * h))
+          if (y < surface + 6) continue
+          circle(ctx, Math.sin(i * 2.3) * 38, y, 2.5 + (i % 3))
+          ctx.fill()
+        }
+      }
+      box(ctx, -w / 2, foot - h, w, h, null, { stroke: C.ink, line: 5, r: 14 })
+      box(ctx, -w / 2 + 11, foot - h + 14, 9, h - 44, 'rgba(255,255,255,0.6)', { r: 5 })
+      // The line to stop at, with a pointer on both sides.
+      const y = foot - g.line * h
+      for (let x = -w / 2 + 8; x < w / 2 - 8; x += 17) seg(ctx, x, y, x + 8, y, C.ink, 4)
+      for (const side of [-1, 1]) {
+        ctx.beginPath()
+        ctx.moveTo(side * (w / 2 + 6), y)
+        ctx.lineTo(side * (w / 2 + 28), y - 12)
+        ctx.lineTo(side * (w / 2 + 28), y + 12)
+        ctx.closePath()
+        ctx.fillStyle = C.yellow
+        ctx.fill()
+        ctx.lineWidth = 3
+        ctx.lineJoin = 'round'
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+      }
+      // The jug leans over while it pours.
+      ctx.save()
+      ctx.translate(14, foot - h - 42)
+      ctx.rotate(pouring ? -0.75 : -0.1)
+      ctx.beginPath()
+      ctx.arc(66, -14, 19, 0, Math.PI * 2)
+      for (const [lw, col] of [[14, C.ink], [7, '#BFE6FF']]) {
+        ctx.lineWidth = lw
+        ctx.strokeStyle = col
+        ctx.stroke()
+      }
+      box(ctx, -8, -44, 72, 62, '#BFE6FF', { stroke: C.ink, line: 4, r: 13 })
+      box(ctx, -2, -22, 60, 34, '#FF9F2E', { r: 8 })
+      ctx.restore()
+      for (let i = 0; i < GLASSES; i++) box(ctx, -138, -110 - i * 27, 17, 21, i < me.k ? '#FF9F2E' : 'rgba(255,255,255,0.6)', { stroke: C.ink, line: 3, r: 5 })
+      blob(ctx, 130, -104, 17, PLAYER_COLOR[pl], { mood: me.last === 0 ? 'sad' : 'happy', look: { x: 0, y: surface } })
+      label(ctx, done ? `Done · ${me.score} points` : `Glass ${me.k + 1} of ${GLASSES} · ${me.score} points · them ${this.p[1 - pl].score}`, 0, -24, 15)
+    })
   }
 }

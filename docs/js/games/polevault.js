@@ -2,7 +2,7 @@
 // the pole. Both vault each round and the bar goes up 30 cm; a third miss puts you out. Highest clear wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, runner, seg } from '../draw.js'
 
 export const RUN = 2.4, KICK = 0.45, DECAY = 0.15, MAXV = 10, START = 4, RAISE = 0.3, MISSES = 3, SWING = 1.4
 
@@ -77,20 +77,15 @@ export class PoleVault extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl), k = 34, base = 120
-      // Side view: runway along the half, the bar near the far end, one metre to `k` pixels up.
-      const px = this.W - 70, p0 = this.sp(px, base, pl), top = this.sp(px, base + this.bar * k, pl)
-      for (const dx of [-16, 16]) {
-        const s0 = this.sp(px + dx, base, pl), s1 = this.sp(px + dx, base + (this.bar + 0.5) * k, pl)
-        seg(ctx, s0.x, s0.y, s1.x, s1.y, C.ink, 4)
-      }
-      const b0 = this.sp(px - 18, base + this.bar * k, pl), b1 = this.sp(px + 18, base + this.bar * k, pl)
-      seg(ctx, b0.x, b0.y, b1.x, b1.y, '#E0364F', 5)
-      const r0 = this.sp(10, base, pl), r1 = this.sp(this.W - 10, base, pl)
-      seg(ctx, r0.x, r0.y, r1.x, r1.y, '#C9774A', 8)
+    const k = 34, base = 120, px = this.W - 70, floor = -base + 12
+    for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
+      const me = this.p[pl], them = this.p[1 - pl], t = this.time - me.t0, bar = -base - this.bar * k
+      box(ctx, 8, floor, this.W - 16, 24, '#D9744F', { stroke: C.ink, line: 4, r: 8 })
+      for (let x = 24; x < px - 40; x += 40) seg(ctx, x, floor + 12, x + 20, floor + 12, 'rgba(255,255,255,0.6)', 3)
+      box(ctx, px + 6, floor - 22, this.W - px - 18, 26, '#5B6CE0', { stroke: C.ink, line: 4, r: 8 })
+      for (const [w, col] of [[9, C.ink], [4, C.white]]) seg(ctx, px, floor, px, bar - 18, col, w)
+      for (const [w, col] of [[12, C.ink], [6, '#FF5A6B']]) seg(ctx, px - 22, bar, px + 22, bar, col, w)
       let x = 30, y = base
-      const t = this.time - me.t0
       if (me.phase === 'run') x = 30 + (px - 110) * Math.min(1, t / RUN) ** 1.3
       else if (me.phase === 'plant') x = px - 80
       else if (me.phase === 'air') {
@@ -98,20 +93,30 @@ export class PoleVault extends Scene {
         x = px - 80 + 110 * f
         y = base + Math.sin(f * Math.PI) * me.h * k
       } else x = px + 40
-      const b = this.sp(x, y + 14, pl)
-      if (!me.out) blob(ctx, b.x, b.y, 14, PLAYER_COLOR[pl], { angle: a })
+      // The pole: carried level on the run, its tip in the box to push off, let go at the top.
+      const foot = [px - 26, floor], hand = [x + 12, -y - 18], flying = me.phase === 'air' && t / 1.1 < 0.55, pole = me.phase === 'run' ? [[x - 34, -y - 10], [x + 84, -y - 24]] : me.phase === 'plant' || flying ? [foot, hand] : null
+      if (pole && !me.out) for (const [w, col] of [[9, C.ink], [4, C.yellow]]) {
+        ctx.beginPath()
+        ctx.moveTo(...pole[0])
+        ctx.quadraticCurveTo((pole[0][0] + pole[1][0]) / 2 + (me.phase === 'run' ? 0 : 26), (pole[0][1] + pole[1][1]) / 2, ...pole[1])
+        ctx.lineWidth = w
+        ctx.lineCap = 'round'
+        ctx.strokeStyle = col
+        ctx.stroke()
+      }
+      if (!me.out) runner(ctx, x, -y - 14, 19, PLAYER_COLOR[pl], { angle: me.phase === 'air' ? Math.min(1, t / 1.1) * Math.PI * 2 : 0.1, stride: me.phase === 'run' ? x / 8 : Math.PI / 2 })
       if (me.phase === 'plant') {
-        const g = this.sp(this.W / 2, 260, pl)
-        box(ctx, g.x - 70, g.y - 8, 140, 16, 'rgba(36,33,59,0.4)', { r: 8 })
-        box(ctx, g.x + 52, g.y - 8, 18, 16, '#9BD37E', { r: 6 })
-        disc(ctx, g.x - 70 + 140 * gauge(t), g.y, 10, C.yellow, 2.5)
+        box(ctx, this.W / 2 - 90, -272, 180, 24, C.cream, { stroke: C.ink, line: 4, r: 12 })
+        box(ctx, this.W / 2 + 54, -268, 32, 16, '#9BE37E', { r: 7 })
+        disc(ctx, this.W / 2 - 78 + 156 * gauge(t), -260, 13, C.yellow, 3)
+        label(ctx, 'Tap in the green!', this.W / 2 - 20, -232, 18, { fill: C.yellow })
       }
       if (me.phase === 'run') {
-        const g = this.sp(this.W / 2, 260, pl)
-        label(ctx, `${me.v.toFixed(1)} m/s`, g.x, g.y, 26, { angle: a })
+        box(ctx, 30, -258, 150, 18, C.ink, { r: 9 })
+        if (me.v > 0.6) box(ctx, 33, -255, (144 * me.v) / MAXV, 12, me.v > MAXV * 0.75 ? '#9BE37E' : '#FFC93D', { r: 6 })
+        label(ctx, `${me.v.toFixed(1)} m/s`, 105, -274, 17)
       }
-      const tx = this.sp(this.W / 2, 40, pl), them = this.p[1 - pl]
-      label(ctx, me.out ? `Out · best ${me.best.toFixed(1)} m` : `Bar ${this.bar.toFixed(1)} m · best ${me.best.toFixed(1)} · misses ${me.misses}/${MISSES} · them ${them.best.toFixed(1)}`, tx.x, tx.y, 14, { angle: a })
-    }
+      label(ctx, me.out ? `Out · best ${me.best.toFixed(1)} m` : `Bar ${this.bar.toFixed(1)} m · best ${me.best.toFixed(1)} · misses ${me.misses}/${MISSES} · them ${them.best.toFixed(1)}`, this.W / 2, -34, 14)
+    })
   }
 }

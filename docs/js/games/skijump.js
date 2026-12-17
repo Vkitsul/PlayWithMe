@@ -2,7 +2,7 @@
 // you come down to land cleanly; miss it and you fall and lose distance. Three jumps each; longest total wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, label, runner, seg } from '../draw.js'
 
 export const JUMPS = 3, LIP = 0.45, SWEET = 50, FLIGHT = 1.6, LAND = 0.35
 
@@ -85,7 +85,7 @@ export class SkiJump extends Scene {
         y = this.H * 0.47 + 14 - (this.H * 0.47 - 60) * f + Math.sin(f * Math.PI) * 50
       }
       const p = this.sp(x, y, pl)
-      blob(ctx, p.x, p.y, me.hold !== null ? 13 : 16, PLAYER_COLOR[pl], { angle: ang, mood: me.air?.clean === false ? 'wow' : 'happy' })
+      runner(ctx, p.x, p.y, me.hold !== null ? 13 : 16, PLAYER_COLOR[pl], { angle: ang, mood: me.air?.clean === false ? 'wow' : 'happy' })
       if (me.air && this.time - me.air.t0 > FLIGHT - LAND && me.air.clean === null) {
         const t = this.sp(this.W / 2, 110, pl)
         label(ctx, 'Land!', t.x, t.y, 26, { angle: ang, fill: C.yellow })

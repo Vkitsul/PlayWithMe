@@ -2,7 +2,7 @@
 // let go to jump. Take off past the board and it is a foul. Three jumps each; the best one counts.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, circle, label, runner, seg } from '../draw.js'
 
 export const JUMPS = 3, BOARD = 0.62, TAP = 38, HOLD = 0.12, RAISE = 3
 /** Runway pixels a second per unit of speed, so the run-up takes a couple of seconds. */
@@ -17,15 +17,14 @@ export class LongJump extends Scene {
   build() { this.r = PLAYERS.map(() => ({ jump: 0, best: 0, x: 30, v: 0, press: null, fly: null, wait: 0 })) }
 
   drawStatic(ctx) {
-    this.ground(ctx, 'stage')
-    for (const pl of PLAYERS) {
-      const a = this.sp(10, 90, pl), b = this.sp(this.W * BOARD, 90, pl)
-      box(ctx, Math.min(a.x, b.x), Math.min(a.y, b.y) - 10, Math.abs(b.x - a.x), 20, '#C9573C', { r: 4 })
-      const pit = this.sp(this.W * BOARD + 6, 90, pl), end = this.sp(this.W - 10, 90, pl)
-      box(ctx, Math.min(pit.x, end.x), pit.y - 14, Math.abs(end.x - pit.x), 28, '#F2D27A', { stroke: C.ink, line: 3, r: 8 })
-      const bd = this.sp(this.W * BOARD, 90, pl)
-      box(ctx, bd.x - 3, bd.y - 12, 6, 24, '#FFFDF7', { stroke: C.ink, line: 2 })
-    }
+    this.ground(ctx, 'meadow')
+    for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
+      const b = this.W * BOARD
+      box(ctx, 8, -90, this.W - 16, 34, '#D9744F', { stroke: C.ink, line: 4, r: 8 })
+      for (let x = 26; x < b - 30; x += 40) seg(ctx, x, -73, x + 20, -73, 'rgba(255,255,255,0.6)', 3)
+      box(ctx, b + 6, -90, this.W - b - 16, 34, '#F2D27A', { stroke: C.ink, line: 4, r: 8 })
+      box(ctx, b - 5, -94, 10, 40, C.white, { stroke: C.ink, line: 3, r: 3 })
+    })
   }
 
   angleOf(me) { return me.press ? Math.min(Math.PI / 3, Math.max(0, this.time - me.press.t - HOLD) * RAISE) : 0 }
@@ -75,28 +74,28 @@ export class LongJump extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
-      const me = this.r[pl], ang = this.angle(pl)
+    for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
+      const me = this.r[pl], f = me.fly ? Math.min(1, (this.time - me.fly.t0) / 1.1) : 0, a = this.angleOf(me)
       let x = me.x, y = 110
       if (me.fly) {
-        const f = Math.min(1, (this.time - me.fly.t0) / 1.1)
         x = me.x + (me.fly.foul ? 20 : Math.min(this.W - me.x - 20, me.fly.m * 14)) * f
         y = 110 + Math.sin(f * Math.PI) * 120 * Math.sin(me.fly.a + 0.2)
       }
-      const p = this.sp(x, y, pl)
-      blob(ctx, p.x, p.y, 16, PLAYER_COLOR[pl], { angle: ang, mood: me.fly?.foul ? 'wow' : 'happy' })
-      const a = this.angleOf(me)
+      // The arrow rises while the press is held.
       if (a > 0) {
-        const t = this.sp(x + Math.cos(a) * 50, y + Math.sin(a) * 50, pl)
-        label(ctx, '•', t.x, t.y, 22, { fill: C.yellow })
-        const s2 = this.sp(this.W / 2, 220, pl)
-        label(ctx, `${Math.round((a * 180) / Math.PI)}°`, s2.x, s2.y, 22, { angle: ang, fill: C.yellow })
+        for (const [w, col] of [[12, C.ink], [6, C.yellow]]) seg(ctx, x + Math.cos(a) * 26, -y - Math.sin(a) * 26, x + Math.cos(a) * 66, -y - Math.sin(a) * 66, col, w)
+        label(ctx, `${Math.round((a * 180) / Math.PI)}°`, x + Math.cos(a) * 92, -y - Math.sin(a) * 88, 20, { fill: C.yellow })
       }
-      const sp = this.sp(this.W / 2, 160, pl)
-      box(ctx, sp.x - 60, sp.y - 5, 120, 10, 'rgba(36,33,59,0.4)', { r: 5 })
-      box(ctx, sp.x - 60, sp.y - 5, (120 * me.v) / MAXV, 10, PLAYER_COLOR[pl], { r: 5 })
-      const s = this.sp(this.W / 2, 34, pl)
-      label(ctx, `Jump ${Math.min(JUMPS, me.jump + 1)} of ${JUMPS} · best ${me.best.toFixed(1)} m`, s.x, s.y, 16, { angle: ang, fill: C.white })
-    }
+      runner(ctx, x, -y, 21, PLAYER_COLOR[pl], { angle: me.fly ? 0.5 - f * 0.9 : Math.min(0.2, me.v / 1200), stride: me.fly ? Math.PI / 2 : x / 9, mood: me.fly?.foul ? 'sad' : 'happy' })
+      if (me.fly && f > 0.96 && !me.fly.foul) for (let i = -2; i <= 2; i++) {
+        circle(ctx, x + i * 9, -92 - (3 - Math.abs(i)) * 5, 4)
+        ctx.fillStyle = '#F2D27A'
+        ctx.fill()
+      }
+      box(ctx, this.W / 2 - 80, -194, 160, 18, C.ink, { r: 9 })
+      if (me.v > 0.05 * MAXV) box(ctx, this.W / 2 - 77, -191, (154 * me.v) / MAXV, 12, me.v > MAXV * 0.8 ? '#9BE37E' : '#FFC93D', { r: 6 })
+      label(ctx, 'Speed', this.W / 2, -206, 14)
+      label(ctx, `Jump ${Math.min(JUMPS, me.jump + 1)} of ${JUMPS} · best ${me.best.toFixed(1)} m · them ${this.r[1 - pl].best.toFixed(1)} m`, this.W / 2, -34, 15)
+    })
   }
 }

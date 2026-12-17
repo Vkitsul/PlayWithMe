@@ -3,7 +3,7 @@
 // get the same flies. First to eight.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, disc, label, runner, seg } from '../draw.js'
 
 export const GOAL = 8, DOWN = 170, UP = 210, TOPY = 380, BOTTOM = 60, CATCH = 24, DAZE = 1.5
 
@@ -84,7 +84,7 @@ export class SpiderDrop extends Scene {
         disc(ctx, p.x, p.y, 9, b.wasp ? C.yellow : '#3A3A4A', 3, false)
         if (b.wasp) seg(ctx, p.x - 7, p.y, p.x + 7, p.y, C.ink, 3)
       }
-      blob(ctx, s.x, s.y, 18, this.time < me.dazed ? '#9A9AAA' : PLAYER_COLOR[pl], { angle: a, mood: this.time < me.dazed ? 'sad' : 'happy' })
+      runner(ctx, s.x, s.y, 18, this.time < me.dazed ? '#9A9AAA' : PLAYER_COLOR[pl], { angle: a, mood: this.time < me.dazed ? 'sad' : 'happy' })
       const t = this.sp(this.W / 2, 22, pl)
       label(ctx, `Flies ${me.got} · them ${this.p[1 - pl].got} · first to ${GOAL}`, t.x, t.y, 17, { angle: a })
     }

@@ -3,7 +3,7 @@
 // further. Three throws each; the best one wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, circle, disc, label, runner, seg } from '../draw.js'
 
 export const THROWS = 3, MAXW = 16, SECTOR = 0.6, PER = 4.5, TURNS = 1.5
 
@@ -67,30 +67,60 @@ export class Discus extends Scene {
   }
 
   draw(ctx) {
-    const c = this.centre
-    for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl), far = this.H - 20, y = m => c.y + 40 + (m / 75) * (far - c.y - 40)
-      // The sector lines and distance marks.
-      for (const s of [-SECTOR, SECTOR]) {
-        const e = this.sp(c.x + Math.sin(s) * (far - c.y), far, pl), o = this.sp(c.x, c.y, pl)
-        seg(ctx, o.x, o.y, e.x, e.y, C.white, 3)
+    const c = this.centre, far = this.H - 20, y = m => c.y + 40 + (m / 75) * (far - c.y - 40)
+    for (const pl of PLAYERS) this.facing(ctx, c.x, -0, pl, () => {
+      const me = this.p[pl], best = me.throws.length ? Math.max(...me.throws) : 0, spin = me.id !== null ? me.phi : 0
+      const wedge = (r, fill) => {
+        ctx.beginPath()
+        ctx.moveTo(0, -c.y)
+        ctx.arc(0, -c.y, r, -Math.PI / 2 - SECTOR, -Math.PI / 2 + SECTOR)
+        ctx.closePath()
+        ctx.fillStyle = fill
+        ctx.fill()
       }
-      for (const m of [20, 40, 60]) {
-        const q = this.sp(c.x + 70, y(m), pl)
-        label(ctx, `${m}`, q.x, q.y, 12, { angle: a, alpha: 0.8 })
+      // The landing sector in bands, the cage, and the ring to spin in.
+      for (const [m, fill] of [[75, '#A9E07C'], [60, '#8ED36B'], [40, '#A9E07C'], [20, '#8ED36B']]) wedge(y(m) - c.y, fill)
+      for (const s of [-SECTOR, SECTOR]) seg(ctx, 0, -c.y, Math.sin(s) * (far - c.y), -c.y - Math.cos(s) * (far - c.y), C.white, 4)
+      for (const m of [20, 40, 60]) label(ctx, `${m} m`, Math.sin(SECTOR) * (y(m) - c.y) + 24, -c.y - Math.cos(SECTOR) * (y(m) - c.y), 13)
+      for (const [w, col] of [[11, C.ink], [5, '#FF8F3A']]) {
+        ctx.beginPath()
+        ctx.arc(0, -c.y, 64, -0.35, Math.PI + 0.35)
+        ctx.lineWidth = w
+        ctx.lineCap = 'round'
+        ctx.strokeStyle = col
+        ctx.stroke()
       }
-      const ring = this.sp(c.x, c.y, pl)
-      disc(ctx, ring.x, ring.y, 46, 'rgba(255,255,255,0.35)', 3, false)
-      const spin = me.id !== null ? me.phi : 0, hand = this.sp(c.x + Math.cos(spin) * 30, c.y + Math.sin(spin) * 30, pl)
-      blob(ctx, ring.x, ring.y, 16, PLAYER_COLOR[pl], { angle: a })
+      disc(ctx, 0, -c.y, 47, '#DCD7E4', 4, false)
+      if (best) {
+        const q = -y(best)
+        seg(ctx, 0, q, 0, q - 18, C.ink, 3)
+        box(ctx, 0, q - 19, 15, 11, PLAYER_COLOR[pl], { stroke: C.ink, line: 2, r: 2 })
+      }
+      // Arms out, the whole body turning with the disc.
+      const hx = Math.cos(spin) * 37, hy = -c.y - Math.sin(spin) * 37
+      if (me.id !== null && Math.abs(me.w) > 2) {
+        ctx.beginPath()
+        ctx.arc(0, -c.y, 37, -spin, -spin + Math.sign(me.w) * Math.min(2.4, Math.abs(me.w) * 0.16), me.w < 0)
+        ctx.lineWidth = 9
+        ctx.strokeStyle = 'rgba(255,201,61,0.55)'
+        ctx.stroke()
+      }
+      if (!me.flight) for (const [w, col] of [[11, C.ink], [6, PLAYER_COLOR[pl]]]) seg(ctx, 0, -c.y, hx * 0.85, -c.y + (hy + c.y) * 0.85, col, w)
+      runner(ctx, 0, -c.y, 20, PLAYER_COLOR[pl], { angle: me.id !== null ? -spin : 0, stride: me.id !== null ? spin * 2 : 0 })
+      const plate = (x, q, r) => {
+        disc(ctx, x, q, r, '#C9D2DE', 3)
+        disc(ctx, x, q, r * 0.45, '#FFC93D', 0, false)
+      }
       if (me.flight) {
-        const k = Math.min(1, (this.time - me.flight.t0) / 1.2), dist = (y(Math.max(me.flight.m, 8)) - c.y) * k
-        const q = this.sp(c.x + Math.cos(me.flight.heading) * dist, c.y + Math.sin(me.flight.heading) * dist, pl)
-        disc(ctx, q.x, q.y, 8, '#FFC93D', 2.5)
-      } else if (me.throws.length < THROWS) disc(ctx, hand.x, hand.y, 8, '#FFC93D', 2.5)
-      const best = me.throws.length ? Math.max(...me.throws) : 0, t = this.sp(this.W / 2, 30, pl)
+        const k = Math.min(1, (this.time - me.flight.t0) / 1.2), dist = (y(Math.max(me.flight.m, 8)) - c.y) * k, h = Math.sin(k * Math.PI)
+        const x = Math.cos(me.flight.heading) * dist, q = -c.y - Math.sin(me.flight.heading) * dist
+        circle(ctx, x + h * 10, q + h * 20, 8)
+        ctx.fillStyle = 'rgba(36,33,59,0.28)'
+        ctx.fill()
+        plate(x, q, 10 + h * 5)
+      } else if (me.throws.length < THROWS) plate(hx, hy, 10)
       const turns = Math.abs(me.spun) / (Math.PI * 2)
-      label(ctx, me.throws.length >= THROWS ? `Best ${best.toFixed(1)} m` : me.id !== null ? `${turns.toFixed(1)} turns · ${Math.round(Math.abs(me.w) * PER)} m pace` : `Throw ${me.throws.length + 1} of ${THROWS} · best ${best.toFixed(1)} m`, t.x, t.y, 15, { angle: a })
-    }
+      label(ctx, me.throws.length >= THROWS ? `Best ${best.toFixed(1)} m` : me.id !== null ? `${turns.toFixed(1)} turns · ${Math.round(Math.abs(me.w) * PER)} m pace` : `Throw ${me.throws.length + 1} of ${THROWS} · best ${best.toFixed(1)} m`, 0, -28, 15)
+    })
   }
 }

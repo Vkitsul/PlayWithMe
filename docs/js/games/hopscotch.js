@@ -2,7 +2,7 @@
 // feet (tap both pads together). The wrong hop makes you wobble for a moment. First one home wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, label, runner } from '../draw.js'
 
 export const COURT = [1, 1, 2, 1, 2, 1, 2, 2], LAPS = 2, TOGETHER = 0.15, WOBBLE = 0.6
 
@@ -78,7 +78,7 @@ export class Hopscotch extends Scene {
       }
       const at = k < 0 ? { x: this.W / 2, y: 112 } : { x: this.W / 2, y: this.boxAt(k).y }, p = this.sp(at.x, at.y, pl)
       const wob = this.time < me.wobble ? Math.sin(this.time * 30) * 0.25 : 0
-      blob(ctx, p.x, p.y, 17, PLAYER_COLOR[pl], { angle: a + wob, mood: wob ? 'wow' : 'happy' })
+      runner(ctx, p.x, p.y, 17, PLAYER_COLOR[pl], { angle: a + wob, mood: wob ? 'wow' : 'happy' })
       this.pads().forEach((q, f) => {
         const s = this.sp(q.x, q.y, pl)
         box(ctx, s.x - 40, s.y - 26, 80, 52, me.tap?.f === f || me.tap?.both ? C.yellow : '#FFFDF7', { stroke: C.ink, line: 3, r: 16 })

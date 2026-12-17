@@ -2,7 +2,7 @@
 // comes home with it. Two or three fruits in one throw are worth the thinking. The same fruit for both. First to fifteen.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, disc, label, runner, seg } from '../draw.js'
 
 export const GOAL = 15, MANY = 5, REACH = 330, FLY = 1.3, NEAR = 24
 const HOME = { x: 189, y: 62 }, PAINT = ['#E0364F', '#FFD34D', '#FF8A3D', '#A86BF0', '#7BD88F']
@@ -85,7 +85,7 @@ export class Boomerang extends Scene {
       }
       // While aiming only the farthest point shows, the round is for the eye to guess.
       if (me.v && me.t < 0) { const p = this.sp(HOME.x + me.v.x, HOME.y + me.v.y, pl); disc(ctx, p.x, p.y, 9, C.white, 4, false); for (const k of [0.25, 0.5, 0.75]) { const q = this.sp(HOME.x + me.v.x * k, HOME.y + me.v.y * k, pl); disc(ctx, q.x, q.y, 3.5, C.white, 0, false) } }
-      blob(ctx, h.x, h.y, 24, PLAYER_COLOR[pl], { angle: a })
+      runner(ctx, h.x, h.y, 24, PLAYER_COLOR[pl], { angle: a })
       const spin = me.t >= 0 ? this.time * 22 : 0.6, at = (t, d) => this.sp(b.x + Math.cos(spin + t) * d, b.y + Math.sin(spin + t) * d, pl), c = at(0, 0)
       for (const [w, col] of [[11, C.ink], [6, '#C98A4B']]) for (const t of [-0.9, 0.9]) { const q = at(t, 18); seg(ctx, c.x, c.y, q.x, q.y, col, w) }
       const t = this.sp(this.W / 2, 20, pl)

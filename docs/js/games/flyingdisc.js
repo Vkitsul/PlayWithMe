@@ -3,7 +3,7 @@
 // than three seconds and the point goes over too. First to seven.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, circle, disc, label, runner, seg } from '../draw.js'
 
 export const GOAL = 7, CATCH = 44, HOLD = 3, MIN = 380, MAX = 950, CURVE = 1.4
 
@@ -12,6 +12,7 @@ export class FlyingDisc extends Scene {
 
   build() {
     this.score = [0, 0]
+    this.run = PLAYERS.map(() => ({ x: this.W / 2, y: 48 }))
     this.serve(Math.random() < 0.5 ? 0 : 1)
   }
 
@@ -23,7 +24,17 @@ export class FlyingDisc extends Scene {
     this.swipe = null
   }
 
-  drawStatic(ctx) { this.ground(ctx, 'meadow') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'meadow')
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
+      ctx.fillStyle = 'rgba(255,255,255,0.1)'
+      ctx.fillRect(-this.W / 2 + 8, -110, this.W - 16, 100)
+      seg(ctx, -this.W / 2 + 8, -110, this.W / 2 - 8, -110, 'rgba(255,255,255,0.7)', 4)
+    })
+    seg(ctx, 20, this.midY, this.w - 20, this.midY, 'rgba(255,255,255,0.85)', 5)
+    circle(ctx, this.w / 2, this.midY, 46)
+    ctx.stroke()
+  }
 
   point(pl, why) {
     this.score[pl]++
@@ -84,16 +95,41 @@ export class FlyingDisc extends Scene {
   }
 
   draw(ctx) {
-    const d = this.d
+    const d = this.d, flying = this.holder === null
     for (const pl of PLAYERS) {
-      const a = this.angle(pl), me = this.sp(this.W / 2, 40, pl)
-      blob(ctx, me.x, me.y, 20, PLAYER_COLOR[pl], { angle: a, mood: this.holder === pl ? 'happy' : undefined })
-      const t = this.sp(this.W / 2, 100, pl)
-      label(ctx, `${this.score[pl]} – ${this.score[1 - pl]}${this.holder === pl ? ` · throw! ${Math.max(0, HOLD - (this.time - this.since)).toFixed(1)}` : ''}`, t.x, t.y, 17, { angle: a })
+      const me = this.run[pl], l = this.lp(d.x, d.y, pl), mine = this.holder === pl, coming = flying && d.from !== pl
+      const dx = (mine ? l.x - 30 : coming ? l.x : this.W / 2) - me.x, dy = (mine ? l.y - 14 : coming ? Math.max(40, Math.min(170, l.y - 60)) : 48) - me.y
+      me.x += dx * 0.1
+      me.y += dy * 0.1
+      const p = this.sp(me.x, me.y, pl)
+      runner(ctx, p.x, p.y, 23, PLAYER_COLOR[pl], { angle: this.angle(pl), stride: Math.hypot(dx, dy) > 8 ? this.time * 15 : 0 })
+      const t = this.sp(this.W / 2, 14, pl)
+      label(ctx, `You ${this.score[pl]} · them ${this.score[1 - pl]}`, t.x, t.y, 16, { angle: this.angle(pl) })
+      if (mine) {
+        // The seconds left to throw run out as a ring round the disc.
+        const left = Math.max(0, 1 - (this.time - this.since) / HOLD), q = this.sp(this.W / 2, 190, pl)
+        ctx.beginPath()
+        ctx.arc(d.x, d.y, 29, -Math.PI / 2, -Math.PI / 2 + left * Math.PI * 2)
+        ctx.lineWidth = 7
+        ctx.strokeStyle = left < 0.35 ? '#FF5A6B' : C.white
+        ctx.stroke()
+        label(ctx, 'Swipe to throw!', q.x, q.y, 25, { angle: this.angle(pl), fill: C.yellow })
+      } else if (coming && (pl ? d.y < this.midY : d.y > this.midY)) {
+        circle(ctx, d.x, d.y, CATCH * 0.8 + Math.sin(this.time * 14) * 3)
+        ctx.lineWidth = 4
+        ctx.strokeStyle = C.yellow
+        ctx.stroke()
+      }
     }
-    if (this.holder !== -1) {
-      disc(ctx, d.x, d.y, 18, '#FFC93D', 3.5)
-      disc(ctx, d.x, d.y, 9, '#FFE08A', 0, false)
+    if (this.holder === -1) return
+    if (flying) for (let k = 4; k; k--) {
+      circle(ctx, d.x - d.vx * k * 0.02, d.y - d.vy * k * 0.02, 17 - k * 3)
+      ctx.fillStyle = `rgba(255,255,255,${0.42 - k * 0.08})`
+      ctx.fill()
     }
+    disc(ctx, d.x, d.y, 18, '#FF8F3A', 3.5)
+    disc(ctx, d.x, d.y, 10, '#FFC93D', 2.5, false)
+    const spin = flying ? this.time * 22 : 0
+    seg(ctx, d.x - Math.cos(spin) * 14, d.y - Math.sin(spin) * 14, d.x - Math.cos(spin) * 8, d.y - Math.sin(spin) * 8, C.white, 4)
   }
 }

@@ -3,7 +3,7 @@
 // box that hits you on the ground is a crash: no points and a stumble. Most points after the last box wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, circle, disc, label, road, runner, seg } from '../draw.js'
 
 export const BOXES = 30, AIR = 0.5, TOP = 0.07, SPEED = 300, ME = 70, STUMBLE = 1
 
@@ -66,21 +66,41 @@ export class SkatePark extends Scene {
 
   draw(ctx) {
     const t = this.t0 === null ? 0 : this.time - this.t0
-    for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl)
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
+      const me = this.p[pl], air = t - me.jump < AIR ? (t - me.jump) / AIR : 0, up = Math.sin(air * Math.PI), down = t < me.down
+      road(ctx, -74, -this.H + 6, 148, this.H - 46, '#B9B4C4', { shift: t * SPEED, lanes: 2, line: 'rgba(36,33,59,0.14)' })
+      for (const side of [-1, 1]) {
+        seg(ctx, side * 74, -44, side * 74, -this.H + 10, C.ink, 9)
+        seg(ctx, side * 74, -44, side * 74, -this.H + 10, side < 0 ? '#FFC93D' : '#FF8F3A', 4)
+      }
       for (let k = me.k; k < BOXES; k++) {
         const ly = ME + (this.list[k] - t) * SPEED
-        if (ly > this.H + 30) break
-        const p = this.sp(this.W / 2, ly, pl)
-        box(ctx, p.x - 28, p.y - 14, 56, 28, '#E0A060', { stroke: C.ink, line: 3, r: 5 })
+        if (ly > this.H - 14) break
+        box(ctx, -32, -ly - 10, 64, 30, C.ink, { r: 6 })
+        box(ctx, -32, -ly - 16, 64, 30, '#E0A060', { stroke: C.ink, line: 3, r: 6 })
+        for (const d of [[-24, -10, 24, 8], [-24, 8, 24, -10]]) seg(ctx, d[0], -ly + d[1], d[2], -ly + d[3], '#A8703A', 4)
       }
-      const up = t - me.jump < AIR ? Math.sin(((t - me.jump) / AIR) * Math.PI) : 0, s = this.sp(this.W / 2, ME, pl)
-      disc(ctx, s.x, s.y, 20, 'rgba(36,33,59,0.25)', 0, false)
-      const b = this.sp(this.W / 2, ME + up * 26, pl)
-      box(ctx, b.x - 24, b.y - 5, 48, 10, '#5A4A8A', { stroke: C.ink, line: 2, r: 5 })
-      blob(ctx, b.x, b.y, 17 + up * 6, PLAYER_COLOR[pl], { angle: a, mood: t < me.down ? 'sad' : 'happy' })
-      const l = this.sp(this.W / 2, 22, pl)
-      label(ctx, `${me.pts} points · them ${this.p[1 - pl].pts} · box ${Math.min(me.k + 1, BOXES)} of ${BOXES}`, l.x, l.y, 15, { angle: a })
-    }
+      ctx.globalAlpha = 0.3
+      circle(ctx, 0, -ME + 6, 24 - up * 8)
+      ctx.fillStyle = C.ink
+      ctx.fill()
+      ctx.globalAlpha = 1
+      // The board turns once round its length at the top of the jump.
+      ctx.save()
+      ctx.translate(0, -ME - up * 34)
+      ctx.scale(1 + up * 0.25, 1 + up * 0.25)
+      ctx.save()
+      ctx.translate(0, 8)
+      const flat = up ? Math.cos(air * Math.PI * 2) : 1
+      ctx.scale(Math.max(0.15, Math.abs(flat)), 1)
+      for (const y of [-17, 17]) for (const x of [-14, 14]) disc(ctx, x, y, 5, '#FFF3DE', 2.5, false)
+      box(ctx, -13, -31, 26, 62, flat < 0 ? '#FF8F3A' : '#5A4A8A', { stroke: C.ink, line: 3, r: 13 })
+      ctx.restore()
+      runner(ctx, 0, -2, 18, PLAYER_COLOR[pl], { stride: up ? Math.PI / 2 : 0.5, mood: down ? 'sad' : 'happy' })
+      ctx.restore()
+      if (down) for (let i = 0; i < 3; i++) label(ctx, '★', Math.cos(this.time * 6 + i * 2.1) * 26, -ME - 26 + Math.sin(this.time * 6 + i * 2.1) * 7, 15, { fill: C.yellow })
+      blob(ctx, 128, -ME - 4, 10, PLAYER_COLOR[1 - pl], { mood: t < this.p[1 - pl].down ? 'sad' : 'happy' })
+      label(ctx, `${me.pts} points · them ${this.p[1 - pl].pts} · box ${Math.min(me.k + 1, BOXES)} of ${BOXES}`, 0, -22, 15)
+    })
   }
 }

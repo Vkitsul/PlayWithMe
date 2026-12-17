@@ -3,7 +3,7 @@
 // Three drives each; the longest total wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, circle, disc, label, runner, seg } from '../draw.js'
 
 export const DRIVES = 3, CLIMB = 1.1, BACK = 0.9, MAX = 320, FAIRWAY = 0.28
 
@@ -18,7 +18,29 @@ export class LongDrive extends Scene {
 
   build() { this.p = PLAYERS.map(() => ({ shots: [], phase: 0, t0: 0, power: 0, ball: null })) }
 
-  drawStatic(ctx) { this.ground(ctx, 'meadow') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'meadow')
+    const len = this.H - 130
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
+      const w = this.W * 0.22
+      box(ctx, -w, -60 - len - 20, 2 * w, len + 20, '#A9E07C', { stroke: 'rgba(36,33,59,0.35)', line: 3, r: 40 })
+      for (let m = 100; m <= 300; m += 100) {
+        const y = -70 - (m / MAX) * len
+        seg(ctx, -w + 6, y, w - 6, y, 'rgba(255,255,255,0.8)', 3)
+        label(ctx, `${m} m`, -w - 28, y, 14)
+      }
+      for (const [x, y, r] of [[w + 24, 0.55, 17], [-w - 22, 0.46, 14]]) {
+        ctx.beginPath()
+        ctx.ellipse(x, -70 - len * y, r * 1.4, r, 0.2, 0, Math.PI * 2)
+        ctx.fillStyle = '#F6DC9A'
+        ctx.fill()
+        ctx.lineWidth = 3
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+      }
+      box(ctx, -56, -92, 78, 50, '#6FBF55', { stroke: C.ink, line: 3, r: 10 })
+    })
+  }
 
   /** The bar: 0..1 up over CLIMB seconds, then back down; the aim needle runs 1..-1 over BACK seconds. */
   bar(me) {
@@ -64,28 +86,43 @@ export class LongDrive extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl), len = this.H - 130
-      // The fairway up the middle of the half, with the tee at the near end.
-      const f1 = this.sp(this.W / 2 - this.W * 0.22, 60, pl), f2 = this.sp(this.W / 2 + this.W * 0.22, 60 + len, pl)
-      box(ctx, Math.min(f1.x, f2.x), Math.min(f1.y, f2.y), Math.abs(f2.x - f1.x), Math.abs(f2.y - f1.y), 'rgba(155,211,126,0.55)', { r: 20 })
+    const len = this.H - 130
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
+      const me = this.p[pl], swung = me.ball ? Math.min(1, (this.time - me.ball.t0) / 0.2) : 0, wind = me.phase === 1 ? this.bar(me) : me.phase === 2 ? me.power : 0
+      // Little flags where the earlier drives came down.
+      me.shots.forEach((m, i) => {
+        const y = -70 - (m / MAX) * len, x = -54 + i * 18
+        seg(ctx, x, y, x, y - 20, C.ink, 3)
+        box(ctx, x, y - 21, 14, 10, PLAYER_COLOR[pl], { stroke: C.ink, line: 2, r: 2 })
+      })
+      // The golfer turns the club back as the power climbs, then swings through.
+      runner(ctx, -30, -66, 20, PLAYER_COLOR[pl])
+      ctx.save()
+      ctx.translate(-14, -66)
+      ctx.rotate(1.5 + wind * 1.6 - swung * 3.4)
+      seg(ctx, 0, 0, 0, -32, C.ink, 5)
+      seg(ctx, 0, -32, 9, -34, C.ink, 9)
+      ctx.restore()
       if (me.ball) {
-        const k = Math.min(1, (this.time - me.ball.t0) / 1.2), d = (me.ball.metres / MAX) * len * k
-        const p = this.sp(this.W / 2 + me.ball.side * d * 0.9, 70 + d, pl)
-        disc(ctx, p.x, p.y, 7 + Math.sin(k * Math.PI) * 6, C.white, 2.5)
-      }
-      // Power bar and aim mark beside the tee.
-      const b = this.sp(this.W - 40, 70, pl), h = 120, v = me.phase === 1 ? this.bar(me) : me.power
-      box(ctx, b.x - 10, pl ? b.y : b.y - h, 20, h, 'rgba(36,33,59,0.4)', { r: 8 })
-      box(ctx, b.x - 10, pl ? b.y : b.y - h * v, 20, h * v, '#FFC93D', { r: 8 })
+        const k = Math.min(1, (this.time - me.ball.t0) / 1.2)
+        for (let i = 5; i >= 0; i--) {
+          const j = Math.max(0, k - i * 0.035), d = (me.ball.metres / MAX) * len * j, x = me.ball.side * d * 0.9
+          if (!i) circle(ctx, x + Math.sin(j * Math.PI) * 14, -70 - d + Math.sin(j * Math.PI) * 20, 7), (ctx.fillStyle = 'rgba(36,33,59,0.25)'), ctx.fill()
+          if (i) circle(ctx, x, -70 - d, 6 - i * 0.7), (ctx.fillStyle = 'rgba(255,255,255,0.5)'), ctx.fill()
+          else disc(ctx, x, -70 - d, 8 + Math.sin(j * Math.PI) * 7, C.white, 3)
+        }
+      } else if (me.shots.length < DRIVES) disc(ctx, 0, -70, 7, C.white, 3)
+      // Power, with the last of it in red, then the aim needle running over the mark.
+      const v = me.phase === 1 ? this.bar(me) : me.power, h = 130, x = this.W / 2 - 48
+      box(ctx, x, -70 - h, 24, h, C.cream, { stroke: C.ink, line: 4, r: 12 })
+      if (v > 0.05) box(ctx, x + 3, -73 - (h - 6) * v, 18, (h - 6) * v, v > 0.85 ? '#FF5A6B' : '#FFC93D', { r: 9 })
       if (me.phase === 2) {
-        const n = this.sp(this.W / 2 + this.bar(me) * 90, 40, pl), m = this.sp(this.W / 2, 40, pl)
-        box(ctx, m.x - 3, m.y - 12, 6, 24, C.white, { r: 3 })
-        disc(ctx, n.x, n.y, 9, '#E0364F', 2.5)
+        box(ctx, -95, -128, 190, 22, C.cream, { stroke: C.ink, line: 4, r: 11 })
+        box(ctx, -15, -125, 30, 16, '#9BE37E', { r: 5 })
+        seg(ctx, this.bar(me) * 86, -136, this.bar(me) * 86, -98, '#E0364F', 6)
       }
-      const t = this.sp(this.W / 2, 18, pl), total = me.shots.reduce((s, m) => s + m, 0)
-      const prompt = me.shots.length >= DRIVES ? 'Done' : ['Tap to swing', 'Tap for power', 'Tap at the mark'][me.phase]
-      label(ctx, `${prompt} · drive ${Math.min(DRIVES, me.shots.length + 1)} of ${DRIVES} · ${Math.round(total)} m`, t.x, t.y, 15, { angle: a })
-    }
+      const total = me.shots.reduce((s, m) => s + m, 0), prompt = me.shots.length >= DRIVES ? 'Done' : me.ball ? 'Fly!' : ['Tap to swing', 'Tap for power', 'Tap at the mark'][me.phase]
+      label(ctx, `${prompt} · drive ${Math.min(DRIVES, me.shots.length + 1)} of ${DRIVES} · ${Math.round(total)} m`, 0, -20, 15)
+    })
   }
 }

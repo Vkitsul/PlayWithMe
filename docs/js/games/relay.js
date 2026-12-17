@@ -3,7 +3,7 @@
 // home wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, chequers, label, road, runner, seg } from '../draw.js'
 
 export const LEGS = 4, LEG = 100, ZONE = 20, KICK = 0.5, DECAY = 0.45, MAXV = 11, DROP = 1.5, SWIPE = 50
 
@@ -70,26 +70,27 @@ export class Relay extends Scene {
   }
 
   draw(ctx) {
-    const top = 60, len = this.H - 120, race = LEGS * LEG, at = m => top + (len * (m.leg * LEG + m.d)) / race
-    for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl)
-      for (const [k, who, col] of [[0, me, pl], [1, this.p[1 - pl], 1 - pl]]) {
-        const x = this.W / 2 + (k ? 60 : -60), l0 = this.sp(x, top, pl), l1 = this.sp(x, top + len, pl)
-        seg(ctx, l0.x, l0.y, l1.x, l1.y, 'rgba(201,119,74,0.55)', 40)
-        // The three exchange zones along the whole race.
+    const top = 78, len = this.H - 120, race = LEGS * LEG, at = m => top + (len * (m.leg * LEG + m.d)) / race
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
+      const me = this.p[pl], zone = me.leg < LEGS - 1 && me.d > LEG - ZONE && !me.done
+      for (const [x, w, r, who, col] of [[-62, 88, 19, me, pl], [62, 64, 13, this.p[1 - pl], 1 - pl]]) {
+        road(ctx, x - w / 2, -top - len - 14, w, len + 30, '#D9744F', { lanes: 0 })
         for (let g = 1; g < LEGS; g++) {
-          const z0 = this.sp(x, top + (len * (g * LEG - ZONE)) / race, pl), z1 = this.sp(x, top + (len * g * LEG) / race, pl)
-          seg(ctx, z0.x, z0.y, z1.x, z1.y, 'rgba(255,201,61,0.6)', 40)
+          const y0 = -top - (len * g * LEG) / race, h = (len * ZONE) / race
+          ctx.fillStyle = g === who.leg + 1 && who === me && zone ? '#FFE27A' : 'rgba(255,201,61,0.65)'
+          ctx.fillRect(x - w / 2 + 2, y0, w - 4, h)
+          // The next runner waits at the start of the zone, already jogging when the baton comes near.
+          if (g > who.leg) runner(ctx, x + w * 0.24, y0 + h, r * 0.72, PLAYER_COLOR[col], { stride: g === who.leg + 1 && who.d > LEG - 2 * ZONE ? this.time * 14 : 0 })
         }
-        const r = this.sp(x, at(who), pl)
-        blob(ctx, r.x, r.y, k ? 11 : 15, PLAYER_COLOR[col], { angle: a })
+        chequers(ctx, x, -top - len, w - 5)
+        const y = -at(who), s = (who.leg * LEG + who.d) * 0.9
+        runner(ctx, x - w * 0.14, y, r, PLAYER_COLOR[col], { stride: s, mood: this.time < who.wait ? 'sad' : 'happy' })
+        const hand = y + r * (0.12 - Math.sin(s) * 0.5)
+        seg(ctx, x - w * 0.14 + r * 1.1, hand + r * 0.3, x - w * 0.14 + r * 1.1, hand - r * 0.6, C.ink, r * 0.42)
+        seg(ctx, x - w * 0.14 + r * 1.1, hand + r * 0.3, x - w * 0.14 + r * 1.1, hand - r * 0.6, C.yellow, r * 0.2)
       }
-      const t = this.sp(this.W / 2, 25, pl)
-      label(ctx, `Runner ${me.leg + 1} of ${LEGS} · ${Math.round(me.leg * LEG + me.d)} m · ${me.v.toFixed(1)} m/s`, t.x, t.y, 15, { angle: a })
-      if (me.leg < LEGS - 1 && me.d > LEG - ZONE && !me.done) {
-        const q = this.sp(this.W / 2, 45, pl)
-        label(ctx, 'Swipe to pass!', q.x, q.y, 16, { angle: a, fill: C.yellow })
-      }
-    }
+      if (zone) label(ctx, 'Swipe to pass!', 0, -46, 20 + Math.sin(this.time * 12), { fill: C.yellow })
+      label(ctx, `Runner ${me.leg + 1} of ${LEGS} · ${Math.round(me.leg * LEG + me.d)} m · ${me.v.toFixed(1)} m/s`, 0, -20, 15)
+    })
   }
 }

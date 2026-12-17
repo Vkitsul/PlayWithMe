@@ -3,7 +3,7 @@
 // if both miss the same round you both try again, three times at most.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, label, runner } from '../draw.js'
 
 /** The focus bar 0..1 after holding t seconds in round n: it swings faster each round. */
 export const focus = (t, n) => Math.abs(Math.sin(t * (2.2 + 0.45 * n)))
@@ -58,7 +58,7 @@ export class BoardBreak extends Scene {
         box(ctx, b.x - 70, b.y - 6, 140, 12, me.result ? '#8A6A4A' : '#E9C79A', { stroke: C.ink, line: 2, r: 3 })
       }
       const me0 = this.sp(this.W / 2, 190, pl)
-      blob(ctx, me0.x, me0.y, 24, PLAYER_COLOR[pl], { angle: a, mood: me.result === false ? 'sad' : 'happy' })
+      runner(ctx, me0.x, me0.y, 24, PLAYER_COLOR[pl], { angle: a, mood: me.result === false ? 'sad' : 'happy' })
       const g = this.sp(40, 120, pl), hgt = 160, f = me.hold ? focus(this.time - me.hold.t0, this.n) : 0
       box(ctx, g.x - 12, g.y - hgt / 2, 24, hgt, 'rgba(36,33,59,0.4)', { r: 10 })
       // The gold band runs from `low` to full focus; full focus is the end of the bar away from the player.

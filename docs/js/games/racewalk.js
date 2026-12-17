@@ -3,7 +3,7 @@
 // and you are out. First over 100 metres wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, chequers, circle, label, road, runner } from '../draw.js'
 
 export const DIST = 100, STEP = 0.9, QUICK = 0.2, CARDS = 3
 
@@ -45,15 +45,40 @@ export class RaceWalk extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl)
-      for (const [k, who, col] of [[0, me, pl], [1, this.p[1 - pl], 1 - pl]]) {
-        const x = this.W / 2 + (k ? 70 : -70), p = this.sp(x, 60 + (300 * Math.min(who.shown, DIST)) / DIST, pl), e = this.sp(x, 370, pl)
-        seg(ctx, e.x - 40, e.y, e.x + 40, e.y, C.white, 5)
-        blob(ctx, p.x + Math.sin(who.shown * 3) * 3, p.y, k ? 12 : 17, PLAYER_COLOR[col], { angle: a, mood: who.cards ? 'sad' : undefined })
+    const t = this.time
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
+      const me = this.p[pl], ready = t - me.last >= QUICK
+      for (const [x, w, r, who, col] of [[-62, 84, 23, me, pl], [62, 64, 15, this.p[1 - pl], 1 - pl]]) {
+        road(ctx, x - w / 2, -388, w, 262, '#D9744F', { lanes: 0 })
+        for (let m = 25; m < DIST; m += 25) {
+          ctx.fillStyle = 'rgba(255,255,255,0.45)'
+          ctx.fillRect(x - w / 2 + 2, -150 - (210 * m) / DIST, w - 4, 3)
+        }
+        chequers(ctx, x, -150 - 210, w - 5)
+        runner(ctx, x, -150 - (210 * Math.min(who.shown, DIST)) / DIST, r, PLAYER_COLOR[col], { stride: (who.shown / STEP) * Math.PI, mood: who.cards ? 'sad' : 'happy' })
       }
-      const l = this.sp(this.W / 2, 22, pl)
-      label(ctx, `${Math.floor(me.d)} m of ${DIST} · warnings ${me.cards} of ${CARDS}`, l.x, l.y, 15, { angle: a, fill: me.cards ? '#FFB3BB' : C.white })
-    }
+      // The warnings so far, as cards held up between the lanes.
+      for (let k = 0; k < CARDS; k++) box(ctx, 2 - 9, -300 + k * 34, 17, 25, k < me.cards ? '#FFC93D' : 'rgba(36,33,59,0.35)', { stroke: C.ink, line: 2.5, r: 4 })
+      // Which foot is next, and whether stepping now would already be running.
+      for (const side of [-1, 1]) {
+        const next = side !== me.side
+        ctx.save()
+        ctx.translate(side * 118, -76)
+        ctx.scale(next && ready ? 1.06 : 0.94, next && ready ? 1.06 : 0.94)
+        box(ctx, -42, -30, 84, 64, C.ink, { r: 20 })
+        box(ctx, -42, -34, 84, 64, !next ? '#CFC8BC' : ready ? '#9BE37E' : '#FF9AA5', { stroke: C.ink, line: 3.5, r: 20 })
+        ctx.fillStyle = C.ink
+        ctx.globalAlpha = next ? 1 : 0.4
+        ctx.beginPath()
+        ctx.ellipse(side * 2, 4, 11, 17, side * 0.12, 0, Math.PI * 2)
+        ctx.fill()
+        for (let k = 0; k < 4; k++) {
+          circle(ctx, side * (9 - k * 6.5), -19 + k * 2.2, 4 - k * 0.5)
+          ctx.fill()
+        }
+        ctx.restore()
+      }
+      label(ctx, `${Math.floor(me.d)} m of ${DIST} · warnings ${me.cards} of ${CARDS}`, 0, -22, 15, { fill: me.cards ? '#FFB3BB' : C.white })
+    })
   }
 }

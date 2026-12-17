@@ -2,7 +2,7 @@
 // stumble. Both run the same 100 meters with the same nine hurdles; first across the line wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, label, runner, seg } from '../draw.js'
 
 const RACE = 100, HURDLES = [14, 24, 34, 44, 54, 64, 74, 84, 92], PX = 34, GROUND = 215, RUNNER_X = 0.3
 const GAIN = 1.05, DRAG = 0.75, TOP = 11, JUMP = 8.6, G = 24, CLEAR = 0.85, PAD_Y = 70
@@ -79,7 +79,7 @@ export class Hurdles extends Scene {
       ctx.ellipse(sh.x, sh.y, 18 - r.z * 4, 5, 0, 0, Math.PI * 2)
       ctx.fillStyle = 'rgba(36,33,59,0.25)'
       ctx.fill()
-      blob(ctx, body.x, body.y, 23, PLAYER_COLOR[pl], { angle: this.angle(pl) + (r.trip > 0 ? 0.5 : air ? -0.15 : 0) * (pl ? -1 : 1), mood: r.trip > 0 ? 'sad' : 'happy', blink: (t + pl) % 3.3 > 3.2 })
+      runner(ctx, body.x, body.y, 23, PLAYER_COLOR[pl], { angle: this.angle(pl) + (r.trip > 0 ? 0.5 : air ? -0.15 : 0) * (pl ? -1 : 1), mood: r.trip > 0 ? 'sad' : 'happy', blink: (t + pl) % 3.3 > 3.2 })
       // Both runners on a little map along the top of each half.
       const y = this.H - 18, a = this.sp(20, y, pl), b = this.sp(this.W - 20, y, pl)
       seg(ctx, a.x, a.y, b.x, b.y, 'rgba(36,33,59,0.35)', 6)

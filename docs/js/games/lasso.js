@@ -3,7 +3,7 @@
 // reach it. Both calves run the same way. First to five calves.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, disc, label, runner, seg } from '../draw.js'
 
 export const GOAL = 5, FLIGHT = 0.45, RECOIL = 0.7, SWING = 1.4, SMALL = 14, WIDE = 44, HAND_Y = 70
 
@@ -82,7 +82,7 @@ export class Lasso extends Scene {
       blob(ctx, cp.x, cp.y, 22, '#B57A4A', { angle: a })
       const spot = this.sp(c.x - 8, c.y + 4, pl)
       disc(ctx, spot.x, spot.y, 6, '#FFFDF7', 0, false)
-      blob(ctx, hand.x, hand.y, 24, PLAYER_COLOR[pl], { angle: a })
+      runner(ctx, hand.x, hand.y, 24, PLAYER_COLOR[pl], { angle: a })
       if (me.id !== null) {
         // The loop spins over your head while you hold.
         const r = loop(this.time - me.held), s = this.time * 10, q = this.sp(this.W / 2 + Math.cos(s) * 10, HAND_Y + 40 + Math.sin(s) * 6, pl)

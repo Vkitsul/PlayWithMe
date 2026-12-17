@@ -219,6 +219,16 @@ export class Scene {
     ctx.restore()
   }
 
+  /** Runs `paint` around a local point with the context turned to the player: right is their right, up is away from them. */
+  facing(ctx, lx, ly, pl, paint) {
+    const p = this.sp(lx, ly, pl)
+    ctx.save()
+    ctx.translate(p.x, p.y)
+    ctx.rotate(this.angle(pl))
+    paint()
+    ctx.restore()
+  }
+
   /** Static wall between two local points. */
   wall(ax, ay, bx, by, pl, cat) {
     const a = this.sp(ax, ay, pl), b = this.sp(bx, by, pl)

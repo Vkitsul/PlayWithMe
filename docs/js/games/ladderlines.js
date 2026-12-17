@@ -2,7 +2,7 @@
 // to the next rope. Where do you come out? One answer each; the first right one scores. First to five.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, disc, label, runner, seg } from '../draw.js'
 
 export const GOAL = 5, ROPES = 5
 const GAP = 68, LOW = 112, HIGH = 352
@@ -73,7 +73,7 @@ export class LadderLines extends Scene {
           if (k < rungs.length && this.way[k + 1] !== r) line(this.x(r), low, this.x(this.way[k + 1]), low, PLAYER_COLOR[pl], 6)
         })
         const m = this.sp(this.x(from), HIGH + 22, pl)
-        blob(ctx, m.x, m.y, 18, PLAYER_COLOR[pl], { angle: a })
+        runner(ctx, m.x, m.y, 18, PLAYER_COLOR[pl], { angle: a })
       }
       for (let i = 0; i < ROPES; i++) {
         const p = this.sp(this.x(i), 82, pl)

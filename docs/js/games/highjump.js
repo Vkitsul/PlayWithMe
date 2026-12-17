@@ -4,7 +4,7 @@
 // same height.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, label, runner, seg } from '../draw.js'
 
 export const START = 1.7, STEP = 0.05, BEST = 2.4, TOL = 60, RUN = 1.6, TRIES = 3
 export const X0 = 30, MARK = 248, BAR = 300
@@ -91,30 +91,34 @@ export class HighJump extends Scene {
   }
 
   draw(ctx) {
-    const scale = 70
-    for (const pl of PLAYERS) {
-      const a = this.angle(pl), r = this.run[pl], base = 120, m = this.p[pl]
-      // The bar on its posts, and the take-off mark.
-      const b0 = this.sp(BAR, base, pl), b1 = this.sp(BAR, base + this.bar * scale, pl)
-      seg(ctx, b0.x, b0.y, b1.x, b1.y, C.ink, 5)
-      const t0 = this.sp(BAR - 14, base + this.bar * scale, pl), t1 = this.sp(BAR + 14, base + this.bar * scale, pl)
-      seg(ctx, t0.x, t0.y, t1.x, t1.y, '#E0364F', 7)
-      const m0 = this.sp(MARK, base - 10, pl), m1 = this.sp(MARK, base + 10, pl)
-      seg(ctx, m0.x, m0.y, m1.x, m1.y, C.white, 5)
-      const g0 = this.sp(X0 - 20, base - 16, pl), g1 = this.sp(BAR + 60, base - 16, pl)
-      seg(ctx, g0.x, g0.y, g1.x, g1.y, 'rgba(255,255,255,0.5)', 3)
-      // The jumper: running, then a hop that peaks over the bar.
-      let x = this.xAt(r.t), y = base
-      if (r.off !== null && r.off !== Infinity) {
-        const f = Math.min(1, (r.t - r.at) / 0.9)
+    const scale = 70, base = 120, floor = -base + 22
+    for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
+      const r = this.run[pl], m = this.p[pl], y = -base - this.bar * scale + 18, off = r.off !== null && r.off !== Infinity
+      // Seen from the side: the run-up, a soft mat behind the bar, and the take-off mark.
+      box(ctx, 8, floor, this.W - 16, 24, '#D9744F', { stroke: C.ink, line: 4, r: 8 })
+      box(ctx, MARK - 22, floor + 3, 44, 18, '#9BE37E', { r: 4 })
+      seg(ctx, MARK, floor + 3, MARK, floor + 21, C.white, 5)
+      box(ctx, BAR + 8, floor - 24, this.W - BAR - 18, 28, '#5B6CE0', { stroke: C.ink, line: 4, r: 8 })
+      for (const [w, col] of [[9, C.ink], [4, C.white]]) seg(ctx, BAR, floor, BAR, y - 14, col, w)
+      const fell = r.off === Infinity || (off && r.t - r.at > 0.45 && r.h < this.bar)
+      ctx.save()
+      ctx.translate(BAR, y)
+      if (fell) (ctx.translate(16, 24), ctx.rotate(0.6))
+      for (const [w, col] of [[12, C.ink], [6, '#FF5A6B']]) seg(ctx, -22, 0, 22, 0, col, w)
+      seg(ctx, -6, 0, 6, 0, C.white, 6)
+      ctx.restore()
+      label(ctx, `${this.bar.toFixed(2)} m`, BAR - 54, y, 15)
+      let x = this.xAt(r.t), up = 0, f = 0
+      if (off) {
+        f = Math.min(1, (r.t - r.at) / 0.9)
         x = this.xAt(r.at) + f * 90
-        y = base + Math.sin(Math.PI * f) * r.h * scale
+        up = Math.sin(Math.PI * f) * r.h * scale
       } else if (r.off === Infinity) x = Math.min(x, BAR - 14)
       if (!this.go[pl]) x = X0
-      const p = this.sp(x, y, pl)
-      blob(ctx, p.x, p.y, 16, PLAYER_COLOR[pl], { angle: a, mood: m.out ? 'sad' : undefined })
-      const l = this.sp(this.W / 2, 22, pl), st = m.out ? 'out' : m.over ? 'over, waiting' : `try ${m.tries + 1} of ${TRIES}`
-      label(ctx, `Bar ${this.bar.toFixed(2)} m · ${st}`, l.x, l.y, 15, { angle: a })
-    }
+      // Over the bar on their back, the way high jumpers go.
+      runner(ctx, x, -base - up, 20, PLAYER_COLOR[pl], { angle: off ? Math.sin(Math.PI * f) * 1.5 : 0.08, stride: off ? Math.PI / 2 : x / 9, mood: m.out || fell ? 'sad' : 'happy' })
+      const st = m.out ? 'out' : m.over ? 'over, waiting' : `try ${m.tries + 1} of ${TRIES}`
+      label(ctx, `Bar ${this.bar.toFixed(2)} m · ${st}`, this.W / 2, -34, 15)
+    })
   }
 }

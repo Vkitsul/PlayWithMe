@@ -2,7 +2,7 @@
 // twice slips you back down. First to the top of the rope wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 
 export const TOP = 40, STEP = 1, SLIP = 2.5
 
@@ -34,18 +34,41 @@ export class RopeClimb extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl), top = this.H - 30, bot = 60
-      const r1 = this.sp(this.W / 2, bot, pl), r2 = this.sp(this.W / 2, top, pl)
-      seg(ctx, r1.x, r1.y, r2.x, r2.y, '#C98A4A', 10)
-      const y = bot + 30 + (me.h / TOP) * (top - bot - 60), p = this.sp(this.W / 2 + (me.last ? 6 : -6), y, pl)
-      blob(ctx, p.x, p.y, 24, PLAYER_COLOR[pl], { angle: a, mood: this.time - me.slip < 0.4 ? 'wow' : 'happy' })
-      const t = this.sp(this.W / 2 - 110, 34, pl)
-      label(ctx, `${Math.floor((me.h / TOP) * 100)}%`, t.x, t.y, 22, { angle: a })
-      for (const [hand, lx] of [[0, 60], [1, this.W - 60]]) {
-        const q = this.sp(lx, 120, pl)
-        label(ctx, hand ? 'R' : 'L', q.x, q.y, 30, { angle: a, alpha: me.last === hand ? 0.3 : 0.9, fill: C.white })
+    const top = this.H - 24, bot = 56, at = h => -(bot + 34 + (h / TOP) * (top - bot - 84))
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
+      const me = this.p[pl], slip = this.time - me.slip < 0.4, sway = Math.sin(this.time * 2) * 3, y = at(me.h), far = this.p[1 - pl]
+      const rope = (x, r) => {
+        for (const [w, col] of [[r + 6, C.ink], [r, '#D9A05B']]) seg(ctx, x, -bot, x, -top, col, w)
+        for (let q = -bot - 6; q > -top; q -= 12) seg(ctx, x - r / 2 + 1, q, x + r / 2 - 1, q - 6, '#A86F35', 2.5)
       }
-    }
+      rope(0, 12)
+      rope(112, 6)
+      box(ctx, -60, -top - 8, 200, 14, '#8A5A34', { stroke: C.ink, line: 4, r: 6 })
+      // The bell to ring at the top.
+      for (const [x, r] of [[0, 15], [112, 9]]) {
+        ctx.beginPath()
+        ctx.moveTo(x - r, -top + 8 + r * 1.5)
+        ctx.quadraticCurveTo(x - r * 0.8, -top + 6, x, -top + 6)
+        ctx.quadraticCurveTo(x + r * 0.8, -top + 6, x + r, -top + 8 + r * 1.5)
+        ctx.closePath()
+        ctx.fillStyle = C.yellow
+        ctx.fill()
+        ctx.lineWidth = 3
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+      }
+      blob(ctx, 112, at(far.h), 13, PLAYER_COLOR[1 - pl])
+      blob(ctx, sway + (me.last ? 5 : -5), y, 26, PLAYER_COLOR[pl], { mood: slip ? 'wow' : 'happy' })
+      // Hand over hand up the rope, feet hugging it below.
+      for (const hand of [0, 1]) disc(ctx, hand ? 8 : -8, y - 28 - (me.last === hand ? 13 : 0), 9, PLAYER_COLOR[pl], 3)
+      for (const s of [-1, 1]) disc(ctx, s * 9, y + 28, 8, C.white, 3, false)
+      for (const hand of [0, 1]) {
+        const x = hand ? 118 : -118, next = me.last !== hand
+        box(ctx, x - 34, -92, 68, 58, C.ink, { r: 18 })
+        box(ctx, x - 34, -96, 68, 58, next ? '#9BE37E' : '#CFC8BC', { stroke: C.ink, line: 3.5, r: 18 })
+        label(ctx, hand ? 'R' : 'L', x, -67, 28, { fill: C.ink, outline: null, alpha: next ? 1 : 0.4 })
+      }
+      label(ctx, `You ${Math.floor((me.h / TOP) * 100)}% · them ${Math.floor((far.h / TOP) * 100)}%`, 0, -20, 15)
+    })
   }
 }

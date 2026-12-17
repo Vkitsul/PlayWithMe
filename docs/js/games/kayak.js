@@ -3,7 +3,7 @@
 // Both run the same course; the lower time wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, boat, box, circle, disc, label, seg } from '../draw.js'
 
 export const GATES = 20, GAP = 80, SPACING = 300, STROKE = 55, TURN = 70, DRAG = 0.8, PENALTY = 3, CURRENT = 30
 
@@ -15,7 +15,7 @@ export class KayakSlalom extends Scene {
 
   build() {
     this.gates = course(this.W)
-    this.p = PLAYERS.map(() => ({ x: this.W / 2, d: 0, v: 0, vx: 0, gate: 0, missed: 0, done: null }))
+    this.p = PLAYERS.map(() => ({ x: this.W / 2, d: 0, v: 0, vx: 0, gate: 0, missed: 0, done: null, side: 0, at: -9 }))
     this.clock = null
   }
 
@@ -28,6 +28,7 @@ export class KayakSlalom extends Scene {
     const me = this.p[pl]
     if (!this.live || this.over || me.done !== null) return
     const side = this.lp(x, y, pl).x < this.W / 2 ? -1 : 1
+    Object.assign(me, { side, at: this.time })
     me.v += STROKE
     me.vx -= side * TURN
     sfx('splash')
@@ -60,26 +61,42 @@ export class KayakSlalom extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl), view = me.d - 60
-      // Gates ahead of the kayak, scrolling down toward the player.
+    for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
+      const me = this.p[pl], them = this.p[1 - pl], view = me.d - 60
+      // Ripples and the odd lily pad drift by with the speed.
+      for (let i = 0; i < 9; i++) {
+        const y = this.H - (((i * 47 + me.d) % this.H) + this.H) % this.H, x = 30 + ((i * 97) % (this.W - 60))
+        if (i % 3) seg(ctx, x, -y, x + 22, -y, 'rgba(255,255,255,0.4)', 3)
+        else disc(ctx, x, -y, 11, '#5DBB63', 2.5, false)
+      }
+      // Gates ahead, scrolling down: striped poles on a wire, the next one lit.
       this.gates.forEach((gx, k) => {
-        const y = (k + 1) * SPACING - view + 90
-        if (y < 40 || y > this.H + 20) return
+        const y = (k + 1) * SPACING - view + 90, next = k === me.gate
+        if (y < 40 || y > this.H - 8) return
+        const col = k < me.gate ? '#8A8FA0' : k % 2 ? '#FF5A6B' : '#3FBF5A'
+        seg(ctx, gx - GAP / 2, -y, gx + GAP / 2, -y, next ? C.yellow : 'rgba(255,255,255,0.6)', next ? 5 : 3)
         for (const s of [-1, 1]) {
-          const p = this.sp(gx + (s * GAP) / 2, y, pl)
-          disc(ctx, p.x, p.y, 7, k < me.gate ? '#8A8FA0' : k % 2 ? '#E0364F' : '#3FBF5A', 2.5)
+          const x = gx + (s * GAP) / 2
+          box(ctx, x - 7, -y - 24, 14, 34, col, { stroke: C.ink, line: 3, r: 6 })
+          box(ctx, x - 5, -y - 12, 10, 8, C.white, { r: 2 })
         }
       })
-      const k = this.sp(me.x, 90, pl)
-      box(ctx, k.x - 9, k.y - 24, 18, 48, PLAYER_COLOR[pl], { stroke: C.ink, line: 2.5, r: 9 })
-      blob(ctx, k.x, k.y, 9, PLAYER_COLOR[pl], { angle: a })
-      const t = this.sp(this.W / 2, 30, pl), time = me.done ?? this.now + me.missed * PENALTY
-      label(ctx, `Gate ${Math.min(GATES, me.gate + 1)} of ${GATES} · ${time.toFixed(1)} s${me.missed ? ` (${me.missed} missed)` : ''}`, t.x, t.y, 15, { angle: a })
-      for (const [side, txt] of [[-1, 'stroke'], [1, 'stroke']]) {
-        const q = this.sp(this.W / 2 + side * (this.W / 3), 58, pl)
-        label(ctx, side < 0 ? `◀ ${txt}` : `${txt} ▶`, q.x, q.y, 12, { angle: a, alpha: 0.6 })
+      const stroke = Math.max(0, 1 - (this.time - me.at) / 0.35)
+      if (me.v > 60) for (const s of [-1, 1]) seg(ctx, me.x + s * 8, -68, me.x + s * (14 + me.v * 0.03), -68 + Math.min(34, me.v * 0.12), 'rgba(255,255,255,0.75)', 4)
+      if (stroke > 0.3) {
+        circle(ctx, me.x + me.side * 34, -84, 16 * (1.3 - stroke))
+        ctx.lineWidth = 3
+        ctx.strokeStyle = 'rgba(255,255,255,0.8)'
+        ctx.stroke()
       }
-    }
+      boat(ctx, me.x, -98, 76, PLAYER_COLOR[pl], PLAYER_COLOR[pl], { angle: Math.max(-0.5, Math.min(0.5, me.vx / 260)), dip: me.side * stroke })
+      for (const s of [-1, 1]) {
+        const on = me.side === s && this.time - me.at < 0.18
+        box(ctx, this.W / 2 + s * 138 - 30, -74, 60, 44, on ? '#9BE37E' : C.cream, { stroke: C.ink, line: 3.5, r: 15 })
+        label(ctx, s < 0 ? 'L' : 'R', this.W / 2 + s * 138, -52, 22, { fill: C.ink, outline: null })
+      }
+      const time = me.done ?? this.now + me.missed * PENALTY
+      label(ctx, `Gate ${Math.min(GATES, me.gate + 1)} of ${GATES} · them ${Math.min(GATES, them.gate + 1)} · ${time.toFixed(1)} s`, this.W / 2, -20, 15)
+    })
   }
 }
