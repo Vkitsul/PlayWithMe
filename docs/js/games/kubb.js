@@ -2,7 +2,7 @@
 // in the middle. Hit the king too early and you lose on the spot. First to topple the king wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 
 export const KUBBS = 4, HIT = 18
 const SPOTS = [0.1, 0.28, 0.72, 0.9]
@@ -79,15 +79,30 @@ export class Kubb extends Scene {
         ctx.save()
         ctx.translate(p.x, p.y)
         ctx.rotate(a + (up ? 0 : Math.PI / 2))
-        box(ctx, -9, -16, 18, 32, up ? '#E9C99A' : '#B89A6E', { stroke: C.ink, line: 2.5, r: 3 })
+        if (up) { ctx.fillStyle = 'rgba(36,33,59,0.2)'; ctx.fillRect(-9, 14, 26, 6) }
+        box(ctx, -11, -18, 22, 36, up ? '#F0CF9E' : '#B89A6E', { stroke: C.ink, line: 3, r: 4 })
+        box(ctx, -11, -18, 22, 9, PLAYER_COLOR[1 - pl], { stroke: C.ink, line: 3, r: 4 })
+        for (const side of [-1, 1]) up ? disc(ctx, side * 4, -1, 2.2, C.ink, 0, false) : seg(ctx, side * 4 - 2, -1, side * 4 + 2, -1, C.ink, 2)
+        seg(ctx, -3, 6, 3, 6, C.ink, 2)
         ctx.restore()
       })
       const k = this.sp(this.king.x, this.king.y, pl)
       ctx.save()
       ctx.translate(k.x, k.y)
       ctx.rotate(a)
-      box(ctx, -12, -22, 24, 44, me.up.some(Boolean) ? '#C9A06B' : C.yellow, { stroke: C.ink, line: 3, r: 4 })
-      label(ctx, '♛', 0, -30, 16, { fill: C.ink, outline: null })
+      const free = !me.up.some(Boolean)
+      if (free) disc(ctx, 0, -4, 36 + Math.sin(this.time * 6) * 3, 'rgba(255,221,90,0.4)', 0, false)
+      ctx.beginPath()
+      for (const [x, y] of [[-14, -18], [-16, -36], [-7, -27], [0, -39], [7, -27], [16, -36], [14, -18]]) ctx.lineTo(x, y)
+      ctx.closePath()
+      ctx.lineJoin = 'round'
+      ctx.fillStyle = C.yellow
+      ctx.fill()
+      ctx.lineWidth = 3
+      ctx.strokeStyle = C.ink
+      ctx.stroke()
+      box(ctx, -14, -20, 28, 44, free ? '#FFE08A' : '#D9AE74', { stroke: C.ink, line: 3, r: 4 })
+      blob(ctx, 0, -2, 11, free ? '#FFE08A' : '#E9C99A', { mood: free ? 'wow' : 'happy' })
       ctx.restore()
       const b = me.baton ?? (this.over ? null : { x: this.W / 2, y: 60, spin: 0 })
       if (b) {
@@ -95,7 +110,8 @@ export class Kubb extends Scene {
         ctx.save()
         ctx.translate(p.x, p.y)
         ctx.rotate(b.spin)
-        box(ctx, -4, -20, 8, 40, PLAYER_COLOR[pl], { stroke: C.ink, line: 2.5, r: 3 })
+        box(ctx, -5.5, -23, 11, 46, '#E9C99A', { stroke: C.ink, line: 3, r: 5 })
+        for (const y of [-17, 9]) box(ctx, -5.5, y, 11, 8, PLAYER_COLOR[pl], { stroke: C.ink, line: 2, r: 1 })
         ctx.restore()
       }
       const t = this.sp(this.W / 2, 22, pl)

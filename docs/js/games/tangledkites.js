@@ -2,7 +2,7 @@
 // same tangles for both, with more and more kites. First to sort out seven.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, circle, label, seg, disc } from '../draw.js'
 
 export const MANY = [3, 4, 4, 5, 5, 6, 6], FREEZE = 4
 const TOP = 344, FOOT = 92, PAINT = ['#FF5A5A', '#FFD34D', '#4C9BFF', '#7BD88F', '#FF9ECF', '#A86BF0']
@@ -72,8 +72,13 @@ export class TangledKites extends Scene {
         ctx.stroke()
         const p = at(0, r * 0.8), q = at(0, -r * 0.6)
         seg(ctx, p.x, p.y, q.x, q.y, C.ink, 2.5)
+        const e = at(-r * 0.7, 0), f = at(r * 0.7, 0)
+        seg(ctx, e.x, e.y, f.x, f.y, C.ink, 2.5)
+        // Two bows at the kite's foot, and a ring of light round the one that is asked for.
+        for (const v of [1.3, 1.55]) { const c = at(0, -r * v); for (const side of [-1, 1]) disc(ctx, c.x + side * 4.5, c.y, 4, i % 2 ? C.white : C.yellow, 2, false) }
+        if (i === g.ask) { const c = at(0, 0); circle(ctx, c.x, c.y, r * 1.45 + Math.sin(this.time * 7) * 2); ctx.setLineDash([6, 7]); ctx.lineWidth = 3; ctx.strokeStyle = C.yellow; ctx.stroke(); ctx.setLineDash([]) }
       }
-      for (let i = 0; i < n; i++) { const p = this.sp(this.x(i, n), FOOT - 14, pl); disc(ctx, p.x, p.y, 21, wrong ? (me.at === i ? '#FF7A6B' : '#A7A3B8') : PLAYER_COLOR[pl], 5) }
+      for (let i = 0; i < n; i++) { const p = this.sp(this.x(i, n), FOOT - 14, pl); blob(ctx, p.x, p.y, 21, wrong ? (me.at === i ? '#FF7A6B' : '#A7A3B8') : PLAYER_COLOR[pl], { angle: a, mood: wrong ? 'sad' : 'happy', look: on ? this.sp(this.x(i, n), TOP, pl) : null }) }
       const t = this.sp(this.W / 2, 28, pl)
       label(ctx, `Kite ${me.k + 1} of ${MANY.length} · them ${this.p[1 - pl].k + 1}`, t.x, t.y, 18, { angle: a })
     }

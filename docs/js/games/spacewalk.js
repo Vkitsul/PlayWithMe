@@ -3,7 +3,7 @@
 // them in the same places. First to ten stars wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label } from '../draw.js'
 
 export const GOAL = 10, PUFF = 70, MAX = 260, DRAG = 0.05, REST = 0.4, GRAB = 30, EDGE = 26
 
@@ -65,11 +65,36 @@ export class SpaceWalk extends Scene {
       }
       const p = this.sp(me.x, me.y, pl)
       if (this.time - me.puffAt < 0.25) {
-        const f = this.sp(me.x - Math.cos(me.dir) * 30, me.y - Math.sin(me.dir) * 30, pl)
-        disc(ctx, f.x, f.y, 10 * (1 - (this.time - me.puffAt) / 0.25) + 3, '#FFFDF7', 2, false)
+        for (let k = 0; k < 3; k++) { const q = this.sp(me.x - Math.cos(me.dir + (k - 1) * 0.35) * (30 + k * 7), me.y - Math.sin(me.dir + (k - 1) * 0.35) * (30 + k * 7), pl); disc(ctx, q.x, q.y, 9 * (1 - (this.time - me.puffAt) / 0.25) + 3, k === 1 ? C.yellow : '#FFFDF7', 2, false) }
       }
-      disc(ctx, p.x, p.y, 26, '#E8EEF7', 4)
-      blob(ctx, p.x, p.y, 18, PLAYER_COLOR[pl], { angle: a })
+      // The line back to the ship, a suit with a pack, and the face behind the visor.
+      const ship = this.sp(this.W / 2, 44, pl), bend = this.sp((this.W / 2 + me.x) / 2 + Math.sin(this.time) * 30, (44 + me.y) / 2, pl)
+      for (const [w, col] of [[6, C.ink], [3, '#DCE3EA']]) {
+        ctx.beginPath()
+        ctx.moveTo(ship.x, ship.y)
+        ctx.quadraticCurveTo(bend.x, bend.y, p.x, p.y)
+        ctx.lineWidth = w
+        ctx.strokeStyle = col
+        ctx.stroke()
+      }
+      this.facing(ctx, me.x, me.y, pl, () => {
+        ctx.rotate(Math.max(-0.5, Math.min(0.5, me.vx / 300)) + Math.sin(this.time * 1.5) * 0.06)
+        const swim = Math.sin(this.time * 2.4) * 3
+        box(ctx, -19, 6, 38, 22, '#9AA3B8', { stroke: C.ink, line: 3, r: 6 })
+        for (const side of [-1, 1]) {
+          box(ctx, side * 22 - 7, 4 + side * swim, 14, 12, C.white, { stroke: C.ink, line: 3, r: 6 })
+          box(ctx, side * 8 - 7, 28 - side * swim, 14, 15, C.white, { stroke: C.ink, line: 3, r: 6 })
+        }
+        box(ctx, -16, 8, 32, 25, C.white, { stroke: C.ink, line: 3, r: 10 })
+        box(ctx, -7, 24, 14, 5, PLAYER_COLOR[pl], { r: 2 })
+        disc(ctx, 0, -2, 21, C.white, 4, false)
+        blob(ctx, 0, -2, 14.5, PLAYER_COLOR[pl], { mood: Math.hypot(me.vx, me.vy) > 190 ? 'wow' : 'happy' })
+        ctx.beginPath()
+        ctx.arc(0, -2, 16.5, 3.6, 4.6)
+        ctx.lineWidth = 3
+        ctx.strokeStyle = 'rgba(255,255,255,0.85)'
+        ctx.stroke()
+      })
       const t = this.sp(this.W / 2, 22, pl)
       label(ctx, `Stars ${me.got} · them ${this.p[1 - pl].got} · first to ${GOAL}`, t.x, t.y, 17, { angle: a })
     }

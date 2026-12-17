@@ -2,7 +2,7 @@
 // stand in the path. Play three holes on your own course; fewest throws in all wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, runner, seg } from '../draw.js'
 
 export const HOLES = 3, MAX = 7, CATCH = 20, SLOW_IN = 450
 const FRICTION = 1.1, STOP = 25, CURVE = 0.35, TREE = 26
@@ -99,13 +99,29 @@ export class DiscGolf extends Scene {
       const me = this.g[pl], a = this.angle(pl)
       if (me.hole < HOLES) {
         const hole = this.course[me.hole], b = this.spotOf(hole.basket), t = this.spotOf(hole.tree), bp = this.sp(b.x, b.y, pl), tp = this.sp(t.x, t.y, pl)
-        disc(ctx, tp.x, tp.y, TREE, '#3F8F4E', 3)
-        disc(ctx, bp.x, bp.y, CATCH, '#C9C4DA', 3)
-        disc(ctx, bp.x, bp.y, CATCH * 0.5, '#5C6370', 2)
+        // The tree from above, then the basket: a ring of chains round its pole, under a flag.
+        for (let k = 0; k < 7; k++) disc(ctx, tp.x + Math.cos(k * 0.9) * TREE * 0.62, tp.y + Math.sin(k * 0.9) * TREE * 0.62, TREE * 0.48, '#3F8F4E', 3, false)
+        disc(ctx, tp.x, tp.y, TREE * 0.74, '#57AE62', 0, false)
+        for (const [x, y] of [[-8, -6], [7, -9], [3, 8]]) disc(ctx, tp.x + x, tp.y + y, 4, '#7CCB7F', 0, false)
+        disc(ctx, bp.x, bp.y, CATCH + 3, '#8A8FA6', 3)
+        disc(ctx, bp.x, bp.y, CATCH - 3, '#3C415E', 2.5, false)
+        for (let k = 0; k < 10; k++) seg(ctx, bp.x + Math.cos(k * 0.628) * 5, bp.y + Math.sin(k * 0.628) * 5, bp.x + Math.cos(k * 0.628) * (CATCH - 4), bp.y + Math.sin(k * 0.628) * (CATCH - 4), '#DCE3EA', 2)
+        this.facing(ctx, b.x, b.y, pl, () => {
+          seg(ctx, 0, 0, 0, -38, C.ink, 5)
+          box(ctx, 1, -40, 22 + Math.sin(this.time * 5) * 2, 14, C.yellow, { stroke: C.ink, line: 2.5, r: 3 })
+          label(ctx, `${me.hole + 1}`, 12, -33, 11, { fill: C.ink, outline: null, plate: false })
+        })
         const arrow = this.sp(this.W / 2, 110, pl)
         label(ctx, hole.fade > 0 ? 'Curves →' : '← Curves', arrow.x, arrow.y, 16, { angle: a, fill: C.white })
         const p = me.d ? this.sp(me.d.x, me.d.y, pl) : this.sp(me.x, me.y, pl)
-        disc(ctx, p.x, p.y, 10, PLAYER_COLOR[pl], 3)
+        if (!me.d) this.facing(ctx, me.x, me.y, pl, () => runner(ctx, -24, 4, 14, PLAYER_COLOR[pl], { stride: 0.5, look: { x: b.x - me.x, y: me.y - b.y } }))
+        disc(ctx, p.x, p.y, 12, PLAYER_COLOR[pl], 3)
+        ctx.save()
+        ctx.translate(p.x, p.y)
+        ctx.rotate(me.d ? this.time * 22 : 0)
+        disc(ctx, 0, 0, 7, C.white, 2, false)
+        seg(ctx, -5, 0, 5, 0, PLAYER_COLOR[pl], 3)
+        ctx.restore()
       }
       const s = this.sp(this.W / 2, 22, pl)
       label(ctx, me.hole < HOLES ? `Hole ${me.hole + 1} · ${me.throws} throws` : `Done in ${me.throws} · waiting`, s.x, s.y, 15, { angle: a, alpha: 0.9 })

@@ -92,13 +92,28 @@ export class AirTraffic extends Scene {
         const p = this.sp(r.x, r.y, pl)
         box(ctx, p.x - 62, p.y - 19, 124, 38, PAINT[k], { stroke: C.ink, line: 4, r: 10 })
         for (const d of [-36, -12, 12, 36]) seg(ctx, p.x + d - 6, p.y, p.x + d + 6, p.y, C.white, 4)
+        for (const d of [-50, -25, 0, 25, 50]) for (const side of [-1, 1]) disc(ctx, p.x + d, p.y + side * 16, 2.6, Math.sin(this.time * 6 + d) > 0 ? C.yellow : C.white, 1, false)
       })
       for (const q of me.planes) [q, ...q.way].forEach((w, i, all) => { if (i % 2 && all[i + 1]) { const u = this.sp(w.x, w.y, pl), v = this.sp(all[i + 1].x, all[i + 1].y, pl); seg(ctx, u.x, u.y, v.x, v.y, 'rgba(255,255,255,0.85)', 3) } })
       for (const q of me.planes) {
-        const at = (u, v) => this.sp(q.x + Math.cos(q.a) * u - Math.sin(q.a) * v, q.y + Math.sin(q.a) * u + Math.cos(q.a) * v, pl)
-        for (const [w, col] of [[4, C.ink], [0, PAINT[q.kind]]]) for (const [u, v, s, t, size] of [[2, -15, 2, 15, 8], [-12, -7, -12, 7, 5], [-13, 0, 13, 0, 10]]) { const p = at(u, v), r = at(s, t); seg(ctx, p.x, p.y, r.x, r.y, col, size + w) }
-        const n = at(13, 0)
-        disc(ctx, n.x, n.y, 3, C.white, 0, false)
+        this.facing(ctx, q.x, q.y, pl, () => {
+          // A round little airliner with a spinning propeller, flying to its right.
+          ctx.rotate(-q.a)
+          ctx.lineWidth = 3
+          ctx.lineJoin = 'round'
+          ctx.strokeStyle = C.ink
+          const part = (pts, fill) => { ctx.beginPath(); for (const [x, y] of pts) ctx.lineTo(x, y); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); ctx.stroke() }
+          part([[6, -3], [-3, -23], [-11, -23], [-7, 0], [-11, 23], [-3, 23], [6, 3]], C.white)
+          part([[-13, 0], [-21, -10], [-16, 0], [-21, 10]], C.white)
+          ctx.beginPath()
+          ctx.ellipse(0, 0, 18, 8, 0, 0, Math.PI * 2)
+          ctx.fillStyle = PAINT[q.kind]
+          ctx.fill()
+          ctx.stroke()
+          box(ctx, 6, -4, 6, 8, '#BFE6FF', { stroke: C.ink, line: 2, r: 2.5 })
+          const spin = Math.sin(this.time * 40) * 8
+          seg(ctx, 20, -spin, 20, spin, C.ink, 3.5)
+        })
       }
       const t = this.sp(this.W / 2, 28, pl)
       label(ctx, `${me.score} of ${GOAL} landed · them ${this.p[1 - pl].score}`, t.x, t.y, 18, { angle: a })

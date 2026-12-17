@@ -2,7 +2,7 @@
 // the ground and you lose a moment relaunching. Most rings in the time wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 
 export const TIME = 45, RING = 28, SPEED = 150
 const CLIMB = 420, DIVE = 300, MAXV = 190, GROUND = 40
@@ -69,24 +69,41 @@ export class PaperPlanes extends Scene {
       ctx.stroke()
       ctx.restore()
       const g = this.sp(this.W / 2, GROUND - 8, pl)
-      ctx.fillStyle = '#7CC46B'
-      ctx.fillRect(0, pl ? g.y - 12 : g.y - 4, this.w, 16)
+      box(ctx, -8, g.y - 8, this.w + 16, 16, '#7CC46B', { stroke: C.ink, line: 3, r: 4 })
+      for (let x = 16; x < this.W; x += 38) this.facing(ctx, x, GROUND, pl, () => {
+        // Little houses and trees along the ground.
+        if ((x / 38) % 2 < 1) (seg(ctx, 0, 0, 0, -9, '#8A5230', 5), disc(ctx, 0, -14, 8, '#57AE62', 2.5, false))
+        else {
+          box(ctx, -8, -12, 16, 13, C.cream, { stroke: C.ink, line: 2.5, r: 1 })
+          ctx.beginPath()
+          for (const [u, v] of [[-12, -11], [0, -21], [12, -11]]) ctx.lineTo(u, v)
+          ctx.closePath()
+          ctx.fillStyle = '#E0654F'
+          ctx.fill()
+          ctx.lineWidth = 2.5
+          ctx.strokeStyle = C.ink
+          ctx.stroke()
+        }
+      })
       const p = this.sp(me.x, me.y, pl), tilt = Math.atan2(me.vy, SPEED)
       ctx.save()
       ctx.translate(p.x, p.y)
       ctx.rotate(a - tilt)
       ctx.globalAlpha = this.time < me.down ? 0.4 : 1
-      ctx.beginPath()
-      ctx.moveTo(22, 0)
-      ctx.lineTo(-16, -11)
-      ctx.lineTo(-10, 0)
-      ctx.lineTo(-16, 11)
-      ctx.closePath()
-      ctx.fillStyle = PLAYER_COLOR[pl]
-      ctx.fill()
-      ctx.strokeStyle = C.ink
+      // A folded sheet: the far wing, the keel and the near wing, with its pilot.
       ctx.lineWidth = 3
-      ctx.stroke()
+      ctx.lineJoin = 'round'
+      ctx.strokeStyle = C.ink
+      for (const [pts, fill] of [[[[26, 0], [-18, -15], [-12, 0]], C.white], [[[26, 0], [-12, 0], [-15, 9]], '#C3CBDA'], [[[26, 0], [-12, 0], [-22, -3]], PLAYER_COLOR[pl]]]) {
+        ctx.beginPath()
+        for (const [x, y] of pts) ctx.lineTo(x, y)
+        ctx.closePath()
+        ctx.fillStyle = fill
+        ctx.fill()
+        ctx.stroke()
+      }
+      blob(ctx, -2, -10, 9, PLAYER_COLOR[pl], { mood: this.time < me.down ? 'sad' : me.hold !== null ? 'happy' : 'wow' })
+      if (this.time >= me.down) for (const y of [-12, 2]) seg(ctx, -28, y, -42 - Math.sin(this.time * 12 + y) * 5, y, 'rgba(255,255,255,0.8)', 3)
       ctx.restore()
       const s = this.sp(40, this.H - 30, pl)
       label(ctx, `${me.rings}`, s.x, s.y, 24, { angle: a, fill: PLAYER_COLOR[pl] })

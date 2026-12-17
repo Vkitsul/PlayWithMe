@@ -2,7 +2,7 @@
 // circle is somewhere else every time, and the rings get faster. Twelve rings, the same for both; most points win.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, circle, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, circle, disc, label, seg } from '../draw.js'
 
 export const MANY = 12, REST = 0.9
 const MID = 228
@@ -58,8 +58,21 @@ export class GongRings extends Scene {
         if (this.r < goal + 34) (ring(this.r, C.ink, 8), ring(this.r, C.white, 3.5))
         if (me.at !== null) ring(me.at, PLAYER_COLOR[pl], 5)
       }
-      disc(ctx, m.x, m.y, 30, '#E9B949', 5)
-      disc(ctx, m.x, m.y, 13, '#F7D98A', 3, false)
+      // A bronze gong on its stand, with a beater that swings when it is struck.
+      this.facing(ctx, this.W / 2, MID, pl, () => {
+        const shake = me.at !== null ? Math.sin(this.time * 50) * 1.5 : 0
+        ctx.translate(shake, 0)
+        for (const side of [-1, 1]) seg(ctx, side * 20, -36, side * 13, -26, C.ink, 3)
+        disc(ctx, 0, 0, 34, '#D99A2B', 5)
+        disc(ctx, 0, 0, 26, '#F0BE4E', 3, false)
+        disc(ctx, 0, 0, 13, '#FFE08A', 3, false)
+        for (let k = 0; k < 8; k++) disc(ctx, Math.cos(k * 0.785) * 30, Math.sin(k * 0.785) * 30, 1.8, C.ink, 0, false)
+        box(ctx, -34, -42, 68, 9, '#A8322F', { stroke: C.ink, line: 3.5, r: 4 })
+        ctx.rotate(me.at !== null ? -0.5 : 0.25)
+        seg(ctx, 34, 44, 26, 16, C.ink, 8)
+        seg(ctx, 34, 44, 26, 16, '#C98A4A', 4)
+        disc(ctx, 25, 12, 8, C.red, 3, false)
+      })
       const t = this.sp(this.W / 2, 26, pl), g = this.sp(this.W / 2, MID, pl)
       if (me.at !== null) label(ctx, `+${me.got}`, g.x, g.y, 24, { angle: a })
       label(ctx, `Ring ${this.n + 1} of ${MANY} · you ${me.score} · them ${this.p[1 - pl].score}`, t.x, t.y, 17, { angle: a })

@@ -2,7 +2,7 @@
 // trip for a moment. First to the finish line wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 
 export const HOPS = 26, TRIP = 0.7
 
@@ -20,7 +20,12 @@ export class SackRace extends Scene {
 
   drawStatic(ctx) {
     this.ground(ctx, 'meadow')
-    // The finish ribbon across the middle.
+    // A mown lane with a mark every few hops, then the finish across the middle.
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
+      box(ctx, -46, -this.H, 92, this.H - 100, 'rgba(255,255,255,0.22)', { r: 6 })
+      for (const side of [-1, 1]) seg(ctx, side * 46, -this.H + 8, side * 46, -104, C.white, 4)
+      for (let n = 5; n < HOPS; n += 5) seg(ctx, -40, -this.at(n) + 34, 40, -this.at(n) + 34, 'rgba(255,255,255,0.55)', 3)
+    })
     for (let x = 0; x < this.w; x += 20) box(ctx, this.field.x + x, this.midY - 5, 10, 10, (x / 20) % 2 ? C.white : C.ink)
   }
 
@@ -58,9 +63,17 @@ export class SackRace extends Scene {
       ctx.save()
       ctx.translate(p.x, p.y)
       ctx.rotate(a + (tripped ? 0.5 : 0))
-      box(ctx, -24, -4, 48, 34, '#C9A06B', { stroke: C.ink, line: 3, r: 10 })
+      // The sack: patches, a string round the top and its shadow on the grass.
+      ctx.fillStyle = 'rgba(36,33,59,0.22)'
+      ctx.beginPath()
+      ctx.ellipse(0, 34 + bounce, 25 - bounce, 6, 0, 0, Math.PI * 2)
+      ctx.fill()
+      box(ctx, -24, -4, 48, 36, '#C9A06B', { stroke: C.ink, line: 3, r: 10 })
+      box(ctx, 5, 13, 13, 12, PLAYER_COLOR[pl], { stroke: C.ink, line: 2, r: 2 })
+      seg(ctx, -16, 12, -14, 24, 'rgba(36,33,59,0.35)', 3)
       blob(ctx, 0, -12, 22, PLAYER_COLOR[pl], { mood: tripped ? 'sad' : 'happy' })
-      box(ctx, -24, -4, 48, 12, '#B5894F', { stroke: C.ink, line: 3, r: 6 })
+      box(ctx, -26, -4, 52, 12, '#B5894F', { stroke: C.ink, line: 3, r: 6 })
+      for (const side of [-1, 1]) disc(ctx, side * 19, 0, 7, PLAYER_COLOR[pl], 3, false)
       ctx.restore()
       this.feet().forEach((f, foot) => {
         const next = !tripped && me.last !== foot

@@ -3,7 +3,7 @@
 // same ducks at the same moments. Most points in 40 seconds wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, circle, disc, label, seg } from '../draw.js'
 
 export const TIME = 40, DROP = 0.35, LIFT = 0.5, CATCH = 20, LANE = 200, TOP = 330
 
@@ -71,8 +71,18 @@ export class HookADuck extends Scene {
       const me = this.p[pl], a = this.angle(pl)
       // The stream.
       const l = this.sp(0, LANE + 34, pl), r = this.sp(this.W, LANE - 34, pl)
-      ctx.fillStyle = 'rgba(80,170,255,0.55)'
-      ctx.fillRect(Math.min(l.x, r.x), Math.min(l.y, r.y), Math.abs(r.x - l.x), Math.abs(r.y - l.y))
+      const wx = Math.min(l.x, r.x), wy = Math.min(l.y, r.y), wh = Math.abs(r.y - l.y)
+      box(ctx, wx - 8, wy - 9, this.W + 16, wh + 18, '#C98A4A', { stroke: C.ink, line: 4, r: 4 })
+      box(ctx, wx - 8, wy, this.W + 16, wh, '#5AB8F0', { stroke: C.ink, line: 3 })
+      for (let k = 0; k < 12; k++) {
+        const x = ((k * 73 + this.time * 30) % (this.W + 40)) - 20, q = this.sp(x, LANE - 24 + (k % 4) * 16, pl)
+        ctx.beginPath()
+        ctx.arc(q.x, q.y, 9, pl ? 3.6 : 0.5, pl ? 5.8 : 2.6)
+        ctx.lineWidth = 3
+        ctx.lineCap = 'round'
+        ctx.strokeStyle = 'rgba(255,255,255,0.6)'
+        ctx.stroke()
+      }
       for (const d of this.list) {
         const x = duckX(d, this.time)
         if (x === null || x > this.W + 30 || me.got.has(d.id)) continue
@@ -82,7 +92,21 @@ export class HookADuck extends Scene {
       const down = me.drop !== null ? Math.min(1, (this.time - me.drop) / DROP) : this.time < me.lift ? (me.lift - this.time) / LIFT : 0
       const hy = TOP - (TOP - LANE - 18) * down, top = this.sp(this.W / 2, TOP + 50, pl), hook = this.sp(this.W / 2, hy, pl)
       seg(ctx, top.x, top.y, hook.x, hook.y, C.ink, 3)
-      disc(ctx, hook.x, hook.y, 7, PLAYER_COLOR[pl], 3, false)
+      this.facing(ctx, this.W / 2, hy, pl, () => {
+        // The rod's float and the hook under it.
+        for (const [w, col] of [[8, C.ink], [3.5, '#DCE3EA']]) {
+          ctx.beginPath()
+          ctx.moveTo(0, 2)
+          ctx.lineTo(0, 10)
+          ctx.arc(-6, 10, 6, 0, Math.PI * 0.95)
+          ctx.lineWidth = w
+          ctx.lineCap = 'round'
+          ctx.strokeStyle = col
+          ctx.stroke()
+        }
+        disc(ctx, 0, -4, 8, C.white, 3, false)
+        box(ctx, -8, -5, 16, 8, PLAYER_COLOR[pl], { stroke: C.ink, line: 2.5, r: 4 })
+      })
       if (me.hooked && this.time < me.lift) this.duck(ctx, pl, this.W / 2, hy - 22, me.hooked.gold)
       const t = this.sp(this.W / 2, 30, pl), left = Math.max(0, Math.min(TIME, this.end - this.time))
       label(ctx, `Points ${me.score} · them ${this.p[1 - pl].score} · ${Math.ceil(left)} s`, t.x, t.y, 17, { angle: a })
@@ -91,9 +115,29 @@ export class HookADuck extends Scene {
 
   /** A rubber duck with a ring on its head. */
   duck(ctx, pl, lx, ly, gold) {
-    const p = this.sp(lx, ly, pl), h = this.sp(lx + 12, ly + 12, pl), ring = this.sp(lx, ly + 24, pl)
-    disc(ctx, ring.x, ring.y, 6, 'rgba(0,0,0,0)', 3, false)
-    blob(ctx, p.x, p.y, 17, gold ? '#FFB800' : '#FFE066', { angle: this.angle(pl) })
-    disc(ctx, h.x, h.y, 5, C.orange, 2, false)
+    this.facing(ctx, lx, ly, pl, () => {
+      // A rubber duck swimming to the right, with the ring on its head.
+      const col = gold ? '#FFB800' : '#FFE066'
+      ctx.beginPath()
+      ctx.moveTo(-26, -6)
+      ctx.quadraticCurveTo(-24, 17, 0, 17)
+      ctx.quadraticCurveTo(20, 17, 18, 2)
+      ctx.quadraticCurveTo(-8, 4, -26, -6)
+      ctx.fillStyle = col
+      ctx.fill()
+      ctx.lineWidth = 3.5
+      ctx.lineJoin = 'round'
+      ctx.strokeStyle = C.ink
+      ctx.stroke()
+      circle(ctx, 5, -27, 6)
+      ctx.lineWidth = 6
+      ctx.stroke()
+      ctx.lineWidth = 2.5
+      ctx.strokeStyle = C.white
+      ctx.stroke()
+      box(ctx, 14, -11, 14, 9, C.orange, { stroke: C.ink, line: 2.5, r: 4 })
+      blob(ctx, 5, -8, 13, col)
+      if (gold) disc(ctx, -10, 9, 3, C.white, 0, false)
+    })
   }
 }

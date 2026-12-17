@@ -3,7 +3,7 @@
 // times.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, circle, disc, label } from '../draw.js'
 
 export const GOAL = 5, RINGS = [48, 92, 136], GAPS = [3, 3, 2], HALF = [0.52, 0.46, 0.46], FLY = 430, BALL = 8, WAIT = 1.3
 const MID = 224, UP = Math.PI / 2
@@ -83,11 +83,16 @@ export class RingGates extends Scene {
             ctx.lineWidth = w
             ctx.strokeStyle = col
             ctx.stroke()
+            // Rivets on the ends, so that the gaps stand out.
+            if (w === 8) for (const e of [at + HALF[i], at + every - HALF[i]]) disc(ctx, this.W / 2 + Math.cos(e) * r, MID + Math.sin(e) * r, 7, C.white, 3, false)
           }
         })
       })
       const b = this.sp(this.W / 2, MID + (me.r ?? 0), pl), t = this.sp(this.W / 2, 34, pl)
-      disc(ctx, b.x, b.y, BALL, PLAYER_COLOR[pl], 3, false)
+      // The marble is the mascot: a glow where it starts, a trail while it flies.
+      if (me.r === null) { circle(ctx, b.x, b.y, 22 + Math.sin(this.time * 5) * 3); ctx.fillStyle = 'rgba(255,221,90,0.3)'; ctx.fill() }
+      else for (let k = 1; k < 5; k++) { const q = this.sp(this.W / 2, Math.max(MID, MID + me.r - k * 12), pl); circle(ctx, q.x, q.y, BALL + 3 - k * 2); ctx.fillStyle = `rgba(255,255,255,${0.5 - k * 0.1})`; ctx.fill() }
+      blob(ctx, b.x, b.y, BALL + 4, PLAYER_COLOR[pl], { angle: a, mood: me.r === null ? 'happy' : 'wow' })
       label(ctx, `Escapes ${me.n} of ${GOAL} · them ${this.p[1 - pl].n}`, t.x, t.y, 17, { angle: a, fill: C.white })
     }
   }

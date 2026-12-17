@@ -3,7 +3,7 @@
 // a round. First to three.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
 
 export const GOAL = 3, HOUSES = 7, TIME = 20
 
@@ -84,13 +84,21 @@ export class MilkRound extends Scene {
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl), at = i => this.sp(this.town[i].x, this.town[i].y, pl)
       const stops = [0, ...me.order, ...(me.done !== null ? [0] : [])]
-      for (const [col, w] of [[C.ink, 11], [PLAYER_COLOR[pl], 6]]) stops.slice(1).forEach((h, k) => { const p = at(stops[k]), q = at(h); seg(ctx, p.x, p.y, q.x, q.y, col, w) })
+      for (const [col, w] of [[C.ink, 17], ['#8A8FA0', 12], [PLAYER_COLOR[pl], 4]]) stops.slice(1).forEach((h, k) => { const p = at(stops[k]), q = at(h); seg(ctx, p.x, p.y, q.x, q.y, col, w) })
       if (this.live || this.over) this.town.forEach((_, i) => {
         const p = at(i), on = me.order.includes(i)
         ctx.save()
         ctx.translate(p.x, p.y)
         ctx.rotate(a)
+        if (!i) {
+          // The dairy: a silo beside it.
+          box(ctx, 15, -22, 15, 38, C.white, { stroke: C.ink, line: 3.5, r: 7 })
+          ctx.fillStyle = 'rgba(62,139,255,0.35)'
+          ctx.fillRect(18, -8, 9, 6)
+        } else box(ctx, 7, -23, 7, 13, '#A8642F', { stroke: C.ink, line: 3, r: 2 })
         box(ctx, -15, -6, 30, 22, i ? (on ? PLAYER_COLOR[pl] : C.cream) : '#8FC7FF', { stroke: C.ink, line: 4, r: 4 })
+        box(ctx, -4, 3, 8, 13, '#8A5230', { stroke: C.ink, line: 2.5, r: 2 })
+        for (const x of [-10, 10]) box(ctx, x - 3, 1, 6, 6, on ? C.yellow : '#BFE6FF', { stroke: C.ink, line: 2, r: 1 })
         ctx.beginPath()
         ctx.moveTo(-20, -5)
         ctx.lineTo(0, -23)
@@ -101,8 +109,20 @@ export class MilkRound extends Scene {
         ctx.lineWidth = 4
         ctx.strokeStyle = C.ink
         ctx.stroke()
+        // A bottle on the step of a house that is served.
+        if (on) {
+          box(ctx, 17, 3, 9, 14, C.white, { stroke: C.ink, line: 2.5, r: 3 })
+          box(ctx, 18.5, -3, 6, 6, C.red, { stroke: C.ink, line: 2, r: 2 })
+        }
         ctx.restore()
       })
+      // The milk float stands where the round has got to.
+      if (this.live || this.over) { const h = this.town[stops.at(-1)]; this.facing(ctx, h.x, h.y - 27, pl, () => {
+        box(ctx, -19, -11, 27, 17, C.white, { stroke: C.ink, line: 3, r: 4 })
+        box(ctx, 6, -6, 14, 12, PLAYER_COLOR[pl], { stroke: C.ink, line: 3, r: 4 })
+        for (const x of [-14, -7, 0]) seg(ctx, x, -6, x, 1, PLAYER_COLOR[pl], 3)
+        for (const x of [-11, 11]) disc(ctx, x, 7, 4.5, C.ink, 0, false), disc(ctx, x, 7, 1.8, C.white, 0, false)
+      }) }
       const t = this.sp(this.W / 2, 24, pl)
       const text = this.best === null ? `You ${this.score[pl]} · them ${this.score[1 - pl]} · ${left} s` : me.done === null ? 'Not home in time' : `${Math.round(length(this.town, me.order))} m · the best is ${Math.round(this.best)} m`
       label(ctx, text, t.x, t.y, 17, { angle: a })
