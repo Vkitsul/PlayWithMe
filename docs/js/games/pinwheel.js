@@ -3,7 +3,7 @@
 // fill the meter wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label } from '../draw.js'
 
 export const FILL = 12, DECAY = 0.7, PUSH = 0.012, TOP = 12, BAND = 2.2, SHIFT = 4
 
@@ -76,17 +76,19 @@ export class Pinwheel extends Scene {
         ctx.rotate(Math.PI / 2)
         ctx.beginPath()
         ctx.moveTo(0, 0)
-        ctx.lineTo(70, 0)
-        ctx.lineTo(70, 46)
+        ctx.quadraticCurveTo(38, -22, 74, 0)
+        ctx.quadraticCurveTo(74, 34, 52, 50)
+        ctx.quadraticCurveTo(44, 20, 0, 0)
         ctx.closePath()
         ctx.fillStyle = colors[k]
         ctx.fill()
-        ctx.lineWidth = 3
+        ctx.lineJoin = 'round'
+        ctx.lineWidth = 4
         ctx.strokeStyle = C.ink
         ctx.stroke()
       }
       ctx.restore()
-      disc(ctx, c.x, c.y, 8, C.white, 3, false)
+      blob(ctx, c.x, c.y, 15, C.yellow, { angle: a, mood: me.spin > TOP * 0.75 ? 'wow' : 'happy' })
       const t = this.sp(this.W / 2, 50, pl), pct = n => Math.min(100, Math.round((100 * n) / FILL))
       label(ctx, `Meter ${pct(me.fill)}% · them ${pct(this.p[1 - pl].fill)}%`, t.x, t.y, 17, { angle: a })
     }

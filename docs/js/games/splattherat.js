@@ -3,7 +3,7 @@
 // is down for that rat. Ten rats; the pipe sometimes rattles with nothing in it.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 
 export const RATS = 10, SLIDE = 0.55, EXIT = 230, END = 50, REACH = 60
 
@@ -75,17 +75,43 @@ export class SplatTheRat extends Scene {
       box(ctx, Math.min(top.x, bottom.x), Math.min(top.y, bottom.y), 52, Math.abs(bottom.y - top.y), '#9AA6B2', { stroke: C.ink, line: 4, r: 6 })
       const m1 = this.sp(this.W / 2 - 90, EXIT + 20, pl), m2 = this.sp(this.W / 2 + 90, END - 30, pl)
       box(ctx, Math.min(m1.x, m2.x), Math.min(m1.y, m2.y), 180, Math.abs(m2.y - m1.y), '#C9773C', { stroke: C.ink, line: 4, r: 12 })
+      this.facing(ctx, this.W / 2, EXIT + 20, pl, () => {
+        // Stripes on the mat, and the collar at the mouth of the pipe.
+        for (let k = 0; k < 5; k++) box(ctx, -84, 18 + k * 36, 168, 14, 'rgba(255,233,194,0.55)', { r: 4 })
+        box(ctx, -35 + s, -18, 70, 16, '#C7D0DA', { stroke: C.ink, line: 4, r: 6 })
+      })
       const y = me.hit ?? ry
       if (y !== null) {
-        const p = this.sp(this.W / 2, y, pl), tail = this.sp(this.W / 2, y + 30, pl)
-        disc(ctx, tail.x, tail.y, 5, '#8A7F8E', 2, false)
-        disc(ctx, p.x, p.y, me.hit !== null ? 26 : 20, '#8A7F8E', 4)
-        if (me.hit === null) {
-          const e = this.sp(this.W / 2, y - 8, pl)
-          disc(ctx, e.x - 6, e.y, 3, C.ink, 0, false)
-          disc(ctx, e.x + 6, e.y, 3, C.ink, 0, false)
-        }
+        this.facing(ctx, this.W / 2, y, pl, () => {
+          // The cloth rat: a tail that whips, round ears, a patch and whiskers.
+          const flat = me.hit !== null
+          ctx.beginPath()
+          ctx.moveTo(0, -16)
+          ctx.quadraticCurveTo(Math.sin(this.time * 18) * 16, -34, 0, -48)
+          ctx.lineWidth = 6
+          ctx.lineCap = 'round'
+          ctx.strokeStyle = C.ink
+          ctx.stroke()
+          ctx.lineWidth = 2.5
+          ctx.strokeStyle = '#FFB3C7'
+          ctx.stroke()
+          if (flat) ctx.scale(1.35, 0.8)
+          for (const side of [-1, 1]) disc(ctx, side * 17, -15, 9, '#8A7F8E', 3.5, false), disc(ctx, side * 17, -15, 4.5, '#FFB3C7', 0, false)
+          blob(ctx, 0, 0, 22, '#A79CB0', { mood: flat ? 'sad' : 'wow' })
+          for (const side of [-1, 1]) for (const v of [4, 9]) seg(ctx, side * 9, v, side * 23, v + (v - 6) * 0.8, C.ink, 2)
+          disc(ctx, 0, 4, 3.5, '#FF7FA8', 2, false)
+          if (flat) for (const side of [-1, 1]) label(ctx, '★', side * 34, -14, 20, { fill: C.yellow })
+        })
       }
+      // The mascot with its bat: it lies on the mat after a splat or a miss.
+      this.facing(ctx, this.W / 2 + 118, 96, pl, () => {
+        const down = me.down || me.hit !== null
+        blob(ctx, 0, 0, 19, PLAYER_COLOR[pl], { look: { x: -80, y: -60 }, mood: me.down ? 'sad' : 'happy' })
+        ctx.translate(-16, 4)
+        ctx.rotate(down ? -1.35 : -0.35)
+        for (const [w, col] of [[10, C.ink], [5, '#8A5230']]) seg(ctx, 0, 0, 0, -22, col, w)
+        box(ctx, -9, -64, 18, 44, '#E5A55C', { stroke: C.ink, line: 3.5, r: 8 })
+      })
       const t = this.sp(this.W / 2, 22, pl)
       const status = me.down ? 'Bat down: wait for the next rat' : `Rat ${Math.min(RATS, this.rat + 1)} of ${RATS} · you ${me.score} · them ${this.p[1 - pl].score}`
       label(ctx, status, t.x, t.y, 16, { angle: a, fill: me.down ? '#FFB3BB' : C.white })

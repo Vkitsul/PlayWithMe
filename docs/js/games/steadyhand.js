@@ -2,7 +2,7 @@
 // wire and you go back to the last flag. First to the end wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, circle, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, circle, label, seg } from '../draw.js'
 
 const TOL = 21, GRAB = 46, AHEAD = 18, FLAGS = 4
 
@@ -41,10 +41,6 @@ export class SteadyHand extends Scene {
         ctx.lineJoin = 'round'
         ctx.strokeStyle = color
         ctx.stroke()
-      }
-      for (let f = 1; f < FLAGS; f++) {
-        const q = this.path[f * this.every], p = this.sp(q.x + 26, q.y, pl)
-        label(ctx, '⚑', p.x, p.y, 22, { fill: C.white, angle: this.angle(pl) })
       }
       const end = this.path[this.path.length - 1], e = this.sp(end.x, end.y, pl)
       label(ctx, '★', e.x, e.y, 30, { fill: C.yellow })
@@ -94,7 +90,29 @@ export class SteadyHand extends Scene {
 
   draw(ctx) {
     for (const pl of PLAYERS) {
+      // Flags along the wire take the player's color once they are reached.
+      for (let f = 1; f < FLAGS; f++) {
+        const q = this.path[f * this.every], done = this.k[pl] >= f * this.every
+        this.facing(ctx, q.x + 30, q.y, pl, () => {
+          seg(ctx, 0, 14, 0, -18, C.ink, 6)
+          ctx.beginPath()
+          for (const [x, y] of [[1, -18], [20 + Math.sin(this.time * 5 + f) * 2, -10], [1, -2]]) ctx.lineTo(x, y)
+          ctx.closePath()
+          ctx.lineJoin = 'round'
+          ctx.fillStyle = done ? PLAYER_COLOR[pl] : C.white
+          ctx.fill()
+          ctx.lineWidth = 3
+          ctx.strokeStyle = C.ink
+          ctx.stroke()
+        })
+      }
       const q = this.path[this.k[pl]], p = this.sp(q.x, q.y, pl), held = this.grab[pl] !== null
+      // The ring has a handle, and the mascot holds on to it.
+      this.facing(ctx, q.x, q.y, pl, () => {
+        const side = q.x < this.W / 2 ? 1 : -1
+        for (const [w, col] of [[11, C.ink], [6, '#8A5230']]) seg(ctx, side * 22, 0, side * 38, 0, col, w)
+        blob(ctx, side * 50, 0, 14, PLAYER_COLOR[pl], { look: { x: 0, y: 0 }, mood: held ? 'wow' : 'happy' })
+      })
       circle(ctx, p.x, p.y, 19)
       ctx.lineWidth = 11
       ctx.strokeStyle = C.ink

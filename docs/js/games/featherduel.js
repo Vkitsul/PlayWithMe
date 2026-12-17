@@ -3,7 +3,7 @@
 // longer the rally lasts. Let it land at your end and they score. First to five.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, disc, label } from '../draw.js'
 
 export const GOAL = 5, REACH = 130, PUFF = 420, PULL = 45, GROW = 50, DRAG = 1.1, MAX = 520, REST = 0.35, SIDE = 24, LAND = 70
 
@@ -91,6 +91,12 @@ export class FeatherDuel extends Scene {
       ctx.globalAlpha = 1
     }
     const f = this.f
+    // A mascot on a cloud follows the feather from each side.
+    for (const pl of PLAYERS) {
+      const x = this.w / 2 + f.x * 0.7, y = this.sp(0, LAND + 10, pl).y, a = this.angle(pl), down = pl ? -1 : 1, blow = this.puffs.some(p => (p.y > this.midY) === !pl)
+      for (const ink of [true, false]) for (const k of [-1, 0, 1]) disc(ctx, x + k * 20, y + down * (18 - (k ? 0 : 3)), (k ? 13 : 17) + (ink ? 4 : 0), ink ? C.ink : C.white, 0, false)
+      blob(ctx, x, y, blow ? 21 : 18, PLAYER_COLOR[pl], { angle: a, look: { x: this.w / 2 + f.x, y: this.midY + f.y }, mood: blow ? 'wow' : 'happy' })
+    }
     ctx.save()
     ctx.translate(this.w / 2 + f.x, this.midY + f.y)
     ctx.rotate(Math.sin(this.time * 3) * 0.5 + f.vx * 0.003)

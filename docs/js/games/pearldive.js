@@ -3,7 +3,7 @@
 // when time runs out wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 
 export const TIME = 50, AIR = 6, SURFACE = 70, PEARLS = 6
 const DOWN = 170, UP = 210, SIDE = 260
@@ -79,13 +79,35 @@ export class PearlDive extends Scene {
   draw(ctx) {
     for (const pl of PLAYERS) {
       const me = this.d[pl], a = this.angle(pl)
-      for (const p of this.pearls[pl]) {
-        const q = this.sp(p.x, p.y, pl)
-        disc(ctx, q.x, q.y, 13, '#F4B6C8', 3)
-        disc(ctx, q.x, q.y, 7, '#FFFDF7', 0)
-      }
+      for (const p of this.pearls[pl]) this.facing(ctx, p.x, p.y, pl, () => {
+        // An open shell with ribs, the pearl shining in it.
+        ctx.beginPath()
+        ctx.arc(0, 4, 17, Math.PI, 0)
+        ctx.closePath()
+        ctx.lineJoin = 'round'
+        ctx.fillStyle = '#FF9EB8'
+        ctx.fill()
+        ctx.lineWidth = 3.5
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+        for (const u of [-9, 0, 9]) seg(ctx, u * 0.4, 1, u, -8, 'rgba(36,33,59,0.35)', 2)
+        box(ctx, -16, 3, 32, 9, '#F27C9C', { stroke: C.ink, line: 3.5, r: 5 })
+        disc(ctx, 0, 1, 6.5, C.white, 2.5, false)
+      })
       const p = this.sp(me.x, me.y, pl)
       blob(ctx, p.x, p.y, 20, PLAYER_COLOR[pl], { angle: a, mood: me.air < 2 && me.y > SURFACE ? 'wow' : 'happy' })
+      this.facing(ctx, me.x, me.y, pl, () => {
+        // A diving mask with a snorkel, flippers and bubbles while under water.
+        ctx.beginPath()
+        ctx.rect(-14, -11, 28, 16)
+        ctx.lineJoin = 'round'
+        ctx.lineWidth = 4
+        ctx.strokeStyle = C.yellow
+        ctx.stroke()
+        for (const [w, col] of [[8, C.ink], [4, C.orange]]) seg(ctx, 22, 4, 24, -24, col, w)
+        for (const side of [-1, 1]) for (const [w, col] of [[11, C.ink], [6, C.yellow]]) seg(ctx, side * 8, 20, side * (12 + Math.sin(this.time * 8) * 4 * side), 31, col, w)
+        if (me.y > SURFACE) for (let k = 0; k < 3; k++) { const u = (this.time * 0.8 + k / 3) % 1; disc(ctx, 26 + Math.sin(u * 9 + k) * 4, -28 - u * 34, 5 - u * 2.5, 'rgba(255,255,255,0.7)', 2, false) }
+      })
       if (me.carry) label(ctx, `🦪${me.carry}`, p.x + 26, p.y, 14, { angle: a, outline: null })
       // Air meter and score along the player's edge.
       const bar = this.sp(this.W / 2, 22, pl)

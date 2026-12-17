@@ -3,7 +3,7 @@
 // Five marshmallows each; the higher total wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, circle, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, circle, disc, label, seg } from '../draw.js'
 
 export const EACH = 5, BURNT = 1
 
@@ -75,7 +75,10 @@ export class MarshmallowRoast extends Scene {
   draw(ctx) {
     // The campfire in the middle.
     const cx = this.w / 2, cy = this.midY, f = this.heat
-    for (let k = 0; k < 3; k++) seg(ctx, cx - 50, cy - 20 + k * 20, cx + 50, cy + 20 - k * 20, '#7A4A26', 12)
+    for (let k = 0; k < 12; k++) disc(ctx, cx + Math.cos(k * 0.5236) * 66, cy + Math.sin(k * 0.5236) * 66, 12, k % 2 ? '#9AA3B8' : '#7C86A0', 3.5, false)
+    disc(ctx, cx, cy, 54, '#4A3440', 0, false)
+    for (const [w, col] of [[18, C.ink], [11, '#A8642F']]) for (let k = 0; k < 3; k++) { const u = 0.5 + k * 1.047; seg(ctx, cx - Math.cos(u) * 44, cy - Math.sin(u) * 44, cx + Math.cos(u) * 44, cy + Math.sin(u) * 44, col, w) }
+    for (let k = 0; k < 7; k++) { const u = (k / 7) * Math.PI * 2 + this.time * 2, r = (20 + Math.sin(this.time * 9 + k) * 6) * f; disc(ctx, cx + Math.cos(u) * r * 0.6, cy + Math.sin(u) * r * 0.6, 16 * f + 8, C.ink, 0, false) }
     for (let k = 0; k < 7; k++) {
       const a = (k / 7) * Math.PI * 2 + this.time * 2, r = (20 + Math.sin(this.time * 9 + k) * 6) * f
       circle(ctx, cx + Math.cos(a) * r * 0.6, cy + Math.sin(a) * r * 0.6, 16 * f + 4)
@@ -86,12 +89,21 @@ export class MarshmallowRoast extends Scene {
       const me = this.p[pl], a = this.angle(pl), inFire = me.held !== null
       // The stick reaches from your side; held, the marshmallow sits in the flames.
       const tipY = inFire ? this.H - 18 : this.H - 90, hand = this.sp(this.W / 2 + 40, 60, pl), tip = this.sp(this.W / 2 + 6, tipY, pl)
-      seg(ctx, hand.x, hand.y, tip.x, tip.y, '#B5794A', 6)
+      seg(ctx, hand.x, hand.y, tip.x, tip.y, C.ink, 10)
+      seg(ctx, hand.x, hand.y, tip.x, tip.y, '#B5794A', 5)
+      blob(ctx, hand.x, hand.y, 18, PLAYER_COLOR[pl], { angle: a, look: tip, mood: me.t > 0.9 ? 'wow' : 'happy' })
       if (me.left) {
         ctx.save()
         ctx.translate(tip.x, tip.y)
         ctx.rotate(a)
         box(ctx, -17, -14, 34, 28, shade(Math.min(1, me.t)), { stroke: C.ink, line: 3, r: 10 })
+        // A little face that worries when it gets too dark.
+        for (const side of [-1, 1]) disc(ctx, side * 6, -2, 2.4, C.ink, 0, false)
+        ctx.beginPath()
+        me.t > 0.85 ? ctx.arc(0, 9, 4, Math.PI + 0.4, -0.4) : ctx.arc(0, 3, 4, 0.4, Math.PI - 0.4)
+        ctx.lineWidth = 2.2
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
         ctx.restore()
         this.button(ctx, `Serve`, this.serveAt(), pl, '#8FD46B', 110)
       }

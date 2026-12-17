@@ -2,7 +2,7 @@
 // already stuck in the log and you lose. The log speeds up and turns around as it fills.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, circle, disc, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, circle, disc, runner, seg } from '../draw.js'
 
 export const GAP = 0.2
 const FLY = 0.22, LEN = 34
@@ -78,7 +78,8 @@ export class SpinDarts extends Scene {
       this.drawDart(ctx, cx + Math.cos(a) * (R - 6), cy + Math.sin(a) * (R - 6), a, d.pl)
     }
     // The log end: rings of wood turning with the spin.
-    disc(ctx, cx, cy, R, '#C98B4F', 5)
+    for (let k = 0; k < 24; k++) { const u = this.spin + k * 0.2618; disc(ctx, cx + Math.cos(u) * (R - 1), cy + Math.sin(u) * (R - 1), 8, '#7A4A2A', 3.5, false) }
+    disc(ctx, cx, cy, R - 1, '#C98B4F', 4, false)
     for (const k of [0.75, 0.5, 0.25]) {
       circle(ctx, cx, cy, R * k)
       ctx.lineWidth = 3
@@ -87,6 +88,9 @@ export class SpinDarts extends Scene {
     }
     const m = this.spin
     seg(ctx, cx + Math.cos(m) * R * 0.2, cy + Math.sin(m) * R * 0.2, cx + Math.cos(m) * R * 0.7, cy + Math.sin(m) * R * 0.7, '#8A5230', 4)
+    // The heart of the log has a face that turns with it.
+    blob(ctx, cx, cy, R * 0.3, '#E5B073', { angle: this.spin, mood: this.flying ? 'wow' : this.bounce ? 'sad' : 'happy' })
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2 - 46, 78, pl, () => runner(ctx, 0, 0, 18, PLAYER_COLOR[pl], { stride: 0.5, look: { x: 46, y: -200 }, mood: !this.over && this.turn === pl ? 'happy' : 'wow' }))
     const f = this.flying
     if (f) {
       const k = Math.min(1, (this.time - f.t0) / FLY), from = this.sp(this.W / 2, 70, f.pl), to = this.tip(f.pl)

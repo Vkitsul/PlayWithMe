@@ -2,7 +2,7 @@
 // tears; a new one takes the place of the old. The same flies for both. Most flies in 40 seconds.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, circle, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, circle, disc, label, seg } from '../draw.js'
 
 export const TIME = 40, LONG = 120, HOLDS = 3
 const LOW = 84, HIGH = 384
@@ -92,10 +92,23 @@ export class WebSpinner extends Scene {
       if (me.web) {
         const p = this.sp(me.web.a.x, me.web.a.y, pl), q = this.sp(me.web.b.x, me.web.b.y, pl)
         for (const [w, col] of [[8, C.ink], [4, C.white]]) seg(ctx, p.x, p.y, q.x, q.y, col, w)
+        // Short threads across the long one, like a web.
+        const l = Math.hypot(q.x - p.x, q.y - p.y) || 1, nx = -(q.y - p.y) / l, ny = (q.x - p.x) / l
+        for (let k = 1; k < 8; k++) { const x = p.x + ((q.x - p.x) * k) / 8, y = p.y + ((q.y - p.y) * k) / 8, d = 5 + 9 * Math.sin((k / 8) * Math.PI); seg(ctx, x - nx * d, y - ny * d, x + nx * d, y + ny * d, 'rgba(255,255,255,0.85)', 2) }
         for (const e of [p, q]) disc(ctx, e.x, e.y, 7, PLAYER_COLOR[pl], 3, false)
         for (const s of me.web.stuck) this.fly(ctx, this.sp(s.x, s.y, pl), a, 0)
       }
       if (me.id !== null) { const p = this.sp(me.from.x, me.from.y, pl), q = this.sp(me.to.x, me.to.y, pl); seg(ctx, p.x, p.y, q.x, q.y, 'rgba(255,255,255,0.7)', 4) }
+      // The spider waits at the end of its last thread.
+      const home = me.web ? me.web.b : { x: this.W / 2, y: LOW - 6 }
+      this.facing(ctx, home.x, home.y, pl, () => {
+        for (const side of [-1, 1]) for (let k = 0; k < 4; k++) {
+          const y = -8 + k * 5, up = y - 6 + Math.sin(this.time * 6 + k * 2) * 1.5
+          seg(ctx, side * 9, y, side * 21, up, C.ink, 4)
+          seg(ctx, side * 21, up, side * 26, up + 10, C.ink, 4)
+        }
+        blob(ctx, 0, 0, 14, PLAYER_COLOR[pl])
+      })
       if (this.live) this.all.forEach((f, i) => { const p = !me.got.has(i) && flyAt(f, this.t); if (p) this.fly(ctx, this.sp(p.x, p.y, pl), a, Math.sin(this.time * 40 + i) * 2) })
       label(ctx, `You ${me.n} · them ${this.p[1 - pl].n} · ${Math.max(0, Math.ceil(TIME - this.t))} s`, t.x, t.y, 19, { angle: a })
     }

@@ -49,15 +49,19 @@ export class SwingSet extends Scene {
   draw(ctx) {
     for (const pl of PLAYERS) {
       const s = this.sw[pl], a = this.angle(pl), L = this.len
-      const top = this.sp(this.W / 2, 40 + L, pl), dir = pl ? -1 : 1
-      // The frame: a bar across, the rope hanging toward the player's own edge.
-      seg(ctx, top.x - 110, top.y, top.x + 110, top.y, '#8A5230', 10)
-      seg(ctx, top.x - 110, top.y, top.x - 140, top.y + dir * L, '#8A5230', 8)
-      seg(ctx, top.x + 110, top.y, top.x + 140, top.y + dir * L, '#8A5230', 8)
-      const th = this.angleOf(s), sx = top.x + Math.sin(th) * L, sy = top.y + dir * Math.cos(th) * L
-      seg(ctx, top.x, top.y, sx, sy, C.ink, 3)
-      box(ctx, sx - 22, sy - 5, 44, 10, '#C98B4F', { stroke: C.ink, line: 2, r: 4 })
-      blob(ctx, sx, sy - dir * 20, 18, PLAYER_COLOR[pl], { angle: a, mood: s.amp > 1 ? 'wow' : 'happy' })
+      const th = this.angleOf(s)
+      this.facing(ctx, this.W / 2, 40 + L, pl, () => {
+        // The frame with its two legs on each side, then the swing on its chains.
+        for (const [w, col] of [[15, C.ink], [9, '#D99A5B']]) {
+          for (const side of [-1, 1]) for (const out of [104, 140]) seg(ctx, side * 110, 0, side * out, L, col, w)
+          seg(ctx, -118, 0, 118, 0, col, w)
+        }
+        ctx.rotate(-th)
+        for (const side of [-1, 1]) seg(ctx, side * 17, 4, side * 17, L, C.ink, 5), seg(ctx, side * 17, 4, side * 17, L, '#C7D0DA', 2)
+        box(ctx, -25, L - 5, 50, 11, C.yellow, { stroke: C.ink, line: 3.5, r: 5 })
+        for (const side of [-1, 1]) seg(ctx, side * 8, L - 4, side * 8 + th * 10, L + 14, C.ink, 7)
+        blob(ctx, 0, L - 23, 19, PLAYER_COLOR[pl], { mood: s.amp > 1 ? 'wow' : 'happy' })
+      })
       // A height meter up to the goal.
       const m = this.sp(24, 40, pl), m2 = this.sp(24, 40 + 160, pl)
       box(ctx, m.x - 7, Math.min(m.y, m2.y), 14, 160, 'rgba(255,255,255,0.3)', { stroke: C.ink, line: 2, r: 7 })

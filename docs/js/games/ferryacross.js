@@ -2,7 +2,7 @@
 // left alone together. Tap who comes along, then the boat. The same crossings for both. First to finish three.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, label, seg } from '../draw.js'
 
 const EATS = [['fox', 'hen'], ['hen', 'corn'], ['dog', 'cat'], ['cat', 'mouse'], ['mouse', 'cheese'], ['cat', 'fish'], ['hen', 'worm'], ['mouse', 'corn']]
 const PAINT = { fox: '#FF8A3D', hen: '#FFFDF3', corn: '#FFD34D', dog: '#B98A5E', cat: '#8A8FA3', mouse: '#C9C6D6', cheese: '#FFE08A', fish: '#5FD3D3', worm: '#FF9ECF' }
@@ -94,6 +94,13 @@ export class FerryAcross extends Scene {
       box(ctx, b.x - w / 2, b.y - 32, w, 64, '#B98A5E', { stroke: C.ink, line: 5, r: 26 })
       const f = this.sp(this.W / 2 - 46, 152 + me.boat * 98, pl)
       blob(ctx, f.x, f.y, 21, PLAYER_COLOR[pl], { angle: a })
+      this.facing(ctx, this.W / 2 - 46, 152 + me.boat * 98, pl, () => {
+        // A straw hat and an oar for the ferryman.
+        box(ctx, -23, -19, 46, 8, '#F2C14E', { stroke: C.ink, line: 3, r: 4 })
+        box(ctx, -12, -30, 24, 13, '#F2C14E', { stroke: C.ink, line: 3, r: 6 })
+        for (const [w, col] of [[9, C.ink], [4.5, '#E5B073']]) seg(ctx, -26, -12, -34, 36 + Math.sin(this.time * 3) * 3, col, w)
+        box(ctx, -42, 30 + Math.sin(this.time * 3) * 3, 14, 20, '#E5B073', { stroke: C.ink, line: 3, r: 6 })
+      })
       if (this.live || this.over) for (const v of who) {
         const q = this.xy(me, v), p = this.sp(q.x, q.y, pl)
         box(ctx, p.x - 33, p.y - 21, 66, 42, PAINT[v], { stroke: C.ink, line: 4, r: 12 })

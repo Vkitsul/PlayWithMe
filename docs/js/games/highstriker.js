@@ -3,7 +3,7 @@
 // the best total wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, runner, seg } from '../draw.js'
 
 export const SWINGS = 5, BELL = 0.95, BONUS = 50
 
@@ -61,19 +61,30 @@ export class HighStriker extends Scene {
         box(ctx, q.x - 14, q.y - 2, 28, 4, k % 2 ? '#E0364F' : '#3F7FE0', { r: 2 })
       }
       const bell = this.sp(this.W / 2, top + 12, pl)
-      disc(ctx, bell.x, bell.y, 16, '#FFC93D', 3)
+      // The bell shakes when the puck reaches it; a lever pad stands at the foot.
+      const rung = me.puck && me.puck.power >= BELL && this.time - me.puck.t0 > 0.5 && this.time - me.puck.t0 < 1.1
+      disc(ctx, bell.x + (rung ? Math.sin(this.time * 60) * 4 : 0), bell.y, 19, C.yellow, 4)
+      disc(ctx, bell.x, bell.y, 6, '#E09A1F', 2.5, false)
+      this.facing(ctx, this.W / 2, base, pl, () => { box(ctx, -64, -5, 92, 14, '#8A5230', { stroke: C.ink, line: 3.5, r: 6 }); disc(ctx, -46, -6, 11, C.red, 3.5, false) })
       if (me.puck) {
         // Up and back down along the tower.
         const k = Math.min(1, (this.time - me.puck.t0) / 1.1), h = me.puck.power * Math.sin(k * Math.PI)
         const q = this.sp(this.W / 2, base + (top - base) * h, pl)
-        disc(ctx, q.x, q.y, 11, '#24213B', 2.5)
+        blob(ctx, q.x, q.y, 13, C.orange, { angle: a, mood: 'wow' })
       }
       // The power gauge beside the tower while the mallet is up.
       const g = this.sp(this.W / 2 + 80, base, pl), hg = 160, v = me.id !== null ? gauge(this.time - me.t0, me.hits.length) : 0
       box(ctx, g.x - 10, pl ? g.y : g.y - hg, 20, hg, 'rgba(36,33,59,0.45)', { r: 8 })
       box(ctx, g.x - 10, pl ? g.y : g.y - hg * v, 20, hg * v, v >= BELL ? '#3FBF5A' : '#FFC93D', { r: 8 })
-      const m = this.sp(this.W / 2 - 70, base + (me.id !== null ? 40 : 0), pl)
-      box(ctx, m.x - 26, m.y - 12, 52, 24, '#8A5A2B', { stroke: C.ink, line: 3, r: 8 })
+      this.facing(ctx, this.W / 2 - 108, base, pl, () => {
+        // The mascot lifts the mallet over its shoulder and brings it down on the pad.
+        const hit = me.puck && this.time - me.puck.t0 < 0.45
+        runner(ctx, 0, 0, 20, PLAYER_COLOR[pl], { stride: 0.5, mood: me.id !== null ? 'wow' : 'happy', look: { x: 108, y: -200 } })
+        ctx.translate(14, 0)
+        ctx.rotate(me.id !== null ? -0.7 - v * 0.4 : hit ? 1.4 : 0.35)
+        for (const [w, col] of [[10, C.ink], [5, '#D99A5B']]) seg(ctx, 0, 4, 0, -46, col, w)
+        box(ctx, -20, -62, 40, 22, '#A8642F', { stroke: C.ink, line: 3.5, r: 6 })
+      })
       const t = this.sp(this.W / 2, 30, pl), total = me.hits.reduce((s, x) => s + x, 0)
       label(ctx, `Swing ${Math.min(SWINGS, me.hits.length + 1)} of ${SWINGS} · ${total} points · them ${this.p[1 - pl].hits.reduce((s, x) => s + x, 0)}`, t.x, t.y, 15, { angle: a })
     }
