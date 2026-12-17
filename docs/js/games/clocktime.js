@@ -3,7 +3,7 @@
 // guessing does not pay. Every fifth question is golden and counts twice. First to seven.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label, seg, wrapLines } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, seg, wrapLines } from '../draw.js'
 
 export const GOAL = 7, FREEZE = 2.5
 
@@ -78,10 +78,14 @@ export class ClockTime extends Scene {
     ctx.save()
     ctx.translate(p.x, p.y)
     ctx.rotate(a)
+    // The mascot peeks over the card: it reads along, sulks after a wrong tap and hops for a right one.
+    const won = this.wait && this.joy?.pl === pl, cold = !this.wait && this.time - this.frozen[pl] < FREEZE
+    blob(ctx, 42 - w / 2, -66 - (won ? Math.abs(Math.sin(this.time * 12)) * 5 : 0), 19, PLAYER_COLOR[pl], { mood: cold ? 'sad' : won ? 'happy' : 'wow', blink: (this.time + pl) % 3.7 > 3.58, look: { x: 0, y: this.wait ? -200 : 60 } })
     box(ctx, -w / 2, -52, w, 114, C.ink, { r: 22 })
     box(ctx, -w / 2, -58, w, 114, this.golden ? '#FFE9A8' : C.cream, { stroke: C.ink, line: 4, r: 22 })
     box(ctx, -62, -74, 124, 28, this.golden ? C.yellow : PLAYER_COLOR[pl], { stroke: C.ink, line: 3, r: 14 })
     label(ctx, this.golden ? '★ 2 points' : `Question ${this.qn}`, 0, -60, 15, this.golden ? { fill: C.ink, outline: null } : {})
+    for (const d of [-12, 12]) box(ctx, 42 - w / 2 + d - 6, -65, 12, 14, PLAYER_COLOR[pl], { stroke: C.ink, line: 3, r: 6 })
     lines.forEach((l, i) => label(ctx, l, 0, 6 + (i - (lines.length - 1) / 2) * size * 1.2, size, { fill: C.ink, outline: null }))
     ctx.restore()
   }
@@ -138,13 +142,22 @@ export class ClockTime extends Scene {
   }
 
   draw(ctx) {
+    // The answers of a new question pop in one after the other; a wrong one shakes its head.
+    if (this.asked !== this.qn) (this.asked = this.qn), (this.askedAt = this.time)
     for (const pl of PLAYERS) {
       const a = this.angle(pl)
       this.prompt(ctx, pl, a)
       const cold = 1 - (this.time - this.frozen[pl]) / FREEZE, frozen = cold > 0 && !this.wait
       this.q.choices.forEach((text, k) => {
         const right = k === this.q.answer && (this.wait || this.over), out = this.missed[pl].includes(k)
+        const p = this.sp(this.slot(k).x, this.slot(k).y, pl), born = Math.max(0, Math.min(1, (this.time - this.askedAt - k * 0.05) / 0.16)), ago = this.time - this.frozen[pl]
+        const size = (0.6 + 0.4 * born) * (right && this.wait ? 1.05 : 1), shake = k === this.missed[pl].at(-1) && ago < 0.4 ? Math.sin(ago * 45) * (0.4 - ago) * 22 : 0
+        ctx.save()
+        ctx.translate(p.x + shake, p.y)
+        ctx.scale(size, size)
+        ctx.translate(-p.x, -p.y)
         this.answer(ctx, text, this.slot(k), pl, a, right ? '#9BE37E' : out ? '#FF9AA5' : frozen ? '#CFE6F5' : C.white, !right && (out || this.wait))
+        ctx.restore()
       })
       // The time left until a wrong tap is forgiven.
       if (frozen) {
