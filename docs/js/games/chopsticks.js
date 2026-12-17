@@ -38,6 +38,6 @@ export class Chopsticks extends TurnBoard {
     label(ctx, h.n ? String(h.n) : 'out', t.x, t.y, 20, { angle: a, fill: h.n ? C.white : '#FFB3BB' })
   }
 
-  turnText() { return this.pick === null ? 'Pick one of your hands' : 'Their hand to add, yours to pass one' }
+  turnText() { return this.pick === null ? 'Pick one of your hands' : 'Add to theirs, or pass to yours' }
   status(pl) { return pl === this.s.turn ? `${Math.max(0, rules.QUIET - this.s.plies)} moves to a draw` : null }
 }

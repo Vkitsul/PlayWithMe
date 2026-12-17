@@ -1576,6 +1576,14 @@ console.log(`${listed.length} games, each with its cover`)
   const down = { board: Array(64).fill(-1), turn: 1 }
   for (let z = 0; z < 4; z++) down.board[z * 16 + 5] = 0
   assert.equal(cf.winner(down), 0, 'Cube Four: straight through the layers wins')
+  {
+    const { aside } = await import('../docs/js/games/wordhuntrace.js'), { hide } = await import('../docs/js/games/words.js'), { grid, words } = aside(hide('Nature'))
+    for (const { word, cells } of words) {
+      const read = cells.map(i => grid[i]).join(''), step = cells[1] - cells[0]
+      assert.ok(read === word || read === [...word].reverse().join(''), 'Word Hunt Race: the words are still there with the grid on its side')
+      assert.ok([1, 9, 10, 11].includes(Math.abs(step)) && cells.every((c, k) => !k || c - cells[k - 1] === step), 'Word Hunt Race: every word is a straight line')
+    }
+  }
   const hb = await import('../docs/js/rules/hackenbush.js')
   for (let k = 0; k < 200; k++) {
     const { nodes, edges } = hb.garden(), mid = edges.map(([a, b]) => ({ side: nodes[a].side, x: (nodes[a].x + nodes[b].x) / 2, y: (nodes[a].y + nodes[b].y) / 2 }))

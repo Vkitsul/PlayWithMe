@@ -2,10 +2,17 @@
 // slanting. Drag from a word's first letter to its last; first to find all eight wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, label, seg } from '../draw.js'
+import { C, box, label, seg } from '../draw.js'
 import { THEMES, hide } from './words.js'
 
-const COLS = 8, ROWS = 10
+const COLS = 10, ROWS = 8
+
+/** The grid of Word Hunt lies on its side here, ten across and eight down, so that the letters are bigger in half a screen. */
+export function aside({ grid, words }) {
+  const turn = i => (i % ROWS) * COLS + Math.floor(i / ROWS), out = []
+  grid.forEach((ch, i) => (out[turn(i)] = ch))
+  return { grid: out, words: words.map(w => ({ ...w, cells: w.cells.map(turn) })) }
+}
 
 export class WordHuntRace extends Scene {
   get hint() { return 'Drag from the first letter of a word to its last · across, down or slanting · first to find all eight' }
@@ -13,14 +20,14 @@ export class WordHuntRace extends Scene {
   build() {
     const themes = Object.keys(THEMES)
     this.theme = themes[Math.floor(Math.random() * themes.length)]
-    this.puz = hide(this.theme)
+    this.puz = aside(hide(this.theme))
     this.p = PLAYERS.map(() => ({ found: [], drag: null }))
-    this.k = Math.min((this.W - 20) / COLS, (this.H - 80) / ROWS)
+    this.k = Math.min((this.W - 28) / COLS, (this.H - 84) / ROWS)
   }
 
   drawStatic(ctx) { this.ground(ctx, 'garden') }
 
-  cell(i) { return { x: this.W / 2 + ((i % COLS) - (COLS - 1) / 2) * this.k, y: 66 + (ROWS - 1 - Math.floor(i / COLS) + 0.5) * this.k } }
+  cell(i) { return { x: this.W / 2 + ((i % COLS) - (COLS - 1) / 2) * this.k, y: 70 + (ROWS - 1 - Math.floor(i / COLS) + 0.5) * this.k } }
 
   at(x, y, pl) {
     const l = this.lp(x, y, pl)
@@ -62,7 +69,7 @@ export class WordHuntRace extends Scene {
     const k = this.k
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl)
-      const c0 = this.sp(this.W / 2, 66 + (ROWS * k) / 2, pl)
+      const c0 = this.sp(this.W / 2, 70 + (ROWS * k) / 2, pl)
       box(ctx, c0.x - (COLS * k) / 2 - 4, c0.y - (ROWS * k) / 2 - 4, COLS * k + 8, ROWS * k + 8, '#FFFDF7', { stroke: C.ink, line: 3, r: 10 })
       for (const w of this.puz.words) if (me.found.includes(w.word)) {
         const p = this.cell(w.cells[0]), q = this.cell(w.cells.at(-1)), a1 = this.sp(p.x, p.y, pl), b1 = this.sp(q.x, q.y, pl)
@@ -78,9 +85,14 @@ export class WordHuntRace extends Scene {
       })
       // Words still to find, in two short lines at the player's edge.
       const left = this.puz.words.map(w => w.word).filter(w => !me.found.includes(w))
-      const t = this.sp(this.W / 2, 40, pl), t2 = this.sp(this.W / 2, 20, pl)
+      const t = this.sp(this.W / 2, 50, pl)
       label(ctx, `${this.theme} · ${me.found.length} of 8 · them ${this.p[1 - pl].found.length}`, t.x, t.y, 15, { angle: a })
-      label(ctx, left.join(' '), t2.x, t2.y, 12, { angle: a, alpha: 0.9 })
+      const list = this.sp(this.W / 2, 22, pl)
+      box(ctx, list.x - 130, list.y - 18, 260, 36, 'rgba(36,33,59,0.62)', { r: 14 })
+      for (const line of [0, 1]) {
+        const q = this.sp(this.W / 2, 30 - line * 16, pl)
+        label(ctx, left.slice(line * 4, line * 4 + 4).join('  '), q.x, q.y, 13, { angle: a })
+      }
     }
   }
 }
