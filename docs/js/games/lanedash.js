@@ -2,7 +2,7 @@
 // your half to change lanes and dodge the crates. Three bumps and you are out; the last runner left wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, label, road, runner, seg } from '../draw.js'
 
 export const HEARTS = 3, START = 280, RAMP = 9, GAP = 240, SAFE = 1, RUN = 110
 
@@ -61,25 +61,49 @@ export class LaneDash extends Scene {
 
   draw(ctx) {
     for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl), top = this.H - 10
-      for (const l of [0.5, 1.5]) {
-        const x = (this.laneX(l - 0.5) + this.laneX(l + 0.5)) / 2, p = this.sp(x, 20, pl), q = this.sp(x, top, pl)
-        seg(ctx, p.x, p.y, q.x, q.y, 'rgba(255,255,255,0.55)', 4)
-      }
+      const me = this.p[pl], top = this.H - 8, wide = this.laneX(1) - this.laneX(0)
+      this.facing(ctx, this.W / 2, 0, pl, () => road(ctx, -wide * 1.5, -top, wide * 3, top - 48, '#7A7F92', { shift: this.dist, lanes: 2 }))
       for (const r of this.road) {
         const ly = RUN + r.d - this.dist
-        if (ly < 20 || ly > top) continue
+        if (ly < 74 || ly > top - 26) continue
         r.lanes.forEach((on, l) => {
-          if (!on) return
-          const p = this.sp(this.laneX(l), ly, pl), s = 46
-          box(ctx, p.x - s / 2, p.y - s / 2, s, s, '#C98A4A', { stroke: C.ink, line: 3, r: 6 })
-          seg(ctx, p.x - s / 2 + 6, p.y - s / 2 + 6, p.x + s / 2 - 6, p.y + s / 2 - 6, '#8A5230', 4)
+          if (on) this.facing(ctx, this.laneX(l), ly, pl, () => {
+            // Crates, barrels and cones, the same for both.
+            const kind = (Math.round(r.d / 10) + l) % 3
+            ctx.fillStyle = 'rgba(36,33,59,0.25)'
+            ctx.fillRect(-22, 18, 48, 10)
+            if (kind === 0) {
+              box(ctx, -23, -23, 46, 46, '#D69A58', { stroke: C.ink, line: 3.5, r: 5 })
+              seg(ctx, -16, -16, 16, 16, '#8A5230', 6)
+              seg(ctx, 16, -16, -16, 16, '#8A5230', 6)
+              box(ctx, -23, -23, 46, 46, null, { stroke: '#8A5230', line: 5, r: 5 })
+              box(ctx, -25, -25, 50, 50, null, { stroke: C.ink, line: 3, r: 6 })
+            } else if (kind === 1) {
+              box(ctx, -19, -24, 38, 48, '#E0566A', { stroke: C.ink, line: 3.5, r: 11 })
+              for (const y of [-13, 5]) box(ctx, -19, y, 38, 8, C.white, { stroke: C.ink, line: 2.5, r: 2 })
+            } else {
+              box(ctx, -24, 12, 48, 11, '#FF8F3A', { stroke: C.ink, line: 3, r: 4 })
+              ctx.beginPath()
+              for (const [x, y] of [[-15, 13], [-4, -24], [4, -24], [15, 13]]) ctx.lineTo(x, y)
+              ctx.closePath()
+              ctx.lineJoin = 'round'
+              ctx.fillStyle = '#FF8F3A'
+              ctx.fill()
+              ctx.lineWidth = 3
+              ctx.strokeStyle = C.ink
+              ctx.stroke()
+              seg(ctx, -8, -2, 8, -2, C.white, 8)
+            }
+          })
         })
       }
-      const hurt = this.time - me.hurt < SAFE, p = this.sp(this.laneX(me.x), RUN, pl)
-      if (me.hearts && !(hurt && Math.floor(this.time * 10) % 2)) blob(ctx, p.x, p.y, 22, PLAYER_COLOR[pl], { angle: a, mood: hurt ? 'wow' : 'happy' })
-      const t = this.sp(this.W / 2, 66, pl)
-      label(ctx, me.hearts ? '❤️'.repeat(me.hearts) : 'Out!', t.x, t.y, 20, { angle: a, outline: null })
+      const hurt = this.time - me.hurt < SAFE
+      if (me.hearts && !(hurt && Math.floor(this.time * 10) % 2)) this.facing(ctx, this.laneX(me.x), RUN, pl, () => {
+        ctx.rotate((me.lane - me.x) * 0.35)
+        runner(ctx, 0, 0, 20, PLAYER_COLOR[pl], { stride: this.dist * 0.05, mood: hurt ? 'sad' : 'happy' })
+      })
+      const t = this.sp(this.W / 2, 30, pl)
+      label(ctx, me.hearts ? `${'♥'.repeat(me.hearts)} · ${Math.round(this.dist / 40)} m` : 'Out!', t.x, t.y, 19, { angle: this.angle(pl) })
     }
   }
 }

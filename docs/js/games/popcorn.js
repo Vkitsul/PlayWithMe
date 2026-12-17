@@ -2,7 +2,7 @@
 // ones; the burnt brown ones cost two. Both pots pop the same kernels; most points after 40 seconds wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label } from '../draw.js'
 
 export const TIME = 40, GRAV = 260, BUCKET = 46, BURNT = 0.18, LINE = 70
 
@@ -62,16 +62,48 @@ export class Popcorn extends Scene {
 
   draw(ctx) {
     for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl), pot = this.sp(this.pot.x, this.pot.y, pl)
-      box(ctx, pot.x - 40, pot.y - 22, 80, 44, '#4A4A5A', { stroke: C.ink, line: 3, r: 10 })
-      for (const k of me.air) {
-        const p = this.sp(k.x, k.y, pl)
-        disc(ctx, p.x, p.y, 8, k.burnt ? '#7A4523' : '#FFF6D6', 2, false)
-      }
-      const b = this.sp(me.x, LINE - 14, pl)
-      box(ctx, b.x - BUCKET, b.y - 22, BUCKET * 2, 44, '#E0364F', { stroke: C.ink, line: 3, r: 8 })
-      for (let s = -1; s <= 1; s++) box(ctx, b.x + s * 22 - 6, b.y - 22, 12, 44, C.white, { r: 2 })
-      const t = this.sp(this.W / 2, 22, pl)
+      const me = this.p[pl], a = this.angle(pl), bad = me.air.some(k => k.burnt && Math.abs(k.x - me.x) < BUCKET && k.y < LINE + 70)
+      this.facing(ctx, this.pot.x, this.pot.y, pl, () => {
+        // A pot with a lid that rattles as the corn pops, over small flames.
+        const jump = Math.abs(Math.sin(this.time * 22)) * 3
+        for (const x of [-24, -8, 8, 24]) disc(ctx, x, 25 + Math.sin(this.time * 20 + x) * 1.5, 5, x % 16 ? C.yellow : C.orange, 2, false)
+        for (const side of [-1, 1]) box(ctx, side * 48 - 9, -10, 18, 10, C.ink, { r: 5 })
+        box(ctx, -43, -18, 86, 40, '#5B6076', { stroke: C.ink, line: 3.5, r: 12 })
+        box(ctx, -34, -11, 10, 22, 'rgba(255,255,255,0.3)', { r: 5 })
+        box(ctx, -47, -25 - jump, 94, 11, '#7D849C', { stroke: C.ink, line: 3.5, r: 5 })
+        disc(ctx, 0, -28 - jump, 5, C.red, 3, false)
+      })
+      for (const k of me.air) this.facing(ctx, k.x, k.y, pl, () => {
+        ctx.rotate(k.x * 0.06 + k.y * 0.03)
+        for (const ink of [true, false]) for (const [x, y, r] of [[-5, -3, 6], [5, -4, 6.5], [0, 5, 6.5]]) disc(ctx, x, y, ink ? r + 2 : r, ink ? C.ink : k.burnt ? '#6B3A1E' : '#FFF6D6', 0, false)
+        disc(ctx, 0, 0, 2.5, k.burnt ? '#2E1A10' : '#FFC93D', 0, false)
+      })
+      this.facing(ctx, me.x, LINE - 14, pl, () => {
+        // A striped bucket, with what has been caught showing at the top.
+        const full = Math.max(0, Math.min(9, me.score))
+        for (let k = 0; k < full; k++) disc(ctx, -32 + k * 8, -22 - (k % 2) * 5, 8, '#FFF6D6', 2.5, false)
+        const side = (u, v) => u * (BUCKET - 8 * v)
+        ctx.beginPath()
+        for (const [u, v] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) ctx.lineTo(side(u, v), -22 + 44 * v)
+        ctx.closePath()
+        ctx.lineJoin = 'round'
+        ctx.fillStyle = PLAYER_COLOR[pl]
+        ctx.fill()
+        ctx.fillStyle = C.white
+        for (const u of [-0.78, -0.2, 0.42]) {
+          ctx.beginPath()
+          for (const [d, v] of [[0, 0], [0.28, 0], [0.28, 1], [0, 1]]) ctx.lineTo(side(u + d, v), -22 + 44 * v)
+          ctx.fill()
+        }
+        ctx.beginPath()
+        for (const [u, v] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) ctx.lineTo(side(u, v), -22 + 44 * v)
+        ctx.closePath()
+        ctx.lineWidth = 4
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+        blob(ctx, 0, 0, 14, PLAYER_COLOR[pl], { mood: bad ? 'wow' : 'happy' })
+      })
+      const t = this.sp(this.W / 2, 18, pl)
       label(ctx, `${me.score} · them ${this.p[1 - pl].score} · ${Math.max(0, Math.ceil(TIME - this.now))} s`, t.x, t.y, 15, { angle: a })
     }
   }

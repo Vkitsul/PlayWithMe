@@ -2,7 +2,7 @@
 // the other side. A hidden fuse is burning: whoever has it in their half when it bursts loses a heart. Three hearts.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, circle, disc, label, seg } from '../draw.js'
 
 export const HEARTS = 3, FLY = 0.45, GRAB = 34, FUSE = [5, 11]
 
@@ -77,16 +77,42 @@ export class HotPotato extends Scene {
   draw(ctx) {
     const p = this.tater, hot = p ? (this.time - this.lit) / this.fuse : 0
     if (p) {
-      let x = p.x, y = p.y, pl = p.pl
+      let x = p.x, y = p.y, pl = p.pl, high = 0
       if (p.fly) {
         // Across the middle: up to the line in the thrower's half, then down into the other.
         const f = (this.time - p.fly.t0) / FLY
+        high = Math.sin(Math.PI * Math.min(1, f))
         if (f < 0.5) y = p.fly.from.y + (this.H - p.fly.from.y) * f * 2
         else (pl = 1 - pl), (x = this.W - p.fly.from.x), (y = this.H - (this.H - 200) * (f - 0.5) * 2)
       }
-      const s = this.sp(x, y, pl), wob = hot > 0.6 ? Math.sin(this.time * 40) * 3 * hot : 0
-      disc(ctx, s.x + wob, s.y, GRAB * 0.75, hot > 0.7 ? '#E0743A' : '#C9935A', 3)
-      if (p.held) disc(ctx, s.x, s.y, GRAB, 'rgba(255,255,255,0.25)', 0, false)
+      const r = GRAB * 0.8 * (1 + high * 0.35), wob = hot > 0.6 ? Math.sin(this.time * 40) * 3 * hot : 0
+      this.facing(ctx, x, y, pl, () => {
+        ctx.fillStyle = 'rgba(36,33,59,0.22)'
+        ctx.beginPath()
+        ctx.ellipse(0, r * 0.95 + high * 26, r * 0.9, r * 0.28, 0, 0, Math.PI * 2)
+        ctx.fill()
+        // Oven gloves under a potato that is held.
+        if (p.held) for (const side of [-1, 1]) {
+          box(ctx, side * r * 0.95 - 13, -2, 26, 32, PLAYER_COLOR[pl], { stroke: C.ink, line: 3, r: 12 })
+          box(ctx, side * r * 0.95 - 15, 22, 30, 10, C.white, { stroke: C.ink, line: 3, r: 4 })
+        }
+        ctx.translate(wob, 0)
+        ctx.rotate(high ? high * 2.4 : Math.sin(this.time * 5) * 0.12)
+        // Steam, then the stalk that burns down like a fuse.
+        for (let k = 0; k < 3; k++) {
+          const u = (this.time * 0.7 + k / 3) % 1
+          circle(ctx, (k - 1) * 15 + Math.sin(u * 6 + k) * 4, -r - 8 - u * 24, 4 + u * 5)
+          ctx.fillStyle = `rgba(255,255,255,${0.55 * (1 - u)})`
+          ctx.fill()
+        }
+        const long = 20 * (1 - Math.min(1, hot)) + 5
+        seg(ctx, 0, -r + 3, 5, -r - long, C.ink, 7)
+        seg(ctx, 0, -r + 3, 5, -r - long, '#F2E3C4', 3)
+        disc(ctx, 5, -r - long, 5 + Math.sin(this.time * 30) * 2, C.yellow, 2.5, false)
+        ctx.scale(1.16, 1)
+        blob(ctx, 0, 0, r, hot > 0.7 ? '#E8733C' : hot > 0.4 ? '#D98A4A' : '#CF9C62', { mood: hot > 0.7 ? 'sad' : hot > 0.4 || p.fly ? 'wow' : 'happy' })
+        for (const [u, v] of [[-0.62, -0.5], [0.66, -0.42], [0.1, 0.72], [-0.5, 0.6]]) disc(ctx, u * r, v * r, 2.2, 'rgba(92,52,28,0.55)', 0, false)
+      })
     }
     for (const pl of PLAYERS) {
       const t = this.sp(this.W / 2, 34, pl), mine = p && !p.fly && p.pl === pl

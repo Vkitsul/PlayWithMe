@@ -3,7 +3,7 @@
 // try. Dig within reach of it to find it. First to find three wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, runner, seg } from '../draw.js'
 
 export const GOAL = 3, REACH = 26, WAIT = 0.35
 
@@ -53,17 +53,38 @@ export class WarmerColder extends Scene {
 
   draw(ctx) {
     for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl)
-      for (const h of me.holes) {
-        const q = this.sp(h.x, h.y, pl)
-        disc(ctx, q.x, q.y, 11, glow(h.d), 2.5)
-      }
-      if (this.found) {
-        const t = this.sp(this.spot.x, this.spot.y, pl)
-        disc(ctx, t.x, t.y, 16, C.yellow, 3.5, true)
-      }
+      const me = this.p[pl], last = me.holes.at(-1)
+      for (const h of me.holes) this.facing(ctx, h.x, h.y, pl, () => {
+        // A hole with the sand thrown up behind it; its ring says how warm it is.
+        for (const [x, y, r] of [[-15, -8, 8], [0, -15, 10], [15, -8, 8]]) disc(ctx, x, y, r, '#F3C27C', 2.5, false)
+        disc(ctx, 0, 0, 16, glow(h.d), 3, false)
+        ctx.beginPath()
+        ctx.ellipse(0, 1, 10, 9, 0, 0, Math.PI * 2)
+        ctx.fillStyle = '#5C341C'
+        ctx.fill()
+      })
+      // The digger stands by the newest hole.
+      const at = last ?? { x: this.W / 2, y: 96 }, dug = this.time - me.last
+      this.facing(ctx, Math.min(at.x + 34, this.W - 22), at.y + 6, pl, () => {
+        runner(ctx, 0, 0, 15, PLAYER_COLOR[pl], { stride: 0.6, mood: !last ? 'happy' : last.d < 70 ? 'wow' : last.d > 190 ? 'sad' : 'happy' })
+        ctx.translate(-17, 2)
+        ctx.rotate(-0.5 - Math.max(0, 1 - dug / WAIT) * 1.1)
+        seg(ctx, 0, -16, 0, 10, C.ink, 7)
+        seg(ctx, 0, -16, 0, 10, '#C98A4B', 3.5)
+        box(ctx, -7, 8, 14, 15, '#C7D0DA', { stroke: C.ink, line: 2.5, r: 5 })
+      })
+      if (this.found) this.facing(ctx, this.spot.x, this.spot.y, pl, () => {
+        for (let k = 0; k < 8; k++) {
+          const u = (k * Math.PI) / 4 + this.time
+          seg(ctx, Math.cos(u) * 28, Math.sin(u) * 28, Math.cos(u) * 38, Math.sin(u) * 38, C.yellow, 4)
+        }
+        box(ctx, -22, -6, 44, 24, '#A8642F', { stroke: C.ink, line: 3.5, r: 5 })
+        for (const x of [-12, -4, 5, 13]) disc(ctx, x, -8, 7, C.yellow, 2.5, false)
+        box(ctx, -22, -28, 44, 13, '#C47A3B', { stroke: C.ink, line: 3.5, r: 6 })
+        box(ctx, -5, 0, 10, 10, C.yellow, { stroke: C.ink, line: 2.5, r: 3 })
+      })
       const l = this.sp(this.W / 2, 22, pl)
-      label(ctx, `Found ${this.score[pl]} of ${GOAL} · them ${this.score[1 - pl]} · ${me.holes.length} holes`, l.x, l.y, 15, { angle: a })
+      label(ctx, `Found ${this.score[pl]} of ${GOAL} · them ${this.score[1 - pl]} · ${me.holes.length} holes`, l.x, l.y, 15, { angle: this.angle(pl) })
     }
   }
 }

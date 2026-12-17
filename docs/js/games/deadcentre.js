@@ -2,7 +2,7 @@
 // shows, and whoever was nearer scores. Both see the same shape. First to five.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 
 export const GOAL = 5, TIME = 6
 
@@ -60,13 +60,44 @@ export class DeadCentre extends Scene {
   draw(ctx) {
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl), { pts, kind } = this.q
-      if (this.live || this.over) for (const [col, w] of [[C.ink, 12], [C.yellow, 6]]) pts.forEach((q, i) => {
-        if (kind === 'line' && i) return
-        const n = pts[(i + 1) % pts.length], p = this.sp(q.x, q.y, pl), o = this.sp(n.x, n.y, pl)
-        seg(ctx, p.x, p.y, o.x, o.y, col, w)
+      if (this.live || this.over) {
+        const path = pts.map(q => this.sp(q.x, q.y, pl))
+        ctx.beginPath()
+        for (const p of path) ctx.lineTo(p.x, p.y)
+        if (kind !== 'line') {
+          ctx.closePath()
+          ctx.fillStyle = kind === 'ring' ? 'rgba(62,139,255,0.2)' : 'rgba(55,178,108,0.22)'
+          ctx.fill()
+        }
+        ctx.lineCap = ctx.lineJoin = 'round'
+        for (const [col, w] of [[C.ink, 15], [kind === 'line' ? '#E9A23B' : kind === 'ring' ? '#4FA0FF' : '#4CC17E', 9], ['rgba(255,255,255,0.45)', 2.5]]) {
+          ctx.lineWidth = w
+          ctx.strokeStyle = col
+          ctx.stroke()
+        }
+        // Studs on the corners and the two ends; a ring has none to help.
+        if (kind !== 'ring') for (const p of path) disc(ctx, p.x, p.y, 9, C.cream, 3, false)
+      }
+      if (me.tap) {
+        const p = this.sp(me.tap.x, me.tap.y, pl), c = this.sp(this.q.x, this.q.y, pl)
+        if (this.shown) {
+          ctx.setLineDash([5, 6])
+          seg(ctx, p.x, p.y, c.x, c.y, C.white, 3)
+          ctx.setLineDash([])
+        }
+        this.facing(ctx, me.tap.x, me.tap.y, pl, () => {
+          seg(ctx, 0, 0, 12, -24, C.ink, 6)
+          seg(ctx, 0, 0, 12, -24, '#DCE3EA', 2.5)
+          blob(ctx, 14, -30, 12, PLAYER_COLOR[pl], { mood: this.shown && this.off(me) > this.off(this.p[1 - pl]) ? 'sad' : 'happy' })
+        })
+      }
+      if (this.shown) {
+        const c = this.sp(this.q.x, this.q.y, pl)
+        for (const [r, col] of [[13, C.white], [8.5, C.red], [4, C.white]]) disc(ctx, c.x, c.y, r, col, r > 12 ? 3 : 0, false)
+      } else if (this.live) this.facing(ctx, this.W / 2, 48, pl, () => {
+        box(ctx, -62, -5, 124, 10, C.ink, { r: 5 })
+        box(ctx, -59, -2, Math.max(4, 118 * Math.max(0, 1 - (this.time - this.t0) / TIME)), 4, C.yellow, { r: 2 })
       })
-      if (me.tap) { const p = this.sp(me.tap.x, me.tap.y, pl); disc(ctx, p.x, p.y, 8, PLAYER_COLOR[pl], 3, false) }
-      if (this.shown) { const p = this.sp(this.q.x, this.q.y, pl); disc(ctx, p.x, p.y, 5, C.white, 3, false) }
       const t = this.sp(this.W / 2, 24, pl), off = this.off(me)
       label(ctx, this.shown ? (off < Infinity ? `${off.toFixed(0)} off · them ${this.off(this.p[1 - pl]) < Infinity ? this.off(this.p[1 - pl]).toFixed(0) : 'no tap'}` : 'Too late!') : `You ${this.score[pl]} · them ${this.score[1 - pl]}${me.tap ? ' · wait…' : ''}`, t.x, t.y, 17, { angle: a })
     }

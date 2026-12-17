@@ -3,7 +3,7 @@
 // closest total wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 
 export const CARS = 3, START = 380, WALL = 40, GAS = 260, BRAKE = 420, DRAG = 0.4, MISS = 200
 
@@ -18,7 +18,15 @@ export class ParkIt extends Scene {
     this.p = PLAYERS.map(() => ({ car: 0, y: START, v: 0, held: 0, moved: false, offs: [], wait: 0 }))
   }
 
-  drawStatic(ctx) { this.ground(ctx, 'city') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'city')
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
+      box(ctx, -78, -this.H + 4, 156, this.H - 44, '#6B6F80', { stroke: C.ink, line: 4, r: 10 })
+      // The wall: red and white boards.
+      box(ctx, -90, -WALL, 180, 16, C.white, { stroke: C.ink, line: 3.5, r: 4 })
+      for (let x = -78; x < 80; x += 32) box(ctx, x, -WALL + 2, 15, 12, C.red, { r: 2 })
+    })
+  }
 
   touchDown(id, x, y, pl) {
     const me = this.p[pl]
@@ -60,21 +68,35 @@ export class ParkIt extends Scene {
 
   draw(ctx) {
     for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl), k = Math.min(me.car, CARS - 1)
-      const w0 = this.sp(this.W / 2, WALL - 8, pl)
-      box(ctx, w0.x - 90, w0.y - 8, 180, 16, '#7A6A5A', { stroke: C.ink, line: 3, r: 4 })
-      const ln = this.sp(this.W / 2, this.lines[k], pl)
-      seg(ctx, ln.x - 70, ln.y, ln.x + 70, ln.y, C.yellow, 5)
-      const c = this.sp(this.W / 2, me.y + 32, pl)
-      ctx.save()
-      ctx.translate(c.x, c.y)
-      ctx.rotate(a)
+      const me = this.p[pl], k = Math.min(me.car, CARS - 1), line = this.lines[k], near = Math.abs(me.y - line) < 12
+      // The bay: its side lines, and the yellow stop line.
+      this.facing(ctx, this.W / 2, line, pl, () => {
+        for (const side of [-1, 1]) seg(ctx, side * 46, 0, side * 46, -84, C.white, 5)
+        seg(ctx, -50, 0, 50, 0, C.ink, 11)
+        seg(ctx, -50, 0, 50, 0, near ? '#8BE36B' : C.yellow, 6)
+      })
       // The car points at the player: its bumper is at me.y.
-      box(ctx, -26, -32, 52, 64, PLAYER_COLOR[pl], { stroke: C.ink, line: 3, r: 12 })
-      box(ctx, -18, -2, 36, 18, '#BFE6FF', { stroke: C.ink, line: 2, r: 5 })
-      ctx.restore()
+      this.facing(ctx, this.W / 2, me.y + 32, pl, () => {
+        const slow = !me.held && me.v > 0, hit = me.y <= WALL
+        if (slow) for (const side of [-1, 1]) seg(ctx, side * 21, -36, side * 21, -36 - Math.min(40, me.v * 0.2), 'rgba(36,33,59,0.35)', 6)
+        for (const side of [-1, 1]) for (const y of [-22, 12]) box(ctx, side * 28 - 5, y, 10, 17, C.ink, { r: 4 })
+        box(ctx, -27, -34, 54, 66, PLAYER_COLOR[pl], { stroke: C.ink, line: 3.5, r: 14 })
+        box(ctx, -19, -24, 38, 10, '#BFE6FF', { stroke: C.ink, line: 2.5, r: 4 })
+        box(ctx, -20, 4, 40, 14, '#BFE6FF', { stroke: C.ink, line: 2.5, r: 6 })
+        blob(ctx, 0, -5, 13, me.car % 3 === 1 ? '#FFD36E' : me.car % 3 ? '#B98CFF' : '#8BE3A4', { mood: hit ? 'sad' : me.v > 190 ? 'wow' : 'happy' })
+        for (const side of [-1, 1]) {
+          disc(ctx, side * 18, 27, 5, '#FFF3B0', 2.5, false)
+          box(ctx, side * 18 - 5, -36, 10, 6, slow ? '#FF2E45' : '#A8323F', { stroke: C.ink, line: 2, r: 2 })
+        }
+        if (hit) for (let i = 0; i < 5; i++) seg(ctx, -24 + i * 12, 36, -30 + i * 15, 46, C.yellow, 4)
+      })
+      // One lamp for each car: grey until parked, then how well it went.
+      for (let i = 0; i < CARS; i++) {
+        const off = me.offs[i], q = this.sp(this.W - 30, 92 + i * 26, pl)
+        disc(ctx, q.x, q.y, 9, off === undefined ? (i === me.car ? C.white : '#8A8FA0') : off < 10 ? '#6CCB5F' : off < 40 ? C.yellow : C.red, 3, false)
+      }
       const l = this.sp(this.W / 2, 22, pl), total = me.offs.reduce((s, v) => s + v, 0)
-      label(ctx, `Car ${Math.min(me.car + 1, CARS)} of ${CARS} · off by ${Math.round(total)} cm · them ${Math.round(this.p[1 - pl].offs.reduce((s, v) => s + v, 0))}`, l.x, l.y, 14, { angle: a })
+      label(ctx, `Car ${Math.min(me.car + 1, CARS)} of ${CARS} · off by ${Math.round(total)} cm · them ${Math.round(this.p[1 - pl].offs.reduce((s, v) => s + v, 0))}`, l.x, l.y, 14, { angle: this.angle(pl) })
     }
   }
 }

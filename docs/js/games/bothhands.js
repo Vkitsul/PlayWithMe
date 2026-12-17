@@ -2,7 +2,7 @@
 // both are covered. They get quicker. The same ways for both players. First to fifteen seconds.
 
 import { Scene, PLAYERS, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, circle, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, circle, label } from '../draw.js'
 
 export const GOAL = 15, REACH = 38
 
@@ -42,15 +42,43 @@ export class BothHands extends Scene {
 
   draw(ctx) {
     for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl), both = me.on.every(Boolean), t = this.sp(this.W / 2, 28, pl)
-      for (const k of [0, 1]) {
-        const l = light(k, this.t, this.s), p = this.sp(l.x, l.y, pl)
-        circle(ctx, p.x, p.y, REACH + (both ? Math.sin(this.time * 10) * 3 : 0))
-        ctx.fillStyle = both ? 'rgba(255,221,90,0.45)' : me.on[k] ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.16)'
+      const me = this.p[pl], both = me.on.every(Boolean), t = this.sp(this.W / 2, 28, pl)
+      const at = [0, 1].map(k => light(k, this.t, this.s)), p = at.map(l => this.sp(l.x, l.y, pl))
+      // A trail behind each star, and a rainbow between them while both are held.
+      for (const k of [0, 1]) for (let i = 1; i < 7; i++) {
+        const l = light(k, Math.max(0, this.t - i * 0.09), this.s), q = this.sp(l.x, l.y, pl)
+        circle(ctx, q.x, q.y, 17 - i * 2)
+        ctx.fillStyle = `rgba(255,236,160,${0.26 - i * 0.035})`
         ctx.fill()
-        disc(ctx, p.x, p.y, 25, me.on[k] ? C.yellow : PLAYER_COLOR[pl], 5)
       }
-      label(ctx, `You ${me.time.toFixed(1)} s · them ${this.p[1 - pl].time.toFixed(1)} · first to ${GOAL}`, t.x, t.y, 17, { angle: a })
+      if (both) ['#FF5A6B', '#FFC93D', '#37B26C', '#3E8BFF'].forEach((col, i) => {
+        const dx = p[1].x - p[0].x, dy = p[1].y - p[0].y, d = Math.hypot(dx, dy) || 1, off = (i - 1.5) * 5, sway = Math.sin(this.time * 9 + i) * 8
+        ctx.beginPath()
+        ctx.moveTo(p[0].x - (dy / d) * off, p[0].y + (dx / d) * off)
+        ctx.quadraticCurveTo((p[0].x + p[1].x) / 2 - (dy / d) * (off + sway), (p[0].y + p[1].y) / 2 + (dx / d) * (off + sway), p[1].x - (dy / d) * off, p[1].y + (dx / d) * off)
+        ctx.lineWidth = 5
+        ctx.strokeStyle = col
+        ctx.stroke()
+      })
+      for (const k of [0, 1]) {
+        circle(ctx, p[k].x, p[k].y, REACH + (both ? Math.sin(this.time * 10) * 3 : 0))
+        ctx.fillStyle = both ? 'rgba(255,221,90,0.45)' : me.on[k] ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.14)'
+        ctx.fill()
+        ctx.lineWidth = 3
+        ctx.setLineDash(me.on[k] ? [] : [7, 8])
+        ctx.strokeStyle = me.on[k] ? C.yellow : 'rgba(255,255,255,0.6)'
+        ctx.stroke()
+        ctx.setLineDash([])
+        blob(ctx, p[k].x, p[k].y, 25, me.on[k] ? C.yellow : PLAYER_COLOR[pl], { angle: this.angle(pl), look: p[1 - k], mood: both ? 'happy' : me.on[k] ? 'wow' : 'sad' })
+      }
+      // How close each player is to fifteen seconds.
+      this.facing(ctx, this.W / 2, 54, pl, () => {
+        for (const [k, who] of [pl, 1 - pl].entries()) {
+          box(ctx, -85, k * 9 - 5, 170, 8, C.ink, { r: 4 })
+          box(ctx, -83, k * 9 - 3, Math.max(4, 166 * Math.min(1, this.p[who].time / GOAL)), 4, PLAYER_COLOR[who], { r: 2 })
+        }
+      })
+      label(ctx, `You ${me.time.toFixed(1)} s · them ${this.p[1 - pl].time.toFixed(1)} · first to ${GOAL}`, t.x, t.y, 17, { angle: this.angle(pl) })
     }
   }
 }

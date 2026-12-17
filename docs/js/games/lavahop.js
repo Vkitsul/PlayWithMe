@@ -2,7 +2,7 @@
 // side; tap lava and you are stunned for a moment. Both players cross the same stones. First across wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, circle, disc, label, runner, seg } from '../draw.js'
 
 export const ROWS = 30, LANES = 5, STUN = 0.8, GAP = 64
 
@@ -26,7 +26,18 @@ export class LavaHop extends Scene {
     this.p = PLAYERS.map(() => ({ row: 0, lane: 2, stun: -9, y: 0 }))
   }
 
-  drawStatic(ctx) { this.ground(ctx, 'desert') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'desert')
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
+      const w = this.W - 8, h = this.H - 54, y = -this.H + 6
+      box(ctx, -w / 2, y, w, h, '#F2612E', { stroke: C.ink, line: 5, r: 20 })
+      box(ctx, -w / 2 + 8, y + 8, w - 16, h - 16, '#FF8A35', { r: 16 })
+      for (let k = 0; k < 12; k++) {
+        const x = -w / 2 + 34 + ((k * 89) % (w - 90)), v = y + 24 + ((k * 53) % (h - 50))
+        seg(ctx, x, v, x + 26, v + 5, 'rgba(255,214,90,0.65)', 5)
+      }
+    })
+  }
 
   laneX(l) { return this.W / 2 + (l - (LANES - 1) / 2) * Math.min(70, (this.W - 20) / LANES) }
 
@@ -56,20 +67,34 @@ export class LavaHop extends Scene {
 
   draw(ctx) {
     for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl), w = Math.min(60, (this.W - 30) / LANES)
+      const me = this.p[pl], w = Math.min(60, (this.W - 30) / LANES), stunned = this.time - me.stun < STUN, top = this.H - 10
+      // Bubbles in the lava, drifting down as the player goes on.
+      for (let k = 0; k < 9; k++) {
+        const u = (this.time * 0.5 + k * 0.37) % 1, y = 50 + ((((k * 71 - me.y * GAP) % (top - 70)) + top - 70) % (top - 70)), x = 30 + ((k * 137) % (this.W - 60)), q = this.sp(x, y, pl)
+        circle(ctx, q.x, q.y, 3 + u * 8)
+        ctx.lineWidth = 3
+        ctx.strokeStyle = `rgba(255,220,110,${0.8 * (1 - u)})`
+        ctx.stroke()
+      }
       for (let r = Math.max(0, Math.floor(me.y) - 2); r <= Math.min(ROWS, Math.ceil(me.y) + 5); r++) {
         const ly = 110 + (r - me.y) * GAP
-        if (ly < 20 || ly > this.H - 10) continue
-        for (const l of this.rows[r]) {
-          const p = this.sp(this.laneX(l), ly, pl), goal = r === ROWS
-          box(ctx, p.x - w / 2, p.y - w / 2 + 4, w, w * 0.8, '#4A3A30', { r: 12 })
-          box(ctx, p.x - w / 2, p.y - w / 2, w, w * 0.8, goal ? '#9BD37E' : '#8A7F74', { stroke: C.ink, line: 3, r: 12 })
-        }
+        if (ly < 56 || ly > top - 22) continue
+        for (const l of this.rows[r]) this.facing(ctx, this.laneX(l), ly, pl, () => {
+          const goal = r === ROWS, near = r === me.row + 1 && Math.abs(l - me.lane) <= 1 && !stunned
+          ctx.translate(0, Math.sin(this.time * 2 + l * 2 + r) * 1.5)
+          box(ctx, -w / 2, -w * 0.4 + 6, w, w * 0.8, '#3B2D2A', { stroke: C.ink, line: 3, r: 15 })
+          box(ctx, -w / 2, -w * 0.4, w, w * 0.8, goal ? '#9BD37E' : near ? '#B9AC9E' : '#94877A', { stroke: near ? C.yellow : C.ink, line: near ? 4 : 3, r: 15 })
+          if (goal) for (const x of [-12, 0, 12]) disc(ctx, x, (x % 8) * 1.5, 4, [C.yellow, C.white, C.pink][(x + 12) / 12], 2, false)
+          else {
+            seg(ctx, -w * 0.3, -w * 0.2, -w * 0.08, -w * 0.27, 'rgba(255,255,255,0.5)', 4)
+            seg(ctx, w * 0.08, w * 0.05, w * 0.2, w * 0.2, 'rgba(36,33,59,0.3)', 3)
+            seg(ctx, w * 0.2, w * 0.2, w * 0.33, w * 0.12, 'rgba(36,33,59,0.3)', 3)
+          }
+        })
       }
-      const p = this.sp(this.laneX(me.lane), 110, pl), stunned = this.time - me.stun < STUN
-      blob(ctx, p.x, p.y - (pl ? -6 : 6), 18, PLAYER_COLOR[pl], { angle: a, mood: stunned ? 'wow' : 'happy' })
-      const t = this.sp(this.W / 2, 34, pl)
-      label(ctx, stunned ? 'Ouch, lava!' : `Row ${me.row} of ${ROWS} · them ${this.p[1 - pl].row}`, t.x, t.y, 17, { angle: a, fill: stunned ? '#FFB3BB' : C.white })
+      this.facing(ctx, this.laneX(me.lane), 112, pl, () => runner(ctx, 0, Math.abs(me.row - me.y) * -26, 16, PLAYER_COLOR[pl], { stride: me.row * 1.5 + 1, mood: stunned ? 'sad' : 'happy' }))
+      const t = this.sp(this.W / 2, 30, pl)
+      label(ctx, stunned ? 'Ouch, lava!' : `Row ${me.row} of ${ROWS} · them ${this.p[1 - pl].row}`, t.x, t.y, 17, { angle: this.angle(pl), fill: stunned ? '#FFB3BB' : C.white })
     }
   }
 }

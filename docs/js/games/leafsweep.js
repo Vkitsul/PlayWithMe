@@ -2,7 +2,7 @@
 // whoever has fewer leaves on their side wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, label } from '../draw.js'
+import { C, box, label, seg } from '../draw.js'
 
 export const LEAVES = 36, TIME = 40
 const PUSH = 0.9, MAX = 900, NEAR = 38, FRICTION = 2.4
@@ -24,7 +24,12 @@ export class LeafSweep extends Scene {
     this.left = TIME
   }
 
-  drawStatic(ctx) { this.ground(ctx, 'garden') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'garden')
+    // A low picket fence between the two yards.
+    box(ctx, 6, this.midY - 3, this.w - 12, 6, C.white, { stroke: C.ink, line: 2.5, r: 3 })
+    for (let x = 16; x < this.w - 10; x += 24) box(ctx, x - 4, this.midY - 9, 8, 18, C.white, { stroke: C.ink, line: 2.5, r: 4 })
+  }
 
   touchDown(id, x, y, pl) { this.fingers.set(id, { pl, x, y, t: this.time }) }
   touchUp(id) { this.fingers.delete(id) }
@@ -72,28 +77,46 @@ export class LeafSweep extends Scene {
   }
 
   draw(ctx) {
+    // Puffs of wind where a finger sweeps.
+    for (const f of this.fingers.values()) for (let k = 0; k < 3; k++) {
+      ctx.beginPath()
+      ctx.arc(f.x, f.y, 16 + k * 9, this.time * 9 + k * 2, this.time * 9 + k * 2 + 1.7)
+      ctx.lineWidth = 4
+      ctx.lineCap = 'round'
+      ctx.strokeStyle = `rgba(255,255,255,${0.7 - k * 0.18})`
+      ctx.stroke()
+    }
+    ctx.lineJoin = ctx.lineCap = 'round'
     for (const l of this.leaves) {
+      const s = 1 + Math.min(0.35, Math.hypot(l.vx, l.vy) / 1200)
+      ctx.save()
+      ctx.translate(l.x + 2, l.y + 4 * s)
+      ctx.fillStyle = 'rgba(36,33,59,0.18)'
+      ctx.beginPath()
+      ctx.ellipse(0, 0, 13, 9, l.a, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.restore()
       ctx.save()
       ctx.translate(l.x, l.y)
       ctx.rotate(l.a)
+      ctx.scale(s, s)
+      seg(ctx, -13, 0, -20, 3, C.ink, 4)
       ctx.beginPath()
-      ctx.ellipse(0, 0, 13, 7, 0, 0, Math.PI * 2)
+      ctx.moveTo(-14, 0)
+      for (const [x, y] of [[-9, -7], [-4, -6], [0, -11], [5, -6], [11, -6], [17, 0], [11, 6], [5, 6], [0, 11], [-4, 6], [-9, 7]]) ctx.lineTo(x, y)
+      ctx.closePath()
       ctx.fillStyle = l.c
       ctx.fill()
       ctx.lineWidth = 2.5
       ctx.strokeStyle = C.ink
       ctx.stroke()
-      ctx.beginPath()
-      ctx.moveTo(-11, 0)
-      ctx.lineTo(11, 0)
-      ctx.lineWidth = 1.5
-      ctx.stroke()
+      for (const [ax, ay, bx, by] of [[-13, 0, 12, 0], [-3, 0, 1, -6], [-3, 0, 1, 6], [4, 0, 8, -3], [4, 0, 8, 3]]) seg(ctx, ax, ay, bx, by, 'rgba(36,33,59,0.4)', 1.6)
       ctx.restore()
     }
     const count = sides(this.leaves, this.midY)
     for (const pl of PLAYERS) {
       const t = this.sp(this.W / 2, 32, pl)
-      label(ctx, `🍂 ${count[pl]} on your side`, t.x, t.y, 19, { angle: this.angle(pl), fill: PLAYER_COLOR[pl] })
+      label(ctx, `${count[pl]} leaves here · them ${count[1 - pl]}`, t.x, t.y, 18, { angle: this.angle(pl), fill: count[pl] <= count[1 - pl] ? '#B6F0A0' : C.white })
     }
     this.drawClock(ctx, this.left, TIME, this.W - 34, 34)
   }

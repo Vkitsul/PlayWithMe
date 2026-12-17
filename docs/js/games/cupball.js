@@ -77,19 +77,53 @@ export class CupAndBall extends Scene {
 
   draw(ctx) {
     for (const pl of PLAYERS) {
-      const me = this.c[pl], a = this.angle(pl), cup = this.sp(me.cx, this.rim - 18, pl), b = me.ball ?? { x: me.cx, y: this.rim + 2 }
-      const ball = this.sp(b.x, b.y, pl), rim = this.sp(me.cx, this.rim, pl), stick = this.sp(me.cx, this.rim - 70, pl)
-      ctx.save()
-      ctx.setLineDash([4, 5])
-      seg(ctx, rim.x, rim.y, ball.x, ball.y, 'rgba(36,33,59,0.6)', 2)
-      ctx.restore()
-      seg(ctx, cup.x, cup.y, stick.x, stick.y, '#8A5230', 10)
-      ctx.save()
-      ctx.translate(cup.x, cup.y)
-      ctx.rotate(a)
-      box(ctx, -CUP, -18, CUP * 2, 30, PLAYER_COLOR[pl], { stroke: C.ink, line: 3, r: 10 })
-      ctx.restore()
-      disc(ctx, ball.x, ball.y, BALL, '#FF5A6B', 3)
+      const me = this.c[pl], a = this.angle(pl), b = me.ball ?? { x: me.cx, y: this.rim + 6, vy: 0 }, top = this.H - BALL - 4
+      const seen = Math.min(b.y, top), ball = this.sp(b.x, seen, pl), cup = this.sp(me.cx, this.rim, pl), rise = b.y - this.rim
+      // Above the half the ball waits at its edge, smaller the higher it is.
+      const size = BALL * (b.y > top ? Math.max(0.5, 1 - (b.y - top) / 700) : 1)
+      // Lines at the heights that pay two and three.
+      for (const [n, up] of [[2, 160], [3, 300]]) if (this.rim + up < top) this.facing(ctx, this.W / 2, this.rim + up, pl, () => {
+        ctx.setLineDash([8, 9])
+        seg(ctx, -this.W / 2 + 12, 0, this.W / 2 - 46, 0, me.ball?.top - this.rim > up ? C.yellow : 'rgba(255,255,255,0.4)', 3)
+        ctx.setLineDash([])
+        label(ctx, `+${n}`, this.W / 2 - 24, 0, 16, { fill: C.yellow, plate: false })
+      })
+      const slack = Math.max(0, 60 - Math.max(0, rise)) * (pl ? -1 : 1)
+      ctx.beginPath()
+      ctx.moveTo(cup.x, cup.y)
+      ctx.quadraticCurveTo((cup.x + ball.x) / 2 + slack, (cup.y + ball.y) / 2, ball.x, ball.y)
+      ctx.lineWidth = 2.5
+      ctx.strokeStyle = C.cream
+      ctx.stroke()
+      const drawBall = () => {
+        disc(ctx, ball.x, ball.y, size, '#FF5A6B', 3)
+        disc(ctx, ball.x - size * 0.3, ball.y - size * 0.35, size * 0.25, 'rgba(255,255,255,0.8)', 0, false)
+        if (b.y > top) label(ctx, '▲', ball.x, ball.y + (pl ? -1 : 1) * 22, 14, { angle: a, fill: C.yellow, plate: false })
+      }
+      if (!me.ball) drawBall()
+      this.facing(ctx, me.cx, this.rim, pl, () => {
+        // A turned wooden handle, the cup, and the mascot painted on it.
+        for (const [col, w] of [[C.ink, 16], ['#B9773F', 10]]) seg(ctx, 0, 26, 0, 72, col, w)
+        disc(ctx, 0, 50, 10, '#D99A5B', 3, false)
+        disc(ctx, 0, 76, 9, '#D99A5B', 3, false)
+        ctx.beginPath()
+        ctx.moveTo(-CUP, 0)
+        ctx.quadraticCurveTo(-CUP, 34, 0, 36)
+        ctx.quadraticCurveTo(CUP, 34, CUP, 0)
+        ctx.closePath()
+        ctx.lineJoin = 'round'
+        ctx.fillStyle = PLAYER_COLOR[pl]
+        ctx.fill()
+        ctx.lineWidth = 3.5
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+        box(ctx, -CUP - 4, -5, CUP * 2 + 8, 10, '#F2C88E', { stroke: C.ink, line: 3, r: 5 })
+        for (const side of [-1, 1]) {
+          disc(ctx, side * 8, 14, 5, C.white, 2, false)
+          disc(ctx, side * 8 + Math.max(-1.5, Math.min(1.5, (b.x - me.cx) / 30)), me.ball ? 12.5 : 14, 2.3, C.ink, 0, false)
+        }
+      })
+      if (me.ball) drawBall()
       const s = this.sp(40, 46, pl)
       label(ctx, `${me.pts}`, s.x, s.y, 24, { angle: a, fill: PLAYER_COLOR[pl] })
     }

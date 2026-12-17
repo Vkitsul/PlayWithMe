@@ -2,7 +2,7 @@
 // go all the way round and not be tiny. Three circles each; the higher total wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, circle, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, circle, label, seg } from '../draw.js'
 
 export const ROUNDS = 3, CY = 230, MIN_R = 45
 
@@ -31,7 +31,16 @@ export class PerfectCircle extends Scene {
     this.p = PLAYERS.map(() => ({ pts: [], id: null, scores: [], last: null }))
   }
 
-  drawStatic(ctx) { this.tabletop(ctx, 'room') }
+  drawStatic(ctx) {
+    this.tabletop(ctx, 'room')
+    // A sheet of squared paper on each side.
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
+      const top = -this.H + 8, w = this.W - 20, h = this.H - 48
+      box(ctx, -w / 2, top, w, h, '#FFFDF4', { stroke: C.ink, line: 4, r: 10 })
+      for (let x = -w / 2 + 20; x < w / 2 - 6; x += 20) seg(ctx, x, top + 4, x, top + h - 4, 'rgba(62,139,255,0.18)', 1.5)
+      for (let y = top + 20; y < top + h - 6; y += 20) seg(ctx, -w / 2 + 4, y, w / 2 - 4, y, 'rgba(62,139,255,0.18)', 1.5)
+    })
+  }
 
   touchDown(id, x, y, pl) {
     const me = this.p[pl]
@@ -67,9 +76,11 @@ export class PerfectCircle extends Scene {
       const me = this.p[pl], a = this.angle(pl), c = this.sp(this.W / 2, CY, pl)
       if (me.last?.r) {
         circle(ctx, c.x, c.y, me.last.r)
-        ctx.lineWidth = 2
-        ctx.strokeStyle = 'rgba(255,255,255,0.5)'
+        ctx.lineWidth = 3
+        ctx.setLineDash([6, 8])
+        ctx.strokeStyle = '#37B26C'
         ctx.stroke()
+        ctx.setLineDash([])
       }
       if (me.pts.length > 1) {
         ctx.beginPath()
@@ -79,7 +90,27 @@ export class PerfectCircle extends Scene {
         ctx.strokeStyle = PLAYER_COLOR[pl]
         ctx.stroke()
       }
-      disc(ctx, c.x, c.y, 6, C.ink, 0, false)
+      blob(ctx, c.x, c.y, 13, me.last?.score >= 90 ? C.yellow : '#C9CEDA', { angle: a, look: me.id !== null ? this.sp(me.pts.at(-1).x, me.pts.at(-1).y, pl) : null, mood: !me.last ? 'happy' : me.last.score >= 60 ? 'happy' : 'sad' })
+      // The pencil follows the finger.
+      if (me.id !== null) this.facing(ctx, me.pts.at(-1).x, me.pts.at(-1).y, pl, () => {
+        ctx.rotate(0.6)
+        ctx.beginPath()
+        for (const [x, y] of [[0, 0], [7, -16], [-7, -16]]) ctx.lineTo(x, y)
+        ctx.closePath()
+        ctx.fillStyle = '#F2D5A8'
+        ctx.fill()
+        ctx.lineWidth = 3
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+        box(ctx, -7, -62, 14, 47, PLAYER_COLOR[pl], { stroke: C.ink, line: 3, r: 2 })
+        box(ctx, -7, -72, 14, 12, '#FF9EB8', { stroke: C.ink, line: 3, r: 4 })
+      })
+      // The three marks so far.
+      for (let i = 0; i < ROUNDS; i++) this.facing(ctx, this.W / 2 + (i - 1) * 50, 58, pl, () => {
+        const s = me.scores[i]
+        box(ctx, -21, -13, 42, 26, s === undefined ? 'rgba(36,33,59,0.12)' : s >= 90 ? C.yellow : s >= 60 ? '#8BE3A4' : '#FFB3BB', { stroke: C.ink, line: 2.5, r: 8 })
+        if (s !== undefined) label(ctx, `${s}`, 0, 0, 15, { plate: false })
+      })
       const total = me.scores.reduce((s, v) => s + v, 0), them = this.p[1 - pl].scores
       const t = this.sp(this.W / 2, 24, pl)
       label(ctx, `Circle ${Math.min(me.scores.length + 1, ROUNDS)} of ${ROUNDS} · total ${total} · them ${them.reduce((s, v) => s + v, 0)}`, t.x, t.y, 15, { angle: a })

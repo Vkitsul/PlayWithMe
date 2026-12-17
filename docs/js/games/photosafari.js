@@ -3,7 +3,7 @@
 // Each animal counts once. Eight pictures each; both of you see the same animals.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 
 export const FILM = 8, TIME = 45, FRAME = 46, LIFT = 75
 const FUR = ['#E9A23B', '#B57A4A', '#9AA6B2', '#F2C88E']
@@ -92,12 +92,25 @@ export class PhotoSafari extends Scene {
         if (!q) continue
         const fur = b.gold ? '#FFD84A' : b.fur
         if (me.shot.has(b.id)) ctx.globalAlpha = 0.35
-        for (const k of [-1, 1]) {
-          const e = this.sp(q.x + k * 11, q.y + 15, pl)
-          disc(ctx, e.x, e.y, 7, fur, 3, false)
-        }
-        const p = this.sp(q.x, q.y, pl)
-        blob(ctx, p.x, p.y, 17, fur, { angle: a })
+        const on = animalAt(b, now + 0.05, this.W), dir = on && on.x < q.x ? -1 : 1, step = Math.sin(now * 14 + b.id) * 5
+        this.facing(ctx, q.x, q.y + Math.abs(step) * 0.5, pl, () => {
+          // Running sideways: tail, body and legs, then the face on the side it goes to.
+          ctx.scale(dir, 1)
+          seg(ctx, -22, -2, -34, -10 + step, C.ink, 8)
+          seg(ctx, -22, -2, -34, -10 + step, fur, 3.5)
+          for (const [x, s] of [[-16, step], [-8, -step], [4, step], [12, -step]]) {
+            seg(ctx, x, 8, x + s, 20, C.ink, 9)
+            seg(ctx, x, 8, x + s, 19, fur, 4.5)
+          }
+          box(ctx, -25, -11, 42, 22, fur, { stroke: C.ink, line: 3, r: 11 })
+          const ear = b.id % 3
+          for (const k of [-1, 1]) {
+            if (ear === 0) box(ctx, 14 + k * 7 - 3.5, -33, 7, 17, fur, { stroke: C.ink, line: 3, r: 4 })
+            else disc(ctx, 14 + k * (ear === 1 ? 11 : 9), -18, ear === 1 ? 6.5 : 4.5, fur, 3, false)
+          }
+          if (b.gold) for (const x of [-16, -4]) disc(ctx, x, -1, 3, '#F0A020', 0, false)
+          blob(ctx, 14, -5, 14, fur, { mood: 'happy' })
+        })
         ctx.globalAlpha = 1
       }
       const since = this.time - me.flash

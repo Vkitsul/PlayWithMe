@@ -1,7 +1,7 @@
 // Quick Draw: wait for the signal, then tap first. Tapping too soon gives the point away. First to 3.
 
 import { Scene, PLAYERS, other, buzz } from '../engine.js'
-import { C, PLAYER_COLOR, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, label } from '../draw.js'
 import { View3D, blob } from '../three-kit.js'
 
 const WIN = 3
@@ -55,6 +55,13 @@ export class QuickDraw extends Scene {
       m.sad(this.state === 'result' && this.loser === pl)
     }
     v.draw(ctx)
+    // Cowboy hats, tipped up by a win.
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, this.H * 0.3 + 30 + this.hop[pl] * 16, pl, () => {
+      const lost = this.state === 'result' && this.loser === pl
+      ctx.rotate(lost ? 0.35 : Math.sin(this.time * 2 + pl) * 0.05)
+      for (const [x, y, w, h, r] of [[-19, -24, 38, 28, 12], [-38, -3, 76, 12, 6]]) box(ctx, x, y, w, h, '#A8642F', { stroke: C.ink, line: 3.5, r })
+      box(ctx, -19, -7, 38, 6, PLAYER_COLOR[pl], { r: 1 })
+    })
     for (const pl of PLAYERS) {
       const angle = this.angle(pl)
       const t = this.sp(this.W / 2, this.H * 0.62, pl)
