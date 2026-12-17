@@ -2,7 +2,7 @@
 // red and you are sent back. Yellow warns you first.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, circle, label, runner } from '../draw.js'
+import { C, PLAYER_COLOR, box, chequers, circle, label, road, runner, seg } from '../draw.js'
 
 const STEP = 13, BACK = 110, GRACE = 0.12
 
@@ -36,12 +36,11 @@ export class RedLight extends Scene {
 
   drawStatic(ctx) {
     this.ground(ctx, 'meadow')
-    for (const pl of PLAYERS) {
-      const a = this.sp(30, this.goal, pl), b = this.sp(this.W - 30, this.goal, pl)
-      box(ctx, Math.min(a.x, b.x), a.y - 4, Math.abs(b.x - a.x), 8, '#FFFFFF', { stroke: C.ink, line: 2, r: 4 })
-      const s = this.sp(this.W / 2, this.home - 30, pl)
-      box(ctx, s.x - 50, s.y - 3, 100, 6, 'rgba(255,255,255,0.5)', { r: 3 })
-    }
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
+      road(ctx, -104, -this.goal - 20, 208, this.goal - 24, '#8C8798', { shift: 10 })
+      chequers(ctx, 0, -this.goal, 200)
+      seg(ctx, -98, -this.home + 18, 98, -this.home + 18, C.white, 4)
+    })
   }
 
   touchDown(id, x, y, pl) {
@@ -66,20 +65,30 @@ export class RedLight extends Scene {
   }
 
   draw(ctx) {
-    const t = this.time
+    const t = this.time, GLOW = { red: '#FF5A6B', yellow: '#FFC93D', green: '#6CCB5F' }, glow = GLOW[this.light]
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
+      const foe = 1 - pl, hop = p => Math.max(0, 1 - (t - this.hop[p]) * 6) * 8
+      // The colour of the light all round the track, so nobody has to look away from it.
+      box(ctx, -110, -this.goal - 26, 220, this.goal - 12, null, { stroke: glow, line: 9, r: 18 })
+      for (const s of [-1, 1]) circle(ctx, s * 128, -62, 15), (ctx.fillStyle = glow), ctx.fill(), (ctx.lineWidth = 4), (ctx.strokeStyle = C.ink), ctx.stroke()
+      runner(ctx, 52, -this.pos[foe] - hop(foe), 14, PLAYER_COLOR[foe], { stride: this.pos[foe] / 8 })
+      runner(ctx, -34, -this.pos[pl] - hop(pl), 23, PLAYER_COLOR[pl], { stride: this.pos[pl] / 8, mood: this.light === 'red' ? 'wow' : 'happy' })
+      if (this.light === 'green') for (let i = 0; i < 3; i++) seg(ctx, -50 + i * 16, -this.pos[pl] + 36, -50 + i * 16, -this.pos[pl] + 44 + hop(pl) * 2, 'rgba(255,255,255,0.8)', 3)
+      label(ctx, this.light === 'green' ? 'RUN!' : this.light === 'yellow' ? 'Careful…' : 'FREEZE!', 0, -26, 24, { fill: this.light === 'green' ? '#B8F5A8' : this.light === 'yellow' ? C.yellow : '#FFB3BB' })
+    })
     // The traffic light sits on the middle line, turned sideways so both players read it.
     const lx = this.w - 40, ly = this.midY
-    box(ctx, lx - 22, ly - 58, 44, 116, '#2A2850', { stroke: C.ink, line: 4, r: 16 })
-    ;[['red', '#FF5A6B'], ['yellow', '#FFC93D'], ['green', '#6CCB5F']].forEach(([name, color], k) => {
-      circle(ctx, lx, ly - 36 + k * 36, 14)
-      ctx.fillStyle = this.light === name ? color : 'rgba(255,255,255,0.12)'
+    box(ctx, lx - 24, ly - 60, 48, 126, C.ink, { r: 18 })
+    box(ctx, lx - 24, ly - 64, 48, 126, '#3A3768', { stroke: C.ink, line: 4, r: 18 })
+    Object.entries(GLOW).forEach(([name, color], k) => {
+      const on = this.light === name
+      if (on) circle(ctx, lx, ly - 37 + k * 36, 22), (ctx.globalAlpha = 0.35), (ctx.fillStyle = color), ctx.fill(), (ctx.globalAlpha = 1)
+      circle(ctx, lx, ly - 37 + k * 36, 14)
+      ctx.fillStyle = on ? color : 'rgba(255,255,255,0.14)'
       ctx.fill()
+      ctx.lineWidth = 3
+      ctx.strokeStyle = C.ink
+      ctx.stroke()
     })
-    for (const pl of PLAYERS) {
-      const p = this.sp(this.W / 2, this.pos[pl], pl), bounce = Math.max(0, 1 - (t - this.hop[pl]) * 6) * 8
-      runner(ctx, p.x, p.y - (pl ? -bounce : bounce), 22, PLAYER_COLOR[pl], { angle: this.angle(pl), mood: this.light === 'red' ? 'wow' : 'happy' })
-      const q = this.sp(this.W / 2, 30, pl)
-      label(ctx, this.light === 'green' ? 'RUN!' : this.light === 'yellow' ? 'Careful…' : 'FREEZE!', q.x, q.y, 22, { angle: this.angle(pl), fill: this.light === 'green' ? '#B8F5A8' : this.light === 'yellow' ? C.yellow : '#FFB3BB' })
-    }
   }
 }

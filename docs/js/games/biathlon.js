@@ -3,7 +3,7 @@
 // finish; first there wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label, runner } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, circle, disc, label, road, runner, seg } from '../draw.js'
 
 export const LEG = 1500, LOOP = 250, KICK = 34, MAXV = 230, GLIDE = 0.7, TARGETS = 5, HIT = 13, WOBBLE = 34
 
@@ -61,41 +61,88 @@ export class Biathlon extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl)
-      // Progress along the course, with the range marked.
-      const b0 = this.sp(40, 70, pl), share = d => d / me.total
-      const bar = this.W - 80
-      box(ctx, Math.min(b0.x, this.sp(40 + bar, 70, pl).x), b0.y - 6, bar, 12, 'rgba(36,33,59,0.35)', { r: 6 })
-      const rng = this.sp(40 + bar * share(LEG), 70, pl)
-      box(ctx, rng.x - 3, rng.y - 12, 6, 24, '#E0364F', { r: 3 })
-      const me0 = this.sp(40 + bar * Math.min(1, share(me.d)), 70, pl)
-      runner(ctx, me0.x, me0.y, 12, PLAYER_COLOR[pl], { angle: a })
-      const them = this.p[1 - pl], t0 = this.sp(40 + bar * Math.min(1, them.d / them.total), 92, pl)
-      disc(ctx, t0.x, t0.y, 6, PLAYER_COLOR[1 - pl], 2, false)
-      if (me.phase === 'shoot') {
-        // Five targets in a row; the next one has the sight on it.
-        for (let k = 0; k < TARGETS; k++) {
-          const q = this.sp(this.W / 2 + (k - 2) * 60, 230, pl), done = me.shots[k]
-          disc(ctx, q.x, q.y, 22, done === undefined ? C.white : done ? '#3FBF5A' : '#8A8FA0', 3, false)
-          disc(ctx, q.x, q.y, HIT, done === undefined ? C.ink : 'rgba(0,0,0,0.2)', 0, false)
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
+      const me = this.p[pl], them = this.p[1 - pl], shooting = me.phase === 'shoot', top = this.H - 12
+      if (shooting) {
+        // The range: five targets on a board, black when open, flipped to green or grey once shot at.
+        const k = me.shots.length, s = sight(this.time, me.ph), x = (k - 2) * 60 + s.x, y = -230 - s.y
+        for (const d of [-120, 120]) seg(ctx, d, -196, d, -164, C.ink, 9)
+        box(ctx, -156, -266, 312, 72, '#8A6BBE', { stroke: C.ink, line: 4, r: 14 })
+        for (let i = 0; i < TARGETS; i++) {
+          const done = me.shots[i], cx = (i - 2) * 60
+          if (i === k) circle(ctx, cx, -230, 27), (ctx.lineWidth = 4), (ctx.strokeStyle = C.yellow), ctx.stroke()
+          disc(ctx, cx, -230, 22, done === undefined ? C.white : done ? '#6CCB5F' : '#B9B4C4', 3.5, false)
+          if (done === undefined) disc(ctx, cx, -230, HIT, C.ink, 0, false)
+          else label(ctx, done ? '✓' : '✗', cx, -230, 20)
         }
-        const k = me.shots.length, s = sight(this.time, me.ph), q = this.sp(this.W / 2 + (k - 2) * 60 + s.x, 230 + s.y, pl)
-        ctx.beginPath()
-        ctx.arc(q.x, q.y, 16, 0, Math.PI * 2)
-        ctx.lineWidth = 3
-        ctx.strokeStyle = '#E0364F'
-        ctx.stroke()
+        runner(ctx, 0, -112, 26, PLAYER_COLOR[pl])
+        const aim = Math.atan2(x, 100)
+        ctx.save()
+        ctx.translate(10, -118)
+        ctx.rotate(aim)
+        for (const [w, col] of [[12, C.ink], [6, '#8A5A34']]) seg(ctx, 0, 14, 0, -18, col, w)
+        for (const [w, col] of [[8, C.ink], [3, '#C9D2DE']]) seg(ctx, 0, -18, 0, -48, col, w)
+        ctx.restore()
+        if (k < TARGETS) {
+          const on = Math.hypot(s.x, s.y) < HIT
+          for (const [w, col] of [[8, C.ink], [4, on ? '#9BE37E' : '#FF5A6B']]) {
+            circle(ctx, x, y, 18)
+            ctx.lineWidth = w
+            ctx.strokeStyle = col
+            ctx.stroke()
+            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) seg(ctx, x + dx * 12, y + dy * 12, x + dx * 25, y + dy * 25, col, w)
+          }
+        }
       } else {
-        const p = this.sp(this.W / 2, 220, pl)
-        runner(ctx, p.x, p.y, 28, PLAYER_COLOR[pl], { angle: a })
-        for (const side of [0, 1]) {
-          const q = this.sp(this.W / 2 + (side ? 90 : -90), 220, pl)
-          box(ctx, q.x - 8, q.y - 40, 16, 80, me.last === side ? '#FFE28A' : C.white, { stroke: C.ink, line: 2.5, r: 8 })
+        // The trail runs by between the fir trees, the opponent a little way off if close.
+        const at = -150, PX = 0.55, gap = (them.d - me.d) * PX
+        ctx.save()
+        ctx.beginPath()
+        ctx.rect(-this.W / 2, -top, this.W, top - 92)
+        ctx.clip()
+        road(ctx, -84, -top - 20, 168, top, '#DDEFFC', { shift: me.d * PX, line: 'rgba(120,170,220,0.5)', lanes: 3 })
+        const span = 92, lane = Math.floor((me.d * PX) / span)
+        for (let i = -1; i < 5; i++) for (const s of [-1, 1]) {
+          const y = at + 40 - (i * span - ((me.d * PX) % span)) - (s > 0 ? 44 : 0), x = s * (122 + (((lane + i) * 7) % 3) * 12)
+          seg(ctx, x, y, x, y + 10, C.ink, 9)
+          for (const [w, h] of [[22, 0], [17, -15], [11, -29]]) {
+            ctx.beginPath()
+            ctx.moveTo(x - w, y + h)
+            ctx.lineTo(x, y + h - 24)
+            ctx.lineTo(x + w, y + h)
+            ctx.closePath()
+            ctx.lineJoin = 'round'
+            ctx.fillStyle = h ? '#57B86A' : '#3F9A57'
+            ctx.fill()
+            ctx.lineWidth = 3
+            ctx.strokeStyle = C.ink
+            ctx.stroke()
+          }
+        }
+        const ski = (who, x, y, r, col) => {
+          const side = who.last === null ? 0 : who.last ? 1 : -1
+          for (const s of [-1, 1]) for (const [w, c] of [[r * 0.34, C.ink], [r * 0.16, '#FF8F3A']]) seg(ctx, x + s * r * 0.45, y + r * 1.7, x + s * r * 0.45 + s * r * 0.1, y - r * 1.5, c, w)
+          for (const s of [-1, 1]) seg(ctx, x + s * r * 1.1, y - (s === side ? r * 0.5 : 0), x + s * r * 1.45, y + r * 1.5, C.ink, 3)
+          runner(ctx, x, y, r, col, { stride: side * 1.4 })
+        }
+        if (Math.abs(gap) < 400 && them.phase === 'ski') ski(them, 50, at - gap, 14, PLAYER_COLOR[1 - pl])
+        ski(me, -24, at, 24, PLAYER_COLOR[pl])
+        ctx.restore()
+        for (const s of [-1, 1]) {
+          const next = me.last === null || (me.last ? 1 : -1) !== s
+          box(ctx, s * 134 - 32, -106, 64, 54, C.ink, { r: 17 })
+          box(ctx, s * 134 - 32, -110, 64, 54, next ? '#9BE37E' : '#CFC8BC', { stroke: C.ink, line: 3.5, r: 17 })
+          label(ctx, s < 0 ? 'L' : 'R', s * 134, -83, 26, { fill: C.ink, outline: null, alpha: next ? 1 : 0.4 })
         }
       }
-      const t = this.sp(this.W / 2, 30, pl)
-      label(ctx, me.phase === 'shoot' ? `Shot ${me.shots.length + 1} of ${TARGETS}` : `${Math.round(me.v / 8)} km/h · ${Math.max(0, Math.round(me.total - me.d))} m to go`, t.x, t.y, 16, { angle: a })
-    }
+      // Progress along the course, with the range marked.
+      const bar = 190, pos = who => -bar / 2 + bar * Math.min(1, who.d / who.total)
+      seg(ctx, -bar / 2, -56, bar / 2, -56, C.ink, 10)
+      seg(ctx, -bar / 2, -56, bar / 2, -56, '#DDEFFC', 5)
+      disc(ctx, -bar / 2 + (bar * LEG) / me.total, -56, 7, '#FF5A6B', 2.5, false)
+      blob(ctx, pos(them), -56, 8, PLAYER_COLOR[1 - pl])
+      blob(ctx, pos(me), -56, 11, PLAYER_COLOR[pl])
+      label(ctx, shooting ? `Shot ${Math.min(TARGETS, me.shots.length + 1)} of ${TARGETS} · tap on the green` : `${Math.round(me.v / 8)} km/h · ${Math.max(0, Math.round(me.total - me.d))} m to go`, 0, -24, 15)
+    })
   }
 }

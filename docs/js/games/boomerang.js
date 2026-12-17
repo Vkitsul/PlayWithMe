@@ -75,21 +75,65 @@ export class Boomerang extends Scene {
     if (Math.max(a, b) >= GOAL) this.finish(a === b ? null : a > b ? 0 : 1)
   }
 
+  /** The boomerang: two painted wings round a bend. */
+  boom(ctx, x, y, turn) {
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate(turn)
+    ctx.lineJoin = ctx.lineCap = 'round'
+    for (const [w, col, r] of [[16, C.ink, 20], [9, '#D9974F', 20]]) {
+      ctx.beginPath()
+      ctx.moveTo(-r, r * 0.6)
+      ctx.quadraticCurveTo(0, -r * 0.9, r, r * 0.6)
+      ctx.lineWidth = w
+      ctx.strokeStyle = col
+      ctx.stroke()
+    }
+    for (const s of [-1, 1]) seg(ctx, s * 19, 11, s * 14, 4, '#FF5A6B', 8)
+    ctx.restore()
+  }
+
   draw(ctx) {
-    for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl), h = this.sp(HOME.x, HOME.y, pl), b = me.t >= 0 ? round(me.v, me.t) : { x: HOME.x + 26, y: HOME.y + 12 }
+    for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
+      const me = this.p[pl], flying = me.t >= 0, b = flying ? round(me.v, me.t) : { x: HOME.x + 30, y: HOME.y + 10 }
+      const fruit = (x, y, f, r) => {
+        seg(ctx, x, y - r + 2, x + 2, y - r - 6, '#6B4A2B', 4)
+        ctx.beginPath()
+        ctx.ellipse(x + 9, y - r - 4, 8, 4.5, -0.4, 0, Math.PI * 2)
+        ctx.fillStyle = '#5DBB63'
+        ctx.fill()
+        ctx.lineWidth = 2.5
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+        disc(ctx, x, y, r, PAINT[f.c], 3.5)
+      }
       if (this.live || this.over) for (const f of me.there) if (!f.got) {
-        const p = this.sp(f.x, f.y, pl), s = this.sp(f.x + 5, f.y + 19, pl), r = this.sp(f.x, f.y + 11, pl)
-        seg(ctx, r.x, r.y, s.x, s.y, '#4E8A45', 5)
-        disc(ctx, p.x, p.y, 14, PAINT[f.c], 4)
+        ctx.beginPath()
+        ctx.ellipse(f.x, -f.y + 17, 13, 4, 0, 0, Math.PI * 2)
+        ctx.fillStyle = 'rgba(36,33,59,0.2)'
+        ctx.fill()
+        fruit(f.x, -f.y + Math.sin(this.time * 2 + f.x) * 2, f, 15)
       }
       // While aiming only the farthest point shows, the round is for the eye to guess.
-      if (me.v && me.t < 0) { const p = this.sp(HOME.x + me.v.x, HOME.y + me.v.y, pl); disc(ctx, p.x, p.y, 9, C.white, 4, false); for (const k of [0.25, 0.5, 0.75]) { const q = this.sp(HOME.x + me.v.x * k, HOME.y + me.v.y * k, pl); disc(ctx, q.x, q.y, 3.5, C.white, 0, false) } }
-      runner(ctx, h.x, h.y, 24, PLAYER_COLOR[pl], { angle: a })
-      const spin = me.t >= 0 ? this.time * 22 : 0.6, at = (t, d) => this.sp(b.x + Math.cos(spin + t) * d, b.y + Math.sin(spin + t) * d, pl), c = at(0, 0)
-      for (const [w, col] of [[11, C.ink], [6, '#C98A4B']]) for (const t of [-0.9, 0.9]) { const q = at(t, 18); seg(ctx, c.x, c.y, q.x, q.y, col, w) }
-      const t = this.sp(this.W / 2, 20, pl)
-      label(ctx, `${me.score} of ${GOAL} · them ${this.p[1 - pl].score}`, t.x, t.y, 18, { angle: a })
-    }
+      if (me.v && !flying) {
+        for (const k of [0.2, 0.4, 0.6, 0.8]) disc(ctx, HOME.x + me.v.x * k, -HOME.y - me.v.y * k, 4.5, C.white, 2, false)
+        disc(ctx, HOME.x + me.v.x, -HOME.y - me.v.y, 13 + Math.sin(this.time * 8) * 2, 'rgba(255,201,61,0.5)', 4, false)
+        disc(ctx, HOME.x + me.v.x, -HOME.y - me.v.y, 4, C.white, 2.5, false)
+      }
+      runner(ctx, HOME.x, -HOME.y, 25, PLAYER_COLOR[pl], { stride: me.id !== null ? 1.4 : 0, mood: 'happy', look: { x: b.x, y: -b.y } })
+      if (flying) {
+        for (let i = 3; i; i--) {
+          const q = round(me.v, Math.max(0, me.t - i * 0.035))
+          disc(ctx, q.x, -q.y, 14 - i * 3, `rgba(255,255,255,${0.5 - i * 0.1})`, 0, false)
+        }
+        // What it picked comes back with it.
+        me.there.filter(f => f.got).forEach((f, i) => {
+          const q = round(me.v, Math.max(0, me.t - 0.05 * (i + 1)))
+          fruit(q.x, -q.y, f, 10)
+        })
+      }
+      this.boom(ctx, b.x, -b.y, flying ? this.time * 22 : 0.5)
+      label(ctx, `You ${me.score} · them ${this.p[1 - pl].score} · first to ${GOAL}`, HOME.x, -20, 16)
+    })
   }
 }

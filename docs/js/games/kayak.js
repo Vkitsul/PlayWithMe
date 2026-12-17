@@ -72,7 +72,7 @@ export class KayakSlalom extends Scene {
       // Gates ahead, scrolling down: striped poles on a wire, the next one lit.
       this.gates.forEach((gx, k) => {
         const y = (k + 1) * SPACING - view + 90, next = k === me.gate
-        if (y < 40 || y > this.H - 8) return
+        if (y < 40 || y > this.H - 28) return
         const col = k < me.gate ? '#8A8FA0' : k % 2 ? '#FF5A6B' : '#3FBF5A'
         seg(ctx, gx - GAP / 2, -y, gx + GAP / 2, -y, next ? C.yellow : 'rgba(255,255,255,0.6)', next ? 5 : 3)
         for (const s of [-1, 1]) {

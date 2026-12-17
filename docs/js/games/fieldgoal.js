@@ -23,7 +23,7 @@ export class FieldGoal extends Scene {
     this.ground(ctx, 'meadow')
     for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
       const x = this.W / 2 - 26
-      for (let y = 100, k = 0; y < this.H - 20; y += 44, k++) {
+      for (let y = 100, k = 0; y < this.H - 46; y += 44, k++) {
         ctx.fillStyle = k % 2 ? 'rgba(255,255,255,0.1)' : 'rgba(20,90,50,0.12)'
         ctx.fillRect(-x, -y - 44, 2 * x, 44)
         seg(ctx, -x, -y, x, -y, 'rgba(255,255,255,0.6)', 3)

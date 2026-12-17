@@ -71,7 +71,7 @@ export class PaperBoat extends Scene {
       }
       for (const rock of this.rocks) {
         const y = BOAT_Y + rock.d - me.d
-        if (y < -40 || y > this.H + 40) continue
+        if (y < -40 || y > this.H - 18) continue
         const p = this.sp(rock.x, y, pl)
         disc(ctx, p.x, p.y, rock.r, '#8C8C9E', 4)
       }

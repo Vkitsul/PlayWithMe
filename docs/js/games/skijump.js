@@ -2,7 +2,7 @@
 // you come down to land cleanly; miss it and you fall and lose distance. Three jumps each; longest total wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, label, runner, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, label, runner, seg } from '../draw.js'
 
 export const JUMPS = 3, LIP = 0.45, SWEET = 50, FLIGHT = 1.6, LAND = 0.35
 
@@ -16,11 +16,32 @@ export class SkiJump extends Scene {
 
   drawStatic(ctx) {
     this.ground(ctx, 'snow')
-    for (const pl of PLAYERS) {
-      const a = this.sp(10, this.H - 40, pl), b = this.sp(this.W * LIP, this.H * 0.45, pl), c = this.sp(this.W * LIP + 30, this.H * 0.47, pl), d = this.sp(this.W - 10, 60, pl)
-      seg(ctx, a.x, a.y, b.x, b.y, '#8AA7C9', 8)
-      seg(ctx, c.x, c.y, d.x, d.y, '#FFFFFF', 10)
-    }
+    const lip = this.W * LIP, top = this.slope(lip)
+    for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
+      // The ramp on its trestle, dropping away behind the lip to a long run-out.
+      ctx.beginPath()
+      for (const [x, y] of [[8, 42], [8, this.slope(8)], [lip, top], [lip + 4, top - 14]]) ctx.lineTo(x, -y)
+      ctx.quadraticCurveTo(lip + 14, -50, lip + 62, -50)
+      ctx.lineTo(this.W - 8, -50)
+      ctx.lineTo(this.W - 8, -42)
+      ctx.closePath()
+      ctx.lineJoin = 'round'
+      ctx.fillStyle = '#A9CDEE'
+      ctx.fill()
+      ctx.lineWidth = 4
+      ctx.strokeStyle = C.ink
+      ctx.stroke()
+      // Beams inside the ramp, then a thick cap of snow.
+      for (let x = 18; x < lip - 20; x += 36) seg(ctx, x, -50, Math.min(lip - 4, x + 60), -Math.min(this.slope(x + 60), this.slope(x)) + 10, 'rgba(255,255,255,0.45)', 5)
+      seg(ctx, 17, -this.slope(17) + 11, lip - 7, -top + 9, '#FFFFFF', 13)
+      seg(ctx, 17, -this.slope(17) + 8, lip - 6, -top + 7, '#C9E2F7', 4)
+      // Let go on the green.
+      seg(ctx, lip - 34, -this.slope(lip - 34) + 4, lip - 2, -top + 4, '#6CCB5F', 8)
+      for (const [k, x] of [0.62, 0.76, 0.9].entries()) {
+        seg(ctx, this.W * x, -50, this.W * x, -78, C.ink, 4)
+        box(ctx, this.W * x, -80, 18, 12, ['#FFC93D', '#FF8F3A', '#FF5A6B'][k], { stroke: C.ink, line: 2.5, r: 3 })
+      }
+    })
   }
 
   /** Height of the in-run at x, in the player's own coordinates. */
@@ -76,22 +97,30 @@ export class SkiJump extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
-      const me = this.j[pl], ang = this.angle(pl)
-      let x = me.x, y = this.slope(me.x) + 14
+    const lip = this.W * LIP, tilt = Math.atan2(this.H * 0.55 - 40, lip - 10)
+    for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
+      const me = this.j[pl], them = this.j[1 - pl], f = me.air ? Math.min(1, (this.time - me.air.t0) / FLIGHT) : 0
+      let x = me.x, y = this.slope(me.x) + 16
       if (me.air) {
-        const f = Math.min(1, (this.time - me.air.t0) / FLIGHT), reach = Math.min(this.W - 30, this.W * LIP + (this.W * 0.55 - 30) * Math.min(1, me.air.v / 420))
-        x = this.W * LIP + (reach - this.W * LIP) * f
+        const reach = Math.min(this.W - 30, lip + (this.W * 0.55 - 30) * Math.min(1, me.air.v / 420))
+        x = lip + (reach - lip) * f
         y = this.H * 0.47 + 14 - (this.H * 0.47 - 60) * f + Math.sin(f * Math.PI) * 50
+        ctx.beginPath()
+        ctx.ellipse(x, -56, 8 + 12 * f, 4, 0, 0, Math.PI * 2)
+        ctx.fillStyle = 'rgba(36,33,59,0.2)'
+        ctx.fill()
       }
-      const p = this.sp(x, y, pl)
-      runner(ctx, p.x, p.y, me.hold !== null ? 13 : 16, PLAYER_COLOR[pl], { angle: ang, mood: me.air?.clean === false ? 'wow' : 'happy' })
-      if (me.air && this.time - me.air.t0 > FLIGHT - LAND && me.air.clean === null) {
-        const t = this.sp(this.W / 2, 110, pl)
-        label(ctx, 'Land!', t.x, t.y, 26, { angle: ang, fill: C.yellow })
-      }
-      const s = this.sp(this.W / 2, 22, pl)
-      label(ctx, `Jump ${Math.min(JUMPS, me.jump + 1)} of ${JUMPS} · ${me.total} m`, s.x, s.y, 16, { angle: ang, fill: C.white })
-    }
+      const fell = me.air?.clean === false, crouch = me.hold !== null && !me.air
+      if (me.v > 60 && !me.air) for (let i = 1; i < 4; i++) seg(ctx, x - i * 13, -y - i * 8, x - i * 13 - 9, -y - i * 8 - 6, 'rgba(255,255,255,0.9)', 3)
+      ctx.save()
+      ctx.translate(x, -y)
+      ctx.rotate(me.air ? -0.35 + f * 0.6 + (fell ? Math.sin(this.time * 22) * 0.5 : 0) : tilt)
+      for (const [w, col] of [[9, C.ink], [4, '#FF8F3A']]) for (const d of [13, 19]) seg(ctx, -24, d, 30, d - (me.air ? 5 : 0), col, w)
+      runner(ctx, me.air ? 5 : 0, crouch ? 4 : 0, crouch ? 14 : 18, PLAYER_COLOR[pl], { stride: me.air ? 1.5 : 0, mood: fell ? 'wow' : 'happy' })
+      ctx.restore()
+      if (me.hold !== null && !me.air && Math.abs(x - lip) < SWEET * 0.7) label(ctx, 'Let go!', this.W * 0.72, -this.H * 0.62, 26, { fill: C.yellow })
+      if (me.air && this.time - me.air.t0 > FLIGHT - LAND && me.air.clean === null) label(ctx, 'Tap to land!', this.W * 0.68, -this.H * 0.62, 26, { fill: C.yellow })
+      label(ctx, `Jump ${Math.min(JUMPS, me.jump + 1)} of ${JUMPS} · ${me.total} m · them ${them.total} m`, this.W / 2, -22, 15)
+    })
   }
 }

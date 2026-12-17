@@ -3,7 +3,7 @@
 // reach it. Both calves run the same way. First to five calves.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, disc, label, runner, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, circle, disc, label, runner, seg } from '../draw.js'
 
 export const GOAL = 5, FLIGHT = 0.45, RECOIL = 0.7, SWING = 1.4, SMALL = 14, WIDE = 44, HAND_Y = 70
 
@@ -33,7 +33,14 @@ export class Lasso extends Scene {
 
   begin() { this.t0 = this.time }
 
-  drawStatic(ctx) { this.ground(ctx, 'western') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'western')
+    // The fence between the paddock and the ropers.
+    for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
+      for (const y of [-112, -124]) for (const [w, col] of [[10, C.ink], [5, '#C98A4A']]) seg(ctx, 12, y, this.W - 12, y, col, w)
+      for (let x = 22; x < this.W; x += (this.W - 44) / 6) box(ctx, x - 6, -136, 12, 34, '#A86F35', { stroke: C.ink, line: 3, r: 4 })
+    })
+  }
 
   calf() { return calfAt(this.path, this.time - this.t0) }
 
@@ -75,38 +82,63 @@ export class Lasso extends Scene {
     }
   }
 
+  /** The calf, trotting the way it is going. */
+  drawCalf(ctx, c, way) {
+    ctx.save()
+    ctx.translate(c.x, -c.y)
+    ctx.beginPath()
+    ctx.ellipse(0, 21, 28, 7, 0, 0, Math.PI * 2)
+    ctx.fillStyle = 'rgba(36,33,59,0.22)'
+    ctx.fill()
+    ctx.scale(way, 1)
+    const trot = Math.sin(this.time * 16) * 5
+    for (const [x, d] of [[-17, trot], [-8, -trot], [9, trot], [17, -trot]]) for (const [w, col] of [[10, C.ink], [5, '#B57A4A']]) seg(ctx, x, 8, x + d, 22, col, w)
+    for (const [w, col] of [[8, C.ink], [3, '#B57A4A']]) seg(ctx, -26, -6, -35, 4 + trot * 0.6, col, w)
+    box(ctx, -28, -16, 54, 31, '#B57A4A', { stroke: C.ink, line: 3.5, r: 14 })
+    for (const [x, y, r] of [[-14, -5, 7], [4, 5, 5]]) disc(ctx, x, y, r, '#FFF3DE', 0, false)
+    for (const s of [-1, 1]) for (const [w, col] of [[10, C.ink], [5, '#8A5230']]) seg(ctx, 26 + s * 13, -19, 26 + s * 20, -23, col, w)
+    for (const s of [-1, 1]) for (const [w, col] of [[8, C.ink], [3.5, '#FFF3DE']]) seg(ctx, 26 + s * 7, -29, 26 + s * 10, -35, col, w)
+    blob(ctx, 26, -17, 15, '#B57A4A', { mood: 'happy' })
+    ctx.restore()
+  }
+
   draw(ctx) {
-    const c = this.calf()
-    for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl), cp = this.sp(c.x, c.y, pl), hand = this.sp(this.W / 2, HAND_Y, pl)
-      blob(ctx, cp.x, cp.y, 22, '#B57A4A', { angle: a })
-      const spot = this.sp(c.x - 8, c.y + 4, pl)
-      disc(ctx, spot.x, spot.y, 6, '#FFFDF7', 0, false)
-      runner(ctx, hand.x, hand.y, 24, PLAYER_COLOR[pl], { angle: a })
+    const c = this.calf(), was = calfAt(this.path, this.time - this.t0 - 0.05)
+    for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
+      const me = this.p[pl], cx = this.W / 2
+      this.drawCalf(ctx, c, c.x < was.x ? -1 : 1)
+      runner(ctx, cx, -HAND_Y, 25, PLAYER_COLOR[pl], { stride: me.id !== null || me.at ? 1.5 : 0 })
+      // A cowboy hat.
+      ctx.beginPath()
+      ctx.ellipse(cx, -HAND_Y - 20, 31, 8, 0, 0, Math.PI * 2)
+      ctx.fillStyle = '#A86F35'
+      ctx.fill()
+      ctx.lineWidth = 3.5
+      ctx.strokeStyle = C.ink
+      ctx.stroke()
+      box(ctx, cx - 16, -HAND_Y - 42, 32, 22, '#A86F35', { stroke: C.ink, line: 3.5, r: 9 })
+      box(ctx, cx - 15, -HAND_Y - 28, 30, 6, '#FF5A6B', { r: 2 })
       if (me.id !== null) {
         // The loop spins over your head while you hold.
-        const r = loop(this.time - me.held), s = this.time * 10, q = this.sp(this.W / 2 + Math.cos(s) * 10, HAND_Y + 40 + Math.sin(s) * 6, pl)
-        this.ring(ctx, q.x, q.y, r)
+        const r = loop(this.time - me.held), s = this.time * 10, x = cx + Math.cos(s) * 10, y = -HAND_Y - 62 - Math.sin(s) * 6
+        this.ring(ctx, x, y, r)
+        label(ctx, r > WIDE * 0.8 ? 'Wide!' : 'Swinging…', cx + 112, -HAND_Y, 19, { fill: r > WIDE * 0.8 ? C.yellow : C.white })
       }
       if (me.at) {
-        const f = Math.min(1, (this.time - me.throwAt) / FLIGHT), x = this.W / 2 + (me.at.x - this.W / 2) * f, y = HAND_Y + (me.at.y - HAND_Y) * f
-        const q = this.sp(x, y, pl)
-        seg(ctx, hand.x, hand.y, q.x, q.y, '#C9A36B', 3)
-        this.ring(ctx, q.x, q.y, me.size)
+        const f = Math.min(1, (this.time - me.throwAt) / FLIGHT), x = cx + (me.at.x - cx) * f, y = -HAND_Y - (me.at.y - HAND_Y) * f
+        for (const [w, col] of [[8, C.ink], [4, '#E6C28A']]) seg(ctx, cx + 22, -HAND_Y - 10, x, y + me.size, col, w)
+        this.ring(ctx, x, y, me.size)
       }
-      const t = this.sp(this.W / 2, 22, pl)
-      label(ctx, `Calves ${me.got} · them ${this.p[1 - pl].got} · first to ${GOAL}`, t.x, t.y, 17, { angle: a })
-    }
+      label(ctx, `Calves ${me.got} · them ${this.p[1 - pl].got} · first to ${GOAL}`, cx, -22, 16)
+    })
   }
 
   ring(ctx, x, y, r) {
-    ctx.beginPath()
-    ctx.arc(x, y, r, 0, Math.PI * 2)
-    ctx.lineWidth = 6
-    ctx.strokeStyle = C.ink
-    ctx.stroke()
-    ctx.lineWidth = 3
-    ctx.strokeStyle = '#E6C28A'
-    ctx.stroke()
+    for (const [w, col] of [[10, C.ink], [5, '#E6C28A']]) {
+      circle(ctx, x, y, r)
+      ctx.lineWidth = w
+      ctx.strokeStyle = col
+      ctx.stroke()
+    }
   }
 }

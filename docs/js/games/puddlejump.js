@@ -2,7 +2,7 @@
 // socks and back to where you were. A long jump may skip a whole island. The same puddles for both. First past fifteen.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, label, runner } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, chequers, circle, disc, label, runner, seg } from '../draw.js'
 
 export const GOAL = 15, POWER = 250, MOST = 300, FLY = 0.38, WET = 0.9
 const AT = 70, LOW = 130
@@ -64,23 +64,61 @@ export class PuddleJump extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl), k = me.fly ? (this.time - me.fly.at) / FLY : 0, wet = this.time - me.wet < WET, low = me.id !== null ? this.power(me) / MOST : 0
+    for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
+      const me = this.p[pl], them = this.p[1 - pl], k = me.fly ? (this.time - me.fly.at) / FLY : 0, wet = this.time - me.wet < WET, low = me.id !== null ? this.power(me) / MOST : 0
       // The world scrolls under the jumper.
-      const cam = me.x - AT, up = Math.sin(Math.PI * Math.min(1, k)) * 70
-      this.local(ctx, pl, () => {
-        box(ctx, 3, LOW - 46, this.W - 6, 40, '#4FB4FF', { stroke: C.ink, line: 4, r: 8 })
-        for (const [s, e] of this.land) {
-          const x1 = Math.max(5, s - cam), x2 = Math.min(this.W - 5, e - cam)
-          if (x2 > x1 + 4) box(ctx, x1, LOW - 50, x2 - x1, 50, '#7BC86C', { stroke: C.ink, line: 4, r: 9 })
-        }
+      const cam = me.x - AT, up = Math.sin(Math.PI * Math.min(1, k)) * 70, W = this.W
+      ctx.save()
+      ctx.beginPath()
+      ctx.roundRect(6, -LOW - 20, W - 12, LOW - 22, 14)
+      ctx.clip()
+      box(ctx, 6, -LOW + 12, W - 12, 80, '#4FB4FF', { r: 0 })
+      ctx.beginPath()
+      ctx.moveTo(0, -LOW + 14)
+      for (let x = 0; x <= W; x += 14) ctx.lineTo(x, -LOW + 12 + Math.sin((x + cam) * 0.09 + this.time * 3) * 3)
+      ctx.lineWidth = 5
+      ctx.strokeStyle = '#D6F0FF'
+      ctx.stroke()
+      for (let i = 0; i < 6; i++) {
+        const x = ((((i * 71 - cam * 0.9) % (W + 60)) + W + 60) % (W + 60)) - 30
+        seg(ctx, x, -LOW + 34 + (i % 3) * 14, x + 18, -LOW + 34 + (i % 3) * 14, 'rgba(255,255,255,0.45)', 3)
+      }
+      this.land.forEach(([s, e], i) => {
+        const x = s - cam, w = e - s
+        if (x > W + 10 || x + w < -10) return
+        box(ctx, x, -LOW, w, 110, '#B57A4A', { stroke: C.ink, line: 4, r: 10 })
+        box(ctx, x + 2, -LOW + 1, w - 4, 15, '#7BC86C', { r: 8 })
+        for (const d of [0.3, 0.7]) disc(ctx, x + w * d, -LOW + 34 + d * 24, 4, '#8A5A34', 0, false)
+        if (i === GOAL) chequers(ctx, x + w / 2, -LOW + 34, w - 14)
+        else if (i) label(ctx, `${i}`, x + w / 2, -LOW + 36, 17)
       })
-      const p = this.sp(AT, LOW + 18 - low * 8 + up - (wet ? 22 : 0), pl)
-      runner(ctx, p.x, p.y, 19 - low * 4, wet ? '#7ED0F5' : PLAYER_COLOR[pl], { angle: a })
-      const bar = this.sp(this.W / 2, 215, pl), t = this.sp(this.W / 2, 34, pl)
-      box(ctx, bar.x - 100, bar.y - 11, 200, 22, 'rgba(255,255,255,0.8)', { stroke: C.ink, line: 4, r: 11 })
-      if (low > 0.04) box(ctx, pl ? bar.x + 97 - 194 * low : bar.x - 97, bar.y - 8, 194 * low, 16, PLAYER_COLOR[pl], { r: 8 })
-      label(ctx, `Puddle ${me.on} of ${GOAL} · them ${this.p[1 - pl].on}`, t.x, t.y, 17, { angle: a })
-    }
+      ctx.restore()
+      box(ctx, 6, -LOW - 20, W - 12, LOW - 22, null, { stroke: C.ink, line: 4, r: 14 })
+      const y = -(LOW + 21 - low * 9 + up - (wet ? 30 : 0))
+      if (wet) for (let i = 0; i < 5; i++) {
+        const t = (this.time - me.wet) / WET, d = (i - 2) * 15
+        circle(ctx, AT + d * (1 + t), -LOW - 8 - Math.sin(Math.min(1, t * 1.6) * Math.PI) * (34 - Math.abs(d) * 0.5), 5 * (1 - t))
+        ctx.fillStyle = '#8FD3FF'
+        ctx.fill()
+        ctx.lineWidth = 2
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+      }
+      // Crouching lower the longer the press, then stretched out in the air.
+      ctx.save()
+      ctx.translate(AT, y)
+      ctx.scale(1 + low * 0.18 - (me.fly ? 0.06 : 0), 1 - low * 0.22 + (me.fly ? 0.08 : 0))
+      runner(ctx, 0, 0, 20, wet ? '#7ED0F5' : PLAYER_COLOR[pl], { angle: me.fly ? 0.4 - k * 0.6 : 0, stride: me.fly ? 1.5 : 0, mood: wet ? 'sad' : me.fly ? 'wow' : 'happy' })
+      ctx.restore()
+      box(ctx, W / 2 - 104, -254, 208, 26, C.cream, { stroke: C.ink, line: 4, r: 13 })
+      if (low > 0.05) box(ctx, W / 2 - 100, -250, 200 * low, 18, PLAYER_COLOR[pl], { r: 9 })
+      for (const d of [0.25, 0.5, 0.75]) seg(ctx, W / 2 - 100 + 200 * d, -250, W / 2 - 100 + 200 * d, -240, 'rgba(36,33,59,0.5)', 3)
+      // How far along both of you are.
+      seg(ctx, 40, -282, W - 40, -282, C.ink, 9)
+      seg(ctx, 40, -282, W - 40, -282, '#8FD3FF', 4)
+      blob(ctx, 40 + ((W - 80) * Math.min(GOAL, them.on)) / GOAL, -282, 8, PLAYER_COLOR[1 - pl])
+      blob(ctx, 40 + ((W - 80) * Math.min(GOAL, me.on)) / GOAL, -282, 11, PLAYER_COLOR[pl])
+      label(ctx, `Puddle ${me.on} of ${GOAL} · them ${them.on}`, W / 2, -22, 16)
+    })
   }
 }

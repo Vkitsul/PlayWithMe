@@ -24,8 +24,9 @@ export class Hurdles extends Scene {
   drawStatic(ctx) {
     this.ground(ctx, 'meadow')
     for (const pl of PLAYERS) this.local(ctx, pl, () => {
-      box(ctx, 0, GROUND - 26, this.W, 26, '#E0704F', { stroke: C.ink, line: 3 })
-      box(ctx, 0, GROUND - 4, this.W, 4, '#F6E6C8')
+      // A striped banner behind the track.
+      for (let k = 0; k < 8; k++) box(ctx, (this.W * k) / 8, GROUND + 4, this.W / 8, 20, k % 2 ? '#5B6CE0' : '#FFF3DE', { stroke: C.ink, line: 3, r: 0 })
+      box(ctx, -8, GROUND - 34, this.W + 16, 36, '#D9744F', { stroke: C.ink, line: 4, r: 0 })
       for (const [k, name] of ['L', 'JUMP', 'R'].entries()) {
         const x = (this.W / 3) * k + 8, w = this.W / 3 - 16
         box(ctx, x, PAD_Y - 32 - 4, w, 64, C.ink, { r: 18 })
@@ -34,7 +35,7 @@ export class Hurdles extends Scene {
     })
     for (const pl of PLAYERS) for (const [k, name] of ['L', 'JUMP', 'R'].entries()) {
       const p = this.sp((this.W / 3) * (k + 0.5), PAD_Y, pl)
-      label(ctx, name, p.x, p.y, name === 'JUMP' ? 18 : 24, { angle: this.angle(pl) })
+      label(ctx, name, p.x, p.y, name === 'JUMP' ? 20 : 26, { angle: this.angle(pl) })
     }
   }
 
@@ -62,24 +63,21 @@ export class Hurdles extends Scene {
         // Standing: a post and a striped bar; knocked down: the bar lies flat past it.
         const down = r.down.has(i), z = down ? 0.12 : CLEAR + 0.08, foot = this.at(pl, h), post = this.at(pl, h, z)
         const bar0 = this.at(pl, h - (down ? 0 : 0.32), z), bar1 = this.at(pl, h + (down ? 0.9 : 0.32), z)
-        seg(ctx, foot.x, foot.y, post.x, post.y, C.ink, 4)
-        seg(ctx, bar0.x, bar0.y, bar1.x, bar1.y, C.ink, 10)
-        seg(ctx, bar0.x, bar0.y, bar1.x, bar1.y, '#FFFFFF', 6)
-        seg(ctx, (bar0.x * 2 + bar1.x) / 3, (bar0.y * 2 + bar1.y) / 3, (bar0.x + bar1.x * 2) / 3, (bar0.y + bar1.y * 2) / 3, '#E8303F', 6)
+        const heel = this.at(pl, h - 0.4), toe = this.at(pl, h + 0.4)
+        seg(ctx, heel.x, heel.y, toe.x, toe.y, C.ink, 6)
+        for (const [w, col] of [[10, C.ink], [5, '#FFC93D']]) if (!down) seg(ctx, foot.x, foot.y, post.x, post.y, col, w)
+        seg(ctx, bar0.x, bar0.y, bar1.x, bar1.y, C.ink, 14)
+        seg(ctx, bar0.x, bar0.y, bar1.x, bar1.y, '#FFFFFF', 8)
+        seg(ctx, (bar0.x * 2 + bar1.x) / 3, (bar0.y * 2 + bar1.y) / 3, (bar0.x + bar1.x * 2) / 3, (bar0.y + bar1.y * 2) / 3, '#FF5A6B', 8)
       }
-      // The runner: legs pump with the steps, a lean when stumbling.
-      const body = this.at(pl, r.d, r.z + 0.85), hipL = this.at(pl, r.d - 0.12, r.z + 0.5), hipR = this.at(pl, r.d + 0.12, r.z + 0.5)
-      const swing = Math.sin(r.step * Math.PI) * 0.35, air = r.z > 0.05
-      for (const [hip, k] of [[hipL, 1], [hipR, -1]]) {
-        const foot = this.at(pl, r.d + (air ? 0.3 * k : swing * k), r.z + (air ? 0.15 : 0))
-        seg(ctx, hip.x, hip.y, foot.x, foot.y, C.ink, 6)
-      }
+      // The runner pumps arms and legs with the steps, and leans when stumbling.
+      const body = this.at(pl, r.d, r.z + 0.78), air = r.z > 0.05
       const sh = this.at(pl, r.d, 0)
       ctx.beginPath()
       ctx.ellipse(sh.x, sh.y, 18 - r.z * 4, 5, 0, 0, Math.PI * 2)
       ctx.fillStyle = 'rgba(36,33,59,0.25)'
       ctx.fill()
-      runner(ctx, body.x, body.y, 23, PLAYER_COLOR[pl], { angle: this.angle(pl) + (r.trip > 0 ? 0.5 : air ? -0.15 : 0) * (pl ? -1 : 1), mood: r.trip > 0 ? 'sad' : 'happy', blink: (t + pl) % 3.3 > 3.2 })
+      runner(ctx, body.x, body.y, 24, PLAYER_COLOR[pl], { angle: this.angle(pl) + (r.trip > 0 ? 0.5 : air ? -0.15 : 0.1), stride: air ? Math.PI / 2 : r.step * Math.PI, mood: r.trip > 0 ? 'sad' : 'happy', blink: (t + pl) % 3.3 > 3.2 })
       // Both runners on a little map along the top of each half.
       const y = this.H - 18, a = this.sp(20, y, pl), b = this.sp(this.W - 20, y, pl)
       seg(ctx, a.x, a.y, b.x, b.y, 'rgba(36,33,59,0.35)', 6)
