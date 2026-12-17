@@ -95,7 +95,7 @@ export class WindyWashing extends Scene {
 
   draw(ctx) {
     const now = this.now
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], t = this.sp(this.W / 2, 26, pl)
       this.local(ctx, pl, () => {
         for (const px of [10, this.W - 10]) for (const [w, col] of [[14, C.ink], [7, '#A9713F']]) seg(ctx, px, 92, px, LINE + 22, col, w)

@@ -77,7 +77,7 @@ export class FairShare extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const a = this.angle(pl), cut = this.cuts[pl], o = { x: this.W / 2, y: CY }
       // The cake, and once cut, the two pieces in two colours.
       const pieces = cut ? [clip(this.cake, sub(cut.a, o), sub(cut.b, o)), clip(this.cake, sub(cut.b, o), sub(cut.a, o))] : [this.cake]

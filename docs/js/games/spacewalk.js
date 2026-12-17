@@ -57,7 +57,7 @@ export class SpaceWalk extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl), star = this.stars[me.got]
       if (star) {
         const s = this.sp(star.x, star.y, pl)

@@ -78,7 +78,7 @@ export class TiltTable extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl), { goal, traps } = this.tables[me.n], lo = this.sp(0, LOW - 18, pl), hi = this.sp(this.W, this.H - 4, pl)
       box(ctx, Math.min(lo.x, hi.x) + 4, Math.min(lo.y, hi.y), this.W - 8, this.H - LOW + 14, '#E2B77C', { stroke: C.ink, line: 5, r: 18 })
       for (const t of traps) { const p = this.sp(t.x, t.y, pl); disc(ctx, p.x, p.y, HOLE, '#3B2A4A', 4, false) }

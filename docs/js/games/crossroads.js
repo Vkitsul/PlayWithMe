@@ -83,7 +83,7 @@ export class Crossroads extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl)
       const h0 = this.sp(0, this.cy - 22, pl), h1 = this.sp(this.W, this.cy + 22, pl)
       box(ctx, Math.min(h0.x, h1.x), Math.min(h0.y, h1.y), this.W, 44, '#5A5A6E', { r: 0 })

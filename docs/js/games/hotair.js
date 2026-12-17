@@ -19,7 +19,7 @@ export class HotAirRace extends Scene {
     for (const pl of PLAYERS) this.movePad(pl)
   }
 
-  get sky() { return this.H - 40 }
+  get sky() { return this.H - 100 }
   movePad(pl) {
     const me = this.b[pl]
     do me.pad = 50 + Math.random() * (this.W - 100)
@@ -68,7 +68,7 @@ export class HotAirRace extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.b[pl], a = this.angle(pl), pad = this.sp(me.pad, 22, pl)
       box(ctx, pad.x - PAD, pad.y - 6, PAD * 2, 12, C.yellow, { stroke: C.ink, line: 3, r: 6 })
       for (const x of [-18, 0, 18]) box(ctx, pad.x + x - 5, pad.y - 3, 10, 6, C.red, { r: 2 })

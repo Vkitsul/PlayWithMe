@@ -112,7 +112,7 @@ export class TurtleDash extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl)
       for (const p of me.turtles) this.turtle(ctx, pl, p)
       for (const g of me.gulls) {

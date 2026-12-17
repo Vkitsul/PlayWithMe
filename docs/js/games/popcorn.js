@@ -61,7 +61,7 @@ export class Popcorn extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl), bad = me.air.some(k => k.burnt && Math.abs(k.x - me.x) < BUCKET && k.y < LINE + 70)
       this.facing(ctx, this.pot.x, this.pot.y, pl, () => {
         // A pot with a lid that rattles as the corn pops, over small flames.

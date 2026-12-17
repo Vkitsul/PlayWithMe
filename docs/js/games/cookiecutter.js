@@ -71,7 +71,7 @@ export class CookieCutter extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl), m = this.sp(this.W / 2, MID, pl), r = this.r, bad = this.time - me.bad < 0.7
       disc(ctx, m.x, m.y, DOUGH, '#F6DDAA', 6)
       // Flour on the dough, the same specks every time.

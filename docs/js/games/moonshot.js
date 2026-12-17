@@ -111,7 +111,7 @@ export class MoonShot extends Scene {
 
   draw(ctx) {
     const on = this.live || this.over
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl), at = q => this.sp(q.x, q.y, pl), t = this.sp(this.W / 2, 30, pl), h = at(HOME)
       for (const q of me.way) { const p = at(q); disc(ctx, p.x, p.y, 3, 'rgba(255,255,255,0.55)', 0, false) }
       if (on) {

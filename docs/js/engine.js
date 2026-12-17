@@ -219,6 +219,21 @@ export class Scene {
     ctx.restore()
   }
 
+  /** Goes over both players and keeps what is drawn for each one inside their own half. */
+  *halves(ctx) {
+    for (const pl of PLAYERS) {
+      ctx.save()
+      ctx.beginPath()
+      ctx.rect(0, pl === BLUE ? this.midY : 0, this.w, pl === BLUE ? this.h - this.midY : this.midY)
+      ctx.clip()
+      try {
+        yield pl
+      } finally {
+        ctx.restore()
+      }
+    }
+  }
+
   /** Runs `paint` around a local point with the context turned to the player: right is their right, up is away from them. */
   facing(ctx, lx, ly, pl, paint) {
     const p = this.sp(lx, ly, pl)

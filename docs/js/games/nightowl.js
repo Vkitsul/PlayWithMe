@@ -52,7 +52,7 @@ export class NightOwl extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl), owl = this.spots[me.got]
       // Darkness over your half, with a hole where the torch shines.
       const f = this.field, top = pl === 0 ? this.midY : f.y

@@ -79,7 +79,7 @@ export class BugLoop extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl)
       for (const b of me.bugs) {
         const p = this.sp(b.x, b.y, pl), k = Math.min(1, (this.time - b.born) * 3), d = b.dir * -1 + a, hx = Math.cos(d) * 9, hy = Math.sin(d) * 9

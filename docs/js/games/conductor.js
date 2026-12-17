@@ -60,7 +60,7 @@ export class Conductor extends Scene {
 
   draw(ctx) {
     const next = this.beats.slice(this.k, this.k + 2)
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl), t = this.sp(this.W / 2, 24, pl)
       SPOTS.forEach((s, i) => {
         const p = this.sp(s.x, s.y, pl), on = next[0]?.at === i, then = next[1]?.at === i, age = this.time - me.hit[i]

@@ -76,7 +76,7 @@ export class BounceBlanket extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl), x = this.basket(me), l = this.sp(x - RIM, RIM_Y, pl), r = this.sp(x + RIM, RIM_Y, pl), lo = this.sp(x - RIM + 12, RIM_Y - 42, pl), ro = this.sp(x + RIM - 12, RIM_Y - 42, pl)
       ctx.beginPath()
       ctx.moveTo(l.x, l.y)

@@ -91,7 +91,7 @@ export class LevelLift extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl), want = this.lit[me.score]
       this.holes.forEach((h, i) => {
         const p = this.sp(h.x, h.y, pl)

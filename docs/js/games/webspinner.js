@@ -87,7 +87,7 @@ export class WebSpinner extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl), t = this.sp(this.W / 2, 34, pl)
       if (me.web) {
         const p = this.sp(me.web.a.x, me.web.a.y, pl), q = this.sp(me.web.b.x, me.web.b.y, pl)

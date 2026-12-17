@@ -58,7 +58,7 @@ export class DeadCentre extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl), { pts, kind } = this.q
       if (this.live || this.over) {
         const path = pts.map(q => this.sp(q.x, q.y, pl))

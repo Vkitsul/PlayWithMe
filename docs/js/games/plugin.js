@@ -68,7 +68,7 @@ export class PlugIt extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl), { from, to } = this.boards[me.n]
       for (const x of [SIDE, this.W - SIDE]) { const p = this.sp(x, LOW + 2 * GAP, pl); box(ctx, p.x - 27, p.y - 2.5 * GAP, 54, 5 * GAP, '#3B3654', { stroke: C.ink, line: 5, r: 16 }) }
       if (this.live || this.over) {

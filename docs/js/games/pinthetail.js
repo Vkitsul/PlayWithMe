@@ -54,7 +54,7 @@ export class PinTheTail extends Scene {
 
   draw(ctx) {
     const dark = !this.reveal && this.time - this.shownAt >= SHOW
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const a = this.angle(pl), d = this.d, t = tailOf(d), tp = this.sp(t.x, t.y, pl)
       if (dark) {
         const p = this.sp(this.W / 2, 220, pl)

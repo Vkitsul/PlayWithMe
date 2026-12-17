@@ -69,7 +69,7 @@ export class DronePost extends Scene {
 
   draw(ctx) {
     const gust = wind(this.time) / WIND
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl), s = pl ? -1 : 1
       this.local(ctx, pl, () => {
         ROOFS.forEach((_, i) => {

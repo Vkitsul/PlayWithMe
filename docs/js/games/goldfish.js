@@ -117,7 +117,7 @@ export class Goldfish extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl)
       for (const [k, f] of this.fish[pl].entries()) this.facing(ctx, f.x, f.y, pl, () => {
         ctx.rotate(Math.atan2(-f.vy, f.vx))

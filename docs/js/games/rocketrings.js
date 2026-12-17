@@ -47,7 +47,7 @@ export class RocketRings extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl), on = this.live || this.over
       me.lanes.forEach((lane, k) => {
         const x = this.W / 2 + (k - 1) * LANE, r = this.now(lane, k), q = this.sp(x, r.ring, pl), f = this.sp(x, 58, pl)

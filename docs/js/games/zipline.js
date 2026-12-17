@@ -42,7 +42,7 @@ export class ZipLine extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl), flip = me.wire % 2 ? -1 : 1
       // Steeper wires start higher; every other one runs back the other way.
       const steep = this.steep[me.wire], x = k => this.W / 2 + flip * (k - 0.5) * 290, y = k => 110 + (1 - k) * (90 + (steep - 130) * 1.1) + 14

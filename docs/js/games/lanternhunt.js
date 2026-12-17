@@ -80,7 +80,7 @@ export class LanternHunt extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl), i = this.wanted[me.n]
       if (me.id !== null) {
         const p = this.sp(me.x, me.y, pl)

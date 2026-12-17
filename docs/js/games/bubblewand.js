@@ -74,7 +74,7 @@ export class BubbleWand extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl), wand = this.sp(this.W / 2, 90, pl), ring = this.sp(this.W / 2, 130, pl)
       const blowing = me.id !== null && me.r > 0
       this.facing(ctx, this.W / 2, 130, pl, () => {

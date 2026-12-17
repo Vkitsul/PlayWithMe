@@ -63,7 +63,7 @@ export class MothLight extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], at = (x, y) => { const p = this.sp(x, y, pl); return [p.x, p.y] }, t = this.sp(this.W / 2, 22, pl)
       if (this.live || this.over) {
         for (const w of this.g.webs) {

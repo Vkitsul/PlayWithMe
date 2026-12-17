@@ -67,7 +67,7 @@ export class ParkIt extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], k = Math.min(me.car, CARS - 1), line = this.lines[k], near = Math.abs(me.y - line) < 12
       // The bay: its side lines, and the yellow stop line.
       this.facing(ctx, this.W / 2, line, pl, () => {

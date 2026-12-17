@@ -76,7 +76,7 @@ export class Drawbridge extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl), up = pl ? 1 : -1, at = (x, y) => this.sp(x, y, pl), t = at(this.W / 2, 24)
       for (const o of me.boats) {
         // Out of sight at the bend before the middle.

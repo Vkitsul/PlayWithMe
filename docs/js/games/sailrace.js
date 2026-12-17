@@ -48,7 +48,7 @@ export class SailRace extends Scene {
 
   draw(ctx) {
     const t = this.time
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl)
       // Wind streaks drifting toward the player, and the banks.
       for (let k = 0; k < 8; k++) {

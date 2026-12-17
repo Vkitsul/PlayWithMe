@@ -81,7 +81,7 @@ export class OneStroke extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl), dot = i => this.sp(this.at(i).x, this.at(i).y, pl)
       if (this.live || this.over) {
         for (const k of this.fig.lines) { const p = dot(Math.floor(k / 9)), q = dot(k % 9); seg(ctx, p.x, p.y, q.x, q.y, C.ink, 14); seg(ctx, p.x, p.y, q.x, q.y, C.cream, 8) }

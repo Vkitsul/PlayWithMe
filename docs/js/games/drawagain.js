@@ -116,7 +116,7 @@ export class DrawAgain extends Scene {
 
   draw(ctx) {
     const on = this.live || this.over, line = this.all[this.k]
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl), m = this.sp(AREA.x + AREA.w / 2, AREA.y + AREA.h / 2, pl), t = this.sp(this.W / 2, 54, pl), s = this.sp(this.W / 2, 24, pl)
       box(ctx, m.x - AREA.w / 2, m.y - AREA.h / 2, AREA.w, AREA.h, '#FFFDF4', { stroke: C.ink, line: 5, r: 18 })
       if (on && this.phase !== 'draw') {

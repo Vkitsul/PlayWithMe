@@ -72,7 +72,7 @@ export class PerfectCircle extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl), c = this.sp(this.W / 2, CY, pl)
       if (me.last?.r) {
         circle(ctx, c.x, c.y, me.last.r)

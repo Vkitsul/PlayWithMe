@@ -75,7 +75,7 @@ export class LavaBuckets extends Scene {
 
   draw(ctx) {
     const now = this.time - this.t0
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl)
       if (this.live) for (const r of this.rocks) {
         const k = (now - r.t) / r.fall

@@ -77,7 +77,7 @@ export class PearlDive extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.d[pl], a = this.angle(pl)
       for (const p of this.pearls[pl]) this.facing(ctx, p.x, p.y, pl, () => {
         // An open shell with ribs, the pearl shining in it.
