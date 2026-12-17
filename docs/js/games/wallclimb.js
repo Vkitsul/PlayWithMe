@@ -107,6 +107,9 @@ export class WallClimb extends Solo {
     // The two walls, with bark rings scrolling past.
     for (const [k, x] of [[0, a.x + 6], [1, a.x + a.w - 30]]) {
       box(ctx, x, a.y - 20, 24, a.h + 40, '#8A5A3A', { stroke: C.ink, line: 3, r: 6 })
+      // Tufts of leaves hang from the bark.
+      for (let h = Math.floor(this.cam / 180) * 180 - 180; h < this.cam + a.h + 180; h += 180) for (const [d, r] of [[-12, 10], [4, 12], [18, 8]]) disc(ctx, x + (k ? 24 : 0), this.screenY(h + k * 90 + d), r, d === 4 ? '#6CCB5F' : '#4E9E45', 3, false)
+      box(ctx, x + 4, a.y - 14, 5, a.h + 28, 'rgba(255,255,255,0.16)', { r: 2 })
       for (let h = Math.floor(this.cam / 60) * 60 - 60; h < this.cam + a.h + 60; h += 60) seg(ctx, x + 4, this.screenY(h + k * 30), x + 20, this.screenY(h + k * 30), 'rgba(36,33,59,0.35)', 3)
     }
     for (const th of this.thorns) {
@@ -124,11 +127,18 @@ export class WallClimb extends Solo {
         ctx.stroke()
       }
     }
-    for (const b of this.berries) disc(ctx, b.x, this.screenY(b.h), 9, '#FF5A6B', 2.5, false)
+    for (const b of this.berries) {
+      const y = this.screenY(b.h)
+      seg(ctx, b.x, y - 7, b.x + 4, y - 16, '#4E9E45', 4)
+      disc(ctx, b.x, y, 10, '#FF5A6B', 3, false)
+      disc(ctx, b.x - 3, y - 3, 2.5, 'rgba(255,255,255,0.8)', 0, false)
+    }
     for (const b of this.birds) {
       if (b.x === null) continue
       const y = this.screenY(b.h), flap = Math.sin(t * 18) * 6
-      disc(ctx, b.x, y, 13, '#F5F0E6', 3, false)
+      for (const [w, col] of [[10, C.ink], [5, '#7FB2FF']]) seg(ctx, b.x - b.dir * 8, y + 2, b.x - b.dir * 22, y + 6, col, w)
+      disc(ctx, b.x, y, 13, '#A9CCFF', 3, false)
+      disc(ctx, b.x + b.dir * 3, y + 5, 6, C.white, 0, false)
       circle(ctx, b.x + b.dir * 7, y - 3, 2.5)
       ctx.fillStyle = C.ink
       ctx.fill()
@@ -138,7 +148,7 @@ export class WallClimb extends Solo {
       ctx.lineTo(b.x + b.dir * 12, y + 5)
       ctx.fillStyle = '#FFB830'
       ctx.fill()
-      seg(ctx, b.x - 10, y - 4, b.x, y - 10 - flap, C.ink, 3)
+      for (const [w, col] of [[11, C.ink], [6, '#5B8DEF']]) seg(ctx, b.x - b.dir * 2, y, b.x - b.dir * 10, y - 10 - flap * 1.6, col, w)
     }
     const p = this.pos
     blob(ctx, p.x, this.screenY(p.h), R, C.blue, { mood: this.dead ? 'sad' : 'happy', blink: t % 3 > 2.9 })

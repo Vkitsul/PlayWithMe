@@ -2,7 +2,7 @@
 // flags of every gate. Each gate scores; miss three and the run is over. The hill gets faster as you go.
 
 import { buzz, sfx } from '../engine.js'
-import { C, blob, circle, label } from '../draw.js'
+import { C, blob, circle, disc, label, seg } from '../draw.js'
 import { Solo } from '../solo.js'
 
 const R = 16, TURN = 900, MAX = 330, MISSES = 3, FLAGS = ['#FF6B4A', '#3FA9F5']
@@ -91,16 +91,22 @@ export class Slalom extends Solo {
     this.trail.forEach((p, k) => (k ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)))
     ctx.stroke()
     for (const t of this.trees) {
-      ctx.beginPath()
-      ctx.moveTo(t.x, t.y - 42)
-      ctx.lineTo(t.x + 22, t.y + 6)
-      ctx.lineTo(t.x - 22, t.y + 6)
-      ctx.closePath()
-      ctx.fillStyle = '#3E8F6B'
-      ctx.fill()
-      ctx.lineWidth = 3
-      ctx.strokeStyle = C.ink
-      ctx.stroke()
+      seg(ctx, t.x, t.y + 14, t.x, t.y, C.ink, 11)
+      seg(ctx, t.x, t.y + 13, t.x, t.y, '#A8703F', 5)
+      // Three tiers of branches, each with snow on its tip.
+      for (const [y, w, tall] of [[6, 25, 26], [-11, 20, 23], [-27, 15, 22]]) for (const [fill, k] of [['#3E8F6B', 1], [C.white, 0.42]]) {
+        ctx.beginPath()
+        ctx.moveTo(t.x, t.y + y - tall)
+        ctx.lineTo(t.x + w * k, t.y + y - tall * (1 - k))
+        ctx.lineTo(t.x - w * k, t.y + y - tall * (1 - k))
+        ctx.closePath()
+        ctx.lineJoin = 'round'
+        ctx.lineWidth = 3
+        ctx.strokeStyle = C.ink
+        if (k === 1) ctx.stroke()
+        ctx.fillStyle = fill
+        ctx.fill()
+      }
     }
     for (const g of this.gates) for (const s of [-1, 1]) {
       const x = g.x + (s * g.gap) / 2
@@ -121,6 +127,18 @@ export class Slalom extends Solo {
       circle(ctx, x, g.y + 10, 4)
       ctx.fillStyle = C.ink
       ctx.fill()
+    }
+    if (!this.dead) {
+      // Skis and poles, turned the way it carves.
+      ctx.save()
+      ctx.translate(m.x, m.y)
+      ctx.rotate(-m.vx / 420)
+      for (const x of [-8, 8]) for (const [w, col] of [[9, C.ink], [4, '#FFC93D']]) seg(ctx, x, -14, x, 32, col, w)
+      for (const x of [-1, 1]) {
+        seg(ctx, x * 18, 2, x * 27, -20, C.ink, 4)
+        disc(ctx, x * 27, -20, 4, '#FF6B4A', 2.5, false)
+      }
+      ctx.restore()
     }
     if (!this.dead) blob(ctx, m.x, m.y, R, '#4FB4FF', { angle: -m.vx / 900, look: { x: m.x + m.vx * 0.3, y: m.y + 60 } })
     for (let k = 0; k < MISSES; k++) label(ctx, '✕', this.field.x + this.field.w - 70 + k * 24, this.field.y + 80, 20, { fill: k < this.missed ? '#E8303F' : 'rgba(36,33,59,0.25)', outline: null })

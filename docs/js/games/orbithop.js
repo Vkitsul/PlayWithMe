@@ -139,10 +139,32 @@ export class OrbitHop extends Solo {
       ctx.strokeStyle = p === m.on ? 'rgba(255,255,255,0.6)' : 'rgba(255,255,255,0.22)'
       ctx.stroke()
       ctx.setLineDash([])
-      disc(ctx, p.x, y, p.r, p.color, 3)
-      circle(ctx, p.x - p.r * 0.3 + Math.sin(t + p.spin) * p.r * 0.2, y + p.r * 0.2, p.r * 0.22)
-      ctx.fillStyle = 'rgba(36,33,59,0.18)'
-      ctx.fill()
+      const ringed = p.n % 3 === 2, ring = from => {
+        for (const [w, col] of [[9, C.ink], [4, '#FFE3B0']]) {
+          ctx.beginPath()
+          ctx.ellipse(p.x, y, p.r * 1.5, p.r * 0.42, -0.35, from, from + Math.PI)
+          ctx.lineWidth = w
+          ctx.strokeStyle = col
+          ctx.stroke()
+        }
+      }
+      if (ringed) ring(Math.PI)
+      disc(ctx, p.x, y, p.r, p.color, 4)
+      // Craters drift over the planet as it turns; the far side is in the shade.
+      ctx.save()
+      circle(ctx, p.x, y, p.r - 2)
+      ctx.clip()
+      for (const [dx, dy, r] of [[-0.4, 0.3, 0.24], [0.5, -0.1, 0.17], [0, -0.55, 0.13], [1.2, 0.4, 0.2]]) {
+        circle(ctx, p.x + ((((dx + t * 0.25 + p.spin) % 2.6) + 2.6) % 2.6 - 1.3) * p.r, y + dy * p.r, p.r * r)
+        ctx.fillStyle = 'rgba(36,33,59,0.2)'
+        ctx.fill()
+      }
+      circle(ctx, p.x - p.r * 0.35, y - p.r * 0.35, p.r * 1.25)
+      ctx.lineWidth = p.r * 0.5
+      ctx.strokeStyle = 'rgba(36,33,59,0.16)'
+      ctx.stroke()
+      ctx.restore()
+      if (ringed) ring(0)
     }
     for (const s of this.stars) if (!s.got) label(ctx, '★', s.x, s.y - cam + Math.sin(t * 3 + s.x) * 3, 26, { fill: C.yellow })
     if (!this.dead) blob(ctx, m.x, m.y - cam, R, '#4FB4FF', { look: m.on ? { x: m.on.x, y: m.on.y - cam } : { x: m.x + m.vx, y: m.y - cam + m.vy } })

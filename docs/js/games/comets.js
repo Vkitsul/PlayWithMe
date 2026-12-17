@@ -2,7 +2,7 @@
 // more and faster as time goes on. One hit ends the run.
 
 import { buzz, sfx } from '../engine.js'
-import { C, blob, circle, label } from '../draw.js'
+import { C, blob, circle, disc, label } from '../draw.js'
 import { Solo } from '../solo.js'
 
 const R = 15, CR = 13, STAR = 16
@@ -109,6 +109,16 @@ export class CometDodge extends Solo {
       ctx.fillStyle = `rgba(255,255,255,${0.35 + 0.3 * Math.sin(t * 2 + d.x)})`
       ctx.fill()
     }
+    // A moon and a ringed planet far behind.
+    const far = this.area.y + 130
+    disc(ctx, this.w * 0.82, far, 30, '#3A4C96', 0, false)
+    for (const [x, y, r] of [[-9, -6, 7], [10, 6, 5], [-4, 13, 4]]) disc(ctx, this.w * 0.82 + x, far + y, r, '#2F3F82', 0, false)
+    disc(ctx, this.w * 0.14, this.h * 0.7, 44, '#39408F', 0, false)
+    ctx.beginPath()
+    ctx.ellipse(this.w * 0.14, this.h * 0.7, 68, 16, -0.3, 0, Math.PI * 2)
+    ctx.lineWidth = 6
+    ctx.strokeStyle = 'rgba(140,150,230,0.4)'
+    ctx.stroke()
     for (const s of this.stars) {
       const grow = Math.min(1, (t - s.born) * 4)
       label(ctx, '★', s.x, s.y + Math.sin(t * 3 + s.x) * 3, STAR * 2 * grow + 1, { fill: C.yellow })
@@ -119,12 +129,8 @@ export class CometDodge extends Solo {
         ctx.fillStyle = `rgba(255,170,80,${0.5 - k * 0.045})`
         ctx.fill()
       })
-      circle(ctx, c.x, c.y, CR)
-      ctx.fillStyle = '#FF8F3A'
-      ctx.fill()
-      ctx.lineWidth = 3
-      ctx.strokeStyle = C.ink
-      ctx.stroke()
+      disc(ctx, c.x, c.y, CR, '#C98B6B', 3, false)
+      for (const [k, r] of [[0, 4], [2.2, 3], [4.1, 2.5]]) disc(ctx, c.x + Math.cos(k + t * 4) * 6, c.y + Math.sin(k + t * 4) * 6, r, '#8F5B45', 0, false)
     }
     if (!this.dead) blob(ctx, m.x, m.y, R, '#7FE0A8', { look: this.stars[0], blink: t % 3 > 2.9 })
     this.drawHud(ctx, this.points, { title: 'STARS' })

@@ -2,7 +2,7 @@
 // Clear the spikes and the gaps, grab the coins. One bump ends the run.
 
 import { buzz, sfx } from '../engine.js'
-import { C, blob, box, circle } from '../draw.js'
+import { C, blob, box, circle, disc, seg } from '../draw.js'
 import { Solo } from '../solo.js'
 
 const G = 2600, JUMP = 900, R = 20
@@ -29,7 +29,7 @@ export class BlobRun extends Solo {
 
   get points() { return Math.floor(this.dist / 40) + this.coins * 5 }
 
-  drawStatic(ctx) { this.backdrop(ctx, 'meadow') }
+  drawStatic(ctx) { this.backdrop(ctx, 'sky') }
 
   /** Lays out the next stretch: a spike or two, a gap, or a coin arc, further apart at higher speed. */
   plan() {
@@ -102,8 +102,32 @@ export class BlobRun extends Solo {
     this.after(1.4, () => this.finish(this.points))
   }
 
+  /** Clouds and two rows of hills behind, the far ones slower than the near ones. */
+  hills(ctx) {
+    const lap = (at, pace, every) => ((at - this.dist * pace) % every + every) % every
+    for (let k = 0; k < 4; k++) {
+      const x = lap(k * 150, 0.06, 600) - 80, y = this.area.y + 90 + (k * 67) % 150
+      for (const [dx, r] of [[-22, 15], [0, 22], [24, 16]]) disc(ctx, x + dx, y - (dx ? 0 : 6), r, 'rgba(255,255,255,0.85)', 0, false)
+    }
+    for (const [fill, pace, every, wide, tall] of [['#A9DDB0', 0.15, 260, 190, 150], ['#7FCB84', 0.32, 210, 150, 90]]) for (let x = lap(0, pace, every) - every; x < this.w + wide; x += every) {
+      ctx.beginPath()
+      ctx.ellipse(x, this.floor + 14, wide, tall, 0, Math.PI, 0)
+      ctx.fillStyle = fill
+      ctx.fill()
+      ctx.lineWidth = 3
+      ctx.strokeStyle = 'rgba(36,33,59,0.25)'
+      ctx.stroke()
+    }
+    // Pale trees, so that nobody takes them for something to jump over.
+    for (let x = lap(60, 0.45, 170) - 170; x < this.w + 60; x += 170) {
+      box(ctx, x - 4, this.floor - 34, 8, 46, '#6BA873', { r: 3 })
+      for (const [dx, dy, r] of [[-12, -36, 14], [12, -36, 14], [0, -52, 17]]) disc(ctx, x + dx, this.floor + dy, r, '#68B773', 0, false)
+    }
+  }
+
   draw(ctx) {
     const t = this.time, a = this.area
+    this.hills(ctx)
     // The ground runs in stretches between the gaps, with grass on top and stripes that scroll by.
     const bottom = a.y + a.h + 40
     let from = -20
@@ -119,7 +143,11 @@ export class BlobRun extends Solo {
     stretch(this.w + 20)
     for (let x = -(this.dist % 60); x < this.w; x += 60) {
       if (this.things.some(g => g.kind === 'gap' && this.dist + x + 20 > g.x && this.dist + x < g.x + g.w)) continue
-      box(ctx, x, this.floor + 30, 20, 6, 'rgba(36,33,59,0.18)', { r: 3 })
+      // Pebbles in the soil and tufts on the grass.
+      box(ctx, x, this.floor + 34, 20, 8, 'rgba(36,33,59,0.18)', { r: 4 })
+      box(ctx, x + 28, this.floor + 70, 14, 8, 'rgba(255,255,255,0.18)', { r: 4 })
+      box(ctx, x - 14, this.floor + 110, 24, 10, 'rgba(36,33,59,0.14)', { r: 5 })
+      for (const d of [-4, 0, 4]) seg(ctx, x + 40 + d / 2, this.floor + 2, x + 40 + d, this.floor - 7, '#4E9E45', 3)
     }
     for (const th of this.things) {
       const x = th.x - this.dist
