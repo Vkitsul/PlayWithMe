@@ -3,7 +3,7 @@
 // burst it wins. Both ducks move the same way.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, duck, label, seg } from '../draw.js'
 
 export const LAG = 0.25, FILL = 0.12, DRAIN = 0.03, DUCK = 24
 
@@ -71,19 +71,7 @@ export class WaterGunRace extends Scene {
       this.facing(ctx, dx, this.line, pl, () => {
         // A tin duck on a stick; the bullseye on its chest lights up when it is hit.
         seg(ctx, 0, 14, 0, 32, C.ink, 7)
-        ctx.beginPath()
-        ctx.moveTo(-34, -8)
-        ctx.quadraticCurveTo(-30, 22, 0, 22)
-        ctx.quadraticCurveTo(26, 22, 22, 0)
-        ctx.quadraticCurveTo(-8, 4, -34, -8)
-        ctx.lineJoin = 'round'
-        ctx.fillStyle = C.yellow
-        ctx.fill()
-        ctx.lineWidth = 3.5
-        ctx.strokeStyle = C.ink
-        ctx.stroke()
-        box(ctx, 18, -20, 16, 10, C.orange, { stroke: C.ink, line: 2.5, r: 4 })
-        blob(ctx, 8, -16, 15, C.yellow, { mood: me.on ? 'wow' : 'happy' })
+        duck(ctx, C.yellow, { mood: me.on ? 'wow' : 'happy' })
         disc(ctx, -5, 9, 9, me.on ? '#3F7FE0' : '#E0364F', 2, false)
         disc(ctx, -5, 9, 4, C.white, 0, false)
       })

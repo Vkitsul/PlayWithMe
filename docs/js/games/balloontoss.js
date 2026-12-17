@@ -3,7 +3,7 @@
 // makes the next throw faster and the catch harder. Whoever drops it gets soaked and loses.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, circle, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, circle, disc, label } from '../draw.js'
 
 const HANDS = 74, AUTO = 3
 
@@ -90,7 +90,7 @@ export class BalloonToss extends Scene {
       const me = this.sp(this.W / 2, 34, pl), a = this.angle(pl)
       blob(ctx, me.x, me.y + (pl ? 14 : -14), 26, PLAYER_COLOR[pl], { angle: a, mood: b?.to === pl ? 'wow' : 'happy' })
       const h = this.sp(this.hands[pl], HANDS, pl)
-      box(ctx, h.x - 28, h.y - 9, 56, 18, '#FFD8B0', { stroke: C.ink, line: 3, r: 9 })
+      for (const e of [-1, 1]) { disc(ctx, h.x + e * 17, h.y, 13, PLAYER_COLOR[pl], 3.5); disc(ctx, h.x + e * 8, h.y + (pl ? 8 : -8), 5.5, PLAYER_COLOR[pl], 3, false) }
       if (b?.to === pl) {
         // The shadow shows where it will land, and the catch zone around the hands.
         const s = this.sp(b.x, HANDS, pl), k = Math.min(1, (this.time - b.t0) / b.T)
@@ -102,7 +102,7 @@ export class BalloonToss extends Scene {
         ctx.strokeStyle = 'rgba(255,255,255,0.5)'
         ctx.stroke()
       }
-      const t = this.sp(this.W / 2, 112, pl)
+      const t = this.sp(this.W / 2, 136, pl)
       label(ctx, !b && this.holder === pl ? 'Swipe to throw!' : b?.to === pl ? 'Catch it!' : '', t.x, t.y, 18, { angle: a, fill: C.white })
     }
     // The balloon on its arc: from the thrower's hands to the landing spot, bigger at the top of the arc.
@@ -111,10 +111,14 @@ export class BalloonToss extends Scene {
       return { x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k, s: 1 + Math.sin(k * Math.PI) * 0.8 }
     })() : this.over ? null : { ...this.sp(this.hands[this.holder], HANDS + 18, this.holder), s: 1 }
     if (at) {
-      disc(ctx, at.x, at.y, 16 * at.s, '#7CC4F0', 3)
-      circle(ctx, at.x - 5 * at.s, at.y - 5 * at.s, 4 * at.s)
-      ctx.fillStyle = 'rgba(255,255,255,0.7)'
-      ctx.fill()
+      // The balloon wobbles with the water in it; its knot trails behind.
+      ctx.save()
+      ctx.translate(at.x, at.y)
+      ctx.rotate(b ? Math.sin(this.time * 9) * 0.3 : 0)
+      ctx.scale(at.s * (1 + Math.sin(this.time * 14) * 0.05), at.s * (1 - Math.sin(this.time * 14) * 0.05))
+      disc(ctx, 0, 19, 4.5, '#3E8BFF', 3, false)
+      blob(ctx, 0, 0, 17, '#6FC4FF', { mood: b ? 'wow' : 'happy' })
+      ctx.restore()
     }
     label(ctx, `${this.catches}`, this.w - 30, this.midY, 24, { fill: C.white })
   }

@@ -3,7 +3,7 @@
 // costs 2. Most points when the time runs out wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, duck, label, runner, seg } from '../draw.js'
 
 export const TIME = 45, COOL = 0.35, FLY = 0.3, HIT = 24
 const KINDS = [{ pts: 1, c: '#FFC93D' }, { pts: 1, c: '#FFC93D' }, { pts: 1, c: '#FFC93D' }, { pts: 3, c: '#FF8F3A' }, { pts: -2, c: '#555A6E' }]
@@ -22,18 +22,23 @@ export class DuckShoot extends Scene {
     this.left = TIME
     this.next = 0
     this.dir = 1
+    this.aim = [this.W / 2, this.W / 2]
+    this.gun = [...this.aim]
   }
 
   drawStatic(ctx) {
     this.ground(ctx, 'carnival')
     box(ctx, this.field.x, this.midY - 34, this.w - this.field.x * 2, 68, '#2A6FB0', { stroke: C.ink, line: 4 })
     box(ctx, this.field.x, this.midY - 4, this.w - this.field.x * 2, 8, '#1F5487')
+    // Waves along both sides of the canal.
+    for (const e of [-1, 1]) for (let x = this.field.x + 14; x < this.w - this.field.x - 10; x += 26) disc(ctx, x, this.midY + e * 34, 9, '#7CC4F0', 3, false)
   }
 
   touchDown(id, x, y, pl) {
     if (!this.live || this.over || this.time < this.ready[pl]) return
     this.ready[pl] = this.time + COOL
     this.jets.push({ pl, x, t0: this.time })
+    this.aim[pl] = this.lp(x, y, pl).x
     sfx('splash')
     buzz(5)
   }
@@ -72,23 +77,27 @@ export class DuckShoot extends Scene {
       ctx.save()
       ctx.translate(d.x, y)
       ctx.scale(Math.sign(d.v) || 1, 1 - fall * 0.85)
-      if (d.pts < 0) {
-        disc(ctx, 0, 0, 17, d.c, 3)
-        box(ctx, -3, -16, 6, 30, C.white, { r: 3 })
-      } else {
-        disc(ctx, -2, 4, 16, d.c, 3)
-        disc(ctx, 12, -10, 10, d.c, 3)
-        box(ctx, 19, -11, 10, 6, '#FF8F3A', { stroke: C.ink, line: 2, r: 3 })
-        disc(ctx, 14, -12, 2.5, C.ink, 0)
-      }
+      ctx.scale(0.8, 0.8)
+      duck(ctx, d.c, { mood: d.down ? 'wow' : d.pts < 0 ? 'sad' : 'happy' })
+      // The golden duck wears a crown, the bad one a cross.
+      if (d.pts === 3) { ctx.beginPath(); for (const [x, y] of [[-3, -29], [-5, -42], [2, -36], [8, -45], [14, -36], [21, -42], [19, -29]]) ctx.lineTo(x, y); ctx.closePath(); ctx.fillStyle = C.yellow; ctx.fill(); ctx.lineWidth = 3; ctx.stroke() }
+      if (d.pts < 0) for (const e of [-1, 1]) seg(ctx, -14, 10 - e * 6, -2, 10 + e * 6, C.red, 5)
       ctx.restore()
     }
     for (const j of this.jets) {
       const k = Math.min(1, (this.time - j.t0) / FLY), from = this.sp(this.W / 2, 0, j.pl)
       const y0 = from.y, y1 = y0 + (y - y0) * k
-      seg(ctx, j.x, y0 + (y1 - y0) * 0.6, j.x, y1, '#7CC4F0', 8)
+      for (const [w, col] of [[13, C.ink], [8, '#6FC4FF'], [3, C.white]]) seg(ctx, j.x, y0 + (y1 - y0) * 0.6, j.x, y1, col, w)
     }
     for (const pl of PLAYERS) {
+      // The gunner slides to where it last fired.
+      this.gun[pl] += (this.aim[pl] - this.gun[pl]) * 0.3
+      this.facing(ctx, this.gun[pl], 86, pl, () => {
+        const back = Math.max(0, this.ready[pl] - this.time) * 22
+        box(ctx, -6, -44 + back, 12, 26, '#DCE3EA', { stroke: C.ink, line: 3, r: 4 })
+        box(ctx, -13, -26 + back, 26, 20, '#6FC4FF', { stroke: C.ink, line: 3.5, r: 7 })
+        runner(ctx, 0, 4, 19, PLAYER_COLOR[pl], { stride: this.gun[pl] * 0.1, look: { x: 0, y: -300 }, mood: back ? 'wow' : 'happy' })
+      })
       const t = this.sp(this.W / 2, 34, pl)
       label(ctx, `${this.score[pl]}`, t.x, t.y, 26, { angle: this.angle(pl), fill: PLAYER_COLOR[pl] })
     }

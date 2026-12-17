@@ -3,7 +3,7 @@
 // fills when you let go. First to five.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 
 export const GOAL = 5, PULL = 37000, SOFT = 90, DRAG = 0.9, MAX = 600, DRAIN = 0.42, FILL = 0.3, BALL = 17, HOLE_Y = 75, HOLE = 34
 
@@ -22,6 +22,14 @@ export class MagnetBall extends Scene {
 
   drawStatic(ctx) {
     this.ground(ctx, 'lab')
+    // Field lines from hole to hole, and the line across the middle.
+    const c = this.w / 2, top = this.sp(this.W / 2, HOLE_Y, 1).y, low = this.sp(this.W / 2, HOLE_Y, 0).y
+    ctx.lineWidth = 3
+    ctx.strokeStyle = 'rgba(120,110,190,0.25)'
+    for (const d of [-230, -120, 120, 230]) { ctx.beginPath(); ctx.moveTo(c, top); ctx.bezierCurveTo(c + d, top + 60, c + d, low - 60, c, low); ctx.stroke() }
+    ctx.setLineDash([12, 12])
+    seg(ctx, this.w / 2 - this.W / 2 + 12, this.midY, this.w / 2 + this.W / 2 - 12, this.midY, 'rgba(120,110,190,0.45)', 4)
+    ctx.setLineDash([])
     for (const pl of PLAYERS) {
       const h = this.sp(this.W / 2, HOLE_Y, pl)
       disc(ctx, h.x, h.y, HOLE + 5, PLAYER_COLOR[pl], 4, false)
@@ -95,8 +103,9 @@ export class MagnetBall extends Scene {
       const t = this.sp(this.W / 2 + 50, 24, pl)
       label(ctx, `You ${me.score} · them ${this.p[1 - pl].score} · first to ${GOAL}`, t.x, t.y, 16, { angle: a })
     }
-    disc(ctx, b.x, b.y, BALL, '#C9D2DE', 4)
-    disc(ctx, b.x - 5, b.y - 6, 4, C.white, 0, false)
+    // The ball looks at the stronger pull, and rolls its eyes when both hold it.
+    const pulled = this.p.filter(q => q.at)
+    blob(ctx, b.x, b.y, BALL + 1, '#C9D2DE', { angle: this.p[0].at && !this.p[1].at ? 0 : this.p[1].at && !this.p[0].at ? Math.PI : Math.PI / 2, look: pulled[0]?.at ?? null, mood: pulled.length ? 'wow' : 'happy' })
   }
 
   /** A horseshoe magnet whose tips point along `dir`. */

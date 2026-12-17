@@ -87,9 +87,14 @@ export class BugLoop extends Scene {
           for (const e of [-1, 1]) disc(ctx, p.x - hy * e, p.y + hx * e, 7, 'rgba(255,255,255,0.85)', 2.5, false)
           disc(ctx, p.x, p.y, 10, C.yellow, 3.5, false)
           seg(ctx, p.x - hy * 0.7, p.y + hx * 0.7, p.x + hy * 0.7, p.y - hx * 0.7, C.ink, 4)
-          disc(ctx, p.x + hx, p.y + hy, 4.5, C.ink, 0, false)
+          disc(ctx, p.x + hx, p.y + hy, 6.5, C.yellow, 3, false)
+          for (const e of [-1, 1]) disc(ctx, p.x + hx * 1.25 - hy * 0.3 * e, p.y + hy * 1.25 + hx * 0.3 * e, 1.8, C.ink, 0, false)
+          seg(ctx, p.x - hx * 1.2, p.y - hy * 1.2, p.x - hx * 1.9, p.y - hy * 1.9, C.ink, 4)
         } else {
-          disc(ctx, p.x + hx * k, p.y + hy * k, 6 * k, C.ink, 0, false)
+          // Legs that walk, then the head with two eyes.
+          for (const u of [-0.6, 0, 0.6]) for (const e of [-1, 1]) { const w = Math.sin(this.time * 12 + u * 5 + e) * 2.5; seg(ctx, p.x + hx * u * k, p.y + hy * u * k, p.x + (hx * u - hy * 1.65 * e + (hx / 9) * w) * k, p.y + (hy * u + hx * 1.65 * e + (hy / 9) * w) * k, C.ink, 3) }
+          disc(ctx, p.x + hx * 1.15 * k, p.y + hy * 1.15 * k, 7.5 * k, C.ink, 0, false)
+          for (const e of [-1, 1]) disc(ctx, p.x + (hx * 1.45 - hy * 0.35 * e) * k, p.y + (hy * 1.45 + hx * 0.35 * e) * k, 2.2 * k, C.white, 0, false)
           disc(ctx, p.x, p.y, 11 * k, '#F0465A', 3.5, false)
           seg(ctx, p.x - hx * k, p.y - hy * k, p.x + hx * k, p.y + hy * k, C.ink, 2.5)
           for (const e of [-1, 1]) disc(ctx, p.x - hy * 0.55 * e * k, p.y + hx * 0.55 * e * k, 2.5 * k, C.ink, 0, false)

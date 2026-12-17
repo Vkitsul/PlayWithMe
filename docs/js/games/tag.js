@@ -2,7 +2,7 @@
 // before giving chase. Whoever spent less time being "it" when the clock runs out wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, circle, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, circle, disc, label, runner } from '../draw.js'
 
 const ROUND = 60, R = 24, CHASE = 265, RUN = 235, WAIT = 1.2, STICK = 46
 
@@ -23,12 +23,11 @@ export class Tag extends Scene {
   drawStatic(ctx) {
     this.ground(ctx, 'meadow')
     for (const b of this.bushes) {
-      disc(ctx, b.x, b.y, b.r, '#3E9A4A', 4)
-      for (let k = 0; k < 5; k++) {
-        const a = k * 1.26 + b.x
-        disc(ctx, b.x + Math.cos(a) * b.r * 0.5, b.y + Math.sin(a) * b.r * 0.5, b.r * 0.42, '#54B45C', 0, false)
-      }
-      disc(ctx, b.x - b.r * 0.2, b.y - b.r * 0.25, b.r * 0.12, '#FF7FA8', 2, false)
+      // A round bush: leafy edge, lighter tufts and three flowers.
+      for (const [ink, col] of [[4, C.ink], [0, '#3E9A4A']]) for (let k = 0; k < 9; k++) disc(ctx, b.x + Math.cos(k * 0.698) * b.r * 0.74, b.y + Math.sin(k * 0.698) * b.r * 0.74, b.r * 0.3 + ink, col, 0, false)
+      disc(ctx, b.x, b.y, b.r * 0.8, '#3E9A4A', 0, false)
+      for (let k = 0; k < 5; k++) disc(ctx, b.x + Math.cos(k * 1.26 + b.x) * b.r * 0.48, b.y + Math.sin(k * 1.26 + b.x) * b.r * 0.48, b.r * 0.34, '#54B45C', 0, false)
+      for (let k = 0; k < 3; k++) { const x = b.x + Math.cos(k * 2.1 + 0.5) * b.r * 0.5, y = b.y + Math.sin(k * 2.1 + 0.5) * b.r * 0.5; for (let i = 0; i < 5; i++) disc(ctx, x + Math.cos(i * 1.257) * 4, y + Math.sin(i * 1.257) * 4, 3, '#FF9EC4', 0, false); disc(ctx, x, y, 2.5, C.yellow, 0, false) }
     }
   }
 
@@ -125,7 +124,7 @@ export class Tag extends Scene {
         ctx.strokeStyle = held ? 'rgba(255,90,107,0.45)' : '#FF5A6B'
         ctx.stroke()
       }
-      blob(ctx, b.x, b.y, R, PLAYER_COLOR[pl], { angle: this.angle(pl), look: this.blobs[1 - pl], blink: t % 3.3 > 3.2, mood: held ? 'sad' : 'happy' })
+      runner(ctx, b.x, b.y, R, PLAYER_COLOR[pl], { angle: this.angle(pl), look: this.blobs[1 - pl], blink: t % 3.3 > 3.2, mood: held ? 'sad' : !it && Math.hypot(b.x - this.blobs[1 - pl].x, b.y - this.blobs[1 - pl].y) < 110 ? 'wow' : 'happy' })
       if (it) label(ctx, 'IT', b.x, b.y - (pl ? -1 : 1) * (R + 16), 18, { fill: C.yellow, angle: this.angle(pl) })
     }
     // Status along each player's own edge, out of the way of the chase.

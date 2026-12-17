@@ -3,7 +3,7 @@
 // bubbles each, the biggest total wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, circle, disc, label, seg } from '../draw.js'
 
 export const ROUNDS = 5, START = 10, GROW = 42, LOW = 55, HIGH = 115, WOBBLE = 0.78
 
@@ -76,8 +76,17 @@ export class BubbleWand extends Scene {
   draw(ctx) {
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl), wand = this.sp(this.W / 2, 90, pl), ring = this.sp(this.W / 2, 130, pl)
-      seg(ctx, wand.x, wand.y, ring.x, ring.y, C.ink, 9)
-      seg(ctx, wand.x, wand.y, ring.x, ring.y, PLAYER_COLOR[pl], 5)
+      const blowing = me.id !== null && me.r > 0
+      this.facing(ctx, this.W / 2, 130, pl, () => {
+        // The mascot puffs at the ring; the soap stands beside it.
+        blob(ctx, -44, 32, blowing ? 26 : 23, PLAYER_COLOR[pl], { look: { x: 0, y: 0 }, mood: blowing || this.time - me.popped < 0.5 ? 'wow' : 'happy' })
+        if (blowing) for (const u of [-5, 5]) { const k = (this.time * 4 + u) % 1; seg(ctx, -24 + k * 8, 14 + u - k * 5, -15 + k * 8, 9 + u - k * 5, C.white, 3.5) }
+        box(ctx, 34, 12, 34, 42, '#FF9EC4', { stroke: C.ink, line: 4, r: 8 })
+        box(ctx, 31, 4, 40, 12, C.white, { stroke: C.ink, line: 3.5, r: 5 })
+        for (const [x, y, r] of [[44, 30, 4], [55, 38, 6], [56, 25, 3]]) disc(ctx, x, y, r, 'rgba(255,255,255,0.8)', 0, false)
+      })
+      seg(ctx, wand.x, wand.y, ring.x, ring.y, C.ink, 11)
+      seg(ctx, wand.x, wand.y, ring.x, ring.y, C.yellow, 6)
       if (me.r > 0) this.bubble(ctx, pl, this.W / 2, 130 + me.r, me.r, wobble(me.r, me.limit))
       if (me.gone) {
         const t = this.time - me.gone.at
@@ -87,7 +96,7 @@ export class BubbleWand extends Scene {
         const c = this.sp(this.W / 2, 140, pl)
         for (let k = 0; k < 8; k++) disc(ctx, c.x + Math.cos(k) * 40, c.y + Math.sin(k * 1.7) * 40, 4, '#BFE6FF', 0, false)
       }
-      disc(ctx, ring.x, ring.y, 13, 'rgba(0,0,0,0)', 4, false)
+      for (const [w, col] of [[11, C.ink], [5.5, C.yellow]]) { circle(ctx, ring.x, ring.y, 14); ctx.lineWidth = w; ctx.strokeStyle = col; ctx.stroke() }
       const t = this.sp(this.W / 2, 30, pl), left = Math.min(ROUNDS, me.round + 1)
       label(ctx, `Bubble ${left} of ${ROUNDS} · you ${me.total} · them ${this.p[1 - pl].total}`, t.x, t.y, 16, { angle: a })
     }

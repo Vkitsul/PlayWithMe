@@ -3,7 +3,7 @@
 // First to fifteen.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, circle, disc, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, circle, disc, seg } from '../draw.js'
 
 const GOAL = 15, REACH = 1.35, OUT = 0.16, BACK = 0.14, STUN = 1, FLIES = 7
 
@@ -125,7 +125,8 @@ export class FlySnack extends Scene {
         disc(ctx, b.x, b.y, 11, C.yellow, 3, false)
         seg(ctx, b.x - 3, b.y - 10, b.x - 3, b.y + 10, C.ink, 3)
         seg(ctx, b.x + 4, b.y - 9, b.x + 4, b.y + 9, C.ink, 3)
-      } else disc(ctx, b.x, b.y, b.kind === 'gold' ? 10 : 8, b.kind === 'gold' ? '#FFB830' : '#4A4060', 2.5, false)
+      } else disc(ctx, b.x, b.y, b.kind === 'gold' ? 11 : 9, b.kind === 'gold' ? '#FFB830' : '#4A4060', 2.5, false)
+      for (const e of [-1, 1]) disc(ctx, b.x + e * 4, b.y - 3, 3, C.white, 0, false), disc(ctx, b.x + e * 4, b.y - 3, 1.4, C.ink, 0, false)
     }
     for (const pl of PLAYERS) {
       const f = this.frogs[pl]
@@ -136,7 +137,13 @@ export class FlySnack extends Scene {
         disc(ctx, p.x, p.y, 8, '#FF7FA8', 3, false)
       }
       const stunned = t - f.stun < STUN
+      this.facing(ctx, this.W / 2, 46, pl, () => {
+        // Folded legs at its sides.
+        for (const e of [-1, 1]) box(ctx, e * 32 - 13, 2, 26, 20, PLAYER_COLOR[pl], { stroke: C.ink, line: 3.5, r: 10 })
+      })
       blob(ctx, f.x, f.y, 30, PLAYER_COLOR[pl], { angle: this.angle(pl), mood: stunned ? 'sad' : 'happy', blink: stunned || t % 3 > 2.88, look: this.bugs[0] })
+      // Eyes that bulge on top of its head.
+      this.facing(ctx, this.W / 2, 46, pl, () => { for (const e of [-1, 1]) disc(ctx, e * 17, -26, 10, PLAYER_COLOR[pl], 3.5, false), disc(ctx, e * 17, -27, 6, C.white, 0, false), disc(ctx, e * 17, -28, 3, C.ink, 0, false) })
     }
     this.drawScore(ctx, this.score, 30, 20, this.W - 44)
   }

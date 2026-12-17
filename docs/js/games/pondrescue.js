@@ -2,7 +2,7 @@
 // for a full load. Reeds slow you down. The same boats for both; most points in forty-five seconds.
 
 import { Scene, PLAYERS, buzz, leader, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 
 export const DURATION = 45, ROOM = 3, SPEED = 210
 const JETTY = { x: 189, y: 78, r: 46 }, REEDS = [{ x: 88, y: 178 }, { x: 290, y: 178 }, { x: 189, y: 268 }], REED = 36
@@ -107,8 +107,8 @@ export class PondRescue extends Scene {
       const at = (dx, dy) => { const p = this.sp(me.x + dx, me.y + dy, pl); return [p.x, p.y] }, pull = Math.sin(this.time * 7) * Math.min(1, Math.hypot(me.vx, me.vy) / 90) * 9
       for (const s of [-1, 1]) seg(ctx, ...at(s * 14, 0), ...at(s * 36, pull - 4), '#7A5236', 5)
       for (const [w, col] of [[38, C.ink], [30, '#B5713C'], [19, '#8A5229']]) seg(ctx, ...at(-10, 0), ...at(10, 0), col, w)
-      disc(ctx, ...at(0, 3), 11, PLAYER_COLOR[pl], 3)
-      for (const s of [-1, 1]) disc(ctx, ...at(s * 4, 5), 1.8, C.ink, 0, false)
+      for (const s of [-1, 1]) for (const [w, col] of [[13, C.ink], [8, '#D99A5B']]) seg(ctx, ...at(s * 35, pull - 6), ...at(s * 38, pull + 6), col, w)
+      blob(ctx, ...at(0, 3), 14, PLAYER_COLOR[pl], { angle: this.angle(pl), mood: me.load === ROOM ? 'wow' : 'happy' })
       for (let k = 0; k < me.load; k++) this.paper(ctx, pl, me.x + (k - 1) * 17, me.y + 27, C.white, 0.55)
       label(ctx, `${me.n} points · them ${this.p[1 - pl].n}${me.load === ROOM ? ' · full, go home!' : ''}`, t.x, t.y, 17, { angle: this.angle(pl) })
     }

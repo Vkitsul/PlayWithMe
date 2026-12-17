@@ -379,3 +379,20 @@ export function rocket(ctx, color, { flame = 0, trim = color, mood = 'happy' } =
   shape(trim, 3.5, () => { ctx.moveTo(0, -36); ctx.quadraticCurveTo(9, -27, 11.5, -17); ctx.lineTo(-11.5, -17); ctx.quadraticCurveTo(-9, -27, 0, -36) })
   blob(ctx, 0, 2, 10, color, { mood })
 }
+
+/** A duck from the side at the origin, looking right. */
+export function duck(ctx, color, { mood = 'happy' } = {}) {
+  ctx.beginPath()
+  ctx.moveTo(-34, -8)
+  ctx.quadraticCurveTo(-30, 22, 0, 22)
+  ctx.quadraticCurveTo(26, 22, 22, 0)
+  ctx.quadraticCurveTo(-8, 4, -34, -8)
+  ctx.lineJoin = 'round'
+  ctx.fillStyle = color
+  ctx.fill()
+  ctx.lineWidth = 3.5
+  ctx.strokeStyle = C.ink
+  ctx.stroke()
+  box(ctx, 18, -20, 16, 10, C.orange, { stroke: C.ink, line: 2.5, r: 4 })
+  blob(ctx, 8, -16, 15, color, { mood })
+}

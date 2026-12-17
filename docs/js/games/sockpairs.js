@@ -2,7 +2,7 @@
 // basket, or get out of the way. The same rain for both. First to ten pairs.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, label, runner, seg } from '../draw.js'
 
 export const GOAL = 10
 const KINDS = ['#FF6B81', '#FFC93D', '#4FB4FF', '#5CCB6F'], TOP = 396, LOW = 112, REACH = 36
@@ -88,7 +88,7 @@ export class SockPairs extends Scene {
 
   draw(ctx) {
     for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl), t = this.sp(this.W / 2, 30, pl), b = this.sp(me.x, 86, pl)
+      const me = this.p[pl], a = this.angle(pl), t = this.sp(this.W / 2, 30, pl)
       this.all.forEach((o, i) => {
         const y = this.fall(o)
         if (o.t > this.t || me.got.has(i) || y < 60) return
@@ -96,8 +96,22 @@ export class SockPairs extends Scene {
         this.sock(ctx, p.x, p.y, o.k, a + Math.sin(this.t * 2 + i) * 0.25)
       })
       if (me.hold !== null) { const s = this.sp(me.x, 112, pl); this.sock(ctx, s.x, s.y, me.hold, a) }
-      box(ctx, b.x - 36, b.y - 19, 72, 38, '#C98A4B', { stroke: C.ink, line: 5, r: 12 })
-      disc(ctx, b.x, b.y, 11, PLAYER_COLOR[pl], 4, false)
+      this.facing(ctx, me.x, 86, pl, () => {
+        // The mascot runs along with a woven basket.
+        runner(ctx, me.x < 80 ? 54 : -54, 2, 17, PLAYER_COLOR[pl], { stride: me.x * 0.1, look: { x: 0, y: -200 }, mood: me.hold !== null ? 'wow' : 'happy' })
+        ctx.beginPath()
+        for (const [x, y] of [[-38, -18], [38, -18], [29, 20], [-29, 20]]) ctx.lineTo(x, y)
+        ctx.closePath()
+        ctx.lineJoin = 'round'
+        ctx.fillStyle = '#E0A860'
+        ctx.fill()
+        ctx.lineWidth = 4
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+        for (const y of [-4, 8]) seg(ctx, -31, y, 31, y, 'rgba(138,82,48,0.6)', 3)
+        for (const u of [-20, -7, 7, 20]) seg(ctx, u * 1.1, -10, u * 0.9, 15, 'rgba(138,82,48,0.6)', 3)
+        box(ctx, -42, -23, 84, 11, PLAYER_COLOR[pl], { stroke: C.ink, line: 3.5, r: 5.5 })
+      })
       if (me.note && this.time - me.at < 0.7) { const n = this.sp(me.x, 158, pl); label(ctx, me.note, n.x, n.y, 21, { angle: a, fill: C.yellow }) }
       label(ctx, `${me.pairs} of ${GOAL} pairs · them ${this.p[1 - pl].pairs}`, t.x, t.y, 18, { angle: a })
     }

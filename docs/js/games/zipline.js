@@ -52,11 +52,30 @@ export class ZipLine extends Scene {
         seg(ctx, top.x, top.y, foot.x, foot.y, C.ink, 17)
         seg(ctx, top.x, top.y, foot.x, foot.y, post, 10)
       }
-      seg(ctx, p.x, p.y, q.x, q.y, C.ink, 5)
+      this.facing(ctx, x(0), y(0) + 12, pl, () => {
+        // Leaves on the tall tree, and a mat with a flag at the far end.
+        for (const [dx, dy, r] of [[-14, 2, 15], [14, 2, 15], [0, -10, 18]]) disc(ctx, dx, dy, r, '#57AE62', 3.5, false)
+      })
+      this.facing(ctx, x(1), y(1) - 44, pl, () => box(ctx, -34, 0, 68, 13, me.crashed ? C.red : C.yellow, { stroke: C.ink, line: 3.5, r: 5 }))
+      seg(ctx, p.x, p.y, q.x, q.y, C.ink, 7)
+      seg(ctx, p.x, p.y, q.x, q.y, '#C9D2DE', 2.5)
       const w = this.sp(x(k), y(k), pl), b = this.sp(x(k), y(k) - 34, pl), braking = me.ids.size > 0 && this.live && this.time >= me.wait
       seg(ctx, w.x, w.y, b.x, b.y, C.ink, 4)
       disc(ctx, w.x, w.y, 8, braking ? C.red : '#C9D2DE', 3, false)
-      blob(ctx, b.x, b.y, 19, PLAYER_COLOR[pl], { angle: a, mood: me.crashed ? 'sad' : 'happy' })
+      blob(ctx, b.x, b.y, 19, PLAYER_COLOR[pl], { angle: a, mood: me.crashed ? 'sad' : me.v > SAFE * 2 ? 'wow' : 'happy' })
+      this.facing(ctx, x(k), y(k) - 34, pl, () => {
+        // A helmet, and lines of speed behind it.
+        ctx.beginPath()
+        ctx.arc(0, -4, 19, Math.PI * 1.06, -Math.PI * 0.06)
+        ctx.closePath()
+        ctx.lineJoin = 'round'
+        ctx.fillStyle = C.yellow
+        ctx.fill()
+        ctx.lineWidth = 3.5
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+        if (me.v > SAFE) for (const v of [-6, 4, 14]) seg(ctx, -flip * 26, v, -flip * (26 + me.v * 0.08), v, 'rgba(255,255,255,0.75)', 4)
+      })
       // The speed bar: green up to the fastest safe landing.
       this.local(ctx, pl, () => {
         box(ctx, 60, 42, 260, 14, '#E8B0B8', { stroke: C.ink, line: 3, r: 7 })

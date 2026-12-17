@@ -2,7 +2,7 @@
 // the green band and the hoop rides up, drift out and it slips down. Whoever's hoop hits the ground first loses.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, label, seg } from '../draw.js'
 
 const BAND = 0.32, RISE = 0.25, FALL = 0.32
 
@@ -69,6 +69,17 @@ export class HulaHoop extends Scene {
       const me = this.p[pl], a = this.angle(pl), c = this.center, b = this.sp(c.x, c.y, pl)
       // A blob from above with the hoop round its middle; the lower the hoop, the bigger and wobblier it looks.
       const r = 52 + (1 - me.h) * 30, squash = 0.42
+      this.facing(ctx, c.x, c.y, pl, () => {
+        // A round mat, legs that sway and arms held up out of the hoop's way.
+        const s = Math.sin(me.angle) * 4
+        ctx.beginPath()
+        ctx.ellipse(0, 58, 84, 20, 0, 0, Math.PI * 2)
+        ctx.fillStyle = 'rgba(255,255,255,0.22)'
+        ctx.fill()
+        for (const [w, col] of [[13, C.ink], [7.5, PLAYER_COLOR[pl]]]) for (const e of [-1, 1]) seg(ctx, e * 12 + s, 28, e * 15, 54, col, w), seg(ctx, e * 30, -10, e * 44 + s, -38, col, w)
+        for (const e of [-1, 1]) box(ctx, e * 18 - 11, 50, 22, 11, C.white, { stroke: C.ink, line: 3.5, r: 5.5 })
+        if (me.h > 0.66) for (const [x, y, n] of [[-66, -30, 0], [68, -44, 2], [0, -62, 4]]) label(ctx, '★', x, y + Math.sin(this.time * 5 + n) * 5, 22, { fill: C.yellow })
+      })
       ctx.save()
       ctx.translate(b.x, b.y)
       ctx.beginPath()
@@ -102,7 +113,7 @@ export class HulaHoop extends Scene {
       box(ctx, lo, -9, hi - lo, 18, '#6CCB5F', { r: 8 })
       box(ctx, at(me.spin) - 3, -15, 6, 30, inBand(me.spin, this.target) ? C.yellow : '#FF5A6B', { stroke: C.ink, line: 2, r: 3 })
       ctx.restore()
-      const hb = this.sp(this.W / 2, 100, pl)
+      const hb = this.sp(this.W / 2, 34, pl)
       label(ctx, me.h > 0.66 ? 'Spinning high!' : me.h > 0.33 ? 'Keep it up' : 'Slipping!', hb.x, hb.y, 17, { angle: a, fill: me.h > 0.33 ? C.white : '#FFB3BB' })
     }
   }
