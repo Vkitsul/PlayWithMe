@@ -27,7 +27,7 @@ export class PatienceRace extends Scene {
 
   build() {
     const g = deal()
-    this.p = PLAYERS.map(() => ({ cols: g.cols.map(c => [...c]), stock: [...g.stock], pile: [...g.pile], miss: -9 }))
+    this.p = PLAYERS.map(() => ({ cols: g.cols.map(c => [...c]), stock: [...g.stock], pile: [...g.pile], miss: -9, fly: null }))
   }
 
   drawStatic(ctx) { this.tabletop(ctx, 'cafe') }
@@ -43,6 +43,7 @@ export class PatienceRace extends Scene {
     // The stock, at the left of the pile.
     if (Math.abs(l.x - (this.W / 2 - 60)) < 32 && Math.abs(l.y - 100) < 38 && me.stock.length) {
       me.pile.push(me.stock.shift())
+      me.fly = { x: this.W / 2 - 60, y: 100, back: true, t: this.time }
       sfx('tick')
       return this.check()
     }
@@ -53,6 +54,7 @@ export class PatienceRace extends Scene {
       me.miss = this.time
       return sfx('thud')
     }
+    me.fly = { x: this.colX(c), y: this.cardY(col.length - 1), t: this.time }
     me.pile.push(col.pop())
     sfx('pop')
     buzz(5)
@@ -71,8 +73,17 @@ export class PatienceRace extends Scene {
     ctx.save()
     ctx.translate(x, y)
     ctx.rotate(a)
-    box(ctx, -this.cw / 2, -30, this.cw, 60, fill, { stroke: C.ink, line: 2.5, r: 6 })
-    if (rank) label(ctx, NAME[rank] ?? String(rank), 0, -14, 18, { fill: rank % 2 ? '#E0364F' : C.ink, outline: null })
+    const red = rank % 2, col = red ? '#E0364F' : C.ink
+    box(ctx, -this.cw / 2 + 2, -27, this.cw, 60, 'rgba(36,20,10,0.28)', { r: 7 })
+    box(ctx, -this.cw / 2, -30, this.cw, 60, fill, { stroke: C.ink, line: 2.5, r: 7 })
+    if (rank) {
+      label(ctx, NAME[rank] ?? String(rank), -this.cw * 0.2, -16, 17, { fill: col, outline: null })
+      label(ctx, red ? '♥' : '♠', this.cw * 0.24, -16, 13, { fill: col, outline: null })
+      label(ctx, red ? '♥' : '♠', 0, 11, 27, { fill: col, outline: null })
+    } else {
+      box(ctx, -this.cw / 2 + 5, -25, this.cw - 10, 50, 'rgba(255,255,255,0.25)', { stroke: 'rgba(255,255,255,0.6)', line: 2, r: 4 })
+      label(ctx, '★', 0, 0, 20, { fill: C.white, outline: null })
+    }
     ctx.restore()
   }
 
@@ -84,8 +95,19 @@ export class PatienceRace extends Scene {
         this.card(ctx, p.x, p.y, rank, a)
       }))
       const s = this.sp(this.W / 2 - 60, 100, pl), t = this.sp(this.W / 2 + 10, 100, pl)
-      if (me.stock.length) this.card(ctx, s.x, s.y, 0, a, PLAYER_COLOR[pl])
-      this.card(ctx, t.x, t.y, me.pile[me.pile.length - 1], a, this.time - me.miss < 0.3 ? '#FFB3BB' : '#FFFDF7')
+      for (let k = Math.min(3, Math.ceil(me.stock.length / 5)); k-- > 0;) this.card(ctx, s.x, s.y + k * 3, 0, a, PLAYER_COLOR[pl])
+      // The top card flies in from where it lay; one from the stock turns over on the way.
+      const shake = this.time - me.miss < 0.3, f = me.fly, u = f ? Math.min(1, (this.time - f.t) / 0.2) : 1, e = 1 - (1 - u) ** 2
+      const under = me.pile[me.pile.length - (u < 1 ? 2 : 1)]
+      if (under) this.card(ctx, t.x + (shake ? Math.sin(this.time * 60) * 4 : 0), t.y, under, a, shake ? '#FFB3BB' : '#FFFDF7')
+      if (u < 1) {
+        const p = this.sp(f.x + (this.W / 2 + 10 - f.x) * e, f.y + (100 - f.y) * e, pl), turn = f.back ? Math.cos((1 - e) * Math.PI) : 1
+        ctx.save()
+        ctx.translate(p.x, p.y)
+        ctx.scale(Math.max(0.05, Math.abs(turn)) * (1 + Math.sin(u * Math.PI) * 0.15), 1 + Math.sin(u * Math.PI) * 0.15)
+        this.card(ctx, 0, 0, turn < 0 ? 0 : me.pile[me.pile.length - 1], a, turn < 0 ? PLAYER_COLOR[pl] : '#FFFDF7')
+        ctx.restore()
+      }
       const q = this.sp(this.W / 2 + 110, 112, pl), q2 = this.sp(this.W / 2 + 110, 88, pl)
       label(ctx, `${left(me)} left`, q.x, q.y, 16, { angle: a })
       label(ctx, stuck(me) ? 'No moves' : `${me.stock.length} in stock`, q2.x, q2.y, 14, { angle: a, alpha: 0.85 })

@@ -2,7 +2,7 @@
 // side by side, and no four squares of sea make a block. The same boards for both; first through two.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
 import { blocks, joined } from './daynight.js'
 import { N, next } from './fishtanks.js'
 
@@ -88,12 +88,25 @@ export class LittleIslands extends Scene {
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl), wrong = pools(me.sea), m = this.sp(this.W / 2, MID, pl), t = this.sp(this.W / 2, 28, pl)
       box(ctx, m.x - side / 2 - 5, m.y - side / 2 - 5, side + 10, side + 10, '#7A5236', { stroke: C.ink, line: 5, r: 10 })
+      const waves = []
       for (const i of ALL) {
         const q = this.cell(i), p = this.sp(q.x, q.y, pl), n = this.live || this.over ? this.all[me.k][i] : 0
-        box(ctx, p.x - CELL / 2 + 1.5, p.y - CELL / 2 + 1.5, CELL - 3, CELL - 3, wrong.has(i) ? '#FF8A96' : me.sea[i] ? '#3D8FD9' : n || me.dots.has(i) ? '#BFE38F' : '#FFF3D6', { stroke: C.ink, line: 2.5, r: 7 })
+        box(ctx, p.x - CELL / 2 + 1.5, p.y - CELL / 2 + 1.5, CELL - 3, CELL - 3, wrong.has(i) ? '#FF8A96' : me.sea[i] ? '#3D8FD9' : '#FFF3D6', { stroke: me.sea[i] ? null : 'rgba(122,82,54,0.55)', line: 2, r: 7 })
+        if (me.sea[i]) {
+          // Neighbouring water runs together, and small waves cross it.
+          const col = wrong.has(i) ? '#FF8A96' : '#3D8FD9'
+          for (const j of [i + 1, i + N]) if (me.sea[j] && (j === i + N || j % N)) { const o = this.cell(j), z = this.sp(o.x, o.y, pl); box(ctx, Math.min(p.x, z.x) - (j === i + N ? CELL / 2 - 5 : 0), Math.min(p.y, z.y) - (j === i + N ? 0 : CELL / 2 - 5), j === i + N ? CELL - 10 : CELL, j === i + N ? CELL : CELL - 10, col) }
+          waves.push([p.x, p.y, i])
+        } else if (n || me.dots.has(i)) {
+          // Land: a sandy shore round a green top; a small palm where only a dot was put.
+          disc(ctx, p.x, p.y, 20, '#F2CF86', 2.5, false)
+          disc(ctx, p.x, p.y, 15.5, '#8FD06A', 0, false)
+          if (!n) this.facing(ctx, q.x, q.y, pl, () => { seg(ctx, 0, 8, 3, -5, C.ink, 6); seg(ctx, 0, 8, 3, -5, '#A5693B', 3); for (const t of [-2.7, -2.1, -1.1, -0.4]) { const w = t + Math.sin(this.time * 2 + i) * 0.07; seg(ctx, 3, -6, 3 + Math.cos(w) * 11, -6 + Math.sin(w) * 8, '#2F8A3E', 4.5) } })
+        }
         if (n) label(ctx, `${n}`, p.x, p.y, 26, { angle: a })
-        else if (me.dots.has(i)) disc(ctx, p.x, p.y, 5, '#5F9A3F', 0, false)
       }
+      ctx.lineCap = 'round'
+      for (const [x, y, i] of waves) for (const s of [-8, 7]) { const w = Math.sin(this.time * 1.8 + i + s) * 4; ctx.beginPath(); ctx.moveTo(x - 9 + w, y + s); ctx.quadraticCurveTo(x - 4 + w, y + s - 5, x + w, y + s); ctx.quadraticCurveTo(x + 4 + w, y + s + 5, x + 9 + w, y + s); ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.stroke() }
       label(ctx, `Board ${me.k + 1} of ${BOARDS} · sea ${me.sea.filter(Boolean).length} of ${this.need(me.k)} · them board ${this.p[1 - pl].k + 1}`, t.x, t.y, 15, { angle: a })
     }
   }

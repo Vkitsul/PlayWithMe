@@ -3,7 +3,7 @@
 // square. The same board for both; first to close the loop.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, seg, shine } from '../draw.js'
 
 export const N = 6
 const SIDE = 52, MID = 216
@@ -115,7 +115,7 @@ export class PearlLoop extends Scene {
   }
 
   thread(ctx, pl) {
-    for (const [w, col] of [[11, C.ink], [6, PLAYER_COLOR[pl]]]) for (const k of this.p[pl].edges) {
+    for (const [w, col] of [[13, C.ink], [8, PLAYER_COLOR[pl]], [2.5, 'rgba(255,255,255,0.55)']]) for (const k of this.p[pl].edges) {
       const [u, v] = ends(k).map(i => this.at(i)), p = this.sp(u.x, u.y, pl), q = this.sp(v.x, v.y, pl)
       seg(ctx, p.x, p.y, q.x, q.y, col, w)
     }
@@ -125,12 +125,18 @@ export class PearlLoop extends Scene {
     for (const pl of PLAYERS) {
       const me = this.p[pl], join = links(me.edges), a = this.angle(pl), m = this.sp(this.W / 2, MID, pl), t = this.sp(this.W / 2, 34, pl), good = g => { const j = links(g); return this.pz.pearls.filter((p, i) => p && pearlAt(j, i) === p).length }
       box(ctx, m.x - (N * SIDE) / 2 - 7, m.y - (N * SIDE) / 2 - 7, N * SIDE + 14, N * SIDE + 14, '#7A5236', { stroke: C.ink, line: 5, r: 14 })
-      this.pz.pearls.forEach((_, i) => { const q = this.at(i), p = this.sp(q.x, q.y, pl); box(ctx, p.x - SIDE / 2 + 1.5, p.y - SIDE / 2 + 1.5, SIDE - 3, SIDE - 3, '#CDB9E8', { r: 7 }) })
+      for (const [u, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) disc(ctx, m.x + u * ((N * SIDE) / 2 + 1), m.y + v * ((N * SIDE) / 2 + 1), 9, '#FFD35C', 3)
+      this.pz.pearls.forEach((_, i) => { const q = this.at(i), p = this.sp(q.x, q.y, pl); box(ctx, p.x - SIDE / 2 + 1.5, p.y - SIDE / 2 + 1.5, SIDE - 3, SIDE - 3, (i + Math.floor(i / N)) % 2 ? '#BFA8E2' : '#CDB9E8', { r: 9 }); disc(ctx, p.x, p.y, 3, 'rgba(80,50,130,0.35)', 0, false) })
       if (this.live || this.over) this.pz.pearls.forEach((v, i) => {
         if (!v) return
         const q = this.at(i), p = this.sp(q.x, q.y, pl)
-        if (pearlAt(join, i) === v) disc(ctx, p.x, p.y, 23, '#7BE08A', 0, false)
-        disc(ctx, p.x, p.y, 17, v === 'black' ? '#3B3552' : C.white, 4)
+        const right = pearlAt(join, i) === v, r = 17 + (right ? Math.sin(this.time * 5 + i) : 0)
+        if (right) disc(ctx, p.x, p.y, 23, '#7BE08A', 0, false)
+        disc(ctx, p.x, p.y, r, v === 'black' ? '#3B3552' : C.white, 4)
+        // Mother-of-pearl: pink on one side, sea green on the other.
+        disc(ctx, p.x + 5, p.y + 5, 8, v === 'black' ? 'rgba(120,110,200,0.4)' : 'rgba(255,170,205,0.4)', 0, false)
+        disc(ctx, p.x - 5, p.y + 3, 6, v === 'black' ? 'rgba(90,190,190,0.3)' : 'rgba(140,225,215,0.4)', 0, false)
+        shine(ctx, p.x, p.y, r)
       })
       this.thread(ctx, pl)
       label(ctx, `${good(me.edges)} of ${this.pz.pearls.filter(Boolean).length} pearls right · them ${good(this.p[1 - pl].edges)}`, t.x, t.y, 17, { angle: a })

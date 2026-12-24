@@ -19,6 +19,7 @@ export class SudokuRace extends Scene {
   deal() {
     const { solved, puzzle } = makePuzzle()
     this.solved = solved
+    this.tapped = [null, null]
     this.puzzle = puzzle
     this.grids = PLAYERS.map(() => [...puzzle])
   }
@@ -36,6 +37,7 @@ export class SudokuRace extends Scene {
       if (Math.abs(l.x - p.x) > k / 2 || Math.abs(l.y - p.y) > k / 2 || this.puzzle[i]) continue
       const g = this.grids[pl]
       g[i] = (g[i] + 1) % 5
+      this.tapped[pl] = { i, t: this.time }
       sfx('tick')
       buzz(4)
       if (g.every((v, j) => v === this.solved[j])) this.point(pl)
@@ -59,16 +61,21 @@ export class SudokuRace extends Scene {
     for (const pl of PLAYERS) {
       const g = this.grids[pl], a = this.angle(pl)
       const c = this.sp(this.W / 2, this.H * 0.56, pl)
-      box(ctx, c.x - k * 2 - 6, c.y - k * 2 - 6, k * 4 + 12, k * 4 + 12, C.ink, { r: 12 })
+      box(ctx, c.x - k * 2 - 15, c.y - k * 2 - 9, k * 4 + 30, k * 4 + 30, 'rgba(10,8,40,0.45)', { r: 20 })
+      box(ctx, c.x - k * 2 - 15, c.y - k * 2 - 15, k * 4 + 30, k * 4 + 30, '#C98A4B', { stroke: C.ink, line: 4.5, r: 20 })
+      box(ctx, c.x - k * 2 - 5, c.y - k * 2 - 5, k * 4 + 10, k * 4 + 10, '#5C3820', { stroke: C.ink, line: 3, r: 11 })
       for (let i = 0; i < 16; i++) {
         const p = this.sp(this.at(i).x, this.at(i).y, pl), v = g[i], given = this.puzzle[i] > 0
         const clash = v && !fits(g.map((x, j) => (j === i ? 0 : x)), i, v)
-        box(ctx, p.x - k / 2 + 2, p.y - k / 2 + 2, k - 4, k - 4, given ? '#E8DFC8' : clash ? '#FFC2C8' : '#FFFDF7', { r: 6 })
-        if (v) label(ctx, String(v), p.x, p.y, k * 0.5, { angle: a, fill: given ? C.ink : PLAYER_COLOR[pl], outline: null })
+        // Every box of four has its own tint; a set number stands up as a wooden block.
+        const tint = (Math.floor(i / 8) + Math.floor((i % 4) / 2)) % 2, hit = this.tapped[pl], age = hit?.i === i ? this.time - hit.t : 9, big = 1 + Math.sin(age * 20) * Math.exp(-age * 9) * 0.4
+        box(ctx, p.x - k / 2 + 2, p.y - k / 2 + 2, k - 4, k - 4, given ? '#A5693B' : clash ? '#FFC2C8' : tint ? '#FFF6DF' : '#E6F1FF', { r: 8 })
+        if (given) { box(ctx, p.x - k / 2 + 2, p.y - k / 2 + 2, k - 4, k - 9, '#F2CF94', { stroke: 'rgba(60,30,14,0.6)', line: 2, r: 8 }); box(ctx, p.x - k / 2 + 8, p.y - k / 2 + 5, k - 16, 4, 'rgba(255,255,255,0.5)', { r: 2 }) }
+        if (v) label(ctx, String(v), p.x, p.y - (given ? 2 : 0), k * 0.52 * big, { angle: a, fill: given ? '#4A2A14' : PLAYER_COLOR[pl], outline: null })
       }
       // Thicker lines between the 2 by 2 boxes.
-      box(ctx, c.x - 2, c.y - k * 2, 4, k * 4, C.ink)
-      box(ctx, c.x - k * 2, c.y - 2, k * 4, 4, C.ink)
+      box(ctx, c.x - 2.5, c.y - k * 2, 5, k * 4, '#3A2212', { r: 2 })
+      box(ctx, c.x - k * 2, c.y - 2.5, k * 4, 5, '#3A2212', { r: 2 })
     }
     this.drawScore(ctx, this.score, 34, 22, this.W - 46)
   }
