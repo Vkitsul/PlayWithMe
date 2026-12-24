@@ -2,7 +2,7 @@
 // are asked for is in its middle. They never move, so remember what you passed. The same for both. First to find eight.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, disc, label } from '../draw.js'
+import { C, box, disc, label, seg } from '../draw.js'
 
 export const GOAL = 8, LIGHT = 50, NEAR = 26, ABOVE = 34
 const SHAPES = ['ball', 'box', 'star', 'cone'], COLORS = [['red', '#F0465A'], ['blue', '#4E8DFF'], ['yellow', '#FFD23F']]
@@ -87,13 +87,47 @@ export class LanternHunt extends Scene {
         ctx.save()
         ctx.beginPath()
         ctx.arc(p.x, p.y, LIGHT, 0, Math.PI * 2)
-        ctx.fillStyle = '#C9B36A'
+        ctx.fillStyle = '#A8B45C'
         ctx.fill()
         ctx.clip()
-        this.things.forEach((t, j) => { const q = this.sp(t.x, t.y, pl); thing(ctx, j, q.x, q.y, 14, a) })
+        // The forest floor: tufts, leaves and pebbles, the same wherever the light passes twice.
+        for (let k = 0; k < 60; k++) {
+          const gx = (k * 97 + 31) % this.W, gy = 60 + ((k * 61 + 17) % (this.H - 60))
+          if (Math.hypot(gx - me.x, gy - me.y) > LIGHT + 14) continue
+          this.facing(ctx, gx, gy, pl, () => {
+            if (k % 3 === 0) for (const s of [-1, 0, 1]) seg(ctx, s * 2, 3, s * 6, -8 + Math.abs(s) * 3, '#6E8A3C', 3)
+            else if (k % 3 === 1) { ctx.rotate(k); ctx.beginPath(); ctx.ellipse(0, 0, 8, 4, 0, 0, Math.PI * 2); ctx.fillStyle = k % 2 ? '#D08A3E' : '#B9A04A'; ctx.fill(); seg(ctx, -7, 0, 7, 0, 'rgba(80,50,20,0.5)', 1.5) }
+            else disc(ctx, 0, 0, 4, '#8D9488', 0, false)
+          })
+        }
+        this.things.forEach((t, j) => { const q = this.sp(t.x, t.y, pl); disc(ctx, q.x + 3, q.y + 5, 15, 'rgba(30,30,20,0.3)', 0, false); thing(ctx, j, q.x, q.y, 14, a) })
+        // Warm in the middle and fading at the rim, with a flicker.
+        const g = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, LIGHT)
+        g.addColorStop(0, `rgba(255,226,130,${0.34 + Math.sin(this.time * 13) * 0.05})`)
+        g.addColorStop(0.65, 'rgba(255,200,90,0.12)')
+        g.addColorStop(1, 'rgba(18,16,40,0.92)')
+        ctx.fillStyle = g
+        ctx.fillRect(p.x - LIGHT, p.y - LIGHT, LIGHT * 2, LIGHT * 2)
         ctx.restore()
         disc(ctx, p.x, p.y, 3, C.white, 0, false)
+        // The lantern itself hangs above the finger and swings.
+        this.facing(ctx, me.x, me.y - LIGHT - 4, pl, () => {
+          ctx.rotate(Math.sin(this.time * 3.2) * 0.12)
+          box(ctx, -8, -2, 16, 6, '#8A5A34', { stroke: C.ink, line: 2.5, r: 3 })
+          box(ctx, -7, 3, 14, 17, '#FFE27A', { stroke: C.ink, line: 2.5, r: 4 })
+          box(ctx, -9, 18, 18, 6, '#8A5A34', { stroke: C.ink, line: 2.5, r: 3 })
+        })
       }
+      // Pairs of eyes blink in the dark, and fireflies drift by; neither knows where anything lies.
+      this.facing(ctx, 0, 0, pl, () => {
+        for (let k = 0; k < 4; k++) {
+          const beat = this.time * 0.23 + k * 0.27, n = Math.floor(beat), f = beat - n, x = 34 + ((n * 137 + k * 91) % (this.W - 68)), y = 96 + ((n * 83 + k * 71) % (this.H - 130))
+          if (f > 0.55 || (me.id !== null && Math.hypot(x - me.x, y - me.y) < LIGHT + 16)) continue
+          const open = Math.min(1, f * 14, (0.55 - f) * 14) * (Math.abs(f - 0.3) < 0.02 ? 0.1 : 1)
+          for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(x + s * 7, -y, 4.5, 5.5 * open, 0, 0, Math.PI * 2); ctx.fillStyle = '#E8F2A0'; ctx.fill(); disc(ctx, x + s * 7 + 1, -y, 2 * open, '#1C1830', 0, false) }
+        }
+        for (let k = 0; k < 6; k++) { const x = this.W * (0.5 + 0.45 * Math.sin(this.time * 0.21 * (1 + k * 0.13) + k * 2)), y = 90 + (this.H - 120) * (0.5 + 0.5 * Math.sin(this.time * 0.27 + k * 1.7)), b = Math.max(0, Math.sin(this.time * 2.3 + k * 1.3)); disc(ctx, x, -y, 7, `rgba(230,255,120,${b * 0.2})`, 0, false); disc(ctx, x, -y, 2, `rgba(240,255,160,${b})`, 0, false) }
+      })
       const t = this.sp(this.W / 2, 26, pl), q = this.sp(this.W / 2 + 92, 62, pl), s = this.sp(this.W / 2 - 20, 62, pl)
       label(ctx, `Found ${me.n} of ${GOAL} · them ${this.p[1 - pl].n}`, t.x, t.y, 16, { angle: a })
       if (!this.live && !this.over) continue
