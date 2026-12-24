@@ -15,6 +15,9 @@ export class BalloonToss extends Scene {
 
   build() {
     this.hands = [this.W / 2, this.W / 2]
+    this.body = [this.W / 2, this.W / 2]
+    this.drips = []
+    this.caught = -9
     this.catches = 0
     this.ball = null
     this.holder = Math.random() < 0.5 ? 0 : 1
@@ -58,8 +61,12 @@ export class BalloonToss extends Scene {
     buzz(8)
   }
 
-  tick() {
+  tick(dt) {
     const b = this.ball
+    for (const pl of PLAYERS) this.body[pl] += (this.hands[pl] - this.body[pl]) * Math.min(1, dt * 9)
+    // Water drips from the balloon all the way.
+    if (b && Math.random() < dt * 26) { const p = this.balloon(); this.drips.push({ x: p.x + (Math.random() - 0.5) * 16, y: p.y + (Math.random() - 0.5) * 16, r: 2 + Math.random() * 4, t: this.time }) }
+    this.drips = this.drips.filter(d => this.time - d.t < 1.6)
     if (!b) {
       // A holder who waits too long throws anyway, straight at the other player.
       if (this.time - this.since > AUTO) this.throw(this.holder, this.W / 2 + (Math.random() - 0.5) * this.W * 0.6)
@@ -69,6 +76,9 @@ export class BalloonToss extends Scene {
     this.ball = null
     if (Math.abs(this.hands[b.to] - b.x) <= reach(this.catches)) {
       this.catches++
+      this.caught = this.time
+      const c = this.sp(b.x, HANDS + 18, b.to)
+      this.puff(c.x, c.y, '#BFE8FF', 10, 7)
       this.holder = b.to
       this.since = this.time
       sfx('pop')
@@ -77,17 +87,27 @@ export class BalloonToss extends Scene {
     } else {
       const p = this.sp(b.x, HANDS, b.to)
       this.puff(p.x, p.y, '#7CC4F0', 16, 10)
-      this.shake(6)
+      this.confetti(p.x, p.y, ['#7CC4F0', '#B9E4FF', '#3E8BFF'], 50)
+      this.shake(9)
       sfx('splash')
       buzz(50)
       this.finish(b.from)
     }
   }
 
+  /** The balloon on its arc: from the thrower's hands to the landing spot, bigger at the top of the arc. */
+  balloon() {
+    const b = this.ball
+    if (!b) return { ...this.sp(this.hands[this.holder], HANDS + 18, this.holder), s: 1 }
+    const k = Math.min(1, (this.time - b.t0) / b.T), p = this.sp(b.sx, HANDS, b.from), q = this.sp(b.x, HANDS, b.to)
+    return { x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k, s: 1 + Math.sin(k * Math.PI) * 0.9, k }
+  }
+
   draw(ctx) {
     const b = this.ball
+    for (const d of this.drips) { const u = (this.time - d.t) / 1.6; circle(ctx, d.x, d.y, d.r * (1 + u)); ctx.fillStyle = `rgba(62,139,255,${0.45 * (1 - u)})`; ctx.fill() }
     for (const pl of PLAYERS) {
-      const me = this.sp(this.W / 2, 34, pl), a = this.angle(pl)
+      const me = this.sp(this.body[pl], 34, pl), a = this.angle(pl)
       blob(ctx, me.x, me.y + (pl ? 14 : -14), 26, PLAYER_COLOR[pl], { angle: a, mood: b?.to === pl ? 'wow' : 'happy' })
       const h = this.sp(this.hands[pl], HANDS, pl)
       for (const e of [-1, 1]) { disc(ctx, h.x + e * 17, h.y, 13, PLAYER_COLOR[pl], 3.5); disc(ctx, h.x + e * 8, h.y + (pl ? 8 : -8), 5.5, PLAYER_COLOR[pl], 3, false) }
@@ -105,17 +125,16 @@ export class BalloonToss extends Scene {
       const t = this.sp(this.W / 2, 136, pl)
       label(ctx, !b && this.holder === pl ? 'Swipe to throw!' : b?.to === pl ? 'Catch it!' : '', t.x, t.y, 18, { angle: a, fill: C.white })
     }
-    // The balloon on its arc: from the thrower's hands to the landing spot, bigger at the top of the arc.
-    const at = b ? (() => {
-      const k = Math.min(1, (this.time - b.t0) / b.T), p = this.sp(b.sx, HANDS, b.from), q = this.sp(b.x, HANDS, b.to)
-      return { x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k, s: 1 + Math.sin(k * Math.PI) * 0.8 }
-    })() : this.over ? null : { ...this.sp(this.hands[this.holder], HANDS + 18, this.holder), s: 1 }
+    const at = !b && this.over ? null : this.balloon()
     if (at) {
       // The balloon wobbles with the water in it; its knot trails behind.
       ctx.save()
       ctx.translate(at.x, at.y)
-      ctx.rotate(b ? Math.sin(this.time * 9) * 0.3 : 0)
-      ctx.scale(at.s * (1 + Math.sin(this.time * 14) * 0.05), at.s * (1 - Math.sin(this.time * 14) * 0.05))
+      // The water sloshes: a big wobble right after a catch, a slow roll in the air.
+      const slosh = Math.sin(this.time * 24) * (0.05 + 0.3 * Math.exp(-(this.time - (b ? b.t0 : this.caught)) * 4))
+      if (b) { circle(ctx, at.s * 9, at.s * 13, 17 * at.s); ctx.fillStyle = 'rgba(36,33,59,0.18)'; ctx.fill() }
+      ctx.rotate(b ? at.k * Math.PI * 2 * (b.from ? -1 : 1) : 0)
+      ctx.scale(at.s * (1 + slosh), at.s * (1 - slosh))
       disc(ctx, 0, 19, 4.5, '#3E8BFF', 3, false)
       blob(ctx, 0, 0, 17, '#6FC4FF', { mood: b ? 'wow' : 'happy' })
       ctx.restore()

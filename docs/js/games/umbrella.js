@@ -17,6 +17,9 @@ export class Umbrella extends Scene {
     this.drops = []
     this.wet = [0, 0]
     this.brolly = [this.W / 2, this.W / 2]
+    this.aim = [this.W / 2, this.W / 2]
+    this.swing = PLAYERS.map(() => ({ v: 0, a: 0, w: 0 }))
+    this.spray = PLAYERS.map(() => [])
     this.walker = { x: this.W / 2, to: this.W / 2 }
     this.wind = 0
     this.windTo = 0
@@ -26,7 +29,7 @@ export class Umbrella extends Scene {
 
   drawStatic(ctx) { this.ground(ctx, 'city') }
 
-  touchDown(id, x, y, pl) { this.brolly[pl] = Math.max(30, Math.min(this.W - 30, this.lp(x, y, pl).x)) }
+  touchDown(id, x, y, pl) { this.aim[pl] = Math.max(30, Math.min(this.W - 30, this.lp(x, y, pl).x)) }
   touchMove(id, x, y, pl) { this.touchDown(id, x, y, pl) }
 
   tick(dt) {
@@ -35,6 +38,16 @@ export class Umbrella extends Scene {
     if (t >= TIME) {
       const [a, b] = this.wet
       return this.finish(a === b ? null : a < b ? 0 : 1)
+    }
+    // The umbrella has weight: it follows the finger, and its canopy drags behind in the air.
+    for (const pl of PLAYERS) {
+      const s = this.swing[pl], was = this.brolly[pl]
+      this.brolly[pl] += (this.aim[pl] - was) * Math.min(1, dt * 16)
+      s.v = (this.brolly[pl] - was) / dt
+      s.w += ((this.wind * 0.12 - Math.max(-0.5, Math.min(0.5, s.v * 0.0011)) - s.a) * 160 - s.w * 11) * dt
+      s.a += s.w * dt
+      for (const q of this.spray[pl]) (q.vy += 520 * dt), (q.x += q.vx * dt), (q.y += q.vy * dt), (q.t += dt)
+      this.spray[pl] = this.spray[pl].filter(q => q.t < 0.45)
     }
     // The blob strolls to a new spot now and then; the wind turns now and then.
     const w = this.walker
@@ -55,21 +68,32 @@ export class Umbrella extends Scene {
       for (const pl of PLAYERS) {
         if (d.hit[pl]) continue
         // Through the canopy height: stopped if under the umbrella.
-        if (y0 >= CANOPY && d.y < CANOPY && Math.abs(dropX(d.x0, top, CANOPY, d.w) - this.brolly[pl]) < WIDE) d.hit[pl] = 'brolly'
+        if (y0 >= CANOPY && d.y < CANOPY && Math.abs(dropX(d.x0, top, CANOPY, d.w) - this.brolly[pl]) < WIDE) {
+          d.hit[pl] = 'brolly'
+          const off = dropX(d.x0, top, CANOPY, d.w) - this.brolly[pl]
+          this.wash(pl, this.brolly[pl] + off, -CANOPY - Math.sqrt(Math.max(0, WIDE * WIDE - off * off)), off * 2.4)
+        }
         else if (y0 >= HEAD && d.y < HEAD && Math.abs(dropX(d.x0, top, HEAD, d.w) - w.x) < BODY) {
           d.hit[pl] = 'blob'
           this.wet[pl]++
           splash = true
+          this.wash(pl, w.x, -HEAD - 10, 0)
         }
       }
     }
+    for (const d of this.drops) for (const pl of PLAYERS) if (!d.hit[pl] && d.y < 44) (d.hit[pl] = 'ground'), this.wash(pl, dropX(d.x0, top, 44, d.w), -44, 0)
     if (splash) sfx('splash')
     this.drops = this.drops.filter(d => d.y > 20)
   }
 
+  /** A drop breaks into three little ones. */
+  wash(pl, x, y, vx) { for (const k of [-1, 0, 1]) this.spray[pl].push({ x, y, vx: vx + k * 45, vy: -70 - Math.random() * 60, t: 0 }) }
+
   draw(ctx) {
     const top = this.H - 10
-    for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
+    for (const pl of this.halves(ctx)) this.facing(ctx, 0, 0, pl, () => {
+      // The rain cloud over the middle.
+      for (const [r, c] of [[34, '#7F8AA8'], [27, '#A9B3CB']]) for (let k = 0; k < 9; k++) { circle(ctx, k * 50 - 8 + Math.sin(this.time * 0.6 + k * 2) * 7, -this.H + (r < 30 ? -4 : 0), r + (k % 3) * 5); ctx.fillStyle = c; ctx.fill() }
       // Puddles grow as the rain goes on.
       const grown = Math.min(1, this.wet[pl] / 30)
       for (const [x, s] of [[70, 1], [this.W - 90, 0.8], [this.W / 2, 0.6]]) {
@@ -83,12 +107,13 @@ export class Umbrella extends Scene {
         const x = dropX(d.x0, top, d.y, d.w)
         for (const [w, col] of [[7, C.ink], [4, '#8FD3FF']]) seg(ctx, x, -d.y, x - d.w * 14, -d.y - 14, col, w)
       }
+      for (const q of this.spray[pl]) { circle(ctx, q.x, q.y, 3.4 * (1 - q.t / 0.5)); ctx.fillStyle = '#D5F0FF'; ctx.fill() }
       const soaked = this.wet[pl] > 10, u = this.brolly[pl]
       runner(ctx, this.walker.x, -46, 22, PLAYER_COLOR[pl], { stride: this.walker.x / 5, mood: soaked ? 'sad' : 'happy' })
       // The umbrella: ribs, a scalloped edge, a hooked handle.
       ctx.save()
       ctx.translate(u, -CANOPY)
-      ctx.rotate(this.wind * 0.12)
+      ctx.rotate(this.swing[pl].a)
       for (const [w, col] of [[8, C.ink], [3.5, C.white]]) {
         ctx.beginPath()
         ctx.moveTo(0, -4)

@@ -12,11 +12,11 @@ export const GOAL = 7, DOG = 190, CATCH = 34, GRAB = 300, LAND = 80, DRAG = 0.9,
 export const catches = (d, speed) => d < CATCH && speed < GRAB
 
 export class Fetch extends Scene {
-  get hint() { return 'Drag to run your dog · flick to throw the disc · catch it once it slows · a disc that lands on your side is their point' }
+  get hint() { return 'Drag to run your dog · flick to throw the disc, on the run to curve it · catch it once it slows · a disc that lands on your side is their point' }
 
   build() {
     this.points = [0, 0]
-    this.dogs = PLAYERS.map(pl => ({ ...this.sp(this.W / 2, 110, pl), to: null, id: null, flick: new Flick() }))
+    this.dogs = PLAYERS.map(pl => ({ ...this.sp(this.W / 2, 110, pl), to: null, id: null, vx: 0, vy: 0, leap: -9, flick: new Flick() }))
     this.holder = Math.random() < 0.5 ? 0 : 1
     this.disc = null
   }
@@ -60,7 +60,7 @@ export class Fetch extends Scene {
     const v = d.flick.velocity, sp = Math.hypot(v.x, v.y)
     if (this.over || this.holder !== pl || sp < 300) return
     const k = Math.min(1, MAX / sp)
-    this.disc = { x: d.x, y: d.y, vx: v.x * k, vy: v.y * k, by: pl }
+    this.disc = { x: d.x, y: d.y, vx: v.x * k, vy: v.y * k, by: pl, turn: 0, curl: Math.max(-1, Math.min(1, d.vx / 150)) * 0.9 }
     this.holder = null
     d.to = { x: d.x, y: d.y }
     sfx('shoot')
@@ -77,9 +77,14 @@ export class Fetch extends Scene {
   }
 
   tick(dt) {
-    for (const d of this.dogs) if (d.to) {
-      const dx = d.to.x - d.x, dy = d.to.y - d.y, dist = Math.hypot(dx, dy), step = Math.min(dist, DOG * dt)
-      if (dist > 0.5) (d.x += (dx / dist) * step), (d.y += (dy / dist) * step)
+    for (const pl of PLAYERS) {
+      // Dogs get up to speed, and skid a little when they turn.
+      const d = this.dogs[pl], dx = (d.to?.x ?? d.x) - d.x, dy = (d.to?.y ?? d.y) - d.y, dist = Math.hypot(dx, dy) || 1, want = Math.min(DOG * 1.1, dist * 9)
+      const ax = (dx / dist) * want - d.vx, ay = (dy / dist) * want - d.vy, a = Math.hypot(ax, ay) || 1, most = Math.min(1, (1100 * dt) / a)
+      if (a > 170 && Math.random() < 0.3) this.puff(d.x, d.y + (pl ? -14 : 14), '#CDE8B5', 5, 2)
+      d.vx += ax * most
+      d.vy += ay * most
+      Object.assign(d, this.clamp(d.x + d.vx * dt, d.y + d.vy * dt, pl))
     }
     const b = this.disc
     if (!b) return
@@ -88,10 +93,15 @@ export class Fetch extends Scene {
     const f = Math.exp(-DRAG * dt)
     b.vx *= f
     b.vy *= f
+    // Thrown on the run it curves, more and more as it slows.
+    const c = b.curl * dt * (1.4 - Math.min(1, Math.hypot(b.vx, b.vy) / MAX)) * (b.by ? 1 : -1), cs = Math.cos(c), sn = Math.sin(c)
+    ;[b.vx, b.vy] = [b.vx * cs - b.vy * sn, b.vx * sn + b.vy * cs]
+    b.turn += 16 * dt
     const sp = Math.hypot(b.vx, b.vy), to = 1 - b.by, dog = this.dogs[to]
     if (this.mine(b.y, to) && catches(Math.hypot(dog.x - b.x, dog.y - b.y), sp)) {
       this.disc = null
       this.holder = to
+      dog.leap = this.time
       sfx('pop')
       buzz(12)
       return this.puff(dog.x, dog.y, C.white, 10, 5)
@@ -104,9 +114,13 @@ export class Fetch extends Scene {
   draw(ctx) {
     const b = this.disc
     for (const pl of PLAYERS) {
-      const d = this.dogs[pl], l = this.lp(d.x, d.y, pl), run = d.to && Math.hypot(d.to.x - d.x, d.to.y - d.y) > 3, mine = this.holder === pl
+      const d = this.dogs[pl], l = this.lp(d.x, d.y, pl), run = Math.hypot(d.vx, d.vy) > 25, mine = this.holder === pl
       this.facing(ctx, l.x, l.y, pl, () => {
         // A dog: a wagging tail, four trotting paws, floppy ears and a snout.
+        // It leaps at a catch and leans into its run.
+        const u = (this.time - d.leap) / 0.4
+        if (u < 1) { const k = Math.sin(u * Math.PI); circle(ctx, 8 * k, 16 * k, 20); ctx.fillStyle = 'rgba(36,33,59,0.2)'; ctx.fill(); ctx.translate(0, -16 * k); ctx.scale(1 + 0.35 * k, 1 + 0.35 * k) }
+        ctx.rotate(Math.max(-0.35, Math.min(0.35, (d.vx * (pl ? -1 : 1)) / 500)))
         const wag = Math.sin(this.time * (mine ? 22 : 9)) * 9, col = PLAYER_COLOR[pl]
         for (const [w, c] of [[11, C.ink], [5, col]]) seg(ctx, 0, 18, wag, 34, c, w)
         for (const [x, y, p] of [[-13, -10, 0], [13, -10, Math.PI], [-13, 15, Math.PI], [13, 15, 0]]) disc(ctx, x, y + (run ? Math.sin(this.time * 24 + p) * 6 : 0), 6, C.white, 3, false)
@@ -143,6 +157,7 @@ export class Fetch extends Scene {
     ctx.lineWidth = 2.5
     ctx.strokeStyle = 'rgba(36,33,59,0.5)'
     ctx.stroke()
+    for (const k of [0, 2.1, 4.2]) disc(ctx, b.x + Math.cos(b.turn + k) * 11, b.y + Math.sin(b.turn + k) * 11, 2.4, C.white, 0, false)
     if (!slow) return
     // Slow enough to catch.
     circle(ctx, b.x, b.y, CATCH - 4 + Math.sin(this.time * 14) * 2)

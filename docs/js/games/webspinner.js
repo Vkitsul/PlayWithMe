@@ -53,7 +53,7 @@ export class WebSpinner extends Scene {
     if (me.id !== id) return
     me.id = null
     if (this.over || Math.hypot(me.to.x - me.from.x, me.to.y - me.from.y) < 25) return
-    me.web = { a: me.from, b: me.to, stuck: [] }
+    me.web = { a: me.from, b: me.to, stuck: [], s: 0, v: 90 }
     sfx('tap')
     buzz(5)
   }
@@ -62,12 +62,17 @@ export class WebSpinner extends Scene {
     this.t += dt
     for (const pl of PLAYERS) {
       const me = this.p[pl]
+      // The thread twangs like a string.
+      if (me.web) (me.web.v += (-me.web.s * 420 - me.web.v * 4) * dt), (me.web.s += me.web.v * dt)
       this.all.forEach((f, i) => {
         if (!me.web || me.got.has(i)) return
         const p = flyAt(f, this.t)
         if (!p || away(p, me.web.a, me.web.b) > 11) return
         me.got.add(i)
-        me.web.stuck.push(p)
+        // Where along the thread it stuck, and its push.
+        const { a, b } = me.web, dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy, before = flyAt(f, this.t - 0.02) ?? p
+        me.web.stuck.push({ ...p, u: Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2)) })
+        me.web.v += Math.max(-1, Math.min(1, ((p.y - before.y) * dx - (p.x - before.x) * dy) / Math.sqrt(l2) / 1.2)) * 330
         me.n++
         sfx('pop')
         buzz(10)
@@ -91,12 +96,14 @@ export class WebSpinner extends Scene {
       const me = this.p[pl], a = this.angle(pl), t = this.sp(this.W / 2, 34, pl)
       if (me.web) {
         const p = this.sp(me.web.a.x, me.web.a.y, pl), q = this.sp(me.web.b.x, me.web.b.y, pl)
-        for (const [w, col] of [[8, C.ink], [4, C.white]]) seg(ctx, p.x, p.y, q.x, q.y, col, w)
-        // Short threads across the long one, like a web.
         const l = Math.hypot(q.x - p.x, q.y - p.y) || 1, nx = -(q.y - p.y) / l, ny = (q.x - p.x) / l
-        for (let k = 1; k < 8; k++) { const x = p.x + ((q.x - p.x) * k) / 8, y = p.y + ((q.y - p.y) * k) / 8, d = 5 + 9 * Math.sin((k / 8) * Math.PI); seg(ctx, x - nx * d, y - ny * d, x + nx * d, y + ny * d, 'rgba(255,255,255,0.85)', 2) }
+        // A point along the thread, bent by its swing; screen and local turn the same way, so `s` keeps its side.
+        const on = u => { const o = -me.web.s * Math.sin(u * Math.PI); return { x: p.x + (q.x - p.x) * u + nx * -o, y: p.y + (q.y - p.y) * u + ny * -o } }
+        for (const [w, col] of [[8, C.ink], [4, C.white]]) for (let k = 0; k < 10; k++) { const e = on(k / 10), f = on((k + 1) / 10); seg(ctx, e.x, e.y, f.x, f.y, col, w) }
+        // Short threads across the long one, like a web.
+        for (let k = 1; k < 8; k++) { const { x, y } = on(k / 8), d = 5 + 9 * Math.sin((k / 8) * Math.PI); seg(ctx, x - nx * d, y - ny * d, x + nx * d, y + ny * d, 'rgba(255,255,255,0.85)', 2) }
         for (const e of [p, q]) disc(ctx, e.x, e.y, 7, PLAYER_COLOR[pl], 3, false)
-        for (const s of me.web.stuck) this.fly(ctx, this.sp(s.x, s.y, pl), a, 0)
+        for (const s of me.web.stuck) this.fly(ctx, on(s.u), a + Math.sin(this.time * 17 + s.u * 9) * 0.35, Math.sin(this.time * 50) * 2)
       }
       if (me.id !== null) { const p = this.sp(me.from.x, me.from.y, pl), q = this.sp(me.to.x, me.to.y, pl); seg(ctx, p.x, p.y, q.x, q.y, 'rgba(255,255,255,0.7)', 4) }
       // The spider waits at the end of its last thread.

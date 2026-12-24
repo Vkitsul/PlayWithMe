@@ -127,7 +127,7 @@ export class Pinata extends Scene {
       ctx.restore()
       // The health bar shrinks as it takes hits.
       for (const pl of PLAYERS) {
-        const b = this.sp(this.W / 2, this.H - 24, pl)
+        const b = this.sp(this.W / 2, 58, pl)
         box(ctx, b.x - 80, b.y - 6, 160, 12, 'rgba(36,33,59,0.4)', { r: 6 })
         box(ctx, b.x - 80, b.y - 6, (160 * this.hp) / HP, 12, C.yellow, { r: 6 })
       }

@@ -14,7 +14,7 @@ export class YoYo extends Scene {
   get hint() { return 'Tap to throw · tap as it hits the bottom to tug it up · tap as it comes back to throw again, faster' }
 
   build() {
-    this.p = PLAYERS.map(() => ({ state: 'hand', t0: 0, d: START, pts: 0, streak: 0 }))
+    this.p = PLAYERS.map(() => ({ state: 'hand', t0: 0, d: START, pts: 0, streak: 0, turn: 0, sway: 0, swayV: 0, dip: 0 }))
     this.t0 = null
   }
 
@@ -36,6 +36,9 @@ export class YoYo extends Scene {
     const got = tug(t - (me.t0 + me.d))
     if (got === null) return this.tangle(me, pl)
     me.pts += got
+    me.dip = -1
+    const at = this.sp(this.W / 2 + me.sway, TOP - 16, pl)
+    this.spark(at.x, at.y, got > 1 ? 0.9 : 0.4, C.yellow)
     me.streak++
     me.state = 'up'
     me.t0 = t
@@ -47,6 +50,8 @@ export class YoYo extends Scene {
   throw(me) {
     me.state = 'down'
     me.t0 = this.time
+    me.dip = 1
+    me.swayV += (Math.random() - 0.5) * 260
     sfx('tick')
   }
 
@@ -60,10 +65,21 @@ export class YoYo extends Scene {
     this.pop('Tangled!', { players: [pl], size: 26, color: '#FFB3BB', hold: 0.3 })
   }
 
-  tick() {
+  /** How far down it is, 0 in the hand to 1: it speeds up falling and slows down climbing. */
+  down(me) {
+    const k = Math.min(1, (this.time - me.t0) / me.d)
+    return me.state === 'down' ? k ** 1.6 : me.state === 'up' ? (1 - k) ** 1.6 : me.state === 'tangle' ? 0.6 : 0
+  }
+
+  tick(dt) {
     if (this.t0 === null) this.t0 = this.time
     for (const pl of PLAYERS) {
       const me = this.p[pl], t = this.time - me.t0
+      // It spins hardest on the way down, and swings a little on its string.
+      me.turn += (me.state === 'hand' ? 1.5 : me.state === 'tangle' ? 3 : me.state === 'down' ? 34 : -34) * dt
+      me.swayV += (-me.sway * 60 - me.swayV * 1.8) * dt
+      me.sway += me.swayV * dt
+      me.dip *= Math.exp(-9 * dt)
       if (me.state === 'down' && t > me.d + WIN) this.tangle(me, pl)
       else if (me.state === 'up' && t > me.d + WIN) (me.state = 'hand'), (me.d = START), (me.streak = 0)
       else if (me.state === 'tangle' && t > TANGLE) me.state = 'hand'
@@ -77,13 +93,9 @@ export class YoYo extends Scene {
   draw(ctx) {
     const left = this.t0 === null ? TIME : Math.max(0, TIME - (this.time - this.t0))
     for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl), t = this.time - me.t0
-      let f = 0
-      if (me.state === 'down') f = Math.min(1, t / me.d)
-      else if (me.state === 'up') f = Math.max(0, 1 - t / me.d)
-      else if (me.state === 'tangle') f = 0.6
+      const me = this.p[pl], a = this.angle(pl), f = this.down(me)
       // Measured from the hand near the middle down towards the player.
-      const hand = this.sp(this.W / 2, BOTTOM + 40, pl), yo = this.sp(this.W / 2 + (me.state === 'tangle' ? Math.sin(this.time * 30) * 6 : 0), BOTTOM - (BOTTOM - TOP) * f, pl)
+      const hand = this.sp(this.W / 2, BOTTOM + 40 - me.dip * 14, pl), yo = this.sp(this.W / 2 + me.sway * f + (me.state === 'tangle' ? Math.sin(this.time * 30) * 6 : 0), BOTTOM - (BOTTOM - TOP) * f, pl)
       blob(ctx, hand.x, hand.y, 22, PLAYER_COLOR[pl], { angle: a, look: yo, mood: me.state === 'tangle' ? 'sad' : me.streak > 2 ? 'wow' : 'happy' })
       seg(ctx, hand.x, hand.y, yo.x, yo.y, C.ink, 5)
       seg(ctx, hand.x, hand.y, yo.x, yo.y, C.white, 2.5)
@@ -91,9 +103,9 @@ export class YoYo extends Scene {
       // The yo-yo turns as it goes: a star on its side shows it.
       ctx.save()
       ctx.translate(yo.x, yo.y)
-      ctx.rotate(f * 12 + (me.state === 'hand' ? 0 : this.time * 8))
-      disc(ctx, 0, 0, 22, me.state === 'tangle' ? '#A7A3B8' : PLAYER_COLOR[pl], 4)
-      disc(ctx, 0, 0, 15, C.white, 2.5, false)
+      ctx.rotate(me.turn)
+      disc(ctx, 0, 0, 27, me.state === 'tangle' ? '#A7A3B8' : PLAYER_COLOR[pl], 4)
+      disc(ctx, 0, 0, 18, C.white, 2.5, false)
       ctx.beginPath()
       for (let k = 0; k < 10; k++) ctx.lineTo(Math.sin(k * 0.628) * (k % 2 ? 5 : 12), -Math.cos(k * 0.628) * (k % 2 ? 5 : 12))
       ctx.closePath()

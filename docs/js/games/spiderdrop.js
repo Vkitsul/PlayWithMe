@@ -27,7 +27,7 @@ export class SpiderDrop extends Scene {
   build() {
     this.bugs = bugs(this.W)
     this.t0 = 0
-    this.p = PLAYERS.map(() => ({ y: TOPY - 20, id: null, got: 0, gone: new Set(), dazed: 0 }))
+    this.p = PLAYERS.map(() => ({ y: TOPY - 20, id: null, got: 0, gone: new Set(), dazed: 0, v: 0, x: 0, vx: 0 }))
   }
 
   begin() { this.t0 = this.time }
@@ -46,12 +46,20 @@ export class SpiderDrop extends Scene {
     const now = this.time - this.t0
     for (const pl of PLAYERS) {
       const me = this.p[pl]
-      if (this.time >= me.dazed) me.y = Math.max(BOTTOM, Math.min(TOPY - 20, me.y + (me.id !== null ? -DOWN : UP) * dt))
+      // The spider has weight: it takes a moment to turn round, and it swings on its thread.
+      if (this.time >= me.dazed) me.v += Math.max(-1500 * dt, Math.min(1500 * dt, (me.id !== null ? -DOWN : UP) - me.v))
+      else me.v += (Math.sin(this.time * 9) * 25 - me.v) * Math.min(1, dt * 6)
+      me.y += me.v * dt
+      if (me.y < BOTTOM || me.y > TOPY - 20) (me.y = Math.max(BOTTOM, Math.min(TOPY - 20, me.y))), (me.v = 0)
+      me.vx += (-me.x * 900 / (TOPY + 30 - me.y + 40) * 3 - me.vx * 1.3) * dt
+      me.x += me.vx * dt
       for (const b of this.bugs) {
         if (b.t > now) break
         const x = bugX(b, now, this.W)
-        if (x === null || me.gone.has(b.id) || Math.hypot(x - this.W / 2, b.y - me.y) > CATCH) continue
+        if (x === null || me.gone.has(b.id) || Math.hypot(x - this.W / 2 - me.x, b.y - me.y) > CATCH) continue
         me.gone.add(b.id)
+        // Whatever flies into it sets it swinging.
+        me.vx += Math.max(-150, Math.min(150, b.v * (b.wasp ? 1.1 : 0.7)))
         if (b.wasp) {
           if (this.time < me.dazed) continue
           me.dazed = this.time + DAZE
@@ -61,6 +69,8 @@ export class SpiderDrop extends Scene {
         } else if (this.time >= me.dazed) {
           me.got++
           sfx('pop')
+          const at = this.sp(x, b.y, pl)
+          this.puff(at.x, at.y, C.white, 9, 5)
           buzz(10)
           if (me.got >= GOAL) return this.finish(pl)
         }
@@ -69,15 +79,16 @@ export class SpiderDrop extends Scene {
   }
 
   draw(ctx) {
-    const now = this.time - this.t0, cx = this.W / 2, branch = -TOPY - 10
-    for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
-      const me = this.p[pl], dazed = this.time < me.dazed, y = -me.y, col = dazed ? '#9A9AAA' : PLAYER_COLOR[pl]
+    const now = this.time - this.t0, mid = this.W / 2, branch = -TOPY - 10
+    for (const pl of this.halves(ctx)) this.facing(ctx, 0, 0, pl, () => {
+      const me = this.p[pl], cx = mid + me.x, dazed = this.time < me.dazed, y = -me.y, col = dazed ? '#9A9AAA' : PLAYER_COLOR[pl]
       // The web under the branch, and the thread the spider hangs by.
-      for (let i = -3; i <= 3; i++) seg(ctx, cx, branch, cx + i * 30, branch + 62 - Math.abs(i) * 13, 'rgba(255,255,255,0.75)', 2)
-      for (const r of [0.45, 0.75, 1]) for (let i = -3; i < 3; i++) seg(ctx, cx + i * 30 * r, branch + (62 - Math.abs(i) * 13) * r, cx + (i + 1) * 30 * r, branch + (62 - Math.abs(i + 1) * 13) * r, 'rgba(255,255,255,0.75)', 2)
+      for (let i = -3; i <= 3; i++) seg(ctx, mid, branch, mid + i * 30, branch + 62 - Math.abs(i) * 13, 'rgba(255,255,255,0.75)', 2)
+      for (const r of [0.45, 0.75, 1]) for (let i = -3; i < 3; i++) seg(ctx, mid + i * 30 * r, branch + (62 - Math.abs(i) * 13) * r, mid + (i + 1) * 30 * r, branch + (62 - Math.abs(i + 1) * 13) * r, 'rgba(255,255,255,0.75)', 2)
       box(ctx, -8, branch - 9, this.W + 16, 18, '#8A5A34', { stroke: C.ink, line: 4, r: 8 })
-      seg(ctx, cx, branch, cx, y, C.ink, 5)
-      seg(ctx, cx, branch, cx, y, C.white, 2.5)
+      for (let k = 0; k < 9; k++) { ctx.beginPath(); ctx.ellipse(18 + k * 43, branch + 12 + (k % 2) * 5, 13, 7, 0.9 + (k % 3) * 0.5 + Math.sin(this.time * 1.4 + k) * 0.12, 0, Math.PI * 2); ctx.fillStyle = k % 2 ? '#6CC04A' : '#8AD45E'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = C.ink; ctx.stroke() }
+      seg(ctx, mid, branch, cx, y, C.ink, 5)
+      seg(ctx, mid, branch, cx, y, C.white, 2.5)
       for (const b of this.bugs) {
         if (b.t > now) break
         const x = bugX(b, now, this.W)
@@ -110,7 +121,7 @@ export class SpiderDrop extends Scene {
       }
       blob(ctx, cx, y, 20, col, { mood: dazed ? 'sad' : 'happy' })
       if (dazed) for (let i = 0; i < 3; i++) label(ctx, '★', cx + Math.cos(this.time * 6 + i * 2.1) * 26, y - 26 + Math.sin(this.time * 6 + i * 2.1) * 6, 15, { fill: C.yellow })
-      label(ctx, `Flies ${me.got} · them ${this.p[1 - pl].got} · first to ${GOAL}`, cx, -22, 16)
+      label(ctx, `Flies ${me.got} · them ${this.p[1 - pl].got} · first to ${GOAL}`, mid, -22, 16)
     })
   }
 }

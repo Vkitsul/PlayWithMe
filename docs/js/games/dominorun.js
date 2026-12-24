@@ -39,6 +39,7 @@ export class DominoRun extends Scene {
     const me = this.p[pl]
     if (!this.live || this.over || this.falling !== null || me.xs.length >= COUNT || this.hand - (me.xs.at(-1) ?? -99) < CLOSE) return
     me.xs.push(this.hand)
+    me.set = this.time
     sfx('tick')
     buzz(6)
   }
@@ -75,12 +76,18 @@ export class DominoRun extends Scene {
         box(ctx, -this.W / 2 + 4, -3, this.W - 8, 15, '#D99A5B', { stroke: C.ink, line: 3.5, r: 5 })
         for (let k = 0; k < 7; k++) seg(ctx, -this.W / 2 + 24 + k * 52, 5, -this.W / 2 + 50 + k * 52, 6, 'rgba(138,82,48,0.5)', 2.5)
       })
+      // The row that would fall now, marked on the shelf.
+      if (n > 1) this.facing(ctx, me.xs[from], FLOOR - 17, pl, () => { const w = me.xs[from + n - 1] - me.xs[from]; box(ctx, 0, -3, w, 7, C.yellow, { stroke: C.ink, line: 2.5, r: 3.5 }) })
       me.xs.forEach((x, i) => {
         const k = i - from
-        const p = this.sp(x, FLOOR, pl), t = this.falling === null || k < 0 || k >= n ? 0 : Math.max(0, Math.min(1, (this.time - this.falling - k * STEP) / 0.16))
+        const p = this.sp(x, FLOOR, pl), t = this.falling === null || k < 0 || k >= n ? 0 : Math.max(0, Math.min(1, (this.time - this.falling - k * STEP) / 0.3))
+        // It comes to rest against its neighbour, 10 px thick: the wider the gap, the flatter it lies. The last one slaps the table.
+        const rest = k === n - 1 ? 1.5 : Math.acos(Math.min(0.9, 10 / (me.xs[i + 1] - x))), slap = k === n - 1 && t === 1 ? Math.abs(Math.sin((this.time - this.falling - k * STEP) * 22)) * 0.16 * Math.exp(-(this.time - this.falling - k * STEP - 0.3) * 9) : 0
+        // A fresh one rocks before it stands still.
+        const rock = i === me.xs.length - 1 && this.falling === null ? Math.sin(this.time * 32) * 0.13 * Math.max(0, 1 - (this.time - (me.set ?? -9)) * 3) : 0
         ctx.save()
         ctx.translate(p.x, p.y)
-        ctx.rotate(a + t * t * (k === n - 1 ? 1.5 : 1.05))
+        ctx.rotate(a + t ** 2.4 * rest - slap + rock)
         box(ctx, -5, -TALL, 10, TALL - 3, i % 2 ? PLAYER_COLOR[pl] : C.cream, { stroke: C.ink, line: 3, r: 3 })
         seg(ctx, -3, -TALL / 2 - 1, 3, -TALL / 2 - 1, C.ink, 2)
         for (const y of [-TALL * 0.75, -TALL * 0.27]) disc(ctx, 0, y, 2, i % 2 ? C.white : C.ink, 0, false)

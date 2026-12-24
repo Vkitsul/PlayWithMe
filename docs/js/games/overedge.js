@@ -70,6 +70,7 @@ export class OverEdge extends Scene {
     me.held = null
     if (this.rest || this.over || this.done(me)) return
     me.stack.push({ ...this.planks[me.stack.length], x: me.x })
+    me.laid = this.time
     const k = tips(me.stack)
     sfx(k < 0 ? 'tap' : 'thud')
     buzz(k < 0 ? 8 : 40)
@@ -102,6 +103,8 @@ export class OverEdge extends Scene {
     const c = this.sp(x, y, pl), dx = Math.cos(turn) * (p.len / 2 - THICK / 2), dy = -Math.sin(turn) * (p.len / 2 - THICK / 2)
     ctx.globalAlpha = alpha
     for (const [w, col] of [[THICK, C.ink], [THICK - 7, p.stone ? '#9AA3B5' : '#F0BC74']]) seg(ctx, c.x - dx, c.y - dy, c.x + dx, c.y + dy, col, w)
+    // Grain in the wood, a chip or two in the stone.
+    for (const [u, o] of [[-0.3, 3], [0.15, -3], [0.42, 2]]) { const x = c.x + dx * u * 1.6 - (dy / (p.len / 2)) * o, y = c.y + dy * u * 1.6 + (dx / (p.len / 2)) * o, l = p.stone ? 0.06 : 0.22; seg(ctx, x - dx * l, y - dy * l, x + dx * l, y + dy * l, p.stone ? '#7C8599' : '#C98A4A', 2) }
     ctx.globalAlpha = 1
   }
 
@@ -110,8 +113,14 @@ export class OverEdge extends Scene {
       const me = this.p[pl], a = this.angle(pl), up = pl ? -1 : 1, t = this.sp(this.W / 2, 22, pl)
       if (this.live || this.over) {
         me.stack.forEach((p, k) => {
-          const u = me.fell && k >= me.fell.k ? Math.max(0, this.time - me.fell.t) : 0, y = TOP + (k + 0.5) * THICK - 420 * u * u
-          if (y > -40) this.plank(ctx, pl, p, EDGE + p.x + me.fell?.way * u * 60 || EDGE + p.x, y, u * 2.2 * up * (me.fell?.way ?? 1) * up)
+          const u = me.fell && k >= me.fell.k ? Math.max(0, this.time - me.fell.t) : 0, way = me.fell?.way ?? 1, j = k - (me.fell?.k ?? 0), top = TOP + (k + 0.5) * THICK, floor = 48 + j * 9
+          // Falling planks first tip round the edge, then drop, bounce once on the ground and lie there.
+          const lean = Math.min(0.75, 2.6 * u * u), f = Math.max(0, u - 0.42), hit = Math.sqrt(Math.max(0, top - floor) / 620), since = f - hit
+          const y = f < hit ? top - 620 * f * f - Math.sin(lean) * 30 * way : floor + Math.max(0, 150 * since - 620 * since * since)
+          const turn = f < hit ? lean + f * 2.4 : (lean + hit * 2.4) * Math.exp(-since * 9)
+          // The newest plank settles with a little rock.
+          const rock = !me.fell && k === me.stack.length - 1 ? Math.sin(this.time * 34) * 0.05 * Math.max(0, 1 - (this.time - (me.laid ?? -9)) * 2.6) : 0
+          this.plank(ctx, pl, p, EDGE + p.x + way * Math.min(u, 0.42 + hit) * (60 + j * 16), y, turn * way * up * up + rock)
         })
         if (!this.done(me) && !this.rest) this.plank(ctx, pl, this.planks[me.stack.length], EDGE + me.x, CARRY, 0, me.held === null ? 0.75 : 1)
         // The ones still to come.
