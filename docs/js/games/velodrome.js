@@ -2,7 +2,7 @@
 // easing off brings them back. Tuck in close behind the other rider and the air pulls you along. Three laps.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, label, seg } from '../draw.js'
 
 export const LAPS = 3, PUSH = 260, CRUISE = 120, DRAG = 0.004, DRAFT = 0.5, WAKE = 70, BURN = 22, REST = 10
 
@@ -61,28 +61,57 @@ export class Velodrome extends Scene {
 
   draw(ctx) {
     const { R, L } = this, cx = this.w / 2, cy = this.midY
-    // The track: a wide oval band.
-    ctx.lineWidth = 64
-    ctx.strokeStyle = '#E9C79A'
-    ctx.beginPath()
-    ctx.moveTo(cx + R, cy + L / 2)
-    ctx.lineTo(cx + R, cy - L / 2)
-    ctx.arc(cx, cy - L / 2, R, 0, Math.PI, true)
-    ctx.lineTo(cx - R, cy + L / 2)
-    ctx.arc(cx, cy + L / 2, R, Math.PI, 0, true)
-    ctx.closePath()
-    ctx.stroke()
-    ctx.lineWidth = 3
-    ctx.strokeStyle = C.ink
-    ctx.stroke()
+    // A banked wooden oval: boards, darker toward the top, painted lines and a green infield.
+    const oval = (r, w, col, dash = []) => {
+      ctx.beginPath()
+      ctx.moveTo(cx + r, cy + L / 2)
+      ctx.lineTo(cx + r, cy - L / 2)
+      ctx.arc(cx, cy - L / 2, r, 0, Math.PI, true)
+      ctx.lineTo(cx - r, cy + L / 2)
+      ctx.arc(cx, cy + L / 2, r, Math.PI, 0, true)
+      ctx.closePath()
+      ctx.setLineDash(dash)
+      ctx.lineWidth = w
+      ctx.strokeStyle = col
+      ctx.stroke()
+      ctx.setLineDash([])
+    }
+    oval(R, 76, C.ink)
+    ctx.fillStyle = '#5DB35F'
+    ctx.fill()
+    oval(R, 68, '#C98A4B')
+    oval(R - 8, 52, '#E2AE72')
+    oval(R - 16, 36, '#EDC48D')
+    oval(R, 66, 'rgba(110,62,28,0.28)', [2, 15])
+    oval(R - 32, 5, '#6FC3F0')
+    oval(R - 22, 2.5, C.ink)
+    oval(R, 2.5, '#E0364F')
+    oval(R + 18, 2.5, '#4D7BE0')
+    // The start line, in squares.
+    const line = this.pos(0)
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 8; c++) box(ctx, line.x - 32 + c * 8, line.y - 7 + r * 7, 8, 7, (r + c) % 2 ? C.ink : C.white)
     for (const pl of PLAYERS) {
       const me = this.p[pl], p = this.pos(me.s, pl ? 14 : -14)
-      box(ctx, p.x - 8, p.y - 8, 16, 16, me.drafting ? '#9BD37E' : C.white, { stroke: C.ink, line: 2, r: 8 })
-      blob(ctx, p.x, p.y, 13, PLAYER_COLOR[pl], { angle: this.angle(pl) })
+      const q = this.pos(me.s + 3, pl ? 14 : -14), way = Math.atan2(q.y - p.y, q.x - p.x), kick = Math.sin(me.s * 0.16) * 5
+      ctx.save()
+      ctx.translate(p.x, p.y)
+      ctx.rotate(way)
+      if (me.v > 90) for (const s of [-9, 0, 9]) seg(ctx, -24, s, -24 - me.v * 0.09 - 8 * Math.sin(this.time * 30 + s), s, me.drafting ? 'rgba(155,240,140,0.8)' : 'rgba(255,255,255,0.5)', 3)
+      ctx.beginPath()
+      ctx.ellipse(-2, 5, 24, 9, 0, 0, Math.PI * 2)
+      ctx.fillStyle = 'rgba(60,30,14,0.3)'
+      ctx.fill()
+      // The bicycle from above: two wheels, a frame, pedals going round and handlebars.
+      for (const x of [-17, 17]) seg(ctx, x - 7, 0, x + 7, 0, C.ink, 5.5)
+      seg(ctx, -17, 0, 17, 0, C.ink, 7)
+      seg(ctx, -14, 0, 14, 0, C.white, 3)
+      for (const s of [-1, 1]) { seg(ctx, -2, s * 5, -2 + s * kick, s * 10, C.ink, 8); seg(ctx, -2, s * 5, -2 + s * kick, s * 10, PLAYER_COLOR[pl], 4); seg(ctx, 16, 0, 15, s * 9, C.ink, 5) }
+      ctx.restore()
+      blob(ctx, p.x, p.y, 13, PLAYER_COLOR[pl], { angle: this.angle(pl), mood: me.held && me.legs > 0 ? 'wow' : 'happy' })
       const lap = Math.min(LAPS, Math.floor(me.s / this.len) + 1)
       const t = this.sp(this.W / 2, 34, pl), legs = this.sp(this.W / 2, 64, pl)
       label(ctx, `Lap ${Math.max(1, lap)} of ${LAPS} · ${Math.round(me.v / 4)} km/h${me.drafting ? ' · in the slipstream' : ''}`, t.x, t.y, 15, { angle: this.angle(pl) })
-      box(ctx, legs.x - 60, legs.y - 6, 120, 12, 'rgba(36,33,59,0.45)', { r: 6 })
+      box(ctx, legs.x - 63, legs.y - 9, 126, 18, '#3B3552', { stroke: C.ink, line: 3, r: 9 })
       box(ctx, legs.x - 60, legs.y - 6, 1.2 * me.legs, 12, me.legs > 25 ? '#9BD37E' : '#E0364F', { r: 6 })
     }
   }

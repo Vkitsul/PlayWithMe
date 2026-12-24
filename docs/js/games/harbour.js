@@ -2,7 +2,7 @@
 // until your own can leave at the top. The same harbours for both. First out of three.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
 
 export const N = 5, LEVELS = 3
 const CELL = 58, MID = 212
@@ -88,18 +88,66 @@ export class Harbour extends Scene {
 
   touchUp(id, x, y, pl) { if (this.p[pl].id === id) this.p[pl].id = null }
 
+  /** A boat from above, bow up; your own has a sail, the others carry crates. */
+  boat(ctx, long, color, mine) {
+    const h = long / 2, hull = g => { ctx.beginPath(); ctx.moveTo(0, -h + g); ctx.bezierCurveTo(24 - g, -h + 16 + g, 24 - g, -h + 30, 23 - g, 0); ctx.lineTo(21 - g, h - 6 - g); ctx.quadraticCurveTo(0, h + 2 - g, -21 + g, h - 6 - g); ctx.lineTo(-23 + g, 0); ctx.bezierCurveTo(-24 + g, -h + 30, -24 + g, -h + 16 + g, 0, -h + g); ctx.closePath() }
+    ctx.save()
+    ctx.translate(3, 5)
+    hull(0)
+    ctx.fillStyle = 'rgba(10,40,80,0.35)'
+    ctx.fill()
+    ctx.restore()
+    hull(0)
+    ctx.lineJoin = 'round'
+    ctx.fillStyle = color
+    ctx.fill()
+    ctx.lineWidth = 4
+    ctx.strokeStyle = C.ink
+    ctx.stroke()
+    hull(7)
+    ctx.fillStyle = '#C98A4B'
+    ctx.fill()
+    ctx.save()
+    ctx.clip()
+    for (let y = -h; y < h; y += 11) seg(ctx, -24, y, 24, y, 'rgba(60,30,14,0.3)', 2)
+    ctx.restore()
+    if (mine) {
+      ctx.beginPath()
+      ctx.moveTo(0, -h + 26)
+      ctx.quadraticCurveTo(26 + Math.sin(this.time * 3) * 3, 0, 17, h - 22)
+      ctx.lineTo(0, h - 26)
+      ctx.closePath()
+      ctx.fillStyle = C.white
+      ctx.fill()
+      ctx.lineWidth = 3.5
+      ctx.stroke()
+      seg(ctx, 0, -h + 24, 0, h - 20, C.ink, 6)
+      label(ctx, '★', 8, 6, 14, { fill: color, outline: null })
+    } else for (let y = -h + 40; y < h - 18; y += 34) { box(ctx, -11, y - 10, 22, 22, '#F2D49B', { stroke: C.ink, line: 3, r: 4 }); seg(ctx, -8, y - 7, 8, y + 9, 'rgba(120,70,30,0.6)', 3) }
+  }
+
   draw(ctx) {
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl), m = this.sp(this.W / 2, MID, pl), s = N * CELL, at = (x, y) => this.sp(this.W / 2 + (x - N / 2) * CELL, MID + (y - N / 2) * CELL, pl)
-      box(ctx, m.x - s / 2 - 8, m.y - s / 2 - 8, s + 16, s + 16, '#2F8FC0', { stroke: '#8A5A3C', line: 9, r: 14 })
+      // A plank pier round still water; posts at the corners.
+      box(ctx, m.x - s / 2 - 13, m.y - s / 2 - 13, s + 26, s + 26, '#B9794A', { stroke: C.ink, line: 4, r: 14 })
+      for (let k = 1; k < 16; k++) for (const e of [-1, 1]) { const t = (k / 16) * (s + 26) - s / 2 - 13; seg(ctx, m.x + t, m.y + e * (s / 2 + 3), m.x + t, m.y + e * (s / 2 + 11), 'rgba(36,20,10,0.4)', 2.5); seg(ctx, m.x + e * (s / 2 + 3), m.y + t, m.x + e * (s / 2 + 11), m.y + t, 'rgba(36,20,10,0.4)', 2.5) }
+      box(ctx, m.x - s / 2, m.y - s / 2, s, s, '#2F8FC0', { stroke: C.ink, line: 3.5, r: 8 })
+      for (let k = 0; k < 9; k++) { const x = m.x - s / 2 + 28 + ((k * 97) % (s - 56)), y = m.y - s / 2 + 22 + ((k * 61) % (s - 44)), w = Math.sin(this.time * 1.5 + k) * 6; ctx.beginPath(); ctx.moveTo(x - 12 + w, y); ctx.quadraticCurveTo(x - 6 + w, y - 5, x + w, y); ctx.quadraticCurveTo(x + 6 + w, y + 5, x + 12 + w, y); ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.stroke() }
+      for (const [u, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) disc(ctx, m.x + u * (s / 2 + 6), m.y + v * (s / 2 + 6), 9, '#8A5A3C', 3.5)
       // The gap in the pier right above your own boat.
       const gate = at(this.all[me.k][0].x + 0.5, N + 0.14)
       if (this.live || this.over) box(ctx, gate.x - CELL / 2, gate.y - 8, CELL, 16, '#7BD88F', { stroke: C.ink, line: 3, r: 5 })
       if (this.live || this.over) me.boats.forEach((b, i) => {
-        const p = at(b.x, b.y), q = at(b.x + (b.up ? 1 : b.len), b.y + (b.up ? b.len : 1)), x = Math.min(p.x, q.x) + 5, y = Math.min(p.y, q.y) + 5, w = Math.abs(p.x - q.x) - 10, h = Math.abs(p.y - q.y) - 10
-        box(ctx, x, y, w, h, i ? '#E2BE86' : PLAYER_COLOR[pl], { stroke: C.ink, line: 4, r: 22 })
-        box(ctx, x + 11, y + 11, w - 22, h - 22, i ? '#B98A5E' : C.cream, { r: 12 })
-        if (!i) disc(ctx, x + w / 2, y + h / 2, 12, C.yellow, 3)
+        // Boats glide to the square they were pushed to, and rock on the water.
+        const all = me.shown?.k === me.k ? me.shown : (me.shown = { k: me.k, at: me.boats.map(o => ({ x: o.x, y: o.y })) }), o = all.at[i], sx = b.x - o.x, sy = b.y - o.y
+        o.x += sx * 0.28
+        o.y += sy * 0.28
+        this.facing(ctx, this.W / 2 + (o.x + (b.up ? 1 : b.len) / 2 - N / 2) * CELL, MID + (o.y + (b.up ? b.len : 1) / 2 - N / 2) * CELL, pl, () => {
+          if (!b.up) ctx.rotate(Math.PI / 2)
+          ctx.rotate(Math.sin(this.time * 1.7 + i * 2) * 0.018)
+          this.boat(ctx, b.len * CELL - 9, i ? ['#E2BE86', '#D9977A', '#B9C98A', '#C9A6D9'][i % 4] : PLAYER_COLOR[pl], !i)
+        })
       })
       const t = this.sp(this.W / 2, 34, pl)
       label(ctx, `Harbour ${me.k + 1} of ${LEVELS} · them ${this.p[1 - pl].k + 1}`, t.x, t.y, 18, { angle: a })
