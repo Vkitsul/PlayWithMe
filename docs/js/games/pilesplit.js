@@ -35,11 +35,40 @@ export class PileSplit extends TurnBoard {
   piece() {}
 
   draw(ctx) {
+    // Every pebble glides to its new place when a heap is split, on a little spring.
+    const dt = Math.min(0.03, Math.max(0, this.time - (this.stamp ?? this.time)))
+    this.stamp = this.time
+    this.stones ??= []
+    let id = 0
     this.s.piles.forEach((n, p) => {
       for (let k = 0; k < n; k++) {
-        const q = this.spot(p * MAX + k)
-        disc(ctx, q.x, q.y, this.peb * 0.46, ['#9AA5B1', '#B8A48A', '#8C9C88', '#C2B6A8'][(k + p) % 4], 2.5)
-        disc(ctx, q.x - this.peb * 0.13, q.y - this.peb * 0.15, this.peb * 0.1, 'rgba(255,255,255,0.6)', 0, false)
+        const to = this.spot(p * MAX + k), i = id++, q = (this.stones[i] ??= { ...to, vx: 0, vy: 0 })
+        q.vx += ((to.x - q.x) * 130 - q.vx * 15) * dt
+        q.vy += ((to.y - q.y) * 130 - q.vy * 15) * dt
+        q.x += q.vx * dt
+        q.y += q.vy * dt
+        // Flat stones, none quite like the other.
+        const r = this.peb * 0.48, turn = Math.sin(i * 5.3) * 0.22 + q.vx * 0.002
+        ctx.save()
+        ctx.translate(q.x, q.y)
+        ctx.rotate(turn)
+        ctx.beginPath()
+        ctx.ellipse(2, 3.5, r * 1.12, r * 0.92, 0, 0, Math.PI * 2)
+        ctx.fillStyle = 'rgba(60,40,20,0.25)'
+        ctx.fill()
+        ctx.beginPath()
+        ctx.ellipse(0, 0, r * 1.12, r * 0.9, 0, 0, Math.PI * 2)
+        ctx.fillStyle = ['#9AA5B1', '#C9AD8A', '#8FA88C', '#CDBFB4', '#A99BB8'][i % 5]
+        ctx.fill()
+        ctx.lineWidth = 3
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+        ctx.beginPath()
+        ctx.ellipse(-r * 0.3, -r * 0.35, r * 0.42, r * 0.18, -0.3, 0, Math.PI * 2)
+        ctx.fillStyle = 'rgba(255,255,255,0.5)'
+        ctx.fill()
+        for (const [u, v] of [[0.35, 0.3], [0.55, -0.1], [0, 0.5]]) disc(ctx, u * r, v * r, 1.4, 'rgba(36,33,59,0.3)', 0, false)
+        ctx.restore()
       }
       const top = this.at(p, n), bottom = this.at(p, -1)
       for (const pl of [0, 1]) {
