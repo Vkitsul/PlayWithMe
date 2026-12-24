@@ -204,6 +204,45 @@ export class Scene {
     }
   }
 
+  /** The green cloth of a card table, `half` high on both sides of the middle line. */
+  feltMat(ctx, half) {
+    const w = Math.min(this.w - 16, 480), x = (this.w - w) / 2
+    box(ctx, x, this.midY - half, w, half * 2, '#8A5230', { stroke: C.ink, line: 4, r: 30 })
+    box(ctx, x + 7, this.midY - half + 7, w - 14, half * 2 - 14, '#3E9A6C', { stroke: 'rgba(36,33,59,0.45)', line: 3, r: 24 })
+    ctx.beginPath()
+    ctx.roundRect(x + 17, this.midY - half + 17, w - 34, half * 2 - 34, 17)
+    ctx.setLineDash([9, 8])
+    ctx.lineWidth = 2.5
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)'
+    ctx.stroke()
+    ctx.setLineDash([])
+  }
+
+  /**
+   * Moves the context to where card `key` is on its way to (x, y), turned by `a`, and returns whether its face shows: a
+   * card glides to each new place, turns over when `up` changes, and comes from the deck when it is new. A card that
+   * lies face down jumps, or its owner's opponent could follow it through a shuffle. No key: just put it there.
+   */
+  slideCard(ctx, key, x, y, a, up) {
+    const all = (this.carried ??= new Map()), t = this.time
+    let q = key === null ? { x, y, a, f: up ? 1 : -1 } : all.get(key)
+    if (!q || t - q.t > 0.25) all.set(key, (q = { x: this.w / 2 - 130, y: this.midY, a, f: -1, t, dealt: true }))
+    if (key !== null) {
+      const dt = Math.min(0.05, t - q.t), k = !up && q.f <= -1 && !q.dealt ? 1 : 1 - Math.exp(-dt * (q.dealt ? 8 : 14))
+      q.x += (x - q.x) * k
+      q.y += (y - q.y) * k
+      q.a += Math.atan2(Math.sin(a - q.a), Math.cos(a - q.a)) * k
+      if (Math.hypot(x - q.x, y - q.y) < 2) q.dealt = false
+      if (!q.dealt || !up) q.f = Math.max(-1, Math.min(1, q.f + (up ? 9 : -9) * dt))
+      else if (Math.hypot(x - q.x, y - q.y) < 60) q.f = Math.min(1, q.f + 9 * dt)
+      q.t = t
+    }
+    ctx.translate(q.x, q.y)
+    ctx.rotate(q.a)
+    ctx.scale(Math.max(0.06, Math.abs(q.f)), 1)
+    return q.f > 0
+  }
+
   /** Runs `paint` with the context mapped to the player's local coordinates. Mirrored: shapes only, no text. */
   local(ctx, pl, paint) {
     const f = this.field

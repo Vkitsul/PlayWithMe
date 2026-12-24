@@ -10,6 +10,7 @@ import * as rules from '../rules/sevens.js'
 const GAP = 36
 
 export class Sevens extends Scopa {
+  feltMat(ctx) { super.feltMat(ctx, 166) }
   get hint() { return 'Play next to the cards on the table: each suit grows from its seven, up and down · first to empty your hand' }
 
   build() {

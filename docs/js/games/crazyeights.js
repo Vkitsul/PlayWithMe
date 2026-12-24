@@ -2,7 +2,7 @@
 // Your cards are face up only on your own turn.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, label } from '../draw.js'
+import { C, box, label } from '../draw.js'
 import { SUITS, RANKS, EIGHT, deal, fits, draw, suit, rank } from '../rules/crazyeights.js'
 
 const RED = [1, 2]
@@ -80,10 +80,14 @@ export class CrazyEights extends Scene {
     this.drew = false
   }
 
+  tabletop(ctx, theme) {
+    super.tabletop(ctx, theme)
+    this.feltMat(ctx, this.H - 150)
+  }
+
   card(ctx, x, y, n, a, up) {
     ctx.save()
-    ctx.translate(x, y)
-    ctx.rotate(a)
+    up = this.slideCard(ctx, up || n ? n : null, x, y, a, up)
     box(ctx, -this.cw / 2, -32, this.cw, 64, up ? '#FFFDF7' : '#4FB4FF', { stroke: C.ink, line: 2.5, r: 7 })
     if (up) {
       const color = RED.includes(suit(n)) ? '#E0364F' : C.ink

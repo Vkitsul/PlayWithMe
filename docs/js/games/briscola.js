@@ -37,6 +37,7 @@ export class Briscola extends Scopa {
     this.turn = -1
     this.after(1.1, () => {
       this.hold = null
+      this.sweepUp(trick.map((q, k) => ({ c: q.c, at: this.trickAt(q, k) })), w, 0)
       sfx(this.rules.sum(trick.map(t => t.c)) >= 10 ? 'cheer' : 'pop')
       const won = this.rules.winner(this.s)
       if (won === null) return (this.turn = this.s.turn)
@@ -46,12 +47,15 @@ export class Briscola extends Scopa {
     })
   }
 
+  trickAt(t, k) { return { x: this.w / 2 + (k ? 30 : -30), y: this.midY + (t.pl ? -12 : 12) } }
+
   draw(ctx) {
     const s = this.s, shown = this.hold ? this.hold.trick : s.trick, a = this.angle(Math.max(0, s.lead))
     shown.forEach((t, k) => {
-      const p = { x: this.w / 2 + (k ? 30 : -30), y: this.midY + (t.pl ? -12 : 12) }
+      const p = this.trickAt(t, k)
       this.card(ctx, p.x, p.y, t.c, this.angle(t.pl), true, this.hold && this.hold.w === t.pl)
     })
+    this.drawSwept(ctx)
     this.drawDeck(ctx, a)
     for (const pl of PLAYERS) {
       const ang = this.angle(pl), hand = s.hands[pl], mine = pl === s.turn && !this.hold && !this.over

@@ -23,6 +23,8 @@ export class TurnBoard extends Scene {
     this.pick = null
     this.walk = null
     this.last = null
+    this.landed = {}
+    this.flown = []
     this.setup()
   }
 
@@ -71,6 +73,7 @@ export class TurnBoard extends Scene {
       this.last = [m.from, m.to].filter(i => i !== undefined && i !== null)
       const before = this.s
       this.s = this.rules.play(this.s, m)
+      this.settle(m, pl, before.board, this.s.board)
       this.played?.(m, pl, before)
       const won = this.rules.winner(this.s)
       if (won === null) return
@@ -81,6 +84,40 @@ export class TurnBoard extends Scene {
       this.confetti(this.w / 2, this.midY, [PLAYER_COLOR[won], C.white, C.yellow], 34)
       this.finish(won)
     })
+  }
+
+  /** What the move did to the pieces: `landed` holds those that came or changed, `flown` those that were taken. */
+  settle(m, pl, was, now) {
+    const none = v => v === undefined || v === null || v < 0, same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b)
+    if (!was || !now) return
+    for (let i = 0; i < this.count; i++) {
+      const a = was[i], b = now[i], slid = i === m.to && m.from !== undefined && this.slides
+      if (!none(a) && i !== m.from && (none(b) || (slid && !same(a, b)))) this.flown.push({ i, v: a, pl, t: this.time, dx: Math.random() * 120 - 60 })
+      if (none(b)) delete this.landed[i]
+      else if (slid || none(a)) this.landed[i] = { t: this.time, slid }
+      else if (!same(a, b)) this.landed[i] = { t: this.time, from: a }
+    }
+  }
+
+  /** Draws the piece on spot i, with the drop, the squash or the turn that brought it there. */
+  resting(ctx, x, y, v, i) {
+    const l = this.landed[i], u = l ? (this.time - l.t) / 0.38 : 1
+    if (u >= 1) return this.piece(ctx, x, y, v, i)
+    let sx = 1, sy = 1, high = 0
+    if (l.from !== undefined) {
+      sx = Math.max(0.05, Math.abs(Math.cos(u * Math.PI)))
+      if (u < 0.5) v = l.from
+    } else {
+      const f = l.slid ? 0.4 + u * 0.6 : u
+      high = Math.max(0, 1 - (f / 0.4) ** 2) * this.r * 2.2
+      if (f > 0.4) sy = 1 - Math.sin(((f - 0.4) / 0.6) * Math.PI * 2) * (1 - f) * 0.45
+      sx = 2 - sy
+    }
+    ctx.save()
+    ctx.translate(x, y + this.r - high)
+    ctx.scale(sx, sy)
+    this.piece(ctx, 0, -this.r, v, i)
+    ctx.restore()
   }
 
   /** A player's piece; games with other pieces override it. `v` is the board value. */
@@ -117,11 +154,29 @@ export class TurnBoard extends Scene {
       const v = s.board[i]
       if (v === undefined || v === null || v < 0 || (w && w.from === i && this.slides)) continue
       const p = this.spot(i), up = this.pick === i ? 7 + Math.sin(t * 8) * 3 : this.over && this.won === (v.pl ?? v) ? Math.abs(Math.sin(t * 7 + i)) * 8 : 0
-      this.piece(ctx, p.x, p.y - up, v, i)
+      this.resting(ctx, p.x, p.y - up, v, i)
     }
     if (w && w.from !== undefined && this.slides) {
       const f = Math.min(1, (t - w.t0) / this.step), a = this.spot(w.from), b = this.spot(w.to)
-      this.piece(ctx, a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f - Math.sin(f * Math.PI) * 14, s.board[w.from], w.from)
+      const arc = Math.sin(f * Math.PI), big = 1 + arc * 0.14
+      ctx.save()
+      ctx.translate(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f - arc * Math.max(14, Math.hypot(b.x - a.x, b.y - a.y) * 0.2))
+      ctx.scale(big, big)
+      this.piece(ctx, 0, 0, s.board[w.from], w.from)
+      ctx.restore()
+    }
+    // Taken pieces are knocked up and tumble over to whoever took them.
+    this.flown = this.flown.filter(g => t - g.t < 0.6)
+    for (const g of this.flown) {
+      const u = (t - g.t) / 0.6, p = this.spot(g.i), q = this.sp(this.W / 2 + g.dx, 30, g.pl), big = 1 + Math.sin(u * Math.PI) * 0.35 - u * 0.35
+      if (!p) continue
+      ctx.save()
+      ctx.translate(p.x + (q.x - p.x) * u * u, p.y + (q.y - p.y) * u * u - Math.sin(u * Math.PI) * 34)
+      ctx.rotate(u * (g.dx < 0 ? -7 : 7))
+      ctx.scale(big, big)
+      ctx.globalAlpha = Math.min(1, (1 - u) * 4)
+      this.piece(ctx, 0, 0, g.v, g.i)
+      ctx.restore()
     }
     const turn = this.over ? -1 : s.turn
     this.drawTurnBar(ctx, turn)

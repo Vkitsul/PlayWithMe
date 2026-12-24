@@ -23,8 +23,7 @@ export class SixtySix extends Briscola {
 
   card(ctx, x, y, c, a, up, lift = false) {
     ctx.save()
-    ctx.translate(x, y)
-    ctx.rotate(a)
+    up = this.slideCard(ctx, up || c ? c : null, x, y, a, up)
     if (lift) ctx.translate(0, -12)
     box(ctx, -CW / 2, -CH / 2, CW, CH, up ? '#FFFDF7' : '#37B26C', { stroke: lift ? '#FFC93D' : C.ink, line: lift ? 4 : 2.5, r: 7 })
     if (up) {

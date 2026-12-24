@@ -2,7 +2,7 @@
 // you want; the take happens as soon as they add up. Only the player whose turn it is sees their cards face up.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
+import { C, box, disc, label, seg } from '../draw.js'
 import * as rules from '../rules/scopa.js'
 
 const { suitOf, valueOf } = rules
@@ -30,6 +30,10 @@ export class Scopa extends Scene {
   }
 
   drawStatic(ctx) { this.tabletop(ctx, 'cafe') }
+  tabletop(ctx, theme) {
+    super.tabletop(ctx, theme)
+    this.feltMat(ctx, this.H - 146)
+  }
 
   handAt(k, n) { return { x: this.W / 2 + (k - (n - 1) / 2) * (CW + 14), y: 90 } }
   /** Table card k of n, in screen space: up to six a row. */
@@ -68,7 +72,8 @@ export class Scopa extends Scene {
   }
 
   put(c, take) {
-    const pl = this.s.turn, before = this.s.scope[pl]
+    const pl = this.s.turn, before = this.s.scope[pl], { table } = this.s, at = q => this.tableAt(table.indexOf(q), table.length)
+    if (take.length) this.sweepUp([...take.map(q => ({ c: q, at: at(q) })), { c, at: { x: at(take[0]).x + 9, y: at(take[0]).y + (pl ? -14 : 14) } }], pl, 0.4)
     this.s = this.rules.play(this.s, c, take)
     this.pick = null
     this.chosen = []
@@ -91,10 +96,19 @@ export class Scopa extends Scene {
     })
   }
 
+  /** Cards { c, at } stay where they lie for `wait` seconds and then go to player pl's edge of the table. */
+  sweepUp(cards, pl, wait) { this.swept = cards.map(g => ({ ...g, pl, wait, t: this.time })) }
+
+  drawSwept(ctx) {
+    for (const g of this.swept ?? []) {
+      const u = this.time - g.t, to = u > g.wait ? this.sp(this.W / 2, -70, g.pl) : g.at
+      if (u < g.wait + 0.4) this.card(ctx, to.x, to.y, g.c, this.angle(g.pl), true)
+    }
+  }
+
   card(ctx, x, y, c, a, up, lift = false) {
     ctx.save()
-    ctx.translate(x, y)
-    ctx.rotate(a)
+    up = this.slideCard(ctx, up || c ? c : null, x, y, a, up)
     if (lift) ctx.translate(0, -12)
     box(ctx, -CW / 2, -CH / 2, CW, CH, up ? '#FFFDF7' : '#C94F4F', { stroke: lift ? '#FFC93D' : C.ink, line: lift ? 4 : 2.5, r: 7 })
     if (up) {
@@ -121,6 +135,7 @@ export class Scopa extends Scene {
       const p = this.tableAt(k, s.table.length)
       this.card(ctx, p.x, p.y, c, a, true, this.chosen.includes(c))
     })
+    this.drawSwept(ctx)
     for (const pl of PLAYERS) {
       const ang = this.angle(pl), hand = s.hands[pl], mine = pl === s.turn && !sh
       hand.forEach((c, k) => {
