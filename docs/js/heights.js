@@ -3,84 +3,84 @@
 
 const MEASURED = {
   297: `
-    abouthowmuch acetakesall achi addfractions airhockey airports airtraffic alleyroll allfives allfours allround
-    alquerque amazons angleguess animalbests animalclass animalgroups animalhomes animals animalsounds anniversaries
-    archery arrows atoms authors averages axethrow babyanimals backgammon backwards badminton bagtoss ballblitz
-    balloon balloontoss balloonwords barbecue basketball batter bearhunt beattap bees beetle beginnings belowzero
-    bestbuy biathlon bigcities bigfinale bigfish biggerslice binaryrace blanket blobrun blobspread blocks boardbreak
-    bobsled bocce bodyparts bomb bones bothways bowling boxing boxsplit boxvolume brackets breakthrough bricks bridges
-    bridgewords briscola bubblegarden bubbles bubblewand bubblewrap bulls bumper burger cake callit campout cannonduel
-    canoe cans capitals caprace cardgolf carrom castle catnap centuries chainpop chairs checkers cheeses chemistry
-    chess chick chocolate chopsticks clobber code coganh coinline coinstairs col colournames coloursabroad comets
-    commonfactor composers conkers continents copycat cornersum countabroad crabdash cram crane cratepush cribbage
-    crokinole croquet crosslinks crossroads crosssums cubefour cupball cups curling currencies cutcake dablot daisy
-    daldos dama dances dara darts dartsums daysbetween deadcentre decimals derby deserts digitsum discgolf discus dive
-    dividesby dogbreeds dogfight domineer dominoes dominorun doodlepong dotlink dots doubleit doubletake doubleup
-    dozens drawbridge dronepost drums duckshoot dunktank ecarte eggs elbowroom elements escoba euclid explorers
-    factorchain fahrenheit famouspairs fanorona featherduel femaleanimals fencing festivals fetch fieldgoal fifteen
-    findthegap findx fingerhold fire fireflies firefly fireworks firstcapture firsts fishing fivechanges flag
-    flashgrid flipthestack float flood floorarea flyingdisc flysnack foosball four fourkono fournotthree foxgeese
-    fractionof freecell frogs fuel futoshiki gale gamey gemduel gemstones germanwhist ghosts ginrummy giveaway
-    giveawaychess go goalkeeper gofish golf gomoku goodbetter goofspiel greekgods greekletters hackenbush halfit
-    halfway halma hammer handshakes hasami headcount headslegs headtotoe helloworld hex hexapawn hiddenanimals
-    higherlower highjump highstriker hoopshot hopscotch hopup hostcities hotair hotdice hotpotato hounds hourparts
-    howfast howmany howold hulahoop icebreak icecream iceslide idioms instruments intonouns inventors islands
-    isolation javelin jesonmor jigsaw jobs joust juggle kaooa kayak kayles keepyup kinghill klondike knighthop
-    knighttrail konane kono kubb laddertoss lakes lander landmarks lanedash lanternhunt lanternrace lanterns
-    largestfraction lasca lasers lastdigit lateron laukatakati lavabuckets leafsweep leapfrog leapyear lenchoa
-    letterrain lighthouse lightup likeafox lineup littlewords loa logroll logsaw longdrive longjump losalamos ludo
-    madefrom magnetball make24 makyek mancala mapscale marathon marble marbles marshmallow maths maze mazerun
-    measureit measures meetingpoint merge meteor mexico middlenumber milestogo milkround mill minehunt mingmang
-    minigolf minustimes missingfactor missingletter mixednumbers moles months moons morabaraba morra mothlight
-    mountains movethepoint museums musicwords musketeers mutorere mythical nationalanimals nationalflowers
-    nationalities nextinline nextprime nightowl nim nineholes ninuki nonogram nonogramrace northcott notakto nothree
-    novowels numberbricks numberhunt odd odds oddwordout oldnames ologies onboard opposites orbithop orderchaos
-    outofahundred overthepond oware pagetopage paint painters pancake paperboat paperfootball paperplanes papersoccer
-    parachute pastashapes pastnoon pasttense patolli pawnwar payday pegdrop pegduel pegs penalty percentof
-    perfectcircle petalwords phobias phrasal phutball picaria pickfifteen pig pinball pingpong pinthetail pipes pishti
-    planethop planets plantparts plumber plumpick plurals polevault ponghauki pool popcorn potion pottery powers
-    prefixes pretwa proverbs puddlejump pumptrack push queen queensknights quickdraw racingkings radioalphabet ratios
-    recipe recycling redlight relatives relay remainders reversi rhymes righttool rivers rodeo romannames
-    romannumerals ropeclimb roundfield roundit roundtheedge rowing rowsum rps rubamazzo sackrace sailrace scopa
-    scramble sea seedspit seega seesaw senet serpents settemezzo shadeout shadowmatch shareout shatranj sheep shisima
-    shooter shorten shortforms shovepenny silentletters sim simonsays sixstones skatepark ski skijump skip skipping
-    slalom sling slotcars snailrace snailtrails snake snakes snap snort snowball soccer solidshapes sort sos
-    soundalikes spacewalk spacewhat speed speedskating speedstack spellingbee spindarts splattherat spokenthere
-    sportskit sportstalk squarenumbers squareroots squaretake stack stargarden starpictures starshooter starsigns
-    statecapitals steadyhand sticks storyfolk straighthome sudoku sudokurace sumo supertic surakarta surfride sushi
-    swap sweeper swingset synonyms tablut tag takeinline tanks tapalempat teamsize teatiles tennis tetherball thankyou
-    thirdangle thirtyone threechecks thumbwar tictactoe tiddlywinks tigers till timesfirst timestables toads togyz
-    tops towers trafficlights trains trampoline trapcat trees tressette trianglearea tsoro tuberace tubes tug
-    tunneltime turtleflip twomeanings twounknowns umbrella units unorin untangle upsidedown uptothousand ur vectorrace
-    velodrome viking vines volcanoes volley waiter wallclimb washing water watergun watermelon wearit weekday weighin
-    wheelie whichdoctor whichkind whichsign wildttt winds wordhalves wordhuntrace words workplaces worldclocks
-    worldfood worm xiangqi yote zeros`,
+    acetakesall achi airhockey airtraffic alleyroll allfives allfours allround
+    alquerque amazons angleguess animalbests animals animalsounds 
+    archery arrows atoms axethrow babyanimals backgammon badminton bagtoss ballblitz
+    balloon balloontoss balloonwords barbecue basketball batter bearhunt beattap bees beetle 
+    biathlon bigfinale bigfish biggerslice binaryrace blanket blobrun blobspread blocks boardbreak
+    bobsled bocce bodyparts bomb bowling boxing boxsplit breakthrough bricks bridges
+    briscola bubblegarden bubbles bubblewand bubblewrap bulls bumper burger cake callit campout cannonduel
+    canoe cans capitals caprace cardgolf carrom castle catnap chainpop chairs checkers cheeses 
+    chess chick chocolate chopsticks clobber code coinline coinstairs col colournames comets
+    conkers continents copycat crabdash crane cratepush cribbage
+    crokinole croquet crosslinks crossroads crosssums cubefour cupball cups curling currencies cutcake daisy
+    daldos dama dara darts deadcentre derby discgolf discus dive
+    dogfight domineer dominoes dominorun doodlepong dotlink dots 
+    drawbridge dronepost drums duckshoot dunktank ecarte eggs elbowroom elements escoba euclid explorers
+    factorchain fanorona featherduel fencing fetch fieldgoal fifteen
+    fingerhold fire fireflies firefly fireworks firstcapture fishing fivechanges flag
+    flashgrid flipthestack float flood flyingdisc flysnack foosball four fourkono fournotthree foxgeese
+    freecell frogs futoshiki gale gamey gemduel germanwhist ghosts ginrummy giveaway
+    go goalkeeper gofish golf gomoku goofspiel hackenbush 
+    halma hammer hasami headcount helloworld hex hexapawn hiddenanimals
+    higherlower highjump highstriker hoopshot hopscotch hopup hotair hotdice hotpotato hounds 
+    hulahoop icebreak icecream iceslide idioms instruments inventors 
+    isolation javelin jesonmor jigsaw joust juggle kaooa kayak kayles keepyup kinghill klondike knighthop
+    knighttrail konane kono kubb laddertoss lander landmarks lanedash lanternhunt lanternrace lanterns
+    lasca lasers lavabuckets leafsweep leapfrog 
+    lighthouse lightup lineup loa logroll logsaw longdrive longjump losalamos ludo
+    magnetball make24 mancala marathon marble marbles marshmallow maths maze mazerun
+    measureit meetingpoint merge meteor mexico milkround mill minehunt mingmang
+    minigolf missingletter moles months morabaraba morra mothlight
+    musketeers mutorere 
+    nextinline nightowl nim ninuki nonogram nonogramrace northcott notakto nothree
+    numberhunt odd oddwordout opposites orbithop orderchaos
+    oware paint pancake paperboat paperfootball paperplanes papersoccer
+    parachute patolli pawnwar pegdrop pegduel pegs penalty 
+    perfectcircle petalwords phutball pickfifteen pig pinball pingpong pinthetail pipes pishti
+    planethop planets plumber plumpick polevault ponghauki pool popcorn potion pottery 
+    puddlejump pumptrack push queen quickdraw racingkings 
+    recycling redlight relay reversi rhymes rodeo 
+    romannumerals ropeclimb roundtheedge rowing rps rubamazzo sackrace sailrace scopa
+    scramble sea seedspit seega seesaw senet settemezzo shadeout shadowmatch shatranj sheep shisima
+    shooter shovepenny sim simonsays sixstones skatepark ski skijump skip skipping
+    slalom sling slotcars snailrace snailtrails snake snakes snap snowball soccer solidshapes sort sos
+    spacewalk speed speedskating speedstack spellingbee spindarts splattherat 
+    stack stargarden starshooter 
+    steadyhand sticks sudoku sudokurace sumo supertic surakarta surfride sushi
+    swap sweeper swingset synonyms tablut tag takeinline tanks teatiles tennis tetherball 
+    thirtyone thumbwar tictactoe tiddlywinks tigers timestables toads togyz
+    tops towers trafficlights trains trampoline trapcat tressette tsoro tuberace tubes tug
+    tunneltime turtleflip umbrella untangle ur vectorrace
+    velodrome viking vines volley waiter wallclimb washing water watergun weekday weighin
+    wheelie whichkind wildttt wordhalves wordhuntrace words worldclocks
+    worldfood worm xiangqi yote `,
   331: `
-    pondrescue straightline pinwheel warmercolder
-    arm balloonorder biggestsum blackpath bookorder bottleflip bugloop catapult claw coinslide colorclash colourmix
-    cornertiles dicepoker dicetotal dig dinonest dodgem dominochain dotdash echopads exactchange exactly fairshare
-    garbage goatbridge grillflip handslap jaguar kites knightswap mailsort maketen mostdots nailit neutron numberline
-    oddshade onestroke paintshop palace photofinish pizzaspin primepick pumpkincart rainbowrow raincloud roundmaze
+    pondrescue pinwheel warmercolder
+    arm balloonorder biggestsum bottleflip bugloop catapult claw colorclash colourmix
+    cornertiles dicepoker dig dinonest dodgem dominochain echopads exactchange fairshare
+    garbage goatbridge grillflip handslap jaguar kites knightswap mailsort nailit neutron numberline
+    onestroke paintshop palace photofinish pizzaspin primepick pumpkincart rainbowrow raincloud 
     sandcastle sevens shotput sunflower tollgate tunnelrace twinkeys typeit unitedlands untanglerace whatsgone`,
   365: `
     hanoi postround fishschool hedgetrim lasso hookaduck
-    balance batting bounceguess boxrace bridgerace camprace clearview clocktime coincount conductor cookiecutter
-    countsides countup cowlift craterace crazyeights cubecount cutwire daynight dialit digdown dominohunt durak
-    elevator ferriswheel fishtanks fivequeens flags followthearrows foxholes fractionpie fromthefront fullbus futorace
+    balance batting bounceguess boxrace bridgerace clearview clocktime coincount conductor cookiecutter
+    countsides cowlift craterace crazyeights cubecount cutwire dialit digdown dominohunt durak
+    elevator ferriswheel fishtanks fivequeens flags followthearrows foxholes fractionpie fullbus 
     gearshift geartrain goodmushrooms honey hotspring hurdles icefishing jacks kingscorner knockoutwhist lampcross
-    lastletter lemonade letterhunt levellift liarsdice lingerlonger littleislands loop mapmaker neighbours nextbus
-    nextdouble ninearound numbermachine numbertrail offyougo oldmaid paperpile patiencerace pearldive pictureswap
-    pillowfight pinata pinchfit platformstop quarterturn rightkey ringgates rings rulerdrop saleprice secretmessage
-    settheclock shipcaptain shoppinglist silentbeat skyline snakecount starsystems steppingstones sunbeam tenseconds
-    thermometers thinice threejugs tilttable timegap treblecross triplejump tunein twentyfour twentyone twins twobytwo
-    twodials villageroads weighrows weightlift whichwaynow windowwash windsurf wordsteps wrongwayround yut`,
+    lemonade letterhunt levellift liarsdice lingerlonger littleislands loop 
+    nextdouble numbertrail offyougo oldmaid paperpile patiencerace pearldive pictureswap
+    pillowfight pinata pinchfit platformstop rightkey ringgates rings rulerdrop saleprice 
+    shipcaptain silentbeat skyline snakecount starsystems steppingstones sunbeam tenseconds
+    thermometers thinice threejugs tilttable timegap triplejump twentyone twins 
+    villageroads weightlift whichwaynow windowwash windsurf wrongwayround yut`,
   385: `
     applebob blacklady bothhands boxthem broombalance buzzwire ceilingrun compass crossrace darkmaze dicetumble
-    drawagain echodive eggspoon fakecoin fewdiscs fleetcount fruitsums gauge harbour horseshoes inkline inkout
-    jumpmaze lawnmower leakyboat letterbyletter limbo linkrace longestrope longscarf loopbot loopshift lostluggage
-    magicsquare matchsticks mateinone mirrorclock mirrortrace mirrortwins missingpiece overedge pearlloop perfecttoast
+    eggspoon fakecoin fleetcount fruitsums gauge harbour horseshoes inkline 
+    lawnmower leakyboat letterbyletter limbo linkrace longestrope longscarf loopbot lostluggage
+    matchsticks mateinone mirrorclock mirrortrace mirrortwins missingpiece overedge pearlloop perfecttoast
     periscope photosafari pilesplit plugin pogo radarroom ringfence rocketlaunch rocketrings rubberband rush
-    sandtimers shut sightread sixteensoldiers sizeitup slant snowplough spliteven stargazer starknight starplot
+    sandtimers shut sixteensoldiers slant snowplough spliteven starknight 
     strikeapose tangledkites tightrope turtledash wherewasit yacht zipline`,
 }
 /** Air between the two sides, on top of what was measured. */

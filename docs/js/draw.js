@@ -1,4 +1,4 @@
-// Shared colors and drawing helpers: flat toy colors, one dark ink for every outline.
+// Shared colors and drawing helpers: toy colors, one dark ink for every outline, one lamp up on the left.
 
 export const C = {
   ink: '#24213B',
@@ -17,7 +17,6 @@ export const C = {
 
 export const PLAYER_COLOR = [C.blue, C.red]
 export const FONT = 'ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif'
-const SHADOW = 'rgba(36,33,59,0.3)'
 
 export function circle(ctx, x, y, r) {
   ctx.beginPath()
@@ -25,23 +24,49 @@ export function circle(ctx, x, y, r) {
   ctx.arc(x, y, Math.max(0, r), 0, Math.PI * 2)
 }
 
-/** Flat disc with an ink outline and a hard drop shadow. */
-export function disc(ctx, x, y, r, fill, line = 3, shadow = true) {
-  if (shadow) {
-    ctx.fillStyle = SHADOW
-    circle(ctx, x + 1.5, y + 3, r)
+/** Pictures of light painted once and stretched over every round thing: far cheaper than a gradient each time. */
+const lights = {}
+function light(name, paint) {
+  if (lights[name]) return lights[name]
+  const c = (lights[name] = document.createElement('canvas'))
+  c.width = c.height = 128
+  const ctx = c.getContext('2d')
+  ctx.translate(64, 64)
+  paint(ctx, (x, y, r0, r1, stops) => {
+    const g = ctx.createRadialGradient(x, y, r0, x * 0.2, y * 0.2, r1)
+    for (const [at, color] of stops) g.addColorStop(at, color)
+    ctx.fillStyle = g
+    circle(ctx, 0, 0, 64)
     ctx.fill()
+  })
+  return c
+}
+/** A lamp up on the left: a bright side, a dark rim, and light thrown back from the floor onto the belly. */
+const ball = () => light('ball', (ctx, wash) => {
+  wash(-20, -26, 0, 66, [[0, 'rgba(255,255,255,0.5)'], [0.38, 'rgba(255,255,255,0.12)'], [0.6, 'rgba(36,33,59,0)'], [0.86, 'rgba(36,33,59,0.2)'], [1, 'rgba(36,33,59,0.4)']])
+  ctx.beginPath()
+  ctx.ellipse(12, 47, 28, 9, -0.22, 0, Math.PI * 2)
+  ctx.fillStyle = 'rgba(255,255,255,0.13)'
+  ctx.fill()
+})
+const shade = () => light('shade', (ctx, wash) => wash(0, 0, 0, 64, [[0, 'rgba(24,20,48,0.5)'], [0.62, 'rgba(24,20,48,0.36)'], [1, 'rgba(24,20,48,0)']]))
+
+/** Round toy piece: ink outline, lit like a ball, with a soft shadow on the ground. */
+export function disc(ctx, x, y, r, fill, line = 3, shadow = true) {
+  r = Math.max(0, r)
+  if (shadow && r > 2) {
+    const s = r * 1.24
+    ctx.drawImage(shade(), x - s + r * 0.12, y - s + r * 0.24 + 1, s * 2, s * 2)
   }
   ctx.fillStyle = fill
   circle(ctx, x, y, r)
   ctx.fill()
-  if (line && r > 7) {
-    // A shaded belly, so that it reads as a solid piece.
-    ctx.beginPath()
-    ctx.arc(x, y, r, 0.25, Math.PI - 0.25)
-    ctx.quadraticCurveTo(x, y + r * 1.3, x + r * 0.97, y + r * 0.25)
-    ctx.fillStyle = 'rgba(36,33,59,0.17)'
-    ctx.fill()
+  if (line && r > 5) {
+    // Wide discs are plates and dials rather than balls: the light on them is fainter.
+    const a = ctx.globalAlpha
+    ctx.globalAlpha = a * Math.min(1, Math.max(0.35, 1.5 - r / 60))
+    ctx.drawImage(ball(), x - r, y - r, r * 2, r * 2)
+    ctx.globalAlpha = a
     circle(ctx, x, y, r)
   }
   if (line) {
@@ -59,15 +84,28 @@ export function shine(ctx, x, y, r) {
   ctx.fill()
 }
 
+/** Toy block: with an outline it is lit from above and throws a short shadow. */
 export function box(ctx, x, y, w, h, fill, { stroke = null, line = 0, r = 0 } = {}) {
+  const solid = stroke && line && w > 18 && h > 18 && fill?.[0] === '#', m = solid && ctx.getTransform(), up = solid && m.a * m.d - m.b * m.c < 0
+  if (solid) {
+    ctx.beginPath()
+    ctx.roundRect(x + 1, y + (up ? -5 : 5), w, h, r)
+    ctx.fillStyle = 'rgba(24,20,48,0.24)'
+    ctx.fill()
+  }
   ctx.beginPath()
   ctx.roundRect(x, y, w, h, r)
   if (fill) {
     ctx.fillStyle = fill
     ctx.fill()
-    if (stroke && line && w > 18 && h > 18 && fill[0] === '#') {
-      // A lit top edge and a shaded lower lip, as on a toy block. Mirrored drawings keep the light above.
-      const m = ctx.getTransform(), up = m.a * m.d - m.b * m.c < 0, d = Math.min(5, h * 0.1) + line / 2
+    if (solid) {
+      // Brighter towards the lamp, then a lit top edge and a shaded lower lip. Mirrored drawings keep the light above.
+      const g = ctx.createLinearGradient(0, up ? y + h : y, 0, up ? y : y + h), d = Math.min(5, h * 0.1) + line / 2
+      g.addColorStop(0, 'rgba(255,255,255,0.2)')
+      g.addColorStop(0.45, 'rgba(255,255,255,0)')
+      g.addColorStop(1, 'rgba(36,33,59,0.16)')
+      ctx.fillStyle = g
+      ctx.fill()
       for (const [lit, color] of [[true, 'rgba(255,255,255,0.4)'], [false, 'rgba(36,33,59,0.14)']]) {
         ctx.beginPath()
         ctx.roundRect(x, y, w, h, r)
@@ -201,13 +239,26 @@ export function blob(ctx, x, y, r, color, { angle = 0, look = null, blink = fals
     ctx.translate(side * r * 0.34, -r * 0.14)
     if (blink) ctx.scale(1, 0.12)
     disc(ctx, 0, 0, r * 0.27, C.white, Math.max(2, r * 0.08), false)
-    disc(ctx, px, py + (mood === 'sad' ? r * 0.04 : 0), r * 0.13, C.ink, 0, false)
+    disc(ctx, px, py + (mood === 'sad' ? r * 0.04 : 0), r * 0.15, C.ink, 0, false)
+    disc(ctx, px - r * 0.05, py - r * 0.06, r * 0.055, C.white, 0, false)
     ctx.restore()
   }
   ctx.beginPath()
-  if (mood === 'wow') ctx.ellipse(0, r * 0.3, r * 0.11, r * 0.14, 0, 0, Math.PI * 2)
-  else if (mood === 'happy') ctx.arc(0, r * 0.1, r * 0.2, Math.PI * 0.2, Math.PI * 0.8)
+  if (mood === 'wow') ctx.ellipse(0, r * 0.32, r * 0.13, r * 0.17, 0, 0, Math.PI * 2)
+  else if (mood === 'happy') {
+    ctx.moveTo(-r * 0.21, r * 0.23)
+    ctx.quadraticCurveTo(0, r * 0.29, r * 0.21, r * 0.23)
+    ctx.quadraticCurveTo(r * 0.17, r * 0.5, 0, r * 0.5)
+    ctx.quadraticCurveTo(-r * 0.17, r * 0.5, -r * 0.21, r * 0.23)
+    ctx.closePath()
+  }
   else ctx.arc(0, r * 0.38, r * 0.2, Math.PI * 1.2, Math.PI * 1.8)
+  // An open mouth: dark red.
+  if (mood === 'wow' || mood === 'happy') {
+    ctx.fillStyle = '#8E2440'
+    ctx.fill()
+  }
+  ctx.lineJoin = 'round'
   ctx.strokeStyle = C.ink
   ctx.lineWidth = Math.max(2, r * 0.08)
   ctx.lineCap = 'round'
