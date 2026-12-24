@@ -93,7 +93,7 @@ export class Curling extends Scene {
       const left = this.stones.filter(o => o.pl === s.pl && !o.played && o !== this.stone).indexOf(s)
       v.at(m, waiting ? this.sp(24 + left * 25, 20, s.pl) : s, s === this.stone && this.phase === 'aim' && !this.grab ? Math.abs(Math.sin(t * 4)) * 7 : 0)
       m.scale.setScalar(waiting ? 0.56 : s.on ? 1 : Math.max(0.01, 1 - (t - s.sunk) / 0.4))
-      m.rotation.y += speed(s) * 0.0006
+      m.rotation.y = -s.a
     })
     if (this.stone) this.trails3(this.stone, 0, this.phase === 'slide')
     v.draw(ctx)

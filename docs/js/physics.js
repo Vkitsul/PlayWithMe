@@ -11,7 +11,7 @@ export class World {
 
   /** cat/mask work like collision bit masks: two bodies collide when each one's mask includes the other's cat. */
   body(o) {
-    const b = { x: 0, y: 0, vx: 0, vy: 0, r: 10, m: 1, e: 0.5, damping: 0, cat: 1, mask: 0xffff, on: true, ...o }
+    const b = { x: 0, y: 0, vx: 0, vy: 0, r: 10, m: 1, e: 0.5, damping: 0, a: 0, spin: 0, grip: 0.12, cat: 1, mask: 0xffff, on: true, ...o }
     this.bodies.push(b)
     return b
   }
@@ -31,6 +31,8 @@ export class World {
         if (!b.on || b.m === Infinity) continue
         b.x += b.vx * h
         b.y += b.vy * h
+        b.a += b.spin * h
+        b.spin *= Math.exp(-(b.damping + 0.4) * h)
         if (b.damping) {
           const f = Math.exp(-b.damping * h)
           b.vx *= f
@@ -72,6 +74,19 @@ function collide(a, b, onHit) {
   a.vy -= j * ny * ia
   b.vx += j * nx * ib
   b.vy += j * ny * ib
+  rub(a, b, -ny, nx, j, ia, ib)
+}
+
+/** Skin drags on skin: along the touch each one slows the other's slide and sets it turning (Coulomb friction on solid discs). */
+function rub(a, b, tx, ty, push, ia, ib) {
+  const slide = (b.vx - a.vx) * tx + (b.vy - a.vy) * ty - (a.spin * a.r + b.spin * b.r)
+  const most = push * Math.min(a.grip, b.grip), f = Math.max(-most, Math.min(most, -slide / (3 * (ia + ib))))
+  a.vx -= f * tx * ia
+  a.vy -= f * ty * ia
+  b.vx += f * tx * ib
+  b.vy += f * ty * ib
+  if (ia) a.spin -= (2 * f * ia) / a.r
+  if (ib) b.spin -= (2 * f * ib) / b.r
 }
 
 function hitSeg(b, s, onHit) {
@@ -96,8 +111,11 @@ function hitSeg(b, s, onHit) {
     onHit?.(px, py, -vn, b, null)
     b.vx -= (1 + b.e) * vn * nx
     b.vy -= (1 + b.e) * vn * ny
+    rub(WALL, b, -ny, nx, -(1 + b.e) * vn * b.m, 0, 1 / b.m)
   }
 }
+
+const WALL = { vx: 0, vy: 0, spin: 0, r: 0, grip: 1 }
 
 export const speed = b => Math.hypot(b.vx, b.vy)
 

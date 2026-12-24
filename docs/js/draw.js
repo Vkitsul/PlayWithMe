@@ -212,10 +212,53 @@ export function wrapLines(ctx, str, size, maxWidth) {
 export const blinking = (time, seed = 0) => (time + seed) % 3.7 > 3.58
 
 /**
+ * Every blob is made of jelly: it stretches along its way, and when it stops or bumps it squashes and wobbles back.
+ * Nobody has to say how fast a blob goes: each one is found again among those of the frame before.
+ */
+let before = [], now = [], step = 0
+export function nextFrame(dt) {
+  if (dt <= 0) return
+  before = now
+  now = []
+  step = Math.min(dt, 1 / 30)
+}
+const LAZY = 0.00028, STIFF = 420, LOOSE = 15, MOST = 0.2
+function jelly(ctx, x, y, r, color) {
+  const m = ctx.getTransform(), size = Math.hypot(m.a, m.b), X = (m.a * x + m.c * y + m.e) / size, Y = (m.b * x + m.d * y + m.f) / size
+  let old = null, near = Math.max(26, r * 1.6)
+  for (const b of before) if (b.color === color && Math.abs(b.r - r) < r * 0.2) {
+    const d = Math.hypot(b.X - X, b.Y - Y)
+    if (d < near) (near = d), (old = b)
+  }
+  const me = { color, r, X, Y, sx: 0, sy: 0, vx: 0, vy: 0 }
+  now.push(me)
+  if (!old || !step) return null
+  // A spring drags the shape behind the speed, so a sudden stop makes it overshoot.
+  const wantX = ((X - old.X) / step) * LAZY, wantY = ((Y - old.Y) / step) * LAZY
+  me.vx = old.vx + ((wantX - old.sx) * STIFF - old.vx * LOOSE) * step
+  me.vy = old.vy + ((wantY - old.sy) * STIFF - old.vy * LOOSE) * step
+  me.sx = old.sx + me.vx * step
+  me.sy = old.sy + me.vy * step
+  const long = Math.hypot(me.sx, me.sy)
+  if (long < 0.012) return null
+  // Back into the turned or mirrored coordinates it is drawn in.
+  return { by: Math.min(MOST, long), way: Math.atan2(m.a * me.sy - m.b * me.sx, (m.d * me.sx - m.c * me.sy)) }
+}
+
+/**
  * The round mascot. `angle` turns the face towards its player; `look` is a point the pupils follow.
  * The shine and shadow stay in screen space so light always comes from the same side.
  */
 export function blob(ctx, x, y, r, color, { angle = 0, look = null, blink = false, mood = 'happy' } = {}) {
+  const soft = jelly(ctx, x, y, r, color)
+  ctx.save()
+  if (soft) {
+    ctx.translate(x, y)
+    ctx.rotate(soft.way)
+    ctx.scale(1 + soft.by, 1 - soft.by * 0.8)
+    ctx.rotate(-soft.way)
+    ctx.translate(-x, -y)
+  }
   disc(ctx, x, y, r, color, Math.max(3, r * 0.11))
   shine(ctx, x, y, r)
   let px = 0, py = 0
@@ -263,6 +306,7 @@ export function blob(ctx, x, y, r, color, { angle = 0, look = null, blink = fals
   ctx.lineWidth = Math.max(2, r * 0.08)
   ctx.lineCap = 'round'
   ctx.stroke()
+  ctx.restore()
   ctx.restore()
 }
 

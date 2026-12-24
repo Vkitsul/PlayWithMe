@@ -4587,3 +4587,17 @@ console.log(`${listed.length} games, each with its cover`)
   for (const f of readdirSync(at('games'))) for (const [, name] of readFileSync(at(`games/${f}`), 'utf8').matchAll(/this\.(\w+) (?:\?\?)?= /g)) assert.ok(!own.has(name), `${f} takes the engine's this.${name}`)
   console.log('Engine names checks passed')
 }
+
+// Physics: a glancing knock sets both discs turning the same way, takes no more energy than there was, and keeps the momentum.
+{
+  const { World } = await import('../docs/js/physics.js'), w = new World()
+  const a = w.body({ x: 0, y: 0, vx: 300, r: 10 }), b = w.body({ x: 40, y: 12, r: 10 })
+  for (let k = 0; k < 60; k++) w.step(1 / 60)
+  const energy = [a, b].reduce((e, q) => e + (q.vx ** 2 + q.vy ** 2) / 2, 0)
+  assert.ok(a.spin * b.spin > 0 && energy < 45000 && Math.abs(a.vx + b.vx - 300) < 1e-6 && Math.abs(a.vy + b.vy) < 1e-6, 'physics: friction between discs')
+  const c = w.body({ x: 500, y: 0, vx: 200, vy: 200, r: 10 })
+  w.seg(400, 60, 900, 60)
+  for (let k = 0; k < 40; k++) w.step(1 / 60)
+  assert.ok(c.vy < 0 && c.vx < 200 && c.vx > 100 && c.spin !== 0, 'physics: a wall slows the slide and turns the ball')
+  console.log('Physics checks passed')
+}

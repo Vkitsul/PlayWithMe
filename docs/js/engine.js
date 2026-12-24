@@ -6,7 +6,7 @@
 
 import { World } from './physics.js'
 import { disposeScene } from './three-kit.js'
-import { C, FONT, PLAYER_COLOR, blinking, box, label, ribbon, wrapLines } from './draw.js'
+import { C, FONT, PLAYER_COLOR, blinking, box, label, ribbon, wrapLines, nextFrame } from './draw.js'
 import { sfx } from './sound.js'
 import { store } from './store.js'
 import { drawAmbience } from './ambience.js'
@@ -401,6 +401,8 @@ export class Scene {
       ctx.translate(-this.w / 2, -this.h / 2)
     }
     ctx.drawImage(this.bg, 0, 0, this.w, this.h)
+    nextFrame(this.time - (this.drawnAt ?? this.time))
+    this.drawnAt = this.time
     this.draw(ctx)
     if (this.crowd) this.drawCrowd(ctx)
     else if (!this.solo && !this.faces && !this.seen) this.drawPeek(ctx)
