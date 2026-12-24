@@ -2,7 +2,7 @@
 // wobble too far and it falls, and you lose a little ground while you pick it up. First to the finish wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, disc, label, runner } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, runner, seg } from '../draw.js'
 
 export const GOAL = 2600
 const CALM = 620, SPRING = 10, DAMP = 1.6, PICKUP = 1.2
@@ -60,8 +60,19 @@ export class EggSpoon extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl), down = this.time - me.down < PICKUP
+    for (const pl of this.halves(ctx)) {
+      const me = this.p[pl], a = this.angle(pl), since = this.time - me.down, down = since < PICKUP
+      // A mown track with tufts and flowers that go by beside it.
+      const m0 = this.sp(this.W / 2 - 92, 0, pl), m1 = this.sp(this.W / 2 + 92, this.H, pl)
+      ctx.fillStyle = 'rgba(214,240,150,0.45)'
+      ctx.fillRect(Math.min(m0.x, m1.x), Math.min(m0.y, m1.y), 184, this.H)
+      for (let k = 0; k < 9; k++) {
+        const y = ((k * 62 - me.dist) % 558 + 558) % 558 + 10
+        if (y < this.H) this.facing(ctx, k % 2 ? 58 + (k % 3) * 9 : this.W - 58 - (k % 3) * 9, y, pl, () => {
+          for (const x of [-7, 0, 7]) seg(ctx, x * 0.4, 4, x, -8 + Math.abs(x) * 0.5, '#3F9A4E', 4)
+          if (k % 3) { for (let j = 0; j < 5; j++) disc(ctx, Math.cos(j * 1.257) * 5, -12 + Math.sin(j * 1.257) * 5, 4, k % 3 === 1 ? '#FF9EC4' : C.white, 0, false); disc(ctx, 0, -12, 3.5, C.yellow, 0, false) }
+        })
+      }
       // The lane scrolls under the walker.
       for (let k = -1; k < 8; k++) {
         const p = this.sp(this.W / 2, ((k * 70 - me.dist) % 560 + 560) % 560 + 40, pl)
@@ -95,7 +106,8 @@ export class EggSpoon extends Scene {
       }
       ctx.restore()
       // A dropped egg lies broken in front.
-      if (down) this.facing(ctx, this.W / 2 + 34, 178, pl, () => { for (const [x, y, r] of [[0, 0, 15], [13, 5, 10], [-12, 5, 10]]) disc(ctx, x, y, r + 3, C.ink, 0, false); for (const [x, y, r] of [[0, 0, 15], [13, 5, 10], [-12, 5, 10]]) disc(ctx, x, y, r, C.white, 0, false); disc(ctx, 0, 0, 8, C.yellow, 2.5, false) })
+      if (down && since < 0.3) this.facing(ctx, this.W / 2 + 34 * (since / 0.3), 188 - 10 * (since / 0.3) + Math.sin((since / 0.3) * Math.PI) * 26, pl, () => { ctx.rotate(since * 14); ctx.beginPath(); ctx.ellipse(0, 0, 14, 18, 0, 0, Math.PI * 2); ctx.fillStyle = '#FFFDF2'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = C.ink; ctx.stroke() })
+      else if (down) this.facing(ctx, this.W / 2 + 34, 178, pl, () => { for (const [x, y, r] of [[0, 0, 15], [13, 5, 10], [-12, 5, 10]]) disc(ctx, x, y, r + 3, C.ink, 0, false); for (const [x, y, r] of [[0, 0, 15], [13, 5, 10], [-12, 5, 10]]) disc(ctx, x, y, r, C.white, 0, false); disc(ctx, 0, 0, 8, C.yellow, 2.5, false) })
       const bar = this.sp(22, 60, pl), len = this.H - 100
       const top = this.sp(22, 60 + len, pl)
       box(ctx, bar.x - 7, Math.min(bar.y, top.y), 14, len, 'rgba(255,255,255,0.3)', { stroke: C.ink, line: 2, r: 7 })

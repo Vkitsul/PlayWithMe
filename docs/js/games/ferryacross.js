@@ -86,10 +86,65 @@ export class FerryAcross extends Scene {
     })
   }
 
+  /** The face of an animal, or a meal, about 40 across. */
+  beast(ctx, who) {
+    const col = PAINT[who], tri = (...p) => { ctx.beginPath(); for (let k = 0; k < p.length; k += 2) ctx.lineTo(p[k], p[k + 1]); ctx.closePath(); ctx.lineJoin = 'round'; ctx.lineWidth = 3.5; ctx.strokeStyle = C.ink; ctx.stroke(); ctx.fill() }
+    const oval = (x, y, rx, ry, fill, line = 3.5, turn = 0) => { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, turn, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); if (line) (ctx.lineWidth = line), (ctx.strokeStyle = C.ink), ctx.stroke() }
+    const eyes = (d, y, r = 2.6) => { for (const s of [-1, 1]) oval(s * d, y, r, r * 1.2, C.ink, 0) }
+    ctx.lineCap = 'round'
+    if (who === 'fox' || who === 'cat') {
+      for (const s of [-1, 1]) { ctx.fillStyle = col; tri(s * 17, -22, s * 18, -4, s * 5, -13); ctx.fillStyle = '#FFC2CF'; ctx.beginPath(); for (const [x, y] of [[15, -16], [15, -8], [9, -12]]) ctx.lineTo(s * x, y); ctx.fill() }
+      oval(0, 0, 20, 16, col)
+      if (who === 'fox') for (const s of [-1, 1]) oval(s * 9, 6, 8, 7, C.white, 0)
+      eyes(7, -2)
+      oval(0, 6, 3, 2.4, who === 'fox' ? C.ink : '#FF9EB5', 0)
+      if (who === 'cat') for (const s of [-1, 1]) for (const d of [3, 8]) seg(ctx, s * 11, d + 1, s * 23, d * 1.4 - 1, C.ink, 2)
+    } else if (who === 'dog') {
+      oval(0, 0, 19, 17, col)
+      for (const s of [-1, 1]) oval(s * 18, -1, 6, 13, '#8A5E38', 3.5, s * -0.25)
+      oval(0, 7, 10, 7.5, '#EBD0AE', 2.5)
+      eyes(7, -4)
+      oval(0, 4, 4, 3, C.ink, 0)
+    } else if (who === 'mouse') {
+      for (const s of [-1, 1]) { oval(s * 15, -12, 10, 10, col); oval(s * 15, -12, 5.5, 5.5, '#FFC2CF', 0) }
+      oval(0, 2, 16, 14, col)
+      eyes(6, 0)
+      oval(0, 8, 3.2, 2.8, '#FF7A9A', 0)
+    } else if (who === 'hen') {
+      for (const x of [-6, 0, 6]) oval(x, -18 + Math.abs(x) * 0.3, 4.5, 6, '#F0465A', 3)
+      oval(0, 0, 18, 17, col)
+      eyes(8, -3)
+      ctx.fillStyle = '#FFB02E'
+      tri(-6, 1, 6, 1, 0, 9)
+      oval(0, 13, 3, 4, '#F0465A', 2)
+    } else if (who === 'corn') {
+      oval(0, -2, 11, 20, col)
+      for (const y of [-14, -8, -2, 4]) for (const x of [-5, 0, 5]) oval(x, y, 2, 2.2, '#E5A823', 0)
+      for (const s of [-1, 1]) oval(s * 9, 7, 6, 15, '#5FC36A', 3.5, s * 0.45)
+    } else if (who === 'cheese') {
+      ctx.fillStyle = col
+      tri(-21, 4, 19, -15, 21, 4)
+      box(ctx, -21, 3, 42, 14, col, { stroke: C.ink, line: 3.5, r: 3 })
+      for (const [x, y, r] of [[-10, 10, 3.4], [6, 9, 4], [10, -5, 3]]) oval(x, y, r, r, '#E0AE3C', 0)
+    } else if (who === 'fish') {
+      ctx.fillStyle = col
+      tri(12, 0, 25, -11, 25, 11)
+      oval(-3, 0, 19, 13, col)
+      oval(-13, -3, 3, 3.4, C.ink, 0)
+      for (const x of [-2, 5]) { ctx.beginPath(); ctx.arc(x, 0, 6, -1.1, 1.1); ctx.lineWidth = 2.5; ctx.strokeStyle = '#2E9C9C'; ctx.stroke() }
+    } else {
+      for (const [w, c] of [[17, C.ink], [10, col]]) { ctx.beginPath(); ctx.moveTo(-18, 10); ctx.bezierCurveTo(-8, -14, 2, 24, 14, -8); ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke() }
+      for (const x of [11, 17]) oval(x, -9, 1.9, 2.3, C.ink, 0)
+    }
+  }
+
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl), { who, seats } = this.all[me.k], m = this.sp(this.W / 2, 201, pl)
       box(ctx, m.x - this.W / 2, m.y - 86, this.W, 172, '#4FB4E8', { stroke: '#2F8FC0', line: 5, r: 10 })
+      // Waves run along the river, and the boat leaves a wake.
+      this.facing(ctx, 0, 201, pl, () => { for (let k = 0; k < 16; k++) { const x = ((k * 71 + this.time * 22) % (this.W + 40)) - 20, y = -72 + ((k * 37) % 146); seg(ctx, x, y, x + 16, y, 'rgba(255,255,255,0.4)', 3.5) } })
+      if (me.boat > 0 && me.boat < 1) this.facing(ctx, this.W / 2, 152 + me.boat * 98, pl, () => { for (const s of [-1, 1]) for (const k of [0, 1, 2]) seg(ctx, s * (66 + k * 14), (me.side ? 1 : -1) * (6 + k * 14), s * (74 + k * 14), (me.side ? 1 : -1) * (18 + k * 14), 'rgba(255,255,255,0.75)', 5) })
       const b = this.sp(this.W / 2 + (seats - 1) * 16, 152 + me.boat * 98, pl), w = 150 + (seats - 1) * 72
       box(ctx, b.x - w / 2, b.y - 32, w, 64, '#B98A5E', { stroke: C.ink, line: 5, r: 26 })
       const f = this.sp(this.W / 2 - 46, 152 + me.boat * 98, pl)
@@ -103,8 +158,11 @@ export class FerryAcross extends Scene {
       })
       if (this.live || this.over) for (const v of who) {
         const q = this.xy(me, v), p = this.sp(q.x, q.y, pl)
-        box(ctx, p.x - 33, p.y - 21, 66, 42, PAINT[v], { stroke: C.ink, line: 4, r: 12 })
-        label(ctx, v, p.x, p.y, 17, { angle: a })
+        // Hungry eyes: whoever could eat somebody here licks their lips by hopping about.
+        const bank = who.filter(o => !me.load.includes(o) && me.far.includes(o) === me.far.includes(v)), eager = !me.load.includes(v) && pairs(bank).some(([e]) => e === v)
+        this.facing(ctx, q.x, q.y + 5 + (eager ? Math.abs(Math.sin(this.time * 6)) * 5 : 0), pl, () => this.beast(ctx, v))
+        const n = this.sp(q.x, q.y - 24, pl)
+        label(ctx, v, n.x, n.y, 14, { angle: a })
       }
       const t = this.sp(this.W / 2, 30, pl), h = this.sp(this.W / 2, 384, pl), r = this.sp(this.W / 2, 362, pl), s = this.sp(this.W / 2, 201, pl)
       label(ctx, `Crossing ${me.k + 1} of ${CROSSINGS.length} · them ${this.p[1 - pl].k + 1}`, t.x, t.y, 17, { angle: a })
