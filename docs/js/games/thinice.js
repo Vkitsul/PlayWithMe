@@ -3,7 +3,7 @@
 // across takes the round, and the next way is longer. First to five.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, label, seg } from '../draw.js'
 
 export const GOAL = 5, COLS = 5, ROWS = 6, CELL = 48, LOOK = 0.16, AGAIN = 1.1
 const BOTTOM = 66
@@ -58,11 +58,14 @@ export class ThinIce extends Scene {
     if (i !== this.way[me.k + 1]) {
       const p = this.sp(this.at(i).x, this.at(i).y, pl)
       this.puff(p.x, p.y, '#7ED0F5', 14, 10)
-      Object.assign(me, { k: -1, look: this.time + AGAIN })
+      this.puff(p.x, p.y, C.white, 8, 5)
+      // It breaks through: a hole, and the mascot bobs in it for a moment.
+      Object.assign(me, { hole: { i, t: this.time }, k: -1, look: this.time + AGAIN })
       sfx('splash')
       return buzz(25)
     }
     me.k++
+    me.went = this.time
     sfx(`note${me.k % 4}`)
     if (me.k < this.way.length - 1) return
     this.score[pl]++
@@ -80,14 +83,31 @@ export class ThinIce extends Scene {
   touchUp(id, x, y, pl) { if (this.p[pl].id === id) this.p[pl].id = null }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl), showing = this.live && (this.time < me.look || this.hold)
+    for (const pl of this.halves(ctx)) {
+      const me = this.p[pl], hole = me.hole && this.time - me.hole.t < AGAIN ? me.hole : null, a = this.angle(pl), showing = this.live && (this.time < me.look || this.hold)
       for (let i = 0; i < COLS * ROWS; i++) {
         const q = this.at(i), p = this.sp(q.x, q.y, pl), k = this.way.indexOf(i), done = k >= 0 && k <= me.k
-        box(ctx, p.x - CELL / 2 + 2, p.y - CELL / 2 + 2, CELL - 4, CELL - 4, done ? PLAYER_COLOR[pl] : showing && k >= 0 ? C.yellow : '#DFF4FF', { stroke: C.ink, line: 3, r: 9 })
+        this.facing(ctx, q.x, q.y, pl, () => {
+          const w = CELL - 4, lit = showing && k >= 0 && !done
+          if (hole?.i === i) {
+            box(ctx, -w / 2, -w / 2, w, w, '#2F7FC4', { stroke: C.ink, line: 3, r: 9 })
+            for (const d of [0, 0.5]) { const u = ((this.time - hole.t) * 1.4 + d) % 1; ctx.beginPath(); ctx.ellipse(0, 5, 6 + u * 13, 3 + u * 8, 0, 0, Math.PI * 2); ctx.lineWidth = 2; ctx.strokeStyle = `rgba(255,255,255,${1 - u})`; ctx.stroke() }
+            for (const [x, y, t] of [[-16, -15, 0.3], [15, -13, 1.2], [-14, 15, 2], [16, 14, 0.8]]) { ctx.save(); ctx.translate(x, y + Math.sin(this.time * 4 + t) * 1.5); ctx.rotate(t); box(ctx, -6, -5, 12, 10, '#DFF4FF', { stroke: C.ink, line: 2, r: 2 }); ctx.restore() }
+            return
+          }
+          // Lit tiles come up one after the other, like the way itself.
+          const glow = lit ? 0.75 + 0.25 * Math.sin(this.time * 7 - k * 0.6) : 1
+          box(ctx, -w / 2, -w / 2, w, w, '#DFF4FF', { stroke: C.ink, line: 3, r: 9 })
+          if (lit || done) { ctx.globalAlpha = glow; box(ctx, -w / 2 + 1.5, -w / 2 + 1.5, w - 3, w - 3, done ? PLAYER_COLOR[pl] : C.yellow, { r: 8 }); ctx.globalAlpha = 1 }
+          seg(ctx, -14, -5, -5, -14, 'rgba(255,255,255,0.9)', 3.5)
+          seg(ctx, -14, 3, -11, 0, 'rgba(255,255,255,0.9)', 3)
+          // Hairline cracks, different on every tile.
+          if (i % 3 !== 1) { const s = i % 2 ? 1 : -1; seg(ctx, s * 18, 6, s * 9, 9, 'rgba(70,130,180,0.4)', 2); seg(ctx, s * 9, 9, s * 5, 17, 'rgba(70,130,180,0.4)', 2) }
+        })
       }
-      const q = this.at(this.way[Math.max(0, me.k)]), b = this.sp(q.x, q.y, pl)
-      if (me.k >= 0) blob(ctx, b.x, b.y, 15, PLAYER_COLOR[pl], { angle: a })
+      const q = this.at(this.way[Math.max(0, me.k)]), o = this.at(this.way[Math.max(0, me.k - 1)]), u = Math.min(1, (this.time - (me.went ?? -9)) / 0.14), b = this.sp(o.x + (q.x - o.x) * u, o.y + (q.y - o.y) * u, pl)
+      if (me.k >= 0) blob(ctx, b.x, b.y, 15, PLAYER_COLOR[pl], { angle: a + Math.sin(u * Math.PI) * 0.25 })
+      if (hole) { const h = this.at(hole.i), p = this.sp(h.x, h.y - 3 + Math.sin(this.time * 9) * 3, pl); blob(ctx, p.x, p.y, 12, PLAYER_COLOR[pl], { angle: a, mood: 'sad' }) }
       const t = this.sp(this.W / 2, 22, pl)
       label(ctx, `You ${this.score[pl]} · them ${this.score[1 - pl]} · ${showing ? 'look!' : 'go!'}`, t.x, t.y, 17, { angle: a })
     }

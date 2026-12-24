@@ -2,7 +2,7 @@
 // it slumps. Let it dry a moment between drips. Tallest tower after 30 seconds wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, circle, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, circle, disc, label, seg } from '../draw.js'
 
 export const TIME = 30, GROW = 22, SOAK = 0.55, DRY = 0.3, SLUMP = 0.6, BASE = 60
 
@@ -19,7 +19,7 @@ export class Sandcastle extends Scene {
 
   build() {
     this.end = Infinity
-    this.p = PLAYERS.map(() => ({ h: 0, wet: 0, id: null }))
+    this.p = PLAYERS.map(() => ({ h: 0, wet: 0, id: null, top: 0, topV: 0, bits: [] }))
   }
 
   begin() { this.end = this.time + TIME }
@@ -39,8 +39,16 @@ export class Sandcastle extends Scene {
     for (const pl of PLAYERS) {
       const me = this.p[pl]
       let slumped
+      const was = me.h
+      // The tower as it is seen settles on a spring, so a slump really sinks and wobbles.
+      me.topV += ((me.h - me.top) * 170 - me.topV * 11) * dt
+      me.top = Math.max(0, me.top + me.topV * dt)
+      for (const b of me.bits) { b.vy -= 700 * dt; b.x += b.vx * dt; b.y += b.vy * dt; if (b.y < 0 && b.vy < 0) (b.y = 0), (b.vy *= -0.2), (b.vx *= 0.4) }
+      me.bits = me.bits.filter(b => this.time - b.t < 1.6)
       ;[me.h, me.wet, slumped] = drip(me.h, me.wet, me.id !== null, dt)
       if (slumped) {
+        for (let k = 0; k < 22; k++) { const s = Math.random() < 0.5 ? -1 : 1, y = was * (0.4 + Math.random() * 0.6); me.bits.push({ x: s * (20 + Math.random() * 24), y, vx: s * (30 + Math.random() * 110), vy: Math.random() * 90, r: 3 + Math.random() * 6, t: this.time }) }
+        this.shake(4)
         sfx('splat')
         buzz(30)
         this.pop('Slump!', { players: [pl], size: 30, color: '#FFB3BB', hold: 0.3 })
@@ -53,9 +61,9 @@ export class Sandcastle extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, -0, pl, () => {
+    for (const pl of this.halves(ctx)) this.facing(ctx, this.W / 2, 0, pl, () => {
       const me = this.p[pl], them = this.p[1 - pl], shade = Math.round(235 - me.wet * 130), col = `rgb(${shade},${Math.round(shade * 0.8)},${Math.round(shade * 0.5)})`
-      const top = -BASE - me.h, shake = me.wet > SLUMP * 0.75 ? Math.sin(this.time * 40) * 1.5 : 0
+      const high = me.top, top = -BASE - high, shake = me.wet > SLUMP * 0.75 ? Math.sin(this.time * 40) * 1.5 : 0
       ctx.lineWidth = 4
       ctx.strokeStyle = C.ink
       // A heap of dry sand to build on.
@@ -65,7 +73,7 @@ export class Sandcastle extends Scene {
       ctx.fill()
       ctx.stroke()
       // A lumpy tower: a wide foot narrowing to battlements, a door and windows as it grows.
-      const steps = 14, edge = side => Array.from({ length: steps + 1 }, (_, k) => [side * (66 - (40 * k) / steps + Math.sin(k * 2.4 + side) * 4) + (shake * k) / steps, -BASE - (me.h * k) / steps])
+      const steps = 14, edge = side => Array.from({ length: steps + 1 }, (_, k) => [side * (66 - (40 * k) / steps + Math.sin(k * 2.4 + side) * 4) + (shake * k) / steps, -BASE - (high * k) / steps])
       ctx.beginPath()
       for (const [x, y] of edge(-1)) ctx.lineTo(x, y)
       for (const x of [-26, -14, -14, -5, -5, 5, 5, 14, 14, 26]) ctx.lineTo(x + shake, top - (Math.abs(x) === 5 || Math.abs(x) === 14 ? 0 : 9))
@@ -75,8 +83,18 @@ export class Sandcastle extends Scene {
       ctx.fillStyle = col
       ctx.fill()
       ctx.stroke()
-      if (me.h > 34) box(ctx, -11, -BASE - 26, 22, 28, '#6B4A35', { stroke: C.ink, line: 3, r: 9 })
-      for (let y = 62; y < me.h - 14; y += 44) for (const x of [-13, 13]) box(ctx, x - 5, -BASE - y - 7, 10, 14, '#6B4A35', { r: 5 })
+      // Light from the left, shade on the right, and coarse grains all over.
+      ctx.save()
+      ctx.clip()
+      ctx.fillStyle = 'rgba(255,255,255,0.22)'
+      ctx.fillRect(-90, top - 20, 62, high + 40)
+      ctx.fillStyle = 'rgba(90,50,20,0.16)'
+      ctx.fillRect(22, top - 20, 70, high + 40)
+      for (let k = 0; k < 90; k++) disc(ctx, ((k * 47) % 130) - 65, -BASE - ((k * 31) % 260), 1.6, k % 3 ? 'rgba(90,50,20,0.28)' : 'rgba(255,255,255,0.45)', 0, false)
+      for (let y = 40; y < high; y += 44) seg(ctx, -70, -BASE - y, 70, -BASE - y, 'rgba(90,50,20,0.2)', 3)
+      ctx.restore()
+      if (high > 34) box(ctx, -11, -BASE - 26, 22, 28, '#6B4A35', { stroke: C.ink, line: 3, r: 9 })
+      for (let y = 62; y < high - 14; y += 44) for (const x of [-13, 13]) box(ctx, x - 5, -BASE - y - 7, 10, 14, '#6B4A35', { r: 5 })
       const pole = top - 34 + shake
       seg(ctx, shake, top, shake, pole, C.ink, 4)
       ctx.beginPath()
@@ -94,8 +112,14 @@ export class Sandcastle extends Scene {
         ctx.fill()
         ctx.stroke()
       }
+      for (const b of me.bits) { ctx.globalAlpha = Math.min(1, (1.6 - this.time + b.t) * 2); disc(ctx, b.x, -BASE - b.y, b.r, '#C99F5C', 2.5, false); ctx.globalAlpha = 1 }
+      // The builder looks up at it, spade in hand.
+      seg(ctx, 116, -BASE - 26, 116, -BASE + 6, C.ink, 6)
+      seg(ctx, 116, -BASE - 26, 116, -BASE + 6, '#C98A4B', 2.5)
+      box(ctx, 109, -BASE + 2, 14, 13, '#FF7A6B', { stroke: C.ink, line: 3, r: 4 })
+      blob(ctx, 98, -BASE - 8, 14, PLAYER_COLOR[pl], { mood: me.wet > SLUMP * 0.75 || me.bits.length ? 'wow' : 'happy', look: { x: 0, y: top } })
       // How high the other castle stands.
-      const y = -BASE - them.h
+      const y = -BASE - them.top
       for (let x = -150; x < -80; x += 14) seg(ctx, x, y, x + 6, y, PLAYER_COLOR[1 - pl], 4)
       label(ctx, 'them', -114, y - 12, 13)
       // How wet the sand is: in the red it will slump.
