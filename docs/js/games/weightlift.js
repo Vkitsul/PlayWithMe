@@ -15,7 +15,7 @@ export const wobble = k => 0.3 + 0.1 * k
 export class Weightlift extends Scene {
   get hint() { return 'Tap fast to lift the bar · overhead, tap the side that rises to keep it level · hold three seconds · three lifts' }
 
-  build() { this.p = PLAYERS.map(() => ({ k: 0, up: 0, held: -1, tilt: 0, spin: 0 })) }
+  build() { this.p = PLAYERS.map(() => ({ k: 0, up: 0, held: -1, tilt: 0, spin: 0, flex: 0, flexV: 0, was: 0 })) }
 
   drawStatic(ctx) { this.ground(ctx, 'gym') }
 
@@ -36,6 +36,11 @@ export class Weightlift extends Scene {
   tick(dt) {
     for (const pl of PLAYERS) {
       const me = this.p[pl]
+      // The bar is springy: its ends lag behind every heave and go on swinging.
+      const v = (me.up - me.was) / dt
+      me.was = me.up
+      me.flexV += ((-v * 7 - 5 * (me.up > 0.02 ? 1 : 0) - me.flex) * 330 - me.flexV * 7) * dt
+      me.flex = Math.max(-34, Math.min(34, me.flex + me.flexV * dt))
       if (me.k >= LIFTS || this.over) continue
       if (me.held < 0) {
         me.up = Math.max(0, me.up - sink(me.k) * dt)
@@ -46,7 +51,8 @@ export class Weightlift extends Scene {
       me.tilt += me.spin * dt
       if (Math.abs(me.tilt) > DROP) {
         Object.assign(me, { held: -1, up: 0, tilt: 0, spin: 0 })
-        sfx('thud')
+        sfx('boom')
+        this.shake(7)
         buzz(40)
         const p = this.sp(this.W / 2, 120, pl)
         this.puff(p.x, p.y, '#C9CED6', 14, 8)
@@ -84,11 +90,19 @@ export class Weightlift extends Scene {
       ctx.save()
       ctx.translate(strain, bar)
       ctx.rotate(tilt)
-      seg(ctx, -half - 14, 0, half + 14, 0, C.ink, 11)
-      seg(ctx, -half - 14, 0, half + 14, 0, '#C9D2DE', 5)
+      const bend = -me.flex * (0.5 + k * 0.35)
+      for (const [w, col] of [[11, C.ink], [5, '#C9D2DE']]) {
+        ctx.beginPath()
+        ctx.moveTo(-half - 14, bend * 1.15)
+        ctx.quadraticCurveTo(0, -bend * 0.6, half + 14, bend * 1.15)
+        ctx.lineWidth = w
+        ctx.lineCap = 'round'
+        ctx.strokeStyle = col
+        ctx.stroke()
+      }
       for (const side of [-1, 1]) for (let j = 0; j <= k; j++) {
         const h = 58 - j * 10
-        box(ctx, side * (half - 20 + j * 14) - 6, -h / 2, 12, h, PLATES[j], { stroke: C.ink, line: 3, r: 5 })
+        box(ctx, side * (half - 20 + j * 14) - 6, -h / 2 + bend, 12, h, PLATES[j], { stroke: C.ink, line: 3, r: 5 })
       }
       ctx.restore()
       for (const [x, y] of hands) disc(ctx, x, y, 10, PLAYER_COLOR[pl], 3)

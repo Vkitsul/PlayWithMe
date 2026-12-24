@@ -1,4 +1,5 @@
-// Piñata: it swings back and forth across the middle. Tap it while it is over your side to whack it; candy spills
+// Piñata: it swings on its rope across the middle, and every whack sends it flying the other way. Tap it while it is
+// over your side to whack it; candy spills
 // on your side, and you tap the candy to keep it. Thirty whacks burst it in a shower of candy. Most candy wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
@@ -17,11 +18,25 @@ export class Pinata extends Scene {
     this.cool = [0, 0]
     this.hit = -9
     this.burst = false
+    this.b = { x: this.w / 2 + this.W * 0.3, y: this.midY + this.H * 0.3, vx: -60, vy: 150, a: 0, w: 0 }
   }
 
-  /** The piñata's screen position: a slow figure of eight over the middle. */
-  pos(t = this.time) {
-    return { x: this.w / 2 + Math.sin(t * 1.1) * this.W * 0.33, y: this.midY + Math.sin(t * 0.83 + 1) * this.H * 0.55 }
+  pos() { return { x: this.b.x, y: this.b.y } }
+
+  /** Seen from above, the rope pulls it back to the middle; a motor keeps it swinging both ways. */
+  tick(dt) {
+    const b = this.b, dx = b.x - this.w / 2, dy = b.y - this.midY, want = this.H * 0.5
+    b.vx += (-dx * 1.7 - b.vx * 0.12) * dt
+    b.vy += (-dy * 1.1 - b.vy * 0.06) * dt
+    if (Math.hypot(dy, b.vy / 1.05) < want) b.vy += (Math.sign(b.vy) || 1) * 60 * dt
+    if (Math.hypot(dx, b.vx / 1.3) < this.W * 0.22) b.vx += (Math.sign(b.vx) || 1) * 40 * dt
+    b.x += b.vx * dt
+    b.y += b.vy * dt
+    const side = this.W / 2 - 40, end = this.H - 120
+    if (Math.abs(b.x - this.w / 2) > side) (b.x = this.w / 2 + Math.sign(dx) * side), (b.vx *= -0.7)
+    if (Math.abs(b.y - this.midY) > end) (b.y = this.midY + Math.sign(dy) * end), (b.vy *= -0.7)
+    b.w += (-b.a * 30 - b.w * 1.6 - b.vx * 0.012) * dt
+    b.a += b.w * dt
   }
 
   drawStatic(ctx) { this.ground(ctx, 'festival') }
@@ -49,6 +64,10 @@ export class Pinata extends Scene {
     if (this.burst || !mine || this.time < this.cool[pl] || Math.hypot(p.x - x, p.y - y) > 52) return
     this.cool[pl] = this.time + COOL
     this.hp--
+    const b = this.b, away = pl ? 1 : -1
+    b.vy = away * Math.min(430, Math.abs(b.vy) * 0.4 + 190)
+    b.vx += (p.x - x) * 5 + (Math.random() - 0.5) * 90
+    b.w += ((p.x - x) / 26 || 0.5) * 7
     this.hit = this.time
     sfx('hit')
     buzz(12)
@@ -79,10 +98,13 @@ export class Pinata extends Scene {
     }
     if (!this.burst) {
       const p = this.pos(), wob = Math.max(0, 1 - (this.time - this.hit) * 5) * Math.sin(this.time * 50) * 0.3
-      seg(ctx, this.w / 2, this.midY, p.x, p.y, 'rgba(255,255,255,0.35)', 2)
+      seg(ctx, this.w / 2, this.midY, p.x, p.y, C.ink, 6)
+      seg(ctx, this.w / 2, this.midY, p.x, p.y, '#F2D5A8', 3)
+      disc(ctx, this.w / 2, this.midY, 7, C.yellow, 3, false)
       ctx.save()
       ctx.translate(p.x, p.y)
-      ctx.rotate(wob)
+      ctx.rotate(wob + this.b.a)
+      ctx.scale(1.12, 1.12)
       // A paper donkey-ish star: five fringed points round a body.
       for (let k = 0; k < 5; k++) {
         ctx.save()
