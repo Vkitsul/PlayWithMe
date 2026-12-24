@@ -41,6 +41,9 @@ export class JuggleOff extends Scene {
     const l = this.lp(x, y, pl), b = this.balls[pl].find(q => Math.hypot(q.x - l.x, q.y - l.y) < R + 18)
     if (!b) return
     Object.assign(b, bump(b, l.x))
+    b.w = b.vx * 0.06
+    b.flat = 0.3
+    this.spark(...Object.values(this.sp(b.x, b.y - R, pl)), 0.5, b.c)
     sfx('tap')
     buzz(5)
   }
@@ -50,7 +53,17 @@ export class JuggleOff extends Scene {
       this.added = this.time
       for (const pl of PLAYERS) if (this.hearts[pl]) this.add(pl)
     }
+    // The balls knock against each other.
+    for (const mine of this.balls) for (let i = 0; i < mine.length; i++) for (let j = 0; j < i; j++) {
+      const p = mine[i], q = mine[j], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1
+      if (d >= 2 * R) continue
+      const nx = dx / d, ny = dy / d, push = (2 * R - d) / 2, v = (q.vx - p.vx) * nx + (q.vy - p.vy) * ny
+      p.x -= nx * push; p.y -= ny * push; q.x += nx * push; q.y += ny * push
+      if (v < 0) { p.vx += v * nx; p.vy += v * ny; q.vx -= v * nx; q.vy -= v * ny; p.flat = q.flat = 0.15 }
+    }
     for (const pl of PLAYERS) for (const b of this.balls[pl]) {
+      b.a = (b.a ?? 0) + (b.w ?? 0) * dt
+      b.flat = (b.flat ?? 0) * Math.exp(-8 * dt)
       b.x += b.vx * dt
       b.y += b.vy * dt
       b.vy -= G * dt
@@ -90,9 +103,10 @@ export class JuggleOff extends Scene {
       this.facing(ctx, me, 82, pl, () => runner(ctx, 0, 0, 19, PLAYER_COLOR[pl], { stride: me * 0.12, look: low ? { x: low.x - me, y: 82 - low.y } : null, mood: low && low.y < 150 ? 'wow' : 'happy' }))
       for (const b of this.balls[pl]) this.facing(ctx, b.x, b.y, pl, () => {
         // A beach ball that turns as it drifts.
+        ctx.scale(1 + (b.flat ?? 0), 1 - (b.flat ?? 0))
         disc(ctx, 0, 0, R, C.white, 3)
         ctx.save()
-        ctx.rotate(b.x * 0.03)
+        ctx.rotate(b.a ?? 0)
         ctx.fillStyle = b.c
         for (let k = 0; k < 3; k++) {
           ctx.beginPath()

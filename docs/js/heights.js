@@ -14,7 +14,7 @@ const MEASURED = {
     chess chick chocolate chopsticks clobber code coinline coinstairs col colournames comets
     conkers continents copycat crabdash crane cratepush cribbage
     crokinole croquet crosslinks crossroads crosssums cubefour cupball cups curling currencies cutcake daisy
-    daldos dama dara darts deadcentre derby discgolf discus dive
+    daldos dama dara darts derby discgolf discus dive
     dogfight domineer dominoes dominorun doodlepong dotlink dots 
     drawbridge dronepost drums duckshoot dunktank ecarte eggs elbowroom elements escoba euclid explorers
     factorchain fanorona featherduel fencing fetch fieldgoal fifteen
@@ -28,7 +28,7 @@ const MEASURED = {
     isolation javelin jesonmor jigsaw joust juggle kaooa kayak kayles keepyup kinghill klondike knighthop
     knighttrail konane kono kubb laddertoss lander landmarks lanedash lanternhunt lanternrace lanterns
     lasca lasers lavabuckets leafsweep leapfrog 
-    lighthouse lightup lineup loa logroll logsaw longdrive longjump losalamos ludo
+    lighthouse lightup loa logroll logsaw longdrive longjump losalamos ludo
     magnetball make24 mancala marathon marble marbles marshmallow maths maze mazerun
     measureit meetingpoint merge meteor mexico milkround mill minehunt mingmang
     minigolf missingletter moles months morabaraba morra mothlight
@@ -37,7 +37,7 @@ const MEASURED = {
     numberhunt odd oddwordout opposites orbithop orderchaos
     oware paint pancake paperboat paperfootball paperplanes papersoccer
     parachute patolli pawnwar pegdrop pegduel pegs penalty 
-    perfectcircle petalwords phutball pickfifteen pig pinball pingpong pinthetail pipes pishti
+    perfectcircle petalwords phutball pickfifteen pig pinball pingpong pipes pishti
     planethop planets plumber plumpick polevault ponghauki pool popcorn potion pottery 
     puddlejump pumptrack push queen quickdraw racingkings 
     recycling redlight relay reversi rhymes rodeo 
@@ -58,14 +58,14 @@ const MEASURED = {
   331: `
     pondrescue pinwheel warmercolder
     arm balloonorder biggestsum bottleflip bugloop catapult claw colorclash colourmix
-    cornertiles dicepoker dig dinonest dodgem dominochain echopads exactchange fairshare
+    dicepoker dig dinonest dodgem dominochain echopads exactchange fairshare
     garbage goatbridge grillflip handslap jaguar kites knightswap mailsort nailit neutron numberline
     onestroke paintshop palace photofinish pizzaspin primepick pumpkincart rainbowrow raincloud 
-    sandcastle sevens shotput sunflower tollgate tunnelrace twinkeys typeit unitedlands untanglerace whatsgone`,
+    sandcastle sevens shotput sunflower tollgate tunnelrace typeit unitedlands untanglerace `,
   365: `
     hanoi postround fishschool hedgetrim lasso hookaduck
     balance batting bounceguess boxrace bridgerace clearview clocktime coincount conductor cookiecutter
-    countsides cowlift craterace crazyeights cubecount cutwire dialit digdown dominohunt durak
+    countsides cowlift craterace crazyeights cubecount dialit digdown dominohunt durak
     elevator ferriswheel fishtanks fivequeens flags followthearrows foxholes fractionpie fullbus 
     gearshift geartrain goodmushrooms honey hotspring hurdles icefishing jacks kingscorner knockoutwhist lampcross
     lemonade letterhunt levellift liarsdice lingerlonger littleislands loop 
@@ -75,12 +75,12 @@ const MEASURED = {
     thermometers thinice threejugs tilttable timegap triplejump twentyone twins 
     villageroads weightlift whichwaynow windowwash windsurf wrongwayround yut`,
   385: `
-    applebob blacklady bothhands boxthem broombalance buzzwire ceilingrun compass crossrace darkmaze dicetumble
+    applebob blacklady bothhands broombalance buzzwire ceilingrun compass crossrace darkmaze dicetumble
     eggspoon fakecoin fleetcount fruitsums gauge harbour horseshoes inkline 
-    lawnmower leakyboat letterbyletter limbo linkrace longestrope longscarf loopbot lostluggage
+    lawnmower leakyboat letterbyletter limbo linkrace longestrope loopbot lostluggage
     matchsticks mateinone mirrorclock mirrortrace mirrortwins missingpiece overedge pearlloop perfecttoast
     periscope photosafari pilesplit plugin pogo radarroom ringfence rocketlaunch rocketrings rubberband rush
-    sandtimers shut sixteensoldiers slant snowplough spliteven starknight 
+    sandtimers shut sixteensoldiers slant snowplough starknight 
     strikeapose tangledkites tightrope turtledash wherewasit yacht zipline`,
 }
 /** Air between the two sides, on top of what was measured. */

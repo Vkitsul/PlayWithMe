@@ -18,7 +18,7 @@ export class LeafSweep extends Scene {
     const f = this.field
     this.leaves = Array.from({ length: LEAVES }, (_, k) => ({
       x: f.x + 20 + Math.random() * (f.w - 40), y: f.y + 20 + ((k % 2 ? 0.5 : 0) + Math.random() * 0.5) * (f.h - 40),
-      vx: 0, vy: 0, a: Math.random() * 6, c: COLORS[k % COLORS.length],
+      vx: 0, vy: 0, w: 0, z: 0, vz: 0, flip: Math.random() * 6, lift: 0.7 + Math.random() * 0.6, a: Math.random() * 6, c: COLORS[k % COLORS.length],
     }))
     this.fingers = new Map()
     this.left = TIME
@@ -44,8 +44,11 @@ export class LeafSweep extends Scene {
       // Distance from the leaf to the finger's path since the last move.
       const t = Math.max(0, Math.min(1, ((l.x - f.x) * dx + (l.y - f.y) * dy) / len2))
       if (Math.hypot(f.x + dx * t - l.x, f.y + dy * t - l.y) > NEAR) continue
-      l.vx += vx * PUSH
-      l.vy += vy * PUSH
+      // Each leaf catches the wind differently, goes up and starts to whirl.
+      l.vx += vx * PUSH * l.lift
+      l.vy += vy * PUSH * l.lift
+      l.vz = Math.min(190, l.vz + Math.hypot(vx, vy) * 0.07)
+      l.w += ((l.x - f.x) * vy - (l.y - f.y) * vx) * 0.0004 + (Math.random() - 0.5) * 5
       const s = Math.hypot(l.vx, l.vy)
       if (s > MAX) (l.vx *= MAX / s), (l.vy *= MAX / s)
       moved++
@@ -62,7 +65,16 @@ export class LeafSweep extends Scene {
       const k = Math.exp(-FRICTION * dt)
       l.vx *= k
       l.vy *= k
-      l.a += (Math.abs(l.vx) + Math.abs(l.vy)) * dt * 0.01
+      // In the air it glides and rocks on its way down; on the ground it drags to a stop.
+      l.vz -= (l.vz > 0 ? 330 : 110) * dt
+      l.z = Math.max(0, l.z + Math.max(-60, l.vz) * dt)
+      if (l.z > 0) {
+        l.flip += dt * 6
+        l.x += Math.sin(l.flip) * l.z * 0.7 * dt
+        l.w += Math.cos(l.flip) * 7 * dt
+      } else (l.vz = 0), (l.vx *= 1 - 3 * dt), (l.vy *= 1 - 3 * dt), (l.w *= 1 - 7 * dt)
+      l.w *= 1 - 0.9 * dt
+      l.a += l.w * dt
       if (l.x < f.x + 12) (l.x = f.x + 12), (l.vx = Math.abs(l.vx) * 0.5)
       if (l.x > f.x + f.w - 12) (l.x = f.x + f.w - 12), (l.vx = -Math.abs(l.vx) * 0.5)
       if (l.y < f.y + 12) (l.y = f.y + 12), (l.vy = Math.abs(l.vy) * 0.5)
@@ -88,9 +100,9 @@ export class LeafSweep extends Scene {
     }
     ctx.lineJoin = ctx.lineCap = 'round'
     for (const l of this.leaves) {
-      const s = 1 + Math.min(0.35, Math.hypot(l.vx, l.vy) / 1200)
+      const s = 1.12 + l.z / 90, thin = l.z > 0 ? 0.55 + 0.45 * Math.abs(Math.cos(l.flip)) : 1
       ctx.save()
-      ctx.translate(l.x + 2, l.y + 4 * s)
+      ctx.translate(l.x + 2 + l.z * 0.3, l.y + 4 + l.z * 0.8)
       ctx.fillStyle = 'rgba(36,33,59,0.18)'
       ctx.beginPath()
       ctx.ellipse(0, 0, 13, 9, l.a, 0, Math.PI * 2)
@@ -99,7 +111,7 @@ export class LeafSweep extends Scene {
       ctx.save()
       ctx.translate(l.x, l.y)
       ctx.rotate(l.a)
-      ctx.scale(s, s)
+      ctx.scale(s, s * thin)
       seg(ctx, -13, 0, -20, 3, C.ink, 4)
       ctx.beginPath()
       ctx.moveTo(-14, 0)

@@ -47,7 +47,7 @@ export class LadderToss extends Scene {
     const a = this.lp(s.x, s.y, s.pl), b = this.lp(x, y, s.pl), dt = Math.max(0.05, this.time - s.t), vx = (b.x - a.x) / dt, vy = (b.y - a.y) / dt
     if (vy < 150) return
     const v = Math.min(1300, vy)
-    me.bola = { x: this.W / 2, y: 60, vx: (vx * v) / vy, vy: v, spin: 0 }
+    me.bola = { x: this.W / 2, y: 60, vx: (vx * v) / vy, vy: v, spin: 0, w: 9 + v * 0.012 }
     sfx('shoot')
     buzz(6)
   }
@@ -61,7 +61,9 @@ export class LadderToss extends Scene {
       b.y += b.vy * dt
       b.vx *= k
       b.vy *= k
-      b.spin += dt * 16
+      // The string keeps the two balls apart while they whirl, and the whirl dies down in the air.
+      b.w *= 1 - 0.8 * dt
+      b.spin += b.w * dt
       if (sp > 30 && b.y < this.H) continue
       me.bola = null
       const r = rungAt(b.x, b.y, this.W / 2, this.H)
@@ -69,7 +71,9 @@ export class LadderToss extends Scene {
         sfx('thud')
         continue
       }
-      me.hung.push({ r, x: b.x })
+      me.hung.push({ r, x: b.x, at: this.time, w: b.w })
+      const s = this.sp(b.x, RUNGS[r] * this.H, pl)
+      this.spark(s.x, s.y, 0.7, C.yellow)
       if (me.hung.length > 6) me.hung.shift()
       const before = me.score
       me.score = addScore(me.score, r + 1)
@@ -89,14 +93,21 @@ export class LadderToss extends Scene {
       for (const h of me.hung) {
         const p = this.sp(h.x, RUNGS[h.r] * this.H, pl)
         // The string over the rung, a ball on each side swinging a little.
-        this.facing(ctx, h.x, RUNGS[h.r] * this.H, pl, () => { const s = Math.sin(this.time * 3 + h.x) * 2; for (const e of [-1, 1]) { const y = e > 0 ? 19 : 13; seg(ctx, e * 3, -3, e * 8 + s, y, C.ink, 3); disc(ctx, e * 8 + s, y, 7.5, PLAYER_COLOR[pl], 3, false) } })
+        this.facing(ctx, h.x, RUNGS[h.r] * this.H, pl, () => { const age = this.time - h.at, wrap = Math.max(0, 1 - age / 0.7)
+          // It winds round the rung, then hangs and swings to rest.
+          for (const e of [-1, 1]) {
+            const long = (e > 0 ? 24 : 16) * (1 + wrap), q = Math.PI / 2 + (wrap ? wrap * wrap * h.w * 1.2 * e : 0) + Math.sin(age * 6 + e) * 0.5 * Math.exp(-age * 0.9) - e * 0.25, x = Math.cos(q) * long, y = Math.sin(q) * long
+            seg(ctx, 0, -2, x, y, C.ink, 5)
+            seg(ctx, 0, -2, x, y, C.cream, 2)
+            disc(ctx, x, y, 9, PLAYER_COLOR[pl], 3, false)
+          } })
       }
       const b = me.bola ?? (this.over ? null : { x: this.W / 2, y: 60, spin: 0 })
       if (b) {
-        const p = this.sp(b.x, b.y, pl), dx = Math.cos(b.spin) * 14, dy = Math.sin(b.spin) * 14
+        const p = this.sp(b.x, b.y, pl), long = me.bola ? 21 : 14, dx = Math.cos(b.spin) * long, dy = Math.sin(b.spin) * long
         seg(ctx, p.x - dx, p.y - dy, p.x + dx, p.y + dy, C.ink, 6)
         seg(ctx, p.x - dx, p.y - dy, p.x + dx, p.y + dy, C.cream, 2.5)
-        for (const e of [-1, 1]) disc(ctx, p.x + e * dx, p.y + e * dy, 8.5, PLAYER_COLOR[pl], 3)
+        for (const e of [-1, 1]) disc(ctx, p.x + e * dx, p.y + e * dy, 10, PLAYER_COLOR[pl], 3)
       }
       this.facing(ctx, this.W / 2 - 46, 66, pl, () => runner(ctx, 0, 0, 18, PLAYER_COLOR[pl], { stride: 0.5, look: { x: b ? b.x - this.W / 2 + 46 : 46, y: b ? 66 - b.y : -200 }, mood: me.bola ? 'wow' : 'happy' }))
       const s = this.sp(this.W / 2, 22, pl)

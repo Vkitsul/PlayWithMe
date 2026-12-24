@@ -15,7 +15,7 @@ export class Kubb extends Scene {
   get hint() { return 'Flick batons at the four blocks · then the king in the middle · hit the king early and you lose' }
 
   build() {
-    this.k = PLAYERS.map(() => ({ up: Array(KUBBS).fill(true), baton: null }))
+    this.k = PLAYERS.map(() => ({ up: Array(KUBBS).fill(true), baton: null, down: [] }))
     this.swipe = new Map()
   }
 
@@ -43,10 +43,20 @@ export class Kubb extends Scene {
   tick(dt) {
     for (const pl of PLAYERS) {
       const me = this.k[pl], b = me.baton
+      // A block that was hit is knocked over, slides away spinning and comes to rest in the grass.
+      for (const q of me.down) {
+        q.x += q.vx * dt
+        q.y += q.vy * dt
+        q.a += q.w * dt
+        const drag = Math.exp(-3.2 * dt)
+        q.vx *= drag; q.vy *= drag; q.w *= drag
+        if (q.y > this.H - 14) (q.y = this.H - 14), (q.vy *= -0.4)
+        q.x = Math.max(14, Math.min(this.W - 14, q.x))
+      }
       if (!b) continue
       b.x += b.vx * dt
       b.y += b.vy * dt
-      b.spin += dt * 14
+      b.spin += dt * (b.w ??= 14)
       const f = Math.exp(-FRICTION * dt)
       b.vx *= f
       b.vy *= f
@@ -63,6 +73,14 @@ export class Kubb extends Scene {
       const i = me.up.findIndex((up, j) => up && knocks(b.x, b.y, this.kubbAt(j).x, this.kubbAt(j).y))
       if (i >= 0) {
         me.up[i] = false
+        const c = this.kubbAt(i), side = Math.sign(c.x - b.x) || 1
+        me.down.push({ i, x: c.x, y: c.y, vx: b.vx * 0.45 + side * 70, vy: b.vy * 0.4, a: 0, w: side * (6 + Math.hypot(b.vx, b.vy) * 0.01) })
+        // The baton glances off to the other side and may still take the next one.
+        b.vx = b.vx * 0.5 - side * 170
+        b.vy *= 0.35
+        b.w = -side * 20
+        const q = this.sp(c.x, c.y, pl)
+        this.puff(q.x, q.y, '#E9F3B8', 12, 7)
         sfx('thud')
         buzz(12)
         if (!me.up.some(Boolean)) this.pop('Now the king!', { players: [pl], size: 26, color: C.yellow, hold: 0.3, at: { x: this.W / 2, y: 140 } })
@@ -75,10 +93,11 @@ export class Kubb extends Scene {
     for (const pl of PLAYERS) {
       const me = this.k[pl], a = this.angle(pl)
       me.up.forEach((up, i) => {
-        const c = this.kubbAt(i), p = this.sp(c.x, c.y, pl)
+        const c = up ? this.kubbAt(i) : me.down.find(q => q.i === i), p = this.sp(c.x, c.y, pl)
         ctx.save()
         ctx.translate(p.x, p.y)
-        ctx.rotate(a + (up ? 0 : Math.PI / 2))
+        ctx.rotate(a + (up ? 0 : Math.PI / 2 + c.a))
+        ctx.scale(1.25, 1.25)
         if (up) { ctx.fillStyle = 'rgba(36,33,59,0.2)'; ctx.fillRect(-9, 14, 26, 6) }
         box(ctx, -11, -18, 22, 36, up ? '#F0CF9E' : '#B89A6E', { stroke: C.ink, line: 3, r: 4 })
         box(ctx, -11, -18, 22, 9, PLAYER_COLOR[1 - pl], { stroke: C.ink, line: 3, r: 4 })
@@ -110,6 +129,7 @@ export class Kubb extends Scene {
         ctx.save()
         ctx.translate(p.x, p.y)
         ctx.rotate(b.spin)
+        ctx.scale(1.2, 1.2)
         box(ctx, -5.5, -23, 11, 46, '#E9C99A', { stroke: C.ink, line: 3, r: 5 })
         for (const y of [-17, 9]) box(ctx, -5.5, y, 11, 8, PLAYER_COLOR[pl], { stroke: C.ink, line: 2, r: 1 })
         ctx.restore()

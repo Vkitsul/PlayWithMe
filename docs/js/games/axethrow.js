@@ -17,7 +17,7 @@ export const ring = d => RINGS.find(([r]) => d <= r)?.[1] ?? 0
 export class AxeThrow extends Scene {
   get hint() { return 'Flick toward the target · the axe spins in flight, so the strength of the throw decides if the blade sticks · five throws' }
 
-  build() { this.p = PLAYERS.map(() => ({ score: [], swipe: null, axe: null })) }
+  build() { this.p = PLAYERS.map(() => ({ score: [], swipe: null, axe: null, stuck: [], hit: -9 })) }
 
   drawStatic(ctx) { this.ground(ctx, 'forest') }
 
@@ -47,9 +47,20 @@ export class AxeThrow extends Scene {
   tick() {
     for (const pl of PLAYERS) {
       const me = this.p[pl], ax = me.axe
+      // The moment it arrives: the block shudders and splinters fly.
+      if (ax && !ax.there && this.time - ax.t0 >= ax.t) {
+        ax.there = true
+        me.hit = this.time
+        const s = this.sp(ax.x, this.target.y, pl)
+        if (ax.d < 66) this.puff(s.x, s.y, '#E9B872', 12, ax.stuck ? 8 : 4)
+        if (!ax.stuck) this.spark(s.x, s.y, 0.8)
+        sfx(ax.stuck ? 'big' : 'hit')
+        buzz(ax.stuck ? 25 : 8)
+      }
       if (!ax || this.time - ax.t0 < ax.t + 0.6) continue
       const got = ax.stuck ? ring(ax.d) : 0
       me.score.push(got)
+      if (got) me.stuck.push({ dx: ax.x - this.target.x, a: ax.t * SPIN * Math.PI * 2 })
       this.pop(!ax.stuck ? 'Bounced off!' : got ? `+${got}` : 'Missed', { players: [pl], size: 30, color: PLAYER_COLOR[pl], hold: 0.3 })
       me.axe = null
     }
@@ -83,7 +94,7 @@ export class AxeThrow extends Scene {
   draw(ctx) {
     const tg = this.target
     for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl), c = this.sp(tg.x, tg.y, pl)
+      const me = this.p[pl], a = this.angle(pl), jolt = Math.max(0, 1 - (this.time - me.hit) / 0.5), c = this.sp(tg.x + Math.sin(jolt * 25) * 5 * jolt, tg.y, pl)
       this.facing(ctx, tg.x, tg.y, pl, () => {
         // A slice of a trunk with bark, on two crossed legs.
         for (const side of [-1, 1]) for (const [w, col] of [[16, C.ink], [10, '#8A5230']]) seg(ctx, side * 30, 40, side * 52, 84, col, w)
@@ -91,15 +102,19 @@ export class AxeThrow extends Scene {
       })
       disc(ctx, c.x, c.y, 63, '#C98A4A', 4, false)
       for (const [r] of [...RINGS].reverse()) disc(ctx, c.x, c.y, r, r === 18 ? '#E0364F' : r === 36 ? C.white : '#FFE9C2', 2.5, false)
+      for (const q of me.stuck) this.facing(ctx, tg.x + q.dx, tg.y, pl, () => { ctx.globalAlpha = 0.55; ctx.rotate(q.a); this.axe(ctx); ctx.globalAlpha = 1 })
       const ax = me.axe
       if (ax) {
         const k = Math.min(1, (this.time - ax.t0) / ax.t), turn = Math.min(this.time - ax.t0, ax.t) * SPIN * Math.PI * 2
-        const done = this.time - ax.t0 >= ax.t, bounce = done && !ax.stuck ? (this.time - ax.t0 - ax.t) * 160 : 0
+        const done = this.time - ax.t0 >= ax.t, off = this.time - ax.t0 - ax.t, bounce = done && !ax.stuck ? off * 190 : 0
         const lx = this.hand.x + (ax.x - this.hand.x) * k, ly = this.hand.y + (tg.y - this.hand.y) * k - bounce
         const p = this.sp(lx, ly, pl)
         ctx.save()
         ctx.translate(p.x, p.y)
-        ctx.rotate(a + turn)
+        // Stuck, it quivers; off the wood, it spins away backwards.
+        ctx.rotate(a + turn + (done ? (ax.stuck ? Math.sin(off * 60) * 0.14 * Math.exp(-off * 7) : -off * 11) : 0))
+        const big = 1.2 + Math.sin(k * Math.PI) * 0.5
+        ctx.scale(big, big)
         this.axe(ctx)
         ctx.restore()
       } else if (me.score.length < THROWS) {
