@@ -501,3 +501,20 @@ export function hand(ctx, color, thumb = -1) {
     box(ctx, -19 - g, 34 - g, 38 + g * 2, 34 + g * 2, w > 20 ? C.ink : C.white, { r: 8 })
   }
 }
+
+/** A chess knight's head looking right, about 50 tall, with mane, bridle and nostril. */
+export function horse(ctx, color) {
+  ctx.beginPath()
+  for (const [x, y] of [[-14, 22], [-12, 2], [-4, -14], [-2, -24], [6, -17], [16, -8], [22, 4], [16, 10], [6, 4], [10, 22]]) ctx.lineTo(x, y)
+  ctx.closePath()
+  ctx.fillStyle = color
+  ctx.lineJoin = 'round'
+  ctx.lineWidth = 5
+  ctx.strokeStyle = C.ink
+  ctx.stroke()
+  ctx.fill()
+  for (const [w, col] of [[9, C.ink], [5, '#B9794A']]) { ctx.beginPath(); ctx.moveTo(-3, -22); ctx.quadraticCurveTo(-15, -8, -14, 14); ctx.lineCap = 'round'; ctx.lineWidth = w; ctx.strokeStyle = col; ctx.stroke() }
+  seg(ctx, 9, -13, 13, 9, '#FFD35C', 3)
+  disc(ctx, 5, -7, 2.8, C.ink, 0, false)
+  disc(ctx, 18, 4, 1.4, C.ink, 0, false)
+}

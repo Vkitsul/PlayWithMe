@@ -1,7 +1,7 @@
 // Knight's Trail (rules in rules/knighttrail.js). Tap a lit square to jump the knight there.
 
 import { Scene, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, horse } from '../draw.js'
 import * as rules from '../rules/knighttrail.js'
 
 const { N } = rules
@@ -68,20 +68,7 @@ export class KnightTrail extends Scene {
     ctx.translate(this.horse.x, this.horse.y - high)
     ctx.rotate(this.angle(s.turn) + Math.sin(u * Math.PI) * 0.25)
     ctx.scale((k / 60) * (1 + give), (k / 60) * (1 - give))
-    ctx.beginPath()
-    for (const [x, y] of [[-14, 22], [-12, 2], [-4, -14], [-2, -24], [6, -17], [16, -8], [22, 4], [16, 10], [6, 4], [10, 22]]) ctx.lineTo(x, y)
-    ctx.closePath()
-    ctx.fillStyle = C.white
-    ctx.lineJoin = 'round'
-    ctx.lineWidth = 5
-    ctx.strokeStyle = C.ink
-    ctx.stroke()
-    ctx.fill()
-    // Mane, nostril and bridle.
-    for (const [w, col] of [[9, C.ink], [5, '#B9794A']]) { ctx.beginPath(); ctx.moveTo(-3, -22); ctx.quadraticCurveTo(-15, -8, -14, 14); ctx.lineCap = 'round'; ctx.lineWidth = w; ctx.strokeStyle = col; ctx.stroke() }
-    seg(ctx, 9, -13, 13, 9, '#FF7A6B', 3)
-    disc(ctx, 5, -7, 2.8, C.ink, 0, false)
-    disc(ctx, 18, 4, 1.4, C.ink, 0, false)
+    horse(ctx, C.white)
     ctx.restore()
     this.drawTurnText(ctx, s.turn, 60, `${can.length} jump${can.length === 1 ? '' : 's'} to choose from`)
     this.drawTurnBar(ctx, this.over || !can.length ? -1 : s.turn)

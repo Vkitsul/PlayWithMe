@@ -2,7 +2,7 @@
 // its way; a blocked one honks and costs a moment. The same flocks for both. First to empty three yards.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
 
 export const N = 5, FLOCKS = [10, 14, 18], FREEZE = 0.9
 const CELL = 58, MID = 216
@@ -64,15 +64,40 @@ export class OffYouGo extends Scene {
     this.pop('All gone!', { players: [pl], size: 34, color: PLAYER_COLOR[pl], hold: 0.1 })
   }
 
-  goose(ctx, x, y, d, pl, angry) {
+  goose(ctx, x, y, d, pl, angry, go = false) {
     const p = this.sp(x, y, pl)
     ctx.save()
     ctx.translate(p.x, p.y)
     ctx.rotate(this.angle(pl) - (d * Math.PI) / 2)
-    disc(ctx, -5, 0, 17, angry ? '#FFB3A7' : C.white, 4, false)
-    box(ctx, 16, -5, 12, 10, '#FF8A3D', { stroke: C.ink, line: 3, r: 4 })
-    disc(ctx, 11, 0, 10, angry ? '#FFB3A7' : C.white, 3.5, false)
-    for (const s of [-1, 1]) disc(ctx, 14, s * 4, 1.8, C.ink, 0, false)
+    // Seen from above: webbed feet that paddle on the way out, a tail, folded or beating wings, a long neck.
+    const col = angry ? '#FFB3A7' : C.white, step = go ? Math.sin(this.time * 40) * 6 : 0, idle = Math.sin(this.time * 2 + x + y) * 1.5
+    ctx.lineJoin = 'round'
+    ctx.beginPath()
+    ctx.ellipse(-4, 6, 20, 14, 0, 0, Math.PI * 2)
+    ctx.fillStyle = 'rgba(90,60,30,0.28)'
+    ctx.fill()
+    for (const s of [-1, 1]) seg(ctx, -4 + s * step, s * 12, 4 + s * step, s * 16, '#FF8A3D', 6)
+    ctx.beginPath()
+    ctx.moveTo(-14, -9)
+    ctx.lineTo(-28, 0)
+    ctx.lineTo(-14, 9)
+    ctx.closePath()
+    ctx.fillStyle = col
+    ctx.fill()
+    ctx.lineWidth = 3.5
+    ctx.strokeStyle = C.ink
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.ellipse(-5, 0, 20, 17, 0, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.lineWidth = 4
+    ctx.stroke()
+    for (const s of [-1, 1]) { ctx.save(); if (go) { ctx.translate(-2, s * 10); ctx.rotate(-s * (1 + Math.sin(this.time * 34) * 0.5)); ctx.beginPath(); ctx.ellipse(-14, 0, 17, 8, 0, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 3.5; ctx.stroke() } else { ctx.beginPath(); ctx.arc(-8, s * 4, 9.5, s > 0 ? 0.1 : -2.4, s > 0 ? 2.4 : -0.1); ctx.lineCap = 'round'; ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(80,90,130,0.5)'; ctx.stroke(); ctx.strokeStyle = C.ink } ctx.restore() }
+    box(ctx, 18 + idle, -5, 14, 10, '#FF8A3D', { stroke: C.ink, line: 3, r: 4 })
+    seg(ctx, 6, 0, 14 + idle, 0, C.ink, 15)
+    seg(ctx, 4, 0, 14 + idle, 0, col, 8.5)
+    disc(ctx, 14 + idle, 0, 10, col, 3.5, false)
+    for (const s of [-1, 1]) disc(ctx, 17 + idle, s * 4, 1.8, C.ink, 0, false)
     ctx.restore()
   }
 
@@ -80,6 +105,9 @@ export class OffYouGo extends Scene {
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl), m = this.sp(this.W / 2, MID, pl), s = N * CELL, wrong = this.time - me.wrong < FREEZE
       box(ctx, m.x - s / 2 - 4, m.y - s / 2 - 4, s + 8, s + 8, '#E9D3A2', { stroke: '#8A5A3C', line: 7, r: 18 })
+      for (let k = 0; k < 16; k++) { const x = m.x - s / 2 + 16 + ((k * 83) % (s - 32)), y = m.y - s / 2 + 14 + ((k * 59) % (s - 28)); for (const t of [-0.5, 0, 0.5]) seg(ctx, x, y, x + Math.sin(t) * 8, y - Math.cos(t) * 8, 'rgba(150,120,60,0.35)', 2.5) }
+      // Fence posts, one between every two gaps.
+      for (let k = 0; k <= N; k++) for (const e of [-1, 1]) { const t = -s / 2 + k * CELL; for (const [u, v] of [[t, e * (s / 2 + 4)], [e * (s / 2 + 4), t]]) disc(ctx, m.x + u, m.y + v, 6, '#C98A4B', 3) }
       if (this.live || this.over) me.yard.forEach((d, i) => {
         if (d < 0) return
         const q = this.xy(i), shake = wrong && i === me.at ? Math.sin(this.time * 50) * 3 : 0
@@ -87,10 +115,10 @@ export class OffYouGo extends Scene {
       })
       // A goose on its way out leaves the half only to the sides: it fades before the middle line.
       for (const g of me.out) {
-        const q = this.xy(g.i), f = (this.time - g.t0) / 0.35, v = f * 120
+        const q = this.xy(g.i), f = (this.time - g.t0) / 0.42, v = f * f * 170
         if (f > 1) continue
         ctx.globalAlpha = 1 - f
-        this.goose(ctx, q.x + WAYS[g.d][0] * v, q.y + WAYS[g.d][1] * v, g.d, pl, false)
+        this.goose(ctx, q.x + WAYS[g.d][0] * v, q.y + WAYS[g.d][1] * v, g.d, pl, false, true)
         ctx.globalAlpha = 1
       }
       const t = this.sp(this.W / 2, 36, pl), left = y => y.yard.filter(v => v >= 0).length, them = this.p[1 - pl]

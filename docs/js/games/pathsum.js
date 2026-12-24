@@ -56,7 +56,7 @@ export class PathSum extends Scene {
     if (p?.id !== id || i === null || i === p.cells.at(-1)) return
     // Sliding back onto the previous square takes the last one off.
     if (i === p.cells.at(-2)) return p.cells.pop()
-    if (!p.cells.includes(i)) p.cells.push(i)
+    if (!p.cells.includes(i)) { p.cells.push(i); sfx('tick') }
   }
 
   touchUp(id, x, y, pl) {
@@ -83,13 +83,17 @@ export class PathSum extends Scene {
       const a = this.angle(pl), me = this.p[pl], shown = this.won1?.cells ?? me.path?.cells ?? []
       for (let i = 0; i < N * N; i++) {
         const c = this.cell(i), p = this.sp(c.x, c.y, pl), on = shown.includes(i)
-        box(ctx, p.x - this.k * 0.44, p.y - this.k * 0.44, this.k * 0.88, this.k * 0.88, on ? (this.won1 ? PLAYER_COLOR[this.won1.pl] : '#FFE28A') : '#FFFDF7', { stroke: C.ink, line: 2.5, r: 10 })
-        label(ctx, String(this.q.grid[i]), p.x, p.y, this.k * 0.45, { angle: a, fill: C.ink, outline: null })
+        // Paving slabs: one that is stepped on sinks and lights up.
+        const w = this.k * 0.9, down = on ? 4 : 0
+        box(ctx, p.x - w / 2, p.y - w / 2 + 5, w, w - 2, '#6B6478', { stroke: C.ink, line: 2.5, r: 11 })
+        box(ctx, p.x - w / 2, p.y - w / 2 + down, w, w - 3, on ? (this.won1 ? PLAYER_COLOR[this.won1.pl] : '#FFD95E') : (i + Math.floor(i / N)) % 2 ? '#F1E8D8' : '#FFFAF0', { stroke: C.ink, line: 2.5, r: 11 })
+        box(ctx, p.x - w / 2 + 7, p.y - w / 2 + 4 + down, w - 14, 4, 'rgba(255,255,255,0.6)', { r: 2 })
       }
-      for (let k = 1; k < shown.length; k++) {
+      for (const [w, col] of [[15, C.ink], [9, this.won1 ? C.yellow : PLAYER_COLOR[pl]]]) for (let k = 1; k < shown.length; k++) {
         const u = this.cell(shown[k - 1]), v = this.cell(shown[k]), p = this.sp(u.x, u.y, pl), q = this.sp(v.x, v.y, pl)
-        seg(ctx, p.x, p.y, q.x, q.y, 'rgba(36,33,59,0.35)', 6)
+        seg(ctx, p.x, p.y + 2, q.x, q.y + 2, col, w)
       }
+      for (let i = 0; i < N * N; i++) { const c = this.cell(i), p = this.sp(c.x, c.y, pl), on = shown.includes(i); label(ctx, String(this.q.grid[i]), p.x, p.y + (on ? 2 : -1), this.k * 0.46, { angle: a, ...(on ? {} : { fill: C.ink, outline: null }) }) }
       const sum = (me.path?.cells ?? []).reduce((s, i) => s + this.q.grid[i], 0)
       const t = this.sp(this.W / 2, 50, pl), t2 = this.sp(this.W / 2, 400 - 80 + 50, pl)
       label(ctx, `Target ${this.q.target}${me.path ? ` · now ${sum}` : ''}`, t.x, t.y, 24, { angle: a, fill: sum > this.q.target ? '#FFB3BB' : C.white })

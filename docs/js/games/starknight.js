@@ -2,7 +2,7 @@
 // The same stars for both. First to catch seven.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, circle, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, horse, label, seg } from '../draw.js'
 
 export const N = 5, GOAL = 7
 const CELL = 58, MID = 216
@@ -53,20 +53,26 @@ export class StarKnight extends Scene {
   draw(ctx) {
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl), m = this.sp(this.W / 2, MID, pl), s = N * CELL, on = this.live || this.over
-      box(ctx, m.x - s / 2 - 6, m.y - s / 2 - 6, s + 12, s + 12, C.ink, { r: 14 })
+      box(ctx, m.x - s / 2 - 13, m.y - s / 2 - 7, s + 26, s + 26, 'rgba(10,8,40,0.45)', { r: 18 })
+      box(ctx, m.x - s / 2 - 13, m.y - s / 2 - 13, s + 26, s + 26, '#8A5230', { stroke: C.ink, line: 5, r: 18 })
+      box(ctx, m.x - s / 2 - 3, m.y - s / 2 - 3, s + 6, s + 6, C.ink, { r: 6 })
       for (let i = 0; i < N * N; i++) {
         const q = this.xy(i), p = this.sp(q.x, q.y, pl)
         box(ctx, p.x - CELL / 2, p.y - CELL / 2, CELL, CELL, (X(i) + Y(i)) % 2 ? '#B98A5E' : '#F3DDB3', { r: 4 })
-        if (on && i === this.stars[me.k]) label(ctx, '★', p.x, p.y, 40, { angle: a, fill: C.yellow })
+        box(ctx, p.x - CELL / 2 + 5, p.y - CELL / 2 + 4, CELL - 10, 4, 'rgba(255,255,255,0.3)', { r: 2 })
+        if (on && i === this.stars[me.k]) {
+          // The star to catch turns slowly in its own light.
+          for (let q = 0; q < 8; q++) { const t = (q / 8) * Math.PI * 2 + this.time * 0.7; seg(ctx, p.x + Math.cos(t) * 21, p.y + Math.sin(t) * 21, p.x + Math.cos(t) * 26, p.y + Math.sin(t) * 26, 'rgba(255,246,190,0.9)', 4) }
+          label(ctx, '★', p.x, p.y, 38 + Math.sin(this.time * 5) * 3, { angle: a + Math.sin(this.time * 2) * 0.2, fill: C.yellow })
+        }
       }
       if (on && me.f === 1) for (const i of hops(me.i)) {
         const q = this.xy(i), p = this.sp(q.x, q.y, pl)
-        circle(ctx, p.x, p.y, 8)
-        ctx.fillStyle = 'rgba(36,33,59,0.35)'
-        ctx.fill()
+        disc(ctx, p.x, p.y, 8 + Math.sin(this.time * 5) * 1.5, PLAYER_COLOR[pl] + 'AA', 2.5, false)
       }
-      const f = this.xy(me.from ?? me.i), to = this.xy(me.i), p = this.sp(f.x + (to.x - f.x) * me.f, f.y + (to.y - f.y) * me.f + Math.sin(me.f * Math.PI) * 16, pl)
-      blob(ctx, p.x, p.y, 21, PLAYER_COLOR[pl], { angle: a })
+      const f = this.xy(me.from ?? me.i), to = this.xy(me.i), p = this.sp(f.x + (to.x - f.x) * me.f, f.y + (to.y - f.y) * me.f, pl), up = Math.sin(me.f * Math.PI)
+      disc(ctx, p.x + 3, p.y + 10 + up * 8, 19, 'rgba(36,20,10,0.35)', 0, false)
+      this.facing(ctx, f.x + (to.x - f.x) * me.f, f.y + (to.y - f.y) * me.f + up * 24, pl, () => { ctx.rotate(up * 0.35 * Math.sign(to.x - f.x)); ctx.scale((to.x < f.x ? -1 : 1) * (1 + up * 0.12), 1 + up * 0.12); horse(ctx, PLAYER_COLOR[pl]) })
       const t = this.sp(this.W / 2, 36, pl)
       label(ctx, `Stars ${me.k} of ${GOAL} · them ${this.p[1 - pl].k}`, t.x, t.y, 18, { angle: a })
     }
