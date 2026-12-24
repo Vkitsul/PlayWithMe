@@ -3,13 +3,19 @@
 // longest one wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 
 export const SPITS = 3
-const SWING = 1.3, FLY = 0.7, START = 70
+const SWING = 1.3, FLY = 1.15, START = 70
 
 /** Power from 0 to 1 and back, `t` seconds into a held breath. */
 export const power = t => 1 - Math.abs(((t / SWING) % 2) - 1)
+
+/** Where a seed is after a share k of its flight: how far along, and how high. It lands, hops twice and rolls out. */
+export function hop(k) {
+  for (const [from, to, a, b, high] of [[0, 0.5, 0, 0.78, 1], [0.5, 0.72, 0.78, 0.92, 0.35], [0.72, 0.86, 0.92, 0.98, 0.12]]) if (k < to) { const u = (k - from) / (to - from); return { far: a + (b - a) * u, high: 4 * u * (1 - u) * high } }
+  return { far: 0.98 + 0.02 * Math.min(1, (k - 0.86) / 0.14), high: 0 }
+}
 
 export class SeedSpit extends Scene {
   get countdown() { return false }
@@ -43,6 +49,10 @@ export class SeedSpit extends Scene {
     this.breath = null
     const pl = this.turn, d = power(this.time - b.t0) * this.len * 1.1 * (1 + (Math.random() - 0.5) * 0.04)
     this.seed = { pl, d, t0: this.time }
+    this.blown = { pl, t: this.time }
+    const m = this.sp(this.W / 2, 62, pl)
+    this.puff(m.x, m.y, '#FFB3BB', 9, 6)
+    for (const u of [0.5, 0.72]) this.after(FLY * u, () => { const q = this.sp(this.W / 2, START + d * hop(u).far, pl); this.puff(q.x, q.y, '#CDE8B5', 7, 3); sfx('tick') })
     sfx('shoot')
     buzz(8)
     this.after(FLY, () => this.land())
@@ -81,12 +91,25 @@ export class SeedSpit extends Scene {
     })
     const s = this.seed
     if (s) {
-      const k = Math.min(1, (this.time - s.t0) / FLY), p = this.sp(this.W / 2, START + s.d * k, s.pl), up = Math.sin(k * Math.PI) * 18
-      box(ctx, p.x - 5 - up * 0.2, p.y - 7 - up * 0.3, 10 + up * 0.4, 14 + up * 0.6, '#2A2140', { r: 5 })
+      const k = Math.min(1, (this.time - s.t0) / FLY), at = q => { const h = hop(Math.max(0, q)); return { ...this.sp(this.W / 2, START + s.d * h.far, s.pl), up: h.high * 34 } }, p = at(k)
+      ctx.beginPath()
+      ctx.ellipse(p.x + p.up * 0.5, p.y + p.up * 0.7, 7, 9, 0, 0, Math.PI * 2)
+      ctx.fillStyle = 'rgba(36,33,59,0.25)'
+      ctx.fill()
+      for (let q = 1; q < 6; q++) { const e = at(k - q * 0.012); disc(ctx, e.x, e.y, 6 - q, 'rgba(255,255,255,0.45)', 0, false) }
+      ctx.save()
+      ctx.translate(p.x, p.y)
+      ctx.rotate(k * 26)
+      const big = 1 + p.up / 22
+      box(ctx, -5 * big, -7.5 * big, 10 * big, 15 * big, '#2A2140', { stroke: '#5B4F80', line: 2, r: 5 * big })
+      ctx.restore()
     }
     for (const pl of PLAYERS) {
       const a = this.angle(pl), me = this.sp(this.W / 2, 30, pl), puff = this.breath && pl === this.turn ? power(this.time - this.breath.t0) : 0
-      blob(ctx, me.x, me.y, 26 + puff * 8, PLAYER_COLOR[pl], { angle: a, mood: puff ? 'wow' : 'happy' })
+      // Cheeks swell with the breath; the body jerks forward with the spit.
+      const jerk = this.blown?.pl === pl ? Math.exp(-(this.time - this.blown.t) * 9) * 14 : 0, body = this.sp(this.W / 2, 30 - puff * 8 + jerk, pl)
+      if (puff) for (const s of [-1, 1]) { const c = this.sp(this.W / 2 + s * (20 + puff * 9), 27, pl); disc(ctx, c.x, c.y, 9 + puff * 9 + (puff > 0.9 ? Math.sin(this.time * 50) : 0), PLAYER_COLOR[pl], 3, false) }
+      blob(ctx, body.x, body.y, 26 + puff * 5, PLAYER_COLOR[pl], { angle: a, mood: puff || jerk > 2 ? 'wow' : 'happy' })
       // A slice of watermelon in hand.
       this.facing(ctx, this.W / 2 - 54, 34, pl, () => {
         ctx.rotate(0.25)

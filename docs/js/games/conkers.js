@@ -20,10 +20,14 @@ export class Conkers extends Scene {
     this.speed = 2.4
     this.swingT = 0
     this.strike = null
+    this.sway = PLAYERS.map(() => ({ a: 0, w: 0 }))
     this.len = this.H - 120
   }
 
   begin() { this.swingT = this.time }
+
+  /** A conker that was hit swings on its string until it hangs still. */
+  tick(dt) { for (const s of this.sway) (s.w += (-Math.sin(s.a) * 34 - s.w * 1.5) * dt), (s.a += s.w * dt) }
 
   /** Swing angle of the striker's conker now. */
   theta() { return Math.sin((this.time - this.swingT) * this.speed) * SWING }
@@ -40,6 +44,8 @@ export class Conkers extends Scene {
         this.hp[foe] = Math.max(0, this.hp[foe] - dmg)
         const p = this.sp(this.W / 2, this.len + 60, foe)
         this.puff(p.x, p.y, '#B5794A', 10, 6)
+        this.confetti(p.x, p.y, ['#9A5426', '#C27A44', '#EBD2A8'], dmg * 12)
+        this.sway[foe].w += (th < 0 ? -1 : 1) * dmg * 3.2
         this.shake(dmg * 3)
         buzz(dmg * 20)
       }
@@ -84,7 +90,7 @@ export class Conkers extends Scene {
 
   draw(ctx) {
     for (const pl of PLAYERS) {
-      let th = 0, reach = 0
+      let th = this.sway[pl].a, reach = 0
       if (pl === this.turn && !this.over) {
         const st = this.strike
         if (st) {

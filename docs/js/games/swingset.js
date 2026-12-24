@@ -2,7 +2,7 @@
 // you lose height. First to swing level with the top bar wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 
 export const GOAL = Math.PI / 2, START = 0.25
 const RATE = 3.2, DAMP = 0.015
@@ -14,7 +14,7 @@ export class SwingSet extends Scene {
   get hint() { return 'Tap as the swing stops at each end · first to swing as high as the bar wins' }
 
   build() {
-    this.sw = PLAYERS.map(() => ({ amp: START, phase: Math.random() * Math.PI, last: -9 }))
+    this.sw = PLAYERS.map(() => ({ amp: START, phase: Math.random() * Math.PI, last: -9, good: false, lean: 0 }))
     this.len = Math.min(this.H * 0.55, 210)
   }
 
@@ -30,6 +30,7 @@ export class SwingSet extends Scene {
     const p = Math.abs(Math.cos(s.phase))
     const before = s.amp
     s.amp = pump(s.amp, p)
+    s.good = s.amp > before
     sfx(s.amp > before ? 'tap' : 'thud')
     buzz(s.amp > before ? 5 : 20)
     if (s.amp >= GOAL) {
@@ -41,16 +42,32 @@ export class SwingSet extends Scene {
 
   tick(dt) {
     for (const s of this.sw) {
+      // Legs and body lean into a pump and come back.
+      s.lean += ((this.time - s.last < 0.35 && s.good ? 0.5 : 0) - s.lean) * Math.min(1, dt * 12)
       s.phase += dt * RATE * (1 - s.amp * 0.12)
       s.amp = Math.max(0.08, s.amp - DAMP * dt * s.amp)
     }
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const s = this.sw[pl], a = this.angle(pl), L = this.len
       const th = this.angleOf(s)
       this.facing(ctx, this.W / 2, 40 + L, pl, () => {
+        // The path of the seat: how far it swings now, and faint marks up to the bar.
+        ctx.beginPath()
+        ctx.arc(0, 0, L + 4, Math.PI / 2 - s.amp, Math.PI / 2 + s.amp)
+        ctx.lineWidth = 12
+        ctx.lineCap = 'round'
+        ctx.strokeStyle = 'rgba(255,255,255,0.4)'
+        ctx.stroke()
+        // At each end a lamp lights up while a tap counts.
+        const ready = Math.abs(Math.cos(s.phase)) < 0.3
+        for (const side of [-1, 1]) { const on = ready && Math.sign(-th) === side, x = side * Math.sin(s.amp) * (L + 4), y = Math.cos(s.amp) * (L + 4); disc(ctx, x, y, on ? 13 : 8, on ? C.yellow : '#C9C4DA', 3, false) }
+        ctx.beginPath()
+        ctx.ellipse(Math.sin(-th) * L, L + 24, 26 * Math.cos(th) + 6, 6, 0, 0, Math.PI * 2)
+        ctx.fillStyle = 'rgba(36,33,59,0.22)'
+        ctx.fill()
         // The frame with its two legs on each side, then the swing on its chains.
         for (const [w, col] of [[15, C.ink], [9, '#D99A5B']]) {
           for (const side of [-1, 1]) for (const out of [104, 140]) seg(ctx, side * 110, 0, side * out, L, col, w)
@@ -59,7 +76,12 @@ export class SwingSet extends Scene {
         ctx.rotate(-th)
         for (const side of [-1, 1]) seg(ctx, side * 17, 4, side * 17, L, C.ink, 5), seg(ctx, side * 17, 4, side * 17, L, '#C7D0DA', 2)
         box(ctx, -25, L - 5, 50, 11, C.yellow, { stroke: C.ink, line: 3.5, r: 5 })
-        for (const side of [-1, 1]) seg(ctx, side * 8, L - 4, side * 8 + th * 10, L + 14, C.ink, 7)
+        // Legs out in front when pumping, trailing when not; the body leans back.
+        const speed = Math.cos(s.phase) * s.amp, kick = -speed * 9 - s.lean * 26
+        for (const side of [-1, 1]) for (const [w, col] of [[9, C.ink], [4, PLAYER_COLOR[pl]]]) seg(ctx, side * 8, L - 2, side * 8 + kick, L + 15 - s.lean * 12, col, w)
+        ctx.translate(0, L - 5)
+        ctx.rotate(s.lean * 0.5 + speed * 0.12)
+        ctx.translate(0, 5 - L)
         blob(ctx, 0, L - 23, 19, PLAYER_COLOR[pl], { mood: s.amp > 1 ? 'wow' : 'happy' })
       })
       // A height meter up to the goal.
