@@ -1,10 +1,10 @@
-// Tunnel Time: the train goes into the hill at a steady pace. Tap when you think its nose is under the flag. Who is closer gets
-// the point. First to five.
+// Tunnel Time: the train goes into the hill at a steady pace, and you still hear it chug in there. Tap when you think its nose
+// is under the flag. Who is closer gets the point. First to five.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
 import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 
-export const GOAL = 5, LATE = 1.5
+export const GOAL = 5, LATE = 1.5, CHUG = 38
 
 /** A ride: the speed, where the hill begins and where the flag stands, all along its way, and which way it goes. */
 export function ride(random = Math.random) {
@@ -42,7 +42,10 @@ export class TunnelTime extends Scene {
   }
 
   tick(dt) {
+    const was = this.t
     this.t += dt
+    // A chug for every stretch of track: count them in the dark.
+    if (!this.told && this.t > 0 && Math.floor((was * this.g.v) / CHUG) !== Math.floor((this.t * this.g.v) / CHUG)) sfx('tick')
     if (this.told || this.t < 0) return
     // Nobody learns anything before both have tapped or it is too late anyway.
     if (this.t < this.g.due + LATE && this.taps.includes(null)) return
@@ -61,7 +64,15 @@ export class TunnelTime extends Scene {
     const g = this.g, y = this.midY, x = d => (g.way > 0 ? d : this.w - d), car = (d, col, l) => box(ctx, Math.min(x(d), x(d - l)), y - 21, l, 42, col, { stroke: C.ink, line: 4.5, r: 8 })
     const on = this.live || this.over
     if (on) {
-      const nose = this.told ? g.flag : Math.max(0, this.t) * g.v
+      const nose = this.told ? g.flag : Math.max(0, this.t) * g.v, turn = nose / 7
+      // The head lamp shines ahead, couplings and wheels under the wagons, and rods that go round.
+      ctx.beginPath()
+      for (const [d, v] of [[-4, -8], [66, -34], [66, 34], [-4, 8]]) ctx.lineTo(x(nose + d), y + v)
+      ctx.fillStyle = 'rgba(255,240,160,0.35)'
+      ctx.fill()
+      for (const d of [58, 106]) seg(ctx, x(nose - d - 4), y, x(nose - d + 6), y, C.ink, 7)
+      for (const d of [14, 42, 70, 94, 118, 142]) for (const s of [-1, 1]) box(ctx, x(nose - d) - 8, y + s * 22 - 4, 16, 8, '#42405E', { stroke: C.ink, line: 2.5, r: 3 })
+      for (const s of [-1, 1]) { const d = Math.cos(turn + (s > 0 ? 1.57 : 0)) * 5; seg(ctx, x(nose - 14 + d), y + s * 25, x(nose - 42 + d), y + s * 25, '#C9CDD8', 4) }
       car(nose - 108, '#4C9BFF', 44)
       car(nose - 60, '#7BD88F', 44)
       car(nose, '#E0564A', 56)
@@ -86,6 +97,14 @@ export class TunnelTime extends Scene {
       seg(ctx, x(g.flag), y - 62, x(g.flag), y + 62, C.ink, 7)
       seg(ctx, x(g.flag), y - 62, x(g.flag), y + 62, C.yellow, 3)
       for (const s of [-1, 1]) disc(ctx, x(g.flag), y + s * 66, 11, C.yellow, 4)
+      // Where the nose really was at each tap.
+      if (this.told) for (const pl of PLAYERS) {
+        if (this.taps[pl] === null) continue
+        const q = x(this.taps[pl] * g.v), e = pl ? -1 : 1
+        seg(ctx, q, y, q, y + e * 78, C.ink, 8)
+        seg(ctx, q, y, q, y + e * 78, PLAYER_COLOR[pl], 4)
+        blob(ctx, q, y + e * 88, 13, PLAYER_COLOR[pl], { angle: this.angle(pl), mood: 'wow' })
+      }
     }
     for (const pl of PLAYERS) {
       const a = this.angle(pl), t = this.sp(this.W / 2, 34, pl), m = this.sp(this.W / 2, 190, pl), mine = this.taps[pl]
