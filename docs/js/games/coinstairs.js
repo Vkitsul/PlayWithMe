@@ -1,7 +1,7 @@
 // Coin Stairs (rules in rules/coinstairs.js). Tap a step to pick up one coin, again for one more, then tap the step below.
 
 import { Scene, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, seg, shine } from '../draw.js'
 import * as rules from '../rules/coinstairs.js'
 
 const { STEPS } = rules
@@ -23,7 +23,17 @@ export class CoinStairs extends Scene {
   drawStatic(ctx) {
     this.tabletop(ctx, 'room')
     // The higher the step, the taller: both players see the stairs from the side.
-    for (let i = STEPS; i >= 0; i--) box(ctx, this.x(i) - this.cell / 2, this.midY - 125 - i * 11, this.cell, 250 + i * 22, SHADE[i], { stroke: C.ink, line: 4, r: 8 })
+    for (let i = STEPS; i >= 0; i--) {
+      const x = this.x(i) - this.cell / 2, y = this.midY - 125 - i * 11, h = 250 + i * 22
+      box(ctx, x, y, this.cell, h, SHADE[i], { stroke: C.ink, line: 4, r: 8 })
+      // Each step throws its shadow on the one below; carpet with gold edges runs down the middle.
+      box(ctx, x + 4, y + 5, this.cell - 8, 6, 'rgba(255,255,255,0.35)', { r: 3 })
+      if (i < STEPS) box(ctx, x + this.cell - 13, y + 5, 11, h - 10, 'rgba(36,33,59,0.18)', { r: 3 })
+      if (i) for (const v of [0.16, 0.84]) seg(ctx, x + 6, y + h * v, x + this.cell - 8, y + h * v + 3, 'rgba(110,62,28,0.28)', 2.5)
+    }
+    const l = this.x(1) - this.cell / 2, full = this.cell * STEPS
+    box(ctx, l + 3, this.midY - 92, full - 6, 184, 'rgba(224,54,79,0.55)', { r: 6 })
+    for (const s of [-1, 1]) seg(ctx, l + 5, this.midY + s * 84, l + full - 5, this.midY + s * 84, '#F2C14E', 4)
   }
 
   touchDown(id, x, y) {
@@ -36,6 +46,7 @@ export class CoinStairs extends Scene {
       this.pick = { from: i, n: p?.from === i ? (p.n % s.coins[i]) + 1 : 1 }
       return sfx('tick')
     }
+    this.fell = { to: i, n: p.n, t: this.time }
     this.s = rules.play(s, p)
     this.pick = null
     sfx('tap')
@@ -50,7 +61,17 @@ export class CoinStairs extends Scene {
     s.coins.forEach((n, i) => {
       for (let k = 0; k < n; k++) {
         const up = p?.from === i && k < p.n, gap = Math.min(40, 230 / n)
-        disc(ctx, this.x(i), this.midY + (k - (n - 1) / 2) * gap, 19, up ? PLAYER_COLOR[s.turn] : i ? '#FFC93D' : '#C9CEDB', 4)
+        // The coins that were moved hop down one step, one after the other, and ring as they settle.
+        const f = this.fell, late = f?.to === i && k >= n - f.n ? (this.time - f.t - (k - n + f.n) * 0.07) / 0.3 : 9, u = Math.max(0, Math.min(1, late)), wob = late > 1 && late < 2.2 ? Math.sin(late * 22) * (2.2 - late) * 0.14 : 0
+        const x = this.x(i) + (1 - u) * this.cell, y = this.midY + (k - (n - 1) / 2) * gap - Math.sin(u * Math.PI) * 26 - (up ? 6 + Math.sin(this.time * 8 + k) * 2 : 0)
+        ctx.save()
+        ctx.translate(x, y)
+        ctx.scale(1, 1 - Math.abs(wob))
+        disc(ctx, 0, 0, 19, up ? PLAYER_COLOR[s.turn] : i ? '#FFC93D' : '#C9CEDB', 4)
+        disc(ctx, 0, 0, 12.5, 'rgba(255,255,255,0.3)', 2, false)
+        label(ctx, '★', 0, 0, 14, { fill: i || up ? '#A5701B' : '#6B7285', outline: null, angle: this.angle(s.turn) })
+        shine(ctx, 0, 0, 19)
+        ctx.restore()
       }
       if (p && i === p.from - 1) box(ctx, this.x(i) - this.cell / 2 + 4, this.midY - 121 - i * 11, this.cell - 8, 242 + i * 22, 'rgba(255,255,255,0.35)', { r: 6 })
     })

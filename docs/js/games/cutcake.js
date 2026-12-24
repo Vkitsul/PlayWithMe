@@ -43,6 +43,10 @@ export class Cutcake extends Scene {
     if (!m) return
     sfx('splat')
     buzz(10)
+    // Crumbs fly along the cut.
+    const cut = this.rect(this.s.pieces[m.p])
+    for (let k = 0; k < 6; k++) { const v = (k + 0.5) / 6; this.puff(this.s.turn ? cut.x + cut.w * v : cut.x + m.at * this.k, this.s.turn ? cut.y + m.at * this.k : cut.y + cut.h * v, '#8A5230', 5, 3) }
+    this.knife = { ...cut, at: m.at, pl: this.s.turn, t: this.time }
     this.s = rules.play(this.s, m)
     this.turn = this.s.turn
     const w = rules.winner(this.s)
@@ -55,11 +59,38 @@ export class Cutcake extends Scene {
   draw(ctx) {
     const s = this.s, k = this.k
     for (const p of s.pieces) {
-      const r = this.rect(p)
-      box(ctx, r.x, r.y + 5, r.w, r.h, '#4A2A1A', { r: 6 })
-      box(ctx, r.x, r.y, r.w, r.h, '#7A4523', { stroke: C.ink, line: 3, r: 6 })
-      for (let c = 1; c < p.w; c++) seg(ctx, r.x + c * k, r.y + 4, r.x + c * k, r.y + r.h - 4, s.turn === 0 && !this.over ? '#C98A4A' : '#5C321A', 2.5)
-      for (let q = 1; q < p.h; q++) seg(ctx, r.x + 4, r.y + q * k, r.x + r.w - 4, r.y + q * k, s.turn === 1 && !this.over ? '#C98A4A' : '#5C321A', 2.5)
+      // A new piece starts where it was cut and slides to its place on a spring.
+      const to = this.rect(p), key = `${p.x},${p.y},${p.w},${p.h}`, at = (this.slid ??= new Map()), q = at.get(key) ?? { x: to.x + (this.w / 2 - to.x - to.w / 2) * 0.09, y: to.y + (this.midY - to.y - to.h / 2) * 0.05, vx: 0, vy: 0, t: this.time }, dt = Math.min(0.03, Math.max(0, this.time - q.t))
+      at.set(key, q)
+      q.t = this.time
+      q.vx += ((to.x - q.x) * 190 - q.vx * 11) * dt
+      q.vy += ((to.y - q.y) * 190 - q.vy * 11) * dt
+      q.x += q.vx * dt
+      q.y += q.vy * dt
+      const r = { x: q.x, y: q.y, w: to.w, h: to.h }
+      box(ctx, r.x, r.y + 6, r.w, r.h, '#4A2A1A', { stroke: C.ink, line: 3, r: 7 })
+      box(ctx, r.x, r.y, r.w, r.h, '#7A4523', { stroke: C.ink, line: 3, r: 7 })
+      // Every square is a raised block that catches the light at the top and left.
+      for (let c = 0; c < p.w; c++) for (let q = 0; q < p.h; q++) {
+        const x = r.x + c * k + 5, y = r.y + q * k + 5, s = k - 10
+        box(ctx, x, y, s, s, '#5E3218', { r: 5 })
+        box(ctx, x, y, s - 2.5, s - 2.5, '#A2643A', { r: 5 })
+        box(ctx, x + 3, y + 3, s - 6, s - 6, '#8A5029', { r: 3.5 })
+        box(ctx, x + 6, y + 6, s * 0.4, 3, 'rgba(255,230,200,0.45)', { r: 1.5 })
+      }
+      for (let c = 1; c < p.w; c++) seg(ctx, r.x + c * k, r.y + 4, r.x + c * k, r.y + r.h - 4, s.turn === 0 && !this.over ? '#FFC98A' : '#4A2814', 2.5)
+      for (let q = 1; q < p.h; q++) seg(ctx, r.x + 4, r.y + q * k, r.x + r.w - 4, r.y + q * k, s.turn === 1 && !this.over ? '#FFC98A' : '#4A2814', 2.5)
+    }
+    // The knife goes through and away.
+    const n = this.knife, u = n ? (this.time - n.t) / 0.4 : 1
+    if (u < 1) {
+      ctx.save()
+      ctx.globalAlpha = 1 - u
+      ctx.translate(n.pl ? n.x + n.w * u * 1.1 : n.x + n.at * k, n.pl ? n.y + n.at * k : n.y + n.h * u * 1.1)
+      ctx.rotate(n.pl ? 0 : Math.PI / 2)
+      box(ctx, -62, -7, 62, 14, '#E4E9F4', { stroke: C.ink, line: 3.5, r: 7 })
+      box(ctx, -100, -6, 40, 12, PLAYER_COLOR[n.pl], { stroke: C.ink, line: 3.5, r: 6 })
+      ctx.restore()
     }
     for (const pl of PLAYERS) {
       const a = this.angle(pl), t = this.sp(this.W / 2, 90, pl)
