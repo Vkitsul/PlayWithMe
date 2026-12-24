@@ -12,7 +12,7 @@ export class Jacks extends Scene {
 
   build() {
     this.ball = { x: this.W / 2, y: 74 }
-    this.p = PLAYERS.map(() => ({ jacks: Array.from({ length: JACKS }, () => this.spot()), held: 0, bank: 0, up: false, t0: 0 }))
+    this.p = PLAYERS.map(() => ({ jacks: Array.from({ length: JACKS }, () => this.spot()), held: 0, bank: 0, up: false, t0: 0, fell: -9, flying: [] }))
   }
 
   /** A random place for a jack, away from the ball and the middle line. */
@@ -40,6 +40,8 @@ export class Jacks extends Scene {
       if (d < bd) (bd = d), (best = k)
     })
     if (best < 0) return
+    // It flies to the hand.
+    me.flying.push({ ...me.jacks[best], t: this.time })
     me.jacks.splice(best, 1)
     me.held++
     sfx('tick')
@@ -63,7 +65,8 @@ export class Jacks extends Scene {
   drop(pl) {
     const me = this.p[pl]
     me.up = false
-    for (let k = 0; k < me.held; k++) me.jacks.push(this.spot())
+    for (let k = 0; k < me.held; k++) me.jacks.push({ ...this.spot(), t: this.time + k * 0.02 })
+    me.fell = this.time
     if (me.held) this.pop('Dropped!', { players: [pl], size: 30, color: '#FFB3BB', hold: 0.2, at: { x: this.W / 2, y: 150 } })
     me.held = 0
     sfx('thud')
@@ -87,20 +90,38 @@ export class Jacks extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl]
       for (const j of me.jacks) {
-        const p = this.sp(j.x, j.y, pl)
-        this.jack(ctx, p.x, p.y, j.a, '#C9CBD9')
+        // Spilled jacks hop and skid from the hand to where they stop, spinning less and less.
+        const u = j.t === undefined ? 1 : Math.max(0, Math.min(1, (this.time - j.t) / 0.7)), e = 1 - (1 - u) ** 3, hop = Math.abs(Math.sin(u * Math.PI * 3)) * 26 * (1 - u) ** 2
+        const x = this.ball.x + (j.x - this.ball.x) * e, y = this.ball.y + (j.y - this.ball.y) * e, p = this.sp(x, y + hop, pl), s = this.sp(x + 4, y - 5, pl)
+        ctx.beginPath()
+        ctx.ellipse(s.x, s.y, 14, 9, 0, 0, Math.PI * 2)
+        ctx.fillStyle = 'rgba(36,33,59,0.18)'
+        ctx.fill()
+        this.jack(ctx, p.x, p.y, j.a + (1 - e) * 14, '#C9CBD9')
       }
-      const k = me.up ? Math.min(1, (this.time - me.t0) / AIR) : 0, h = Math.sin(k * Math.PI)
-      const shadow = this.sp(this.ball.x, this.ball.y, pl), b = this.sp(this.ball.x, this.ball.y + h * 26, pl)
+      me.flying = me.flying.filter(j => this.time - j.t < 0.25)
+      for (const j of me.flying) {
+        const u = (this.time - j.t) / 0.25, p = this.sp(j.x + (this.ball.x - 40 - j.x) * u, j.y + (this.ball.y - 20 - j.y) * u + Math.sin(u * Math.PI) * 30, pl)
+        this.jack(ctx, p.x, p.y, j.a + u * 6, C.yellow)
+      }
+      // Up like a real throw; if nobody catches it, it bounces till it lies still.
+      const k = me.up ? Math.min(1, (this.time - me.t0) / AIR) : 0, f = (this.time - me.fell) / 0.45, h = me.up ? 4 * k * (1 - k) : f < 3 ? Math.abs(Math.sin(f * Math.PI)) * 0.4 * 0.45 ** Math.floor(f) : 0
+      const shadow = this.sp(this.ball.x, this.ball.y, pl), b = this.sp(this.ball.x, this.ball.y + h * 46, pl)
       ctx.beginPath()
       ctx.ellipse(shadow.x, shadow.y + 4, 18 - h * 8, 7 - h * 3, 0, 0, Math.PI * 2)
       ctx.fillStyle = 'rgba(36,33,59,0.25)'
       ctx.fill()
       // Late in the fall the ball flashes: catch it now.
       disc(ctx, b.x, b.y, 18 + h * 14, k > 0.7 && Math.sin(this.time * 30) > 0 ? '#FFE48A' : PLAYER_COLOR[pl], 3)
+      // A band round the ball shows it turning.
+      ctx.beginPath()
+      ctx.ellipse(b.x, b.y, (15 + h * 12) * Math.abs(Math.cos(k * 14)), 15 + h * 12, 0.5, 0, Math.PI * 2)
+      ctx.lineWidth = 3
+      ctx.strokeStyle = 'rgba(255,255,255,0.7)'
+      ctx.stroke()
       const t = this.sp(this.W / 2, 26, pl)
       label(ctx, `${me.bank} banked${me.held ? ` · ${me.held} in hand` : ''}`, t.x, t.y, 17, { angle: this.angle(pl), alpha: 0.9 })
       for (let i = 0; i < me.bank; i++) {

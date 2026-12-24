@@ -26,7 +26,7 @@ export class SkatePark extends Scene {
 
   build() {
     this.list = course()
-    this.p = PLAYERS.map(() => ({ jump: -9, down: -9, k: 0, pts: 0 }))
+    this.p = PLAYERS.map(() => ({ jump: -9, down: -9, hit: -9, k: 0, pts: 0 }))
     this.t0 = null
   }
 
@@ -48,6 +48,10 @@ export class SkatePark extends Scene {
         const at = this.list[me.k++], got = t < me.down ? 0 : clear(at - me.jump)
         if (got === null) {
           me.down = t + STUMBLE
+          me.hit = t
+          this.shake(5)
+          const at = this.sp(this.W / 2, ME + 24, pl)
+          this.confetti(at.x, at.y, ['#E0A060', '#A8703A', '#FFD9A3'], 18)
           sfx('thud')
           buzz(30)
           this.pop('Crash!', { players: [pl], size: 30, color: '#FFB3BB', hold: 0.3 })
@@ -66,7 +70,7 @@ export class SkatePark extends Scene {
 
   draw(ctx) {
     const t = this.t0 === null ? 0 : this.time - this.t0
-    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
+    for (const pl of this.halves(ctx)) this.facing(ctx, this.W / 2, 0, pl, () => {
       const me = this.p[pl], air = t - me.jump < AIR ? (t - me.jump) / AIR : 0, up = Math.sin(air * Math.PI), down = t < me.down
       road(ctx, -74, -this.H + 6, 148, this.H - 46, '#B9B4C4', { shift: t * SPEED, lanes: 2, line: 'rgba(36,33,59,0.14)' })
       for (const side of [-1, 1]) {
@@ -80,15 +84,30 @@ export class SkatePark extends Scene {
         box(ctx, -32, -ly - 16, 64, 30, '#E0A060', { stroke: C.ink, line: 3, r: 6 })
         for (const d of [[-24, -10, 24, 8], [-24, 8, 24, -10]]) seg(ctx, d[0], -ly + d[1], d[2], -ly + d[3], '#A8703A', 4)
       }
+      // A box that was hit goes spinning off the road.
+      const f = t - me.hit
+      if (f < 0.9) {
+        ctx.save()
+        ctx.translate((me.k % 2 ? 1 : -1) * f * 210, -ME - 26 - Math.sin(Math.min(1, f / 0.7) * Math.PI) * 60)
+        ctx.rotate(f * 11)
+        ctx.globalAlpha = Math.min(1, (0.9 - f) * 4)
+        box(ctx, -32, -15, 64, 30, '#E0A060', { stroke: C.ink, line: 3, r: 6 })
+        ctx.restore()
+      }
+      // Chalk dust where the wheels touch down.
+      const since = t - me.jump - AIR
+      if (since > 0 && since < 0.3) for (const s of [-1, 1]) disc(ctx, s * (16 + since * 70), -ME + 20, 7 * (1 - since / 0.3), 'rgba(255,255,255,0.7)', 0, false)
       ctx.globalAlpha = 0.3
-      circle(ctx, 0, -ME + 6, 24 - up * 8)
+      circle(ctx, up * 14, -ME + 6 + up * 16, 24 - up * 8)
       ctx.fillStyle = C.ink
       ctx.fill()
       ctx.globalAlpha = 1
       // The board turns once round its length at the top of the jump.
       ctx.save()
-      ctx.translate(0, -ME - up * 34)
-      ctx.scale(1 + up * 0.25, 1 + up * 0.25)
+      ctx.translate(down ? Math.sin(f * 24) * 9 * Math.exp(-f * 4) : 0, -ME - up * 40)
+      if (down) ctx.rotate(Math.PI * 2 * (1 - (1 - Math.min(1, f / 0.6)) ** 2))
+      else ctx.rotate(Math.sin(t * 2.3) * 0.07)
+      ctx.scale(1 + up * 0.4, 1 + up * 0.4)
       ctx.save()
       ctx.translate(0, 8)
       const flat = up ? Math.cos(air * Math.PI * 2) : 1

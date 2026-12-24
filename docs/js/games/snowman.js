@@ -13,7 +13,7 @@ export const stackCheck = (size, k) => (size < SIZES[k] ? 'small' : size > SIZES
 export class SnowmanRace extends Scene {
   get hint() { return 'Rub side to side to roll the ball bigger · tap Stack when it fits the ring · too big and it cracks' }
 
-  build() { this.m = PLAYERS.map(() => ({ part: 0, size: 0.15, roll: 0, last: null })) }
+  build() { this.m = PLAYERS.map(() => ({ part: 0, size: 0.15, roll: 0, last: null, x: this.W * 0.34, to: this.W * 0.34, tracks: [], hop: -9 })) }
 
   drawStatic(ctx) { this.ground(ctx, 'snow') }
 
@@ -32,12 +32,23 @@ export class SnowmanRace extends Scene {
       if (me.last?.id !== id || this.over) continue
       const lx = this.lp(x, y, pl).x, d = Math.abs(lx - me.last.x)
       me.size += d * GROW
-      me.roll += (lx - me.last.x) / 30
       me.last.x = lx
+      me.to = lx
     }
   }
 
   touchUp(id) { for (const me of this.m) if (me.last?.id === id) me.last = null }
+
+  /** The ball rolls after the finger, over a lane of snow, and leaves a track. */
+  tick(dt) {
+    for (const me of this.m) {
+      const lo = this.W * 0.2, hi = this.W * 0.52, was = me.x
+      me.x += (Math.max(lo, Math.min(hi, me.to)) - me.x) * Math.min(1, dt * 10)
+      me.roll += (me.x - was) / Math.max(12, me.size * this.unitR)
+      if (Math.abs(me.x - (me.tracks.at(-1)?.x ?? -99)) > 7) me.tracks.push({ x: me.x, r: me.size * this.unitR })
+      if (me.tracks.length > 40) me.tracks.shift()
+    }
+  }
 
   stack(pl) {
     const me = this.m[pl], r = stackCheck(me.size, me.part)
@@ -47,10 +58,15 @@ export class SnowmanRace extends Scene {
     }
     if (r === 'crack') {
       me.size /= 2
+      const p = this.sp(me.x, this.H * 0.5, pl)
+      this.puff(p.x, p.y, '#FFFFFF', 22, 12)
+      this.confetti(p.x, p.y, ['#FFFFFF', '#DCE8F7', '#C4D6EF'], 26)
       sfx('splat')
       buzz(30)
       return this.pop('Cracked!', { players: [pl], size: 26, color: '#FFB3BB', hold: 0.3, at: { x: this.W / 2, y: 130 } })
     }
+    me.hop = this.time
+    me.from = me.x
     me.part++
     me.size = 0.15
     sfx('pop')
@@ -62,14 +78,18 @@ export class SnowmanRace extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.m[pl], a = this.angle(pl), u = this.unitR
       // The snowman so far, stacked on the right.
       let y = this.H * 0.45
       for (let k = 0; k < me.part; k++) {
-        const r = SIZES[k] * u * 0.6, p = this.sp(this.W * 0.76, y + r, pl)
-        disc(ctx, p.x, p.y, r, '#FFFFFF', 3.5)
-        this.facing(ctx, this.W * 0.76, y + r, pl, () => {
+        const r = SIZES[k] * u * 0.6, f = k === me.part - 1 ? Math.min(1, (this.time - me.hop) / 0.45) : 1
+        // The new ball flies over in an arc, and squashes as it lands.
+        const land = k === me.part - 1 ? 0.22 * Math.exp(-(this.time - me.hop - 0.45) * 8) * Math.cos((this.time - me.hop - 0.45) * 26) : 0
+        const bx = f < 1 ? me.from + (this.W * 0.76 - me.from) * f : this.W * 0.76, by = f < 1 ? this.H * 0.5 + (y + r - this.H * 0.5) * f + Math.sin(f * Math.PI) * 70 : y + r
+        this.facing(ctx, bx, by, pl, () => {
+          if (f === 1 && land) (ctx.translate(0, land * r), ctx.scale(1 + land, 1 - land))
+          disc(ctx, 0, 0, r, '#FFFFFF', 3.5)
           ctx.beginPath()
           ctx.arc(0, 0, r * 0.75, 0.4, 1.7)
           ctx.lineWidth = r * 0.2
@@ -94,15 +114,16 @@ export class SnowmanRace extends Scene {
       }
       if (me.part >= SIZES.length) continue
       // The ball being rolled, with a ring showing the size to hit.
-      const c = this.sp(this.W * 0.34, this.H * 0.5, pl), want = SIZES[me.part] * u
+      for (const q of me.tracks) { const g = this.sp(q.x, this.H * 0.5 - q.r * 0.8, pl); ctx.beginPath(); ctx.ellipse(g.x, g.y, 9, 3 + q.r * 0.14, 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(150,180,225,0.35)'; ctx.fill() }
+      const c = this.sp(me.x, this.H * 0.5, pl), want = SIZES[me.part] * u
       circle(ctx, c.x, c.y, want + (SLACK * u) / 2)
       ctx.strokeStyle = 'rgba(255,214,74,0.9)'
       ctx.lineWidth = SLACK * u
       ctx.stroke()
       disc(ctx, c.x, c.y, me.size * u, '#FFFFFF', 3)
       // Marks in the snow turn with the ball, and the mascot pushes it.
-      for (const [u, d, s] of [[0, 0.6, 0.13], [2.1, 0.45, 0.1], [4, 0.68, 0.11], [5.2, 0.25, 0.08]]) { const q = this.sp(this.W * 0.34 + Math.cos(me.roll + u) * me.size * u * d, this.H * 0.5 + Math.sin(me.roll + u) * me.size * u * d, pl); disc(ctx, q.x, q.y, Math.max(2, me.size * u * s), '#CFDDF2', 0, false) }
-      this.facing(ctx, this.W * 0.34 - me.size * u - 17, this.H * 0.5 - 4, pl, () => runner(ctx, 0, 0, 16, PLAYER_COLOR[pl], { stride: me.roll * 2, look: { x: 60, y: 0 }, mood: me.size > want / u + SLACK * 0.6 ? 'wow' : 'happy' }))
+      for (const [t, d, s] of [[0, 0.6, 0.13], [2.1, 0.45, 0.1], [4, 0.68, 0.11], [5.2, 0.25, 0.08]]) { const q = this.sp(me.x + Math.cos(me.roll + t) * me.size * u * d, this.H * 0.5 - Math.sin(me.roll + t) * me.size * u * d, pl); disc(ctx, q.x, q.y, Math.max(2, me.size * u * s), '#CFDDF2', 0, false) }
+      this.facing(ctx, me.x - me.size * u - 17, this.H * 0.5 - 4, pl, () => runner(ctx, 0, 0, 16, PLAYER_COLOR[pl], { stride: me.roll * 2, look: { x: 60, y: 0 }, mood: me.size > want / u + SLACK * 0.6 ? 'wow' : 'happy' }))
       this.button(ctx, 'Stack', this.stackAt(), pl, PLAYER_COLOR[pl], 140)
       const t = this.sp(this.W / 2, 130, pl)
       label(ctx, ['Base', 'Body', 'Head'][me.part], t.x, t.y, 18, { angle: a, alpha: 0.85 })

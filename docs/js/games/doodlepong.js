@@ -1,5 +1,5 @@
 // Doodle Pong: no bats, only your finger. Draw a short line in your half and lift it: the ball bounces off it once, then
-// the line is gone. You have one line at a time and it fades by itself. Let the ball past your edge and they score. First
+// the line is gone. A line is a rubber band: the shorter it is, the tighter, and the faster the ball leaves it. You have one line at a time and it fades by itself. Let the ball past your edge and they score. First
 // to five.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
@@ -21,7 +21,7 @@ export function steer({ vx, vy }, speed) {
 }
 
 export class DoodlePong extends Scene {
-  get hint() { return 'Draw a short line and lift your finger: the ball bounces off it once · first to five' }
+  get hint() { return 'Draw a short line and lift your finger: the ball bounces off it once · shorter lines shoot it faster · first to five' }
 
   build() {
     this.score = [0, 0]
@@ -30,7 +30,7 @@ export class DoodlePong extends Scene {
     this.serve(Math.random() < 0.5 ? 0 : 1)
   }
 
-  serve(pl) { this.ball = { x: this.w / 2, y: this.midY, pace: START, ...steer({ vx: Math.random() - 0.5, vy: pl === 0 ? 1.5 : -1.5 }, START) } }
+  serve(pl) { this.bands = []; this.ghost = []; this.squash = 0; this.ball = { x: this.w / 2, y: this.midY, pace: START, ...steer({ vx: Math.random() - 0.5, vy: pl === 0 ? 1.5 : -1.5 }, START) } }
 
   drawStatic(ctx) {
     this.ground(ctx, 'gym')
@@ -72,15 +72,23 @@ export class DoodlePong extends Scene {
   tick(dt) {
     const b = this.ball
     this.lines = this.lines.map(l => (l && this.time - l.at < LASTS ? l : null))
+    this.bands = this.bands.filter(q => this.time - q.hit < 0.5)
+    this.squash *= Math.exp(-9 * dt)
     if (this.hold) return
+    this.ghost.push({ x: b.x, y: b.y })
+    if (this.ghost.length > 14) this.ghost.shift()
     b.x += b.vx * dt
     b.y += b.vy * dt
     const x0 = this.field.x + R, x1 = this.field.x + this.field.w - R
-    if (b.x < x0 || b.x > x1) (b.x = Math.max(x0, Math.min(x1, b.x))), (b.vx *= -1)
+    if (b.x < x0 || b.x > x1) (b.x = Math.max(x0, Math.min(x1, b.x))), (b.vx *= -1), (this.squash = 0.2)
     for (const pl of PLAYERS) {
       const l = this.lines[pl], v = l && bounce(b, l.a, l.b)
       if (!v) continue
-      b.pace = Math.min(TOP, b.pace * FASTER)
+      const long = Math.hypot(l.b.x - l.a.x, l.b.y - l.a.y), tight = 1 - (long - SHORT) / (LONG - SHORT)
+      b.pace = Math.min(TOP, b.pace * (FASTER + tight * 0.09))
+      this.bands.push({ ...l, hit: this.time, x: b.x, y: b.y, vx: Math.sign(b.vx) * 0.5, vy: Math.sign(b.vy), pl })
+      this.spark(b.x, b.y, 0.4 + tight * 0.6, PLAYER_COLOR[pl])
+      this.squash = 0.35
       Object.assign(b, steer(v, b.pace))
       this.lines[pl] = null
       sfx('hit')
@@ -132,10 +140,28 @@ export class DoodlePong extends Scene {
       const t = this.sp(this.W / 2, 22, pl)
       label(ctx, `You ${this.score[pl]} · them ${this.score[1 - pl]} · first to ${GOAL}`, t.x, t.y, 17, { angle: this.angle(pl) })
     }
-    // A tail shows where the ball comes from.
-    const b = this.ball, l = Math.hypot(b.vx ?? 0, b.vy ?? 0) || 1
-    for (let k = 4; k; k--) disc(ctx, b.x - ((b.vx ?? 0) / l) * k * 9, b.y - ((b.vy ?? 0) / l) * k * 9, R - k * 2.4, `rgba(255,201,61,${0.5 - k * 0.1})`, 0, false)
-    disc(ctx, b.x, b.y, R, C.yellow, 4)
-    disc(ctx, b.x - 4, b.y - 5, 3.5, 'rgba(255,255,255,0.9)', 0, false)
+    // A line that was hit gives way, twangs and fades.
+    for (const q of this.bands) {
+      const t = this.time - q.hit, o = Math.cos(t * 55) * 26 * Math.exp(-t * 7)
+      ctx.globalAlpha = 1 - t / 0.5
+      for (const [w, col] of [[14, C.ink], [8, PLAYER_COLOR[q.pl]]]) {
+        ctx.beginPath()
+        ctx.moveTo(q.a.x, q.a.y)
+        ctx.quadraticCurveTo(q.x - q.vx * o, q.y - q.vy * o, q.b.x, q.b.y)
+        ctx.lineWidth = w
+        ctx.lineCap = 'round'
+        ctx.strokeStyle = col
+        ctx.stroke()
+      }
+      ctx.globalAlpha = 1
+    }
+    const b = this.ball
+    this.ghost.forEach((q, k) => disc(ctx, q.x, q.y, (R * k) / 15, `rgba(255,201,61,${k * 0.035})`, 0, false))
+    ctx.save()
+    ctx.translate(b.x, b.y)
+    ctx.rotate(Math.atan2(b.vy ?? 0, b.vx ?? 1))
+    ctx.scale(1 - this.squash + (b.pace - START) / 1800, 1 + this.squash)
+    disc(ctx, 0, 0, R, C.yellow, 4)
+    ctx.restore()
   }
 }

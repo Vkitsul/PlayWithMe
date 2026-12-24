@@ -5,7 +5,7 @@
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
 import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 
-export const GOAL = 5, PULL = 37000, SOFT = 90, DRAG = 0.9, MAX = 600, DRAIN = 0.42, FILL = 0.3, BALL = 17, HOLE_Y = 75, HOLE = 34
+export const GOAL = 5, PULL = 37000, SOFT = 90, DRAG = 0.9, MAX = 600, DRAIN = 0.42, FILL = 0.3, BALL = 17, POST = 17, HOLE_Y = 75, HOLE = 34
 
 /** How hard a magnet at distance d pulls (px/s²): more the nearer it is, but never without limit. */
 export const pull = d => (PULL * d) / (d * d + SOFT * SOFT)
@@ -18,7 +18,10 @@ export class MagnetBall extends Scene {
     this.serve()
   }
 
-  serve() { this.ball = { x: this.w / 2 + (Math.random() - 0.5) * 120, y: this.midY, vx: (Math.random() < 0.5 ? -1 : 1) * 90, vy: 0 } }
+  /** Two rubber posts on the middle line. */
+  get posts() { return [-1, 1].map(s => ({ x: this.w / 2 + s * this.W * 0.31, y: this.midY, s })) }
+
+  serve() { this.trail = []; this.knock = [-9, -9]; this.ball = { x: this.w / 2 + (Math.random() - 0.5) * 60, y: this.midY, vx: (Math.random() < 0.5 ? -1 : 1) * 90, vy: 0 } }
 
   drawStatic(ctx) {
     this.ground(ctx, 'lab')
@@ -70,9 +73,24 @@ export class MagnetBall extends Scene {
     const x0 = f.x + BALL, x1 = f.x + f.w - BALL, y0 = f.y + BALL, y1 = f.y + f.h - BALL
     if (b.x < x0 || b.x > x1) (b.x = Math.max(x0, Math.min(x1, b.x))), (b.vx *= -0.7)
     if (b.y < y0 || b.y > y1) (b.y = Math.max(y0, Math.min(y1, b.y))), (b.vy *= -0.7)
+    this.posts.forEach((q, i) => {
+      const dx = b.x - q.x, dy = b.y - q.y, d = Math.hypot(dx, dy) || 1, vn = (b.vx * dx + b.vy * dy) / d
+      if (d > BALL + POST || vn >= 0) return
+      b.vx -= (dx / d) * (vn * 1.9 - 40)
+      b.vy -= (dy / d) * (vn * 1.9 - 40)
+      this.knock[i] = this.time
+      sfx('tap')
+      this.spark(q.x + (dx / d) * POST, q.y + (dy / d) * POST, 0.5)
+    })
+    this.trail.push({ x: b.x, y: b.y })
+    if (this.trail.length > 12) this.trail.shift()
     for (const pl of PLAYERS) {
-      const h = this.sp(this.W / 2, HOLE_Y, pl)
-      if (Math.hypot(b.x - h.x, b.y - h.y) > HOLE - 6) continue
+      const h = this.sp(this.W / 2, HOLE_Y, pl), hx = h.x - b.x, hy = h.y - b.y, far = Math.hypot(hx, hy) || 1
+      // The rim slopes: near a hole the ball rolls in, or swings round it when it is fast.
+      if (far < HOLE + 22) (b.vx += (hx / far) * 700 * dt), (b.vy += (hy / far) * 700 * dt)
+      if (far > HOLE - 6) continue
+      b.sunk = this.time
+      this.puff(h.x, h.y, '#E8ECF5', 14, 7)
       this.p[pl].score++
       this.hold = true
       Object.assign(b, { x: h.x, y: h.y, vx: 0, vy: 0 })
@@ -92,8 +110,18 @@ export class MagnetBall extends Scene {
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl)
       if (me.at) {
-        ctx.globalAlpha = 0.4 + 0.2 * Math.sin(this.time * 18)
-        seg(ctx, me.at.x, me.at.y, b.x, b.y, PLAYER_COLOR[pl], 7)
+        // The field: arcs that run from the ball to the magnet, thicker where it pulls harder.
+        const dx = me.at.x - b.x, dy = me.at.y - b.y, d = Math.hypot(dx, dy) || 1, way = Math.atan2(-dy, -dx), force = pull(d) / pull(SOFT)
+        for (let k = 0; k < 7; k++) {
+          const u = 1 - ((k / 7 + this.time * 1.6) % 1)
+          ctx.beginPath()
+          ctx.arc(me.at.x - dx * u, me.at.y - dy * u, 12 + 26 * Math.sin(u * Math.PI), way - 0.8, way + 0.8)
+          ctx.globalAlpha = Math.sin(u * Math.PI) * 0.8
+          ctx.lineWidth = 2 + 5 * force
+          ctx.lineCap = 'round'
+          ctx.strokeStyle = PLAYER_COLOR[pl]
+          ctx.stroke()
+        }
         ctx.globalAlpha = 1
         this.magnet(ctx, me.at.x, me.at.y, Math.atan2(b.y - me.at.y, b.x - me.at.x), PLAYER_COLOR[pl])
       }
@@ -103,9 +131,11 @@ export class MagnetBall extends Scene {
       const t = this.sp(this.W / 2 + 50, 24, pl)
       label(ctx, `You ${me.score} · them ${this.p[1 - pl].score} · first to ${GOAL}`, t.x, t.y, 16, { angle: a })
     }
+    this.posts.forEach((q, i) => { const k = 1 + 0.3 * Math.exp(-(this.time - this.knock[i]) * 9); disc(ctx, q.x, q.y, POST * k, '#FF8F3A', 4); disc(ctx, q.x, q.y, POST * 0.5 * k, '#FFE0A3', 3, false) })
+    this.trail.forEach((q, i) => disc(ctx, q.x, q.y, (BALL * i) / 13, `rgba(120,130,170,${i * 0.02})`, 0, false))
     // The ball looks at the stronger pull, and rolls its eyes when both hold it.
     const pulled = this.p.filter(q => q.at)
-    blob(ctx, b.x, b.y, BALL + 1, '#C9D2DE', { angle: this.p[0].at && !this.p[1].at ? 0 : this.p[1].at && !this.p[0].at ? Math.PI : Math.PI / 2, look: pulled[0]?.at ?? null, mood: pulled.length ? 'wow' : 'happy' })
+    blob(ctx, b.x, b.y, Math.max(3, (BALL + 1) * (b.sunk ? 1 - (this.time - b.sunk) * 1.6 : 1)), '#C9D2DE', { angle: this.p[0].at && !this.p[1].at ? 0 : this.p[1].at && !this.p[0].at ? Math.PI : Math.PI / 2, look: pulled[0]?.at ?? null, mood: pulled.length ? 'wow' : 'happy' })
   }
 
   /** A horseshoe magnet whose tips point along `dir`. */
