@@ -2,7 +2,7 @@
 // golden pegs it bumps on the way add a bonus. Ten balls; the slow mover at the bottom doubles a cup.
 
 import { buzz, sfx } from '../engine.js'
-import { C, box, disc, label } from '../draw.js'
+import { C, box, disc, label, seg, shine } from '../draw.js'
 import { Solo } from '../solo.js'
 
 const BALLS = 10, R = 10, PEG = 6, G = 900, CUPS = [10, 30, 50, 100, 50, 30, 10], PEG_CAT = 2, BALL_CAT = 1
@@ -81,6 +81,8 @@ export class PegDrop extends Solo {
 
   tick(dt) {
     for (const b of this.balls) {
+      ;(b.path ??= []).push({ x: b.x, y: b.y })
+      if (b.path.length > 9) b.path.shift()
       b.vy += G * dt
       const s = Math.hypot(b.vx, b.vy)
       if (s > 900) {
@@ -107,21 +109,48 @@ export class PegDrop extends Solo {
     }
   }
 
+  /** A striped rubber ball that turns as it goes. */
+  ball(ctx, x, y, a) {
+    disc(ctx, x, y, R, '#FF5A8A', 3, false)
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate(a)
+    box(ctx, -R + 1.5, -2.5, R * 2 - 3, 5, C.white, { r: 2.5 })
+    ctx.restore()
+    shine(ctx, x, y, R)
+  }
+
   draw(ctx) {
     const t = this.time, x0 = this.x0
     for (const p of this.pegs) {
       const lit = t - (p.flash ?? -9) < 0.15
-      disc(ctx, p.x, p.y, PEG + (lit ? 2 : 0), p.gold ? '#FFC93D' : lit ? C.white : '#C9C2E8', 2.5, false)
+      const glow = Math.max(0, 1 - (t - (p.flash ?? -9)) / 0.4)
+      if (glow) disc(ctx, p.x, p.y, PEG + 12 * glow, `rgba(255,236,150,${glow * 0.45})`, 0, false)
+      disc(ctx, p.x + 1.5, p.y + 4, PEG, 'rgba(10,8,40,0.4)', 0, false)
+      disc(ctx, p.x, p.y, PEG + (lit ? 2 : 0.5), p.gold ? '#FFC93D' : lit ? C.white : '#C9C2E8', 2.5, false)
+      disc(ctx, p.x - 2, p.y - 2, 1.8, C.white, 0, false)
     }
     CUPS.forEach((v, k) => {
       const x = x0 + k * this.cupW, dbl = k === this.doubled
+      box(ctx, x + 3, this.cupY + 5, this.cupW - 6, 58, C.ink, { r: 8 })
       box(ctx, x + 3, this.cupY, this.cupW - 6, 58, dbl ? '#FF7FA8' : v >= 100 ? '#FFC93D' : '#7A6FB8', { stroke: C.ink, line: 3, r: 8 })
+      // Each cup is dark inside, with a bright rim.
+      box(ctx, x + 8, this.cupY + 5, this.cupW - 16, 7, 'rgba(20,14,50,0.45)', { r: 3.5 })
       label(ctx, `${v}`, x + this.cupW / 2, this.cupY + 22, v >= 100 ? 15 : 17, { fill: C.white })
       if (dbl) label(ctx, '×2', x + this.cupW / 2, this.cupY + 44, 13, { fill: C.yellow })
     })
-    for (const b of this.balls) disc(ctx, b.x, b.y, R, C.white, 3)
+    for (const b of this.balls) {
+      b.path?.forEach((p, k) => disc(ctx, p.x, p.y, R * (0.3 + k * 0.06), `rgba(255,150,190,${k * 0.05})`, 0, false))
+      this.ball(ctx, b.x, b.y, b.x * 0.09)
+    }
     if (this.left && this.stopped === undefined) {
-      disc(ctx, this.aim, this.top, R, this.drag !== null && this.drag !== undefined ? C.yellow : C.white, 3)
+      // A little cart on a rail holds the next ball.
+      const held = this.drag !== null && this.drag !== undefined
+      seg(ctx, x0 + 6, this.top - 21, x0 + this.cupW * CUPS.length - 6, this.top - 21, C.ink, 8)
+      seg(ctx, x0 + 6, this.top - 21, x0 + this.cupW * CUPS.length - 6, this.top - 21, '#C9C2E8', 3.5)
+      for (const s of [-1, 1]) { seg(ctx, this.aim + s * 9, this.top - 18, this.aim + s * 13, this.top + 3, C.ink, 8); seg(ctx, this.aim + s * 9, this.top - 18, this.aim + s * 13, this.top + 3, held ? C.yellow : '#FF9A5C', 4) }
+      box(ctx, this.aim - 16, this.top - 29, 32, 15, held ? C.yellow : '#FF9A5C', { stroke: C.ink, line: 3, r: 6 })
+      this.ball(ctx, this.aim, this.top, 0)
       label(ctx, '▼', this.aim, this.top + 24, 14, { alpha: 0.6 + 0.4 * Math.sin(t * 6) })
     }
     this.drawHud(ctx, this.score, { extra: ['BALLS', `${this.left}`] })

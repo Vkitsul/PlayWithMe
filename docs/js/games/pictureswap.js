@@ -2,12 +2,12 @@
 // picture is whole. The same shuffles for both. First to mend three pictures.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, label, seg } from '../draw.js'
 
 export const CUTS = [3, 3, 4]
 const SIZE = 288, MID = 214
 /** Covers with something to see in every corner. */
-const ART = ['buzzwire', 'gofish', 'meetingpoint', 'dicetumble', 'settheclock', 'solidshapes', 'spokenthere', 'paintshop']
+export const ART = ['buzzwire', 'gofish', 'meetingpoint', 'dicetumble', 'snailrace', 'solidshapes', 'catnap', 'paintshop']
 
 /** The numbers below n in an order with hardly any in its own place. */
 export function jumble(n, random = Math.random) {
@@ -55,6 +55,7 @@ export class PictureSwap extends Scene {
     Object.assign(me, { pick: -1, id: null })
     if (i === j) return
     ;[me.order[i], me.order[j]] = [me.order[j], me.order[i]]
+    me.fly = { i, j, t: this.time }
     sfx('tap')
     buzz(6)
     if (me.order.some((v, k) => v !== k)) return
@@ -71,14 +72,36 @@ export class PictureSwap extends Scene {
       ctx.save()
       ctx.translate(m.x, m.y)
       ctx.rotate(a)
-      box(ctx, -SIZE / 2 - 5, -SIZE / 2 - 5, SIZE + 10, SIZE + 10, C.ink, { r: 8 })
-      if (this.live || this.over) me.order.forEach((v, i) => {
-        const x = -SIZE / 2 + (i % n) * s, y = -SIZE / 2 + Math.floor(i / n) * s, w = img.naturalWidth / n
-        if (ready) ctx.drawImage(img, (v % n) * w, Math.floor(v / n) * w, w, w, x + 1, y + 1, s - 2, s - 2)
+      // A wooden picture frame with mitred corners.
+      const f = SIZE / 2 + 13
+      box(ctx, -f, -f + 5, f * 2, f * 2, 'rgba(36,33,59,0.3)', { r: 14 })
+      box(ctx, -f, -f, f * 2, f * 2, '#C98A4B', { stroke: C.ink, line: 4, r: 12 })
+      for (const [u, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) seg(ctx, u * (f - 3), v * (f - 3), u * (SIZE / 2 + 3), v * (SIZE / 2 + 3), 'rgba(36,33,59,0.45)', 2.5)
+      box(ctx, -SIZE / 2 - 3, -SIZE / 2 - 3, SIZE + 6, SIZE + 6, '#4A3560', { r: 6 })
+      // The two swapped tiles fly past each other, on top of the rest.
+      const fly = me.fly, u = fly ? Math.min(1, (this.time - fly.t) / 0.24) : 1, e = 1 - (1 - u) ** 3, moving = i => u < 1 && (i === fly.i || i === fly.j)
+      if (this.live || this.over) me.order.map((v, i) => [v, i]).sort((p, q) => moving(p[1]) - moving(q[1]) || (p[1] === me.pick) - (q[1] === me.pick)).forEach(([v, i]) => {
+        const o = moving(i) ? (i === fly.i ? fly.j : fly.i) : i, w = img.naturalWidth / n, up = moving(i) ? Math.sin(u * Math.PI) : i === me.pick ? 0.6 : 0
+        const x = -SIZE / 2 + ((o % n) + ((i % n) - (o % n)) * e) * s, y = -SIZE / 2 + (Math.floor(o / n) + (Math.floor(i / n) - Math.floor(o / n)) * e) * s
+        ctx.save()
+        ctx.translate(x + s / 2, y + s / 2)
+        if (up) box(ctx, -s / 2 + 4, -s / 2 + 10 * up, s - 4, s - 4, 'rgba(20,16,40,0.45)', { r: 6 })
+        ctx.rotate(i === me.pick ? Math.sin(this.time * 9) * 0.025 : 0)
+        ctx.scale(1 + up * 0.1, 1 + up * 0.1)
+        ctx.translate(-x - s / 2, -y - s / 2 - up * 5)
+        if (ready) {
+          ctx.drawImage(img, (v % n) * w, Math.floor(v / n) * w, w, w, x + 1, y + 1, s - 2, s - 2)
+          // Its cut edges catch the light above and lie in shade below.
+          ctx.fillStyle = 'rgba(255,255,255,0.4)'
+          ctx.fillRect(x + 1, y + 1, s - 2, 3)
+          ctx.fillStyle = 'rgba(20,16,40,0.35)'
+          ctx.fillRect(x + 1, y + s - 4, s - 2, 3)
+        }
         // Without the picture (offline and not stored yet) numbers do the job.
         else label(ctx, `${v + 1}`, x + s / 2, y + s / 2, 34)
+        if (i === me.pick) box(ctx, x + 2, y + 2, s - 4, s - 4, 'rgba(255,201,61,0.2)', { stroke: C.yellow, line: 6, r: 6 })
+        ctx.restore()
       })
-      if (me.pick >= 0) box(ctx, -SIZE / 2 + (me.pick % n) * s + 2, -SIZE / 2 + Math.floor(me.pick / n) * s + 2, s - 4, s - 4, 'rgba(255,201,61,0.25)', { stroke: C.yellow, line: 6, r: 6 })
       ctx.restore()
       const t = this.sp(this.W / 2, 36, pl)
       label(ctx, `Picture ${me.k + 1} of ${CUTS.length} · them ${this.p[1 - pl].k + 1}`, t.x, t.y, 18, { angle: a })

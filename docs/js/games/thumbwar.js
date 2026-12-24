@@ -3,7 +3,7 @@
 // cannot be pinned. First to three pins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, circle, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, circle, label } from '../draw.js'
 
 const GOAL = 3, R = 28, SPEED = 250, STICK = 55, LIFT = 0.28, REST = 0.5, TAP = 0.22
 
@@ -80,6 +80,7 @@ export class ThumbWar extends Scene {
     buzz(10)
     if (Math.hypot(me.x - them.x, me.y - them.y) > R * 2 || this.height(them) > 0.15) return sfx('tick')
     this.score[pl]++
+    them.flat = this.time
     this.shake(6)
     sfx('splat')
     buzz(35)
@@ -130,7 +131,17 @@ export class ThumbWar extends Scene {
       circle(ctx, th.x, th.y + 6, R * (1 - h * 0.2))
       ctx.fillStyle = `rgba(20,20,50,${0.25 - h * 0.12})`
       ctx.fill()
-      blob(ctx, th.x, th.y - h * 26, R * (1 + h * 0.3), PLAYER_COLOR[pl], { angle: this.angle(pl), look: this.thumbs[1 - pl], blink: t % 3.3 > 3.2 })
+      // A whole thumb: it reaches in from the player's fist and bends at the joint.
+      const s = R * (1 + h * 0.3), y = th.y - h * 26, base = this.sp(this.W / 2, this.H - this.ring.r - 6, pl), mx = (base.x + th.x) / 2 + (th.x - base.x) * 0.18, my = (base.y + y) / 2 - h * 12, sq = Math.max(0, 1 - (t - (th.flat ?? -9)) / 1.1)
+      for (const [w, col] of [[s * 1.62 + 9, C.ink], [s * 1.62, PLAYER_COLOR[pl]], [s * 0.34, 'rgba(255,255,255,0.22)']]) { ctx.beginPath(); ctx.moveTo(base.x, base.y); ctx.quadraticCurveTo(mx, my, th.x, y); ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = w; ctx.strokeStyle = col; ctx.stroke() }
+      const d = this.sp(0, 1, pl).y > this.sp(0, 0, pl).y ? 1 : -1
+      for (const k of [0, 6]) { ctx.beginPath(); ctx.moveTo(mx - s * 0.4, my + d * k); ctx.quadraticCurveTo(mx, my + d * (k + 5), mx + s * 0.4, my + d * k); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(36,33,59,0.35)'; ctx.stroke() }
+      box(ctx, base.x - 38, base.y - 12, 76, 24, C.white, { stroke: C.ink, line: 4, r: 12 })
+      ctx.save()
+      ctx.translate(th.x, y)
+      ctx.scale(1 + sq * 0.35, 1 - sq * 0.35)
+      blob(ctx, 0, 0, s, PLAYER_COLOR[pl], { angle: this.angle(pl), look: { x: this.thumbs[1 - pl].x - th.x, y: this.thumbs[1 - pl].y - y }, mood: sq > 0 ? 'sad' : h > 0.1 ? 'wow' : 'happy', blink: t % 3.3 > 3.2 })
+      ctx.restore()
     }
     for (const pl of PLAYERS) {
       const th = this.thumbs[pl], s = th.stick, ready = t >= th.rest

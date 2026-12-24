@@ -2,9 +2,9 @@
 // called, 1 first, then 2 and so on: whoever taps it first takes the point. A wrong tap freezes you for a moment.
 
 import { Scene, PLAYERS, buzz, sfx, leader } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, shine } from '../draw.js'
 
-const COUNT = 25, FREEZE = 0.7
+const COUNT = 25, FREEZE = 0.7, PAINT = ['#FF8A5C', '#FFC93D', '#7BD88F', '#5CC8E0', '#B48CFF']
 
 /** COUNT spots in a w by h box, none closer than 2r + gap: the same layout for both halves. */
 export function scatter(w, h, r, random = Math.random) {
@@ -29,7 +29,7 @@ export class NumberHunt extends Scene {
     const { spots, r } = scatter(this.W - 20, bottom - top, 24)
     this.r = r
     /** Number n sits at spots[n - 1], in local coordinates. */
-    this.spots = spots.map(p => ({ x: p.x + 10, y: p.y + top, spin: (Math.random() - 0.5) * 0.6, owner: null, t: 0 }))
+    this.spots = spots.map(p => ({ x: p.x + 10, y: p.y + top, spin: (Math.random() - 0.5) * 0.6, owner: null, t: 0, ox: 0, oy: 0, vx: 0, vy: 0 }))
     this.next = 1
     this.score = [0, 0]
     this.frozen = [-9, -9]
@@ -37,16 +37,29 @@ export class NumberHunt extends Scene {
 
   drawStatic(ctx) { this.ground(ctx, 'festival') }
 
+  tick(dt) {
+    // Every ball hangs on a spring about its own place.
+    for (const s of this.spots) {
+      s.vx += (-s.ox * 130 - s.vx * 7) * dt
+      s.vy += (-s.oy * 130 - s.vy * 7) * dt
+      s.ox += s.vx * dt
+      s.oy += s.vy * dt
+    }
+  }
+
   draw(ctx) {
     const t = this.time
     for (const pl of PLAYERS) {
       const a = this.angle(pl), shake = t - this.frozen[pl] < FREEZE ? Math.sin(t * 60) * 3 : 0
       this.spots.forEach((s, k) => {
-        const n = k + 1, p = this.sp(s.x + shake, s.y, pl), pop = s.owner !== null ? Math.max(0, 1 - (t - s.t) * 4) : 0
+        const n = k + 1, p = this.sp(s.x + s.ox + shake, s.y + s.oy, pl), pop = s.owner !== null ? Math.max(0, 1 - (t - s.t) * 4) : 0
         const r = this.r * (1 + pop * 0.3)
-        disc(ctx, p.x, p.y, r, s.owner === null ? C.cream : PLAYER_COLOR[s.owner], 3)
+        const free = s.owner === null
+        disc(ctx, p.x + 2, p.y + (free ? 5 : 1), r, 'rgba(36,33,59,0.25)', 0, false)
+        disc(ctx, p.x, p.y, r * (free ? 1 : 0.86), free ? PAINT[n % 5] : PLAYER_COLOR[s.owner], 3.5, free)
+        if (free) { disc(ctx, p.x, p.y, r * 0.7, C.cream, 2, false); shine(ctx, p.x, p.y, r) }
         const text = n === 6 || n === 9 ? `${n}.` : `${n}`
-        label(ctx, text, p.x, p.y, r * (n > 9 ? 0.78 : 0.9), { fill: s.owner === null ? C.ink : C.white, outline: s.owner === null ? null : C.ink, angle: a + s.spin, alpha: s.owner === null ? 1 : 0.7 })
+        label(ctx, text, p.x, p.y, r * (n > 9 ? 0.76 : 0.88), { fill: s.owner === null ? C.ink : C.white, outline: s.owner === null ? null : C.ink, angle: a + s.spin, alpha: s.owner === null ? 1 : 0.7 })
       })
       if (this.next <= COUNT) {
         const b = this.sp(this.W / 2 - 40, this.H - 44, pl)
@@ -77,6 +90,8 @@ export class NumberHunt extends Scene {
     s.t = this.time
     this.score[pl]++
     this.next++
+    // The ones around it are knocked aside.
+    for (const o of this.spots) { const dx = o.x - s.x, dy = o.y - s.y, d = Math.hypot(dx, dy); if (d && d < 120) (o.vx += (dx / d) * (120 - d) * 2.6), (o.vy += (dy / d) * (120 - d) * 2.6) }
     this.bump(this, 'callBump', 1.3)
     const p = this.sp(s.x, s.y, pl)
     this.confetti(p.x, p.y, [PLAYER_COLOR[pl], C.yellow, C.white], 10)

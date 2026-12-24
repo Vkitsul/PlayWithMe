@@ -3,7 +3,7 @@
 // you for a moment. The flips get quicker. First to five.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, label, seg } from '../draw.js'
 import { critter } from '../critters.js'
 
 const GOAL = 5, FREEZE = 1, KINDS = 4, NUMBERS = 3
@@ -53,6 +53,8 @@ export class Snap extends Scene {
     const at = { x: this.W / 2, y: this.H * 0.45 }
     if (same(this.top, this.prev)) {
       this.score[pl]++
+      this.slap = { pl, card: this.top, t: this.time }
+      this.shake(5)
       this.prev = null
       this.top = null
       this.flipAt = this.time + 1
@@ -74,19 +76,41 @@ export class Snap extends Scene {
 
   drawStatic(ctx) { this.tabletop(ctx, 'cafe') }
 
+  /** A card on its way: the fresh one slides in from the pack and turns over, the other gives it room. */
   card(ctx, pl, lx, card, fresh) {
-    const p = this.sp(lx, this.H - 74, pl), w = 78, h = 104, k = fresh ? Math.min(1, (this.time - this.flippedAt) / 0.12) : 1
+    const u = card ? Math.min(1, (this.time - this.flippedAt) / 0.22) : 1, e = 1 - (1 - u) ** 3, turn = fresh ? Math.cos((1 - e) * Math.PI) : 1, k = Math.max(0.04, Math.abs(turn)), back = turn < 0
+    const p = this.sp(lx + (1 - e) * (fresh ? 80 : 96), this.H - 74, pl), w = 82, h = 110
     ctx.save()
     ctx.translate(p.x, p.y)
-    ctx.rotate(this.angle(pl))
-    ctx.scale(k, 1)
-    box(ctx, -w / 2, -h / 2 + 4, w, h, C.ink, { r: 12 })
-    box(ctx, -w / 2, -h / 2, w, h, card ? C.cream : 'rgba(255,255,255,0.25)', { stroke: C.ink, line: 3, r: 12 })
-    if (card) {
+    ctx.rotate(this.angle(pl) + (fresh ? (1 - e) * 0.2 : 0))
+    ctx.scale(k * (1 + (fresh ? Math.sin(u * Math.PI) * 0.12 : 0)), 1 + (fresh ? Math.sin(u * Math.PI) * 0.12 : 0))
+    if (card) box(ctx, -w / 2 + 3, -h / 2 + 7, w, h, 'rgba(36,20,10,0.35)', { r: 12 })
+    box(ctx, -w / 2, -h / 2, w, h, card ? (back ? PLAYER_COLOR[pl] : C.cream) : 'rgba(255,255,255,0.18)', { stroke: card ? C.ink : 'rgba(36,33,59,0.35)', line: 3, r: 12 })
+    if (card && back) for (let y = -3; y < 4; y++) for (let x = -2; x < 3; x++) box(ctx, x * 14 - 4, y * 14 - 4, 8, 8, 'rgba(255,255,255,0.4)', { r: 4 })
+    if (card && !back) {
+      box(ctx, -w / 2 + 6, -h / 2 + 6, w - 12, h - 12, 'rgba(0,0,0,0)', { stroke: 'rgba(36,33,59,0.14)', line: 2, r: 8 })
       ctx.translate(0, 4)
       critter(ctx, card.kind, card.n, 24)
     }
     ctx.restore()
+  }
+
+  /** The winner's hand comes down flat on the two cards. */
+  hand(ctx, pl, s) {
+    const u = Math.min(1, s / 0.09), out = Math.max(0, (s - 0.6) / 0.35)
+    this.facing(ctx, this.W / 2, this.H - 82 - out * 260, pl, () => {
+      const z = 1.5 - u * 0.5
+      ctx.globalAlpha = Math.max(0, 1 - out)
+      if (u === 1 && s < 0.45) for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2, r = 74 + s * 60; seg(ctx, Math.cos(a) * r, Math.sin(a) * r, Math.cos(a) * (r + 16), Math.sin(a) * (r + 16), C.yellow, 6) }
+      ctx.scale(z, z)
+      for (const [w, col] of [[25, C.ink], [17, PLAYER_COLOR[this.slap.pl]]]) {
+        for (const [x, y, q, r] of [[-20, 0, -31, -42], [-7, -4, -10, -54], [7, -4, 11, -52], [20, 0, 31, -38], [-20, 22, -47, 8]]) seg(ctx, x, y, q, r, col, w)
+        const g = (w - 17) / 2
+        box(ctx, -31 - g, -14 - g, 62 + g * 2, 58 + g * 2, col, { r: 22 })
+        box(ctx, -19 - g, 34 - g, 38 + g * 2, 34 + g * 2, w > 20 ? C.ink : C.white, { r: 8 })
+      }
+      ctx.globalAlpha = 1
+    })
   }
 
   draw(ctx) {
@@ -94,6 +118,14 @@ export class Snap extends Scene {
     for (const pl of PLAYERS) {
       this.card(ctx, pl, this.W / 2 - 48, this.prev, false)
       this.card(ctx, pl, this.W / 2 + 48, this.top, true)
+      const s = this.slap ? t - this.slap.t : 9
+      if (s < 0.95) {
+        const was = this.flippedAt
+        this.flippedAt = -9
+        for (const x of [-48, 48]) this.card(ctx, pl, this.W / 2 + x, this.slap.card, false)
+        this.flippedAt = was
+        if (pl === this.slap.pl) this.hand(ctx, pl, s)
+      }
       const frozen = t - this.frozen[pl] < FREEZE
       const p = this.sp(this.W / 2, 150, pl)
       label(ctx, frozen ? 'Frozen!' : 'Tap to snap', p.x, p.y, 24, { angle: this.angle(pl), fill: frozen ? '#FF7A85' : C.white, alpha: frozen ? 1 : 0.8 })

@@ -3,7 +3,7 @@
 // bump each other. First round the lap wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, seg, shine } from '../draw.js'
 
 export const M = 160, HALF = 34, R = 12, FRICTION = 1.5, STOP = 10, MAX = 950
 
@@ -43,22 +43,29 @@ export class CapRace extends Scene {
   drawStatic(ctx) {
     this.ground(ctx, 'courtyard')
     const loop = [...this.track, this.track[0]]
-    for (const [w, c] of [[2 * HALF + 10, C.ink], [2 * HALF, '#9AA3B5'], [4, 'rgba(255,255,255,0.6)']]) {
+    // Kerbs in red and white round the tarmac, and a dashed line down the middle.
+    for (const [w, c, dash] of [[2 * HALF + 22, C.ink, []], [2 * HALF + 14, C.white, []], [2 * HALF + 14, '#F0566B', [17, 17]], [2 * HALF + 2, C.ink, []], [2 * HALF - 2, '#6E7690', []], [2 * HALF - 16, '#7B849E', []], [3.5, 'rgba(255,255,255,0.7)', [12, 12]]]) {
       ctx.beginPath()
+      ctx.setLineDash(dash)
       loop.forEach((p, k) => (k ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)))
       ctx.lineWidth = w
       ctx.lineJoin = 'round'
       ctx.strokeStyle = c
       ctx.stroke()
     }
+    ctx.setLineDash([])
+    // Arrows show the way round.
+    for (const k of [20, 60, 100, 140]) { const p = this.track[k], q = this.track[k + 2]; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.atan2(q.y - p.y, q.x - p.x)); for (const s of [-1, 1]) seg(ctx, 7, 0, -6, s * 11, C.yellow, 6); ctx.restore() }
     const p = this.track[0], q = this.track[1], nx = -(q.y - p.y), ny = q.x - p.x, n = Math.hypot(nx, ny)
-    seg(ctx, p.x - (nx / n) * HALF, p.y - (ny / n) * HALF, p.x + (nx / n) * HALF, p.y + (ny / n) * HALF, C.white, 6)
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 8; c++) { const s = (c - 3.5) * (HALF / 4), t = (r - 0.5) * 7; ctx.save(); ctx.translate(p.x + (nx / n) * s + (ny / n) * t, p.y + (ny / n) * s - (nx / n) * t); ctx.rotate(Math.atan2(ny, nx)); box(ctx, -HALF / 8, -3.5, HALF / 4, 7, (r + c) % 2 ? C.ink : C.white); ctx.restore() }
   }
 
   touchDown(id, x, y, pl) {
     if (!this.live || this.over || this.moving || pl !== this.turn) return
     this.swipe = { id, x, y, t: this.time }
   }
+
+  touchMove(id, x, y) { if (this.swipe?.id === id) Object.assign(this.swipe, { nx: x, ny: y }) }
 
   touchUp(id, x, y) {
     const s = this.swipe
@@ -91,6 +98,7 @@ export class CapRace extends Scene {
       const f = Math.exp(-FRICTION * dt)
       c.vx *= f
       c.vy *= f
+      c.a = (c.a ?? 0) + (c.vx + c.vy) * dt * 0.03
       if (Math.hypot(c.vx, c.vy) < STOP) c.vx = c.vy = 0
       // Off the track: back to where it stood before this flick.
       if (this.nearest(c.x, c.y).d > HALF) {
@@ -103,7 +111,7 @@ export class CapRace extends Scene {
     const [a, b] = this.caps, dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy)
     if (dist < 2 * R && dist) {
       const nx = dx / dist, ny = dy / dist, rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny
-      if (rel > 0) (a.vx -= rel * nx), (a.vy -= rel * ny), (b.vx += rel * nx), (b.vy += rel * ny), sfx('tap')
+      if (rel > 0) (a.vx -= rel * nx), (a.vy -= rel * ny), (b.vx += rel * nx), (b.vy += rel * ny), sfx('tap'), this.spark(a.x + nx * R, a.y + ny * R, Math.min(1, rel / 500), C.yellow)
       const push = (2 * R - dist) / 2
       a.x -= nx * push; a.y -= ny * push
       b.x += nx * push; b.y += ny * push
@@ -123,9 +131,28 @@ export class CapRace extends Scene {
   }
 
   draw(ctx) {
+    const w = this.swipe
+    if (w?.nx !== undefined) { const c = this.caps[this.turn], dx = w.nx - w.x, dy = w.ny - w.y, d = Math.hypot(dx, dy); if (d > 8) for (let k = 1; k < 7; k++) disc(ctx, c.x + (dx / d) * k * 15, c.y + (dy / d) * k * 15, 4.5 - k * 0.5, C.white, 2, false) }
     for (const c of this.caps) {
-      disc(ctx, c.x, c.y, R, PLAYER_COLOR[c.pl], 3)
-      disc(ctx, c.x, c.y, R * 0.6, 'rgba(255,255,255,0.35)', 0, false)
+      const v = Math.hypot(c.vx, c.vy), r = R + (!this.moving && !this.over && c.pl === this.turn ? 1 + Math.sin(this.time * 6) : 0)
+      if (v > 60) for (const s of [-1, 1]) seg(ctx, c.x - (c.vy / v) * 7 * s, c.y + (c.vx / v) * 7 * s, c.x - (c.vy / v) * 7 * s - c.vx * 0.06, c.y + (c.vx / v) * 7 * s - c.vy * 0.06, 'rgba(255,255,255,0.4)', 3)
+      disc(ctx, c.x + 2, c.y + 5, r + 1, 'rgba(20,18,40,0.35)', 0, false)
+      // A bottle cap: crimped all round, with a star stamped on it.
+      ctx.save()
+      ctx.translate(c.x, c.y)
+      ctx.rotate(c.a ?? 0)
+      ctx.beginPath()
+      for (let k = 0; k <= 56; k++) { const a = (k / 56) * Math.PI * 2, q = r + 1.2 * Math.sin(a * 14); ctx.lineTo(Math.cos(a) * q, Math.sin(a) * q) }
+      ctx.closePath()
+      ctx.fillStyle = PLAYER_COLOR[c.pl]
+      ctx.fill()
+      ctx.lineWidth = 3
+      ctx.strokeStyle = C.ink
+      ctx.stroke()
+      disc(ctx, 0, 0, r * 0.68, 'rgba(255,255,255,0.3)', 1.5, false)
+      label(ctx, '★', 0, 0.5, 12, { fill: C.white, outline: null })
+      ctx.restore()
+      shine(ctx, c.x, c.y, r)
     }
     for (const pl of PLAYERS) {
       const a = this.angle(pl), s = this.sp(this.W / 2, 72, pl), share = c => Math.max(0, Math.min(99, Math.floor(c.laps * 100)))

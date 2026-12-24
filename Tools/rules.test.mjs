@@ -3128,6 +3128,8 @@ console.log(`${listed.length} games, each with its cover`)
     for (let k = 0; k < n; k++) { const free = y.findIndex((d, j) => d >= 0 && og.ahead(j, d).every(q => y[q] < 0)); assert.ok(free >= 0, 'Off You Go: there is always one that can go'); y[free] = -1 }
   }
   const pic = await import('../docs/js/games/pictureswap.js')
+  const { existsSync } = await import('node:fs')
+  for (const a of pic.ART) assert.ok(existsSync(new URL(`../docs/img/covers/${a}.webp`, import.meta.url)), `picture swap: no cover ${a}`)
   for (const n of [9, 16]) for (let i = 0; i < 100; i++) { const o = pic.jumble(n); assert.ok(new Set(o).size === n && o.filter((v, k) => v === k).length < 2, 'Picture Swap: well shuffled') }
   const mm = await import('../docs/js/games/mapmaker.js')
   for (const n of mm.LANDS) for (let i = 0; i < 40; i++) {

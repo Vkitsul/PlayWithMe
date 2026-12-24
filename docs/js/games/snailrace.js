@@ -45,7 +45,10 @@ export class SnailRace extends Scene {
   draw(ctx) {
     for (const pl of PLAYERS) {
       const me = this.snails[pl], a = this.angle(pl), hidden = this.time < me.hide
-      const ly = 90 + (this.H - 130) * (me.n / STEPS), p = this.sp(this.W / 2, ly, pl)
+      // The body creeps after its head: it stretches with each step, then draws itself in.
+      const want = 90 + (this.H - 130) * (me.n / STEPS), show = this.show ??= [90, 90], pull = want - show[pl]
+      show[pl] += pull * 0.16
+      const ly = show[pl], long = Math.min(0.22, pull * 0.025), p = this.sp(this.W / 2, ly, pl)
       // Pebbles along the path, one for every few steps.
       for (let k = 0; k < 9; k++) for (const side of [-1, 1]) { const q = this.sp(this.W / 2 + side * (44 + (k % 3) * 5), 90 + ((this.H - 150) * k) / 8, pl); disc(ctx, q.x, q.y, 5 + (k % 2) * 2, k % 2 ? '#C7D0DA' : '#E3D6C4', 2.5, false) }
       // A slime trail back to the start.
@@ -53,14 +56,14 @@ export class SnailRace extends Scene {
       ctx.beginPath()
       ctx.moveTo(s0.x, s0.y)
       ctx.lineTo(p.x, p.y)
-      ctx.lineWidth = 14
-      ctx.strokeStyle = 'rgba(255,255,255,0.3)'
-      ctx.stroke()
+      ctx.lineCap = 'round'
+      for (const [w, col] of [[24, 'rgba(255,255,255,0.22)'], [14, 'rgba(225,255,240,0.4)']]) { ctx.lineWidth = w; ctx.strokeStyle = col; ctx.stroke() }
+      for (let y = 100; y < ly - 24; y += 17) { const q = this.sp(this.W / 2 + Math.sin(y) * 7, y, pl); disc(ctx, q.x, q.y, 1.6 + 1.2 * Math.sin(this.time * 3 + y), 'rgba(255,255,255,0.85)', 0, false) }
       ctx.save()
       ctx.translate(p.x, p.y)
       ctx.rotate(a)
       ctx.rotate(-Math.PI / 2)
-      ctx.scale(1.8, 1.8)
+      ctx.scale(1.8 * (1 + long), 1.8 * (1 - long * 0.6))
       snail(ctx, PLAYER_COLOR[pl], { hidden, sway: Math.sin(this.time * 6 + pl) * 1.5 })
       ctx.restore()
       const t = this.sp(this.W / 2, 40, pl)

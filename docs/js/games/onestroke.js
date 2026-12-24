@@ -2,7 +2,7 @@
 // twice. Where you start matters. Lift, and you begin again. The same figure for both. First to five.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, seg, shine } from '../draw.js'
 
 export const GOAL = 5, N = 3
 const GAP = 92, LOW = 116
@@ -38,7 +38,16 @@ export class OneStroke extends Scene {
     this.p = PLAYERS.map(() => ({ id: null, path: [], used: new Set(), x: 0, y: 0 }))
   }
 
-  drawStatic(ctx) { this.tabletop(ctx, 'cafe') }
+  drawStatic(ctx) {
+    this.tabletop(ctx, 'cafe')
+    // A pin board with a wooden rim for each player.
+    for (const pl of PLAYERS) {
+      const p = this.sp(this.W / 2, LOW + GAP, pl), s = GAP + 44
+      box(ctx, p.x - s, p.y - s + 6, s * 2, s * 2, 'rgba(36,20,10,0.4)', { r: 22 })
+      box(ctx, p.x - s, p.y - s, s * 2, s * 2, '#A5693B', { stroke: C.ink, line: 5, r: 22 })
+      box(ctx, p.x - s + 11, p.y - s + 11, s * 2 - 22, s * 2 - 22, '#2F6E5A', { stroke: 'rgba(36,33,59,0.6)', line: 3, r: 14 })
+    }
+  }
 
   at(i) { return { x: this.W / 2 + ((i % N) - 1) * GAP, y: LOW + Math.floor(i / N) * GAP } }
 
@@ -84,11 +93,13 @@ export class OneStroke extends Scene {
     for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl), dot = i => this.sp(this.at(i).x, this.at(i).y, pl)
       if (this.live || this.over) {
-        for (const k of this.fig.lines) { const p = dot(Math.floor(k / 9)), q = dot(k % 9); seg(ctx, p.x, p.y, q.x, q.y, C.ink, 14); seg(ctx, p.x, p.y, q.x, q.y, C.cream, 8) }
-        for (const k of me.used) { const p = dot(Math.floor(k / 9)), q = dot(k % 9); seg(ctx, p.x, p.y, q.x, q.y, PLAYER_COLOR[pl], 9) }
-        if (me.id !== null) { const p = dot(me.path.at(-1)), q = this.sp(me.x, me.y, pl); seg(ctx, p.x, p.y, q.x, q.y, PLAYER_COLOR[pl], 5) }
+        for (const k of this.fig.lines) { const p = dot(Math.floor(k / 9)), q = dot(k % 9); seg(ctx, p.x, p.y, q.x, q.y, 'rgba(20,50,40,0.6)', 14); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.setLineDash([1, 11]); ctx.lineCap = 'round'; ctx.lineWidth = 7; ctx.strokeStyle = C.cream; ctx.stroke(); ctx.setLineDash([]) }
+        // The yarn wound so far, twisted, and its loose end up to the finger.
+        const yarn = (p, q, sag = 0) => { for (const [w, col, dash] of [[15, C.ink, []], [9.5, PLAYER_COLOR[pl], []], [9.5, 'rgba(255,255,255,0.4)', [3, 7]]]) { ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.quadraticCurveTo((p.x + q.x) / 2 + sag, (p.y + q.y) / 2 + sag, q.x, q.y); ctx.setLineDash(dash); ctx.lineCap = dash.length ? 'butt' : 'round'; ctx.lineWidth = w; ctx.strokeStyle = col; ctx.stroke() } ctx.setLineDash([]) }
+        for (const k of me.used) yarn(dot(Math.floor(k / 9)), dot(k % 9))
+        if (me.id !== null) { const q = this.sp(me.x, me.y, pl); yarn(dot(me.path.at(-1)), q, Math.sin(this.time * 9) * 7); disc(ctx, q.x, q.y, 9, PLAYER_COLOR[pl], 3.5) }
       }
-      for (let i = 0; i < 9; i++) disc(ctx, dot(i).x, dot(i).y, i === me.path.at(-1) ? 15 : 11, i === me.path.at(-1) ? PLAYER_COLOR[pl] : C.white, 4, false)
+      for (let i = 0; i < 9; i++) { const q = dot(i), end = i === me.path.at(-1), r = end ? 15 + Math.sin(this.time * 9) : 11; disc(ctx, q.x + 2, q.y + 5, r, 'rgba(12,34,28,0.45)', 0, false); disc(ctx, q.x, q.y, r, end ? PLAYER_COLOR[pl] : '#F2E3C6', 4, false); shine(ctx, q.x, q.y, r) }
       const t = this.sp(this.W / 2, 30, pl)
       label(ctx, `You ${this.score[pl]} · them ${this.score[1 - pl]} · lines ${me.used.size} of ${this.fig.lines.size}`, t.x, t.y, 17, { angle: a })
     }
