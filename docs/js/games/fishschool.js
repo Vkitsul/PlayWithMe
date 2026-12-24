@@ -51,7 +51,7 @@ export class FishSchool extends Scene {
   begin() { for (const me of this.p) me.t = 0 }
 
   /** The first fish of the school are the ones that shine; nothing on the screen says so later. */
-  gather(me) { Object.assign(me, { fish: school(SCHOOLS[me.k][1], SCHOOLS[me.k][2]), t: 0, got: new Set(), bad: -1 }) }
+  gather(me) { Object.assign(me, { fish: school(SCHOOLS[me.k][1], SCHOOLS[me.k][2]), t: 0, got: new Set(), bad: -1, fled: 9e9 }) }
 
   stopped(me) { return me.t > SHINE + SWIM }
 
@@ -64,6 +64,7 @@ export class FishSchool extends Scene {
     if (d > 36 || me.got.has(i)) return
     if (i >= SCHOOLS[me.k][0]) {
       me.bad = i
+      me.fled = this.time
       sfx('splat')
       buzz(25)
       return this.after(1, () => this.gather(me))
@@ -86,29 +87,53 @@ export class FishSchool extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
+      // Light ripples over the bottom, and bubbles rise.
+      this.facing(ctx, 0, 0, pl, () => {
+        for (let k = 0; k < 14; k++) { const x = (k * 83) % this.W, y = -70 - ((k * 59) % (this.H - 80)); ctx.beginPath(); ctx.ellipse(x + Math.sin(this.time * 0.7 + k) * 12, y, 26 + Math.sin(this.time * 1.2 + k) * 7, 7, 0.3, 0.4, 2.6); ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.stroke() }
+        for (let k = 0; k < 6; k++) { const u = (this.time * 0.16 + k * 0.37) % 1; disc(ctx, 40 + k * 61 + Math.sin(u * 9 + k) * 6, -60 - u * (this.H - 60), 3 + (k % 3) * 1.6, 'rgba(255,255,255,0.35)', 1.5, false) }
+      })
       const me = this.p[pl], a = this.angle(pl), on = this.live || this.over, shine = on && (me.t < SHINE || me.bad >= 0 || this.over), n = SCHOOLS[me.k][0]
       if (on) me.fish.forEach((f, i) => {
-        const p = this.sp(f.x, f.y, pl), got = me.got.has(i)
+        // Startled fish dart away from the wrong tap.
+        const run = Math.max(0, this.time - me.fled) * 190, p = this.sp(f.x + Math.cos(f.a) * run, f.y + Math.sin(f.a) * run, pl), got = me.got.has(i)
+        const go = me.t > SHINE && !this.stopped(me) || run, wag = Math.sin(this.time * (go ? 17 : 5) + i * 1.9) * (go ? 0.5 : 0.22)
+        ctx.beginPath()
+        ctx.ellipse(p.x + 5, p.y + 9, 19, 11, -f.a + a, 0, Math.PI * 2)
+        ctx.fillStyle = 'rgba(12,40,80,0.22)'
+        ctx.fill()
         if (got || me.bad === i || (shine && i < n)) { circle(ctx, p.x, p.y, 27 + (got ? 0 : Math.sin(this.time * 9) * 2)); ctx.fillStyle = me.bad === i ? '#FF7A6B' : got ? PLAYER_COLOR[pl] : C.yellow; ctx.fill() }
         ctx.save()
         ctx.translate(p.x, p.y)
-        ctx.rotate(-f.a + a)
+        ctx.rotate(-f.a + a - wag * 0.18)
+        ctx.scale(1.16, 1.16)
         ctx.lineWidth = 4
         ctx.strokeStyle = C.ink
         ctx.fillStyle = '#FF9A3D'
+        ctx.lineJoin = 'round'
+        // Side fins that paddle, a tail that beats, then the body with its pale back and scales.
+        for (const s of [-1, 1]) { ctx.save(); ctx.translate(1, s * 9); ctx.rotate(s * (0.7 + wag * 0.6)); ctx.beginPath(); ctx.ellipse(-5, 0, 8, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore() }
+        ctx.save()
+        ctx.translate(-12, 0)
+        ctx.rotate(wag)
         ctx.beginPath()
-        ctx.moveTo(-10, 0)
-        ctx.lineTo(-24, -10)
-        ctx.lineTo(-24, 10)
+        ctx.moveTo(2, 0)
+        ctx.quadraticCurveTo(-8, -3, -16, -11)
+        ctx.quadraticCurveTo(-11, 0, -16, 11)
+        ctx.quadraticCurveTo(-8, 3, 2, 0)
         ctx.closePath()
         ctx.fill()
         ctx.stroke()
+        ctx.restore()
         ctx.beginPath()
         ctx.ellipse(0, 0, 17, 11, 0, 0, Math.PI * 2)
         ctx.fill()
         ctx.stroke()
-        disc(ctx, 9, -3, 2, C.ink, 0, false)
+        ctx.beginPath()
+        ctx.ellipse(-1, 0, 11, 3.5, 0, 0, Math.PI * 2)
+        ctx.fillStyle = 'rgba(255,240,200,0.75)'
+        ctx.fill()
+        for (const s of [-1, 1]) { disc(ctx, 10, s * 5.5, 3.2, C.white, 1.5, false); disc(ctx, 11, s * 5.5, 1.6, C.ink, 0, false) }
         ctx.restore()
       })
       const t = this.sp(this.W / 2, 18, pl), u = this.sp(this.W / 2, 42, pl)

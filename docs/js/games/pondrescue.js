@@ -49,6 +49,8 @@ export class PondRescue extends Scene {
     this.timeLeft = DURATION
     this.boats = drift(this.W)
     this.p = PLAYERS.map(fresh)
+    this.rings = PLAYERS.map(() => [])
+    this.stroke = [0, 0]
   }
 
   get now() { return DURATION - this.timeLeft }
@@ -77,6 +79,11 @@ export class PondRescue extends Scene {
   tick(dt) {
     for (const pl of PLAYERS) {
       const me = this.p[pl], got = row(me, this.boats, this.now, dt), s = this.sp(me.x, me.y, pl)
+      // Each stroke leaves two rings where the oars dip.
+      const v = Math.hypot(me.vx, me.vy), was = this.stroke[pl]
+      this.stroke[pl] += dt * (2 + v * 0.045)
+      if (v > 40 && Math.floor(was / Math.PI) !== Math.floor(this.stroke[pl] / Math.PI)) for (const e of [-1, 1]) this.rings[pl].push({ x: me.x + e * 34, y: me.y, t: this.time })
+      this.rings[pl] = this.rings[pl].filter(q => this.time - q.t < 1.1)
       if (got === 'scoop') { sfx('pop'); buzz(8); this.puff(s.x, s.y, C.white, 12, 6) }
       else if (got) { sfx('cheer'); buzz(15); this.pop(`+${got}`, { players: [pl], at: { x: JETTY.x, y: JETTY.y + 45 }, size: 30, color: C.yellow, hold: 0.2 }) }
     }
@@ -85,8 +92,8 @@ export class PondRescue extends Scene {
   }
 
   /** A folded boat at local (x, y). */
-  paper(ctx, pl, x, y, fill, k = 1) {
-    const at = (dx, dy) => { const p = this.sp(x + dx * k, y + dy * k, pl); return [p.x, p.y] }
+  paper(ctx, pl, x, y, fill, k = 1, tilt = 0) {
+    const cs = Math.cos(tilt) * k, sn = Math.sin(tilt) * k, at = (dx, dy) => { const p = this.sp(x + dx * cs - dy * sn, y + dx * sn + dy * cs, pl); return [p.x, p.y] }
     ctx.lineJoin = 'round'
     ctx.lineWidth = 3 * k
     ctx.strokeStyle = C.ink
@@ -101,10 +108,13 @@ export class PondRescue extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], t = this.sp(this.W / 2, 22, pl)
-      if (this.live || this.over) this.boats.forEach((b, i) => { if (afloat(b, this.now) && !me.took.has(i)) { const p = where(b, this.now); if (p.x > -8 && p.x < this.W + 8) this.paper(ctx, pl, p.x, p.y, SAIL[i % 4]) } })
-      const at = (dx, dy) => { const p = this.sp(me.x + dx, me.y + dy, pl); return [p.x, p.y] }, pull = Math.sin(this.time * 7) * Math.min(1, Math.hypot(me.vx, me.vy) / 90) * 9
+      if (this.live || this.over) this.boats.forEach((b, i) => { if (afloat(b, this.now) && !me.took.has(i)) { const p = where(b, this.now); if (p.x > -8 && p.x < this.W + 8) { const q = this.sp(p.x, p.y - 6, pl); ctx.beginPath(); ctx.ellipse(q.x, q.y, 22 + Math.sin(this.time * 3 + i) * 3, 7, 0, 0, Math.PI * 2); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.stroke(); this.paper(ctx, pl, p.x, p.y, SAIL[i % 4], 1.12, Math.sin(this.time * 1.7 + i * 2) * 0.2) } } })
+      for (const q of this.rings[pl]) { const u = (this.time - q.t) / 1.1, c = this.sp(q.x, q.y, pl); ctx.beginPath(); ctx.ellipse(c.x, c.y, 5 + u * 17, 3 + u * 9, 0, 0, Math.PI * 2); ctx.lineWidth = 3 * (1 - u); ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.stroke() }
+      // The boat leans towards where it goes; the oars keep time with its speed.
+      const lean = Math.max(-0.45, Math.min(0.45, -me.vx / 380)), cs = Math.cos(lean), sn = Math.sin(lean)
+      const at = (dx, dy) => { const p = this.sp(me.x + dx * cs - dy * sn, me.y + dx * sn + dy * cs, pl); return [p.x, p.y] }, pull = Math.sin(this.stroke[pl] * 2) * Math.min(1, Math.hypot(me.vx, me.vy) / 90) * 11
       for (const s of [-1, 1]) seg(ctx, ...at(s * 14, 0), ...at(s * 36, pull - 4), '#7A5236', 5)
       for (const [w, col] of [[38, C.ink], [30, '#B5713C'], [19, '#8A5229']]) seg(ctx, ...at(-10, 0), ...at(10, 0), col, w)
       for (const s of [-1, 1]) for (const [w, col] of [[13, C.ink], [8, '#D99A5B']]) seg(ctx, ...at(s * 35, pull - 6), ...at(s * 38, pull + 6), col, w)

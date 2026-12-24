@@ -21,7 +21,7 @@ export class BugLoop extends Scene {
 
   build() {
     const all = Array.from({ length: BUGS + WASPS }, (_, i) => this.bug(i >= BUGS))
-    this.p = PLAYERS.map(() => ({ bugs: all.map(b => ({ ...b })), id: null, loop: [], score: 0, stung: -9 }))
+    this.p = PLAYERS.map(() => ({ bugs: all.map(b => ({ ...b })), id: null, loop: [], score: 0, stung: -9, snare: null }))
   }
 
   begin() { this.t0 = this.time }
@@ -60,6 +60,9 @@ export class BugLoop extends Scene {
     me.score += worth(n)
     sfx(n > 2 ? 'cheer' : 'pop')
     buzz(8)
+    // The string pulls tight round the catch.
+    const mid = { x: got.reduce((s, b) => s + b.x, 0) / n, y: got.reduce((s, b) => s + b.y, 0) / n }
+    me.snare = { loop, got, mid, t: this.time }
     const m = this.sp(got[0].x, got[0].y, pl)
     this.pop(`+${worth(n)}`, { players: [pl], at: m, size: 30, color: PLAYER_COLOR[pl], hold: 0.1 })
     me.bugs = me.bugs.map(b => (got.includes(b) ? this.bug(false) : b))
@@ -81,10 +84,27 @@ export class BugLoop extends Scene {
   draw(ctx) {
     for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl)
-      for (const b of me.bugs) {
+      const sn = me.snare, tight = sn ? (this.time - sn.t) / 0.4 : 1
+      if (tight < 1) {
+        const e = tight * tight, pts = sn.loop.map(q => this.sp(q.x + (sn.mid.x - q.x) * e, q.y + (sn.mid.y - q.y) * e, pl))
+        ctx.beginPath()
+        for (const q of pts) ctx.lineTo(q.x, q.y)
+        ctx.closePath()
+        ctx.lineJoin = 'round'
+        for (const [col, w] of [[C.ink, 9], [PLAYER_COLOR[pl], 4]]) (ctx.strokeStyle = col), (ctx.lineWidth = w), ctx.stroke()
+      } else if (sn) {
+        const p = this.sp(sn.mid.x, sn.mid.y, pl)
+        this.spark(p.x, p.y, 0.8, '#FFD6DC')
+        me.snare = null
+      }
+      for (const b of [...me.bugs, ...(tight < 1 ? sn.got.map(q => ({ ...q, x: q.x + (sn.mid.x - q.x) * tight * tight, y: q.y + (sn.mid.y - q.y) * tight * tight, dir: q.dir + tight * 5 })) : [])]) {
         const p = this.sp(b.x, b.y, pl), k = Math.min(1, (this.time - b.born) * 3), d = b.dir * -1 + a, hx = Math.cos(d) * 9, hy = Math.sin(d) * 9
+        ctx.beginPath()
+        ctx.ellipse(p.x + (b.wasp ? 7 : 2), p.y + (b.wasp ? 12 : 4), 12 * k, 9 * k, 0, 0, Math.PI * 2)
+        ctx.fillStyle = 'rgba(30,60,30,0.22)'
+        ctx.fill()
         if (b.wasp) {
-          for (const e of [-1, 1]) disc(ctx, p.x - hy * e, p.y + hx * e, 7, 'rgba(255,255,255,0.85)', 2.5, false)
+          for (const e of [-1, 1]) disc(ctx, p.x - hy * e, p.y + hx * e, 7 + Math.sin(this.time * 50 + e) * 1.8, 'rgba(255,255,255,0.85)', 2.5, false)
           disc(ctx, p.x, p.y, 10, C.yellow, 3.5, false)
           seg(ctx, p.x - hy * 0.7, p.y + hx * 0.7, p.x + hy * 0.7, p.y - hx * 0.7, C.ink, 4)
           disc(ctx, p.x + hx, p.y + hy, 6.5, C.yellow, 3, false)

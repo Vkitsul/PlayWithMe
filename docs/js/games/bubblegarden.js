@@ -3,7 +3,7 @@
 // that stay also wall the bees in. The same bees for both. Whoever covers more of their garden in 35 seconds wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, circle, disc, label, seg } from '../draw.js'
+import { C, circle, disc, label, seg } from '../draw.js'
 
 export const TIME = 35, BEES = 5, BEE = 9, GROW = 62, SMALL = 14, LOW = 44, BREATH = 1.5
 const SPEED = 105
@@ -14,6 +14,7 @@ export function bounce(b, o) {
   if (d >= o.r + BEE || vn >= 0) return false
   b.vx -= (2 * vn * dx) / d
   b.vy -= (2 * vn * dy) / d
+  o.wob = 1
   return true
 }
 
@@ -52,7 +53,9 @@ export class BubbleGarden extends Scene {
   }
 
   tick(dt) {
-    for (const me of this.p) {
+    for (const pl of PLAYERS) {
+      const me = this.p[pl]
+      for (const o of me.done) o.wob = (o.wob ?? 1) * Math.exp(-3.5 * dt)
       for (const b of me.bees) {
         b.x += b.vx * dt
         b.y += b.vy * dt
@@ -65,6 +68,8 @@ export class BubbleGarden extends Scene {
       g.r += GROW * dt
       if (me.bees.some(b => Math.hypot(b.x - g.x, b.y - g.y) < g.r + BEE)) {
         Object.assign(me, { grow: null, rest: this.time + BREATH })
+        // It bursts into drops all round its rim.
+        for (let k = 0; k < 8; k++) { const p = this.sp(g.x + Math.cos(k * 0.785) * g.r, g.y + Math.sin(k * 0.785) * g.r, pl); this.puff(p.x, p.y, '#DDF3FF', 7, 2) }
         sfx('splat')
         buzz(20)
       } else if (g.x - g.r < 0 || g.x + g.r > this.W || g.y - g.r < LOW || g.y + g.r > this.H || me.done.some(o => Math.hypot(o.x - g.x, o.y - g.y) < o.r + g.r)) this.keep(me)
@@ -75,28 +80,57 @@ export class BubbleGarden extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl)
       for (const o of [...me.done, ...(me.grow ? [me.grow] : [])]) {
-        const p = this.sp(o.x, o.y, pl)
-        ctx.globalAlpha = o === me.grow ? 0.6 : 0.85
-        disc(ctx, p.x, p.y, o.r, PLAYER_COLOR[pl], 4, false)
-        ctx.globalAlpha = 1
-        disc(ctx, p.x - o.r * 0.35, p.y - o.r * 0.35, o.r * 0.16, 'rgba(255,255,255,0.7)', 0, false)
+        // A soap bubble: clear in the middle, coloured at the rim, trembling when a bee knocks it.
+        const p = this.sp(o.x, o.y, pl), grow = o === me.grow, wob = (grow ? 0.5 : (o.wob ?? 0)) * Math.sin(this.time * 26 + o.x) * 0.07
+        ctx.save()
+        ctx.translate(p.x, p.y)
+        ctx.scale(1 + wob, 1 - wob)
+        const g = ctx.createRadialGradient(-o.r * 0.25, -o.r * 0.3, o.r * 0.1, 0, 0, o.r), rgb = pl ? '255,90,107' : '62,139,255'
+        g.addColorStop(0, `rgba(${rgb},0.12)`)
+        g.addColorStop(0.7, `rgba(${rgb},0.34)`)
+        g.addColorStop(1, `rgba(${rgb},0.8)`)
+        circle(ctx, 0, 0, o.r)
+        ctx.fillStyle = g
+        ctx.fill()
+        ctx.lineWidth = 3.5
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+        ctx.lineCap = 'round'
+        for (const [col, r, u] of [['rgba(255,255,255,0.9)', 0.78, 3.5], ['rgba(255,240,150,0.6)', 0.86, 0.3], ['rgba(170,255,220,0.6)', 0.76, 0.5]]) { ctx.beginPath(); ctx.arc(0, 0, o.r * r, u, u + 1); ctx.lineWidth = Math.max(2, o.r * 0.07); ctx.strokeStyle = col; ctx.stroke() }
+        ctx.restore()
       }
       if (this.time < me.rest) {
         const p = this.sp(this.W / 2, 72, pl)
         label(ctx, 'Popped! Catch your breath…', p.x, p.y, 20, { angle: a, fill: '#FFB3BB' })
       }
       for (const b of me.bees) {
-        const p = this.sp(b.x, b.y, pl), flap = Math.sin(this.time * 40) * 3
-        for (const s of [-1, 1]) {
-          circle(ctx, p.x + s * 5, p.y - 8 - flap, 6)
-          ctx.fillStyle = 'rgba(255,255,255,0.85)'
+        // Seen from above, nose first, swaying as it flies.
+        this.facing(ctx, b.x, b.y, pl, () => {
+          disc(ctx, 6, 10, 8, 'rgba(36,33,59,0.18)', 0, false)
+          ctx.rotate(Math.atan2(-b.vy, b.vx) + Math.sin(this.time * 9 + b.x * 0.02) * 0.2)
+          for (const s of [-1, 1]) {
+            ctx.beginPath()
+            ctx.ellipse(-2, s * 10, 5, 9 + Math.sin(this.time * 55) * 2.5, s * -0.5, 0, Math.PI * 2)
+            ctx.fillStyle = 'rgba(255,255,255,0.85)'
+            ctx.fill()
+            ctx.lineWidth = 1.5
+            ctx.strokeStyle = 'rgba(36,33,59,0.6)'
+            ctx.stroke()
+          }
+          seg(ctx, -12, 0, -17, 0, C.ink, 3.5)
+          ctx.beginPath()
+          ctx.ellipse(0, 0, 12, 8.5, 0, 0, Math.PI * 2)
+          ctx.fillStyle = C.yellow
           ctx.fill()
-        }
-        disc(ctx, p.x, p.y, BEE, C.yellow, 3, false)
-        seg(ctx, p.x, p.y - 6, p.x, p.y + 6, C.ink, 4)
+          ctx.lineWidth = 3
+          ctx.strokeStyle = C.ink
+          ctx.stroke()
+          for (const x of [-6, 0]) seg(ctx, x, -5.5, x, 5.5, C.ink, 3.5)
+          for (const s of [-1, 1]) disc(ctx, 7.5, s * 3.5, 1.8, C.ink, 0, false)
+        })
       }
       const t = this.sp(this.W / 2, 22, pl)
       label(ctx, `Covered ${Math.round(this.share(me))}% · them ${Math.round(this.share(this.p[1 - pl]))}% · ${Math.ceil(Math.max(0, TIME - Math.max(0, this.time - this.t0)))} s`, t.x, t.y, 16, { angle: a })
