@@ -29,7 +29,7 @@ export class RubberBand extends Scene {
 
   build() {
     this.all = Array.from({ length: GOAL }, (_, i) => picture(4 + i))
-    this.p = PLAYERS.map(() => ({ k: 0, got: new Set(), id: null, at: -1, frozen: -9, x: 0, y: 0 }))
+    this.p = PLAYERS.map(() => ({ hum: new Map(), k: 0, got: new Set(), id: null, at: -1, frozen: -9, x: 0, y: 0 }))
   }
 
   peg(i, size, y) { return { x: this.W / 2 + ((i % N) - (N - 1) / 2) * size, y: y + (Math.floor(i / N) - (N - 1) / 2) * size } }
@@ -60,6 +60,7 @@ export class RubberBand extends Scene {
     me.at = to
     if (me.got.has(b)) return
     me.got.add(b)
+    me.hum.set(b, this.time)
     sfx('pop')
     buzz(5)
     if (me.got.size < this.all[me.k].length) return
@@ -76,18 +77,26 @@ export class RubberBand extends Scene {
       const me = this.p[pl], a = this.angle(pl), wrong = this.time - me.frozen < FREEZE
       const board = (size, y, bands, col, w, r) => {
         const m = this.sp(this.W / 2, y, pl), s = size * N
-        box(ctx, m.x - s / 2, m.y - s / 2, s, s, wrong && w > 5 ? '#A7A3B8' : '#E2BE86', { stroke: C.ink, line: 4, r: 14 })
+        box(ctx, m.x - s / 2, m.y - s / 2 + 6, s, s, 'rgba(10,8,40,0.4)', { r: 16 })
+        box(ctx, m.x - s / 2, m.y - s / 2, s, s, wrong && w > 5 ? '#A7A3B8' : '#E2BE86', { stroke: C.ink, line: 4.5, r: 16 })
+        for (let k = 1; k < 6; k++) { const y = m.y - s / 2 + (k * s) / 6; ctx.beginPath(); ctx.moveTo(m.x - s / 2 + 8, y); ctx.quadraticCurveTo(m.x, y + Math.sin(k * 2) * s * 0.05, m.x + s / 2 - 8, y + 2); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(120,70,30,0.22)'; ctx.stroke() }
         for (const b of bands) {
           const [p, q] = b.split('-').map(i => { const g = this.peg(+i, size, y); return this.sp(g.x, g.y, pl) })
-          for (const [c, k] of [[C.ink, w + 5], [col, w]]) seg(ctx, p.x, p.y, q.x, q.y, c, k)
+          // A band that has just snapped on goes on humming for a moment.
+          const age = w > 5 ? this.time - (me.hum.get(b) ?? -9) : 9, d = Math.hypot(q.x - p.x, q.y - p.y) || 1, hum = Math.sin(age * 60) * Math.exp(-age * 5) * Math.min(16, d * 0.12)
+          for (const [c, k] of [[C.ink, w + 5], [col, w], ['rgba(255,255,255,0.45)', w * 0.3]]) { ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.quadraticCurveTo((p.x + q.x) / 2 - ((q.y - p.y) / d) * hum, (p.y + q.y) / 2 + ((q.x - p.x) / d) * hum, q.x, q.y); ctx.lineCap = 'round'; ctx.lineWidth = k; ctx.strokeStyle = c; ctx.stroke() }
         }
-        for (let i = 0; i < N * N; i++) { const g = this.peg(i, size, y), p = this.sp(g.x, g.y, pl); disc(ctx, p.x, p.y, r, C.cream, r > 4 ? 3 : 1.5, false) }
+        for (let i = 0; i < N * N; i++) { const g = this.peg(i, size, y), p = this.sp(g.x, g.y, pl); if (r > 4) disc(ctx, p.x + 2, p.y + 5, r, 'rgba(90,50,20,0.35)', 0, false); disc(ctx, p.x, p.y, r, r > 4 ? '#F2E9DC' : C.cream, r > 4 ? 3.5 : 1.5, false); if (r > 4) disc(ctx, p.x - 2, p.y - 2.5, 2.4, C.white, 0, false) }
       }
       board(BIG, MID, me.got, PLAYER_COLOR[pl], 7, 8)
       board(SMALL, TOP, this.live || this.over ? this.all[me.k] : [], '#FF8A3D', 3.5, 3.5)
       if (me.id !== null) {
         const g = this.peg(me.at, BIG, MID), p = this.sp(g.x, g.y, pl), q = this.sp(me.x, me.y, pl)
-        seg(ctx, p.x, p.y, q.x, q.y, PLAYER_COLOR[pl], 4)
+        // Stretched thinner the further it is pulled.
+        const thin = Math.max(3, 8 - Math.hypot(q.x - p.x, q.y - p.y) * 0.025)
+        seg(ctx, p.x, p.y, q.x, q.y, C.ink, thin + 4)
+        seg(ctx, p.x, p.y, q.x, q.y, PLAYER_COLOR[pl], thin)
+        disc(ctx, q.x, q.y, 8, PLAYER_COLOR[pl], 3)
       }
       const t = this.sp(this.W / 2, 28, pl)
       label(ctx, `Picture ${me.k + 1} of ${GOAL} · them ${this.p[1 - pl].k + 1}`, t.x, t.y, 17, { angle: a })

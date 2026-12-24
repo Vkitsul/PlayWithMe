@@ -63,6 +63,7 @@ export class DiceTumble extends Scene {
     me.from = l
     const way = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'e' : 'w') : dy > 0 ? 'n' : 's', to = step(me.i, way)
     if (to < 0) return
+    me.turn = { way, was: me.die.t, from: me.i, t: this.time }
     Object.assign(me, { i: to, die: roll(me.die, way), rolls: me.rolls + 1 })
     sfx('tap')
     buzz(5)
@@ -77,17 +78,37 @@ export class DiceTumble extends Scene {
   draw(ctx) {
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl), m = this.sp(this.W / 2, MID, pl), s = N * CELL, g = this.goals[me.n], on = this.live || this.over
-      box(ctx, m.x - s / 2 - 5, m.y - s / 2 - 5, s + 10, s + 10, '#E2BE86', { stroke: C.ink, line: 5, r: 14 })
+      box(ctx, m.x - s / 2 - 12, m.y - s / 2 - 6, s + 24, s + 24, 'rgba(36,20,10,0.35)', { r: 20 })
+      box(ctx, m.x - s / 2 - 12, m.y - s / 2 - 12, s + 24, s + 24, '#A5693B', { stroke: C.ink, line: 5, r: 20 })
+      box(ctx, m.x - s / 2 - 2, m.y - s / 2 - 2, s + 4, s + 4, '#2F6E5A', { stroke: C.ink, line: 3, r: 10 })
       for (let i = 0; i < N * N; i++) {
         const q = this.xy(i), p = this.sp(q.x, q.y, pl), goal = on && i === g.at
-        box(ctx, p.x - 32, p.y - 32, 64, 64, goal ? '#9BD37E' : 'rgba(255,255,255,0.35)', { r: 10 })
+        box(ctx, p.x - 32, p.y - 32, 64, 64, goal ? '#9BE37E' : (i + Math.floor(i / N)) % 2 ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.18)', goal ? { stroke: C.ink, line: 3, r: 10 } : { r: 10 })
         if (goal && i !== me.i) label(ctx, `${g.face}`, p.x, p.y, 30, { angle: a })
       }
-      const q = this.xy(me.i), p = this.sp(q.x, q.y, pl)
-      box(ctx, p.x - 31, p.y - 31, 62, 62, '#B9C3D9', { stroke: C.ink, line: 4, r: 12 })
-      box(ctx, p.x - 17, p.y - 17, 34, 34, C.white, { stroke: C.ink, line: 3, r: 8 })
-      label(ctx, `${me.die.t}`, p.x, p.y, 25, { angle: a, fill: PLAYER_COLOR[pl] })
-      for (const [way, [x, y]] of Object.entries(WAYS)) { const f = this.sp(q.x + x * 24, q.y + y * 24, pl); label(ctx, `${me.die[way]}`, f.x, f.y, 13, { angle: a }) }
+      // The die rolls over its edge: the old top goes down in front while the new one comes up behind.
+      const r = me.turn, u = r ? Math.min(1, (this.time - r.t) / 0.18) : 1, q = this.xy(me.i), o = u < 1 ? this.xy(r.from) : q, [dx, dy] = u < 1 ? WAYS[r.way] : [0, 0]
+      this.facing(ctx, o.x + (q.x - o.x) * u, o.y + (q.y - o.y) * u, pl, () => {
+        box(ctx, -30, -24, 62, 62, 'rgba(10,30,24,0.45)', { r: 13 })
+        const up = 1 + Math.sin(u * Math.PI) * 0.1, face = (v, cx, cy, w, h, col) => {
+          if (w < 3 || h < 3) return
+          box(ctx, cx - w / 2, cy - h / 2, w, h, col, { stroke: C.ink, line: 4, r: Math.min(12, w / 2, h / 2) })
+          ctx.save()
+          ctx.translate(cx, cy)
+          ctx.scale(w / 62, h / 62)
+          box(ctx, -24, -26, 48, 5, 'rgba(255,255,255,0.8)', { r: 2.5 })
+          label(ctx, `${v}`, 0, 0, 32, { fill: PLAYER_COLOR[pl], outline: null })
+          ctx.restore()
+        }
+        ctx.scale(up, up)
+        if (u < 1) {
+          const L = 62, a1 = L * (1 - u), a2 = L * u
+          if (dx) { face(r.was, dx * (L - a1) / 2, 0, a1, L, '#C9D1E4'); face(me.die.t, -dx * (L - a2) / 2, 0, a2, L, '#FFFDF7') } else { face(r.was, 0, -dy * (L - a1) / 2, L, a1, '#C9D1E4'); face(me.die.t, 0, dy * (L - a2) / 2, L, a2, '#FFFDF7') }
+        } else {
+          face(me.die.t, 0, 0, 62, 62, '#FFFDF7')
+          for (const [way, [x, y]] of Object.entries(WAYS)) label(ctx, `${me.die[way]}`, x * 23, -y * 23, 13, { fill: '#6B7285', outline: null })
+        }
+      })
       const t = this.sp(this.W / 2, 40, pl)
       label(ctx, on ? `${g.face} on top, on the green · ${me.n} of ${GOAL} · them ${this.p[1 - pl].n}` : 'Roll the die', t.x, t.y, 17, { angle: a })
     }
