@@ -3,7 +3,7 @@
 // you for a moment. The flips get quicker. First to five.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, hand, label, seg } from '../draw.js'
 import { critter } from '../critters.js'
 
 const GOAL = 5, FREEZE = 1, KINDS = 4, NUMBERS = 3
@@ -103,12 +103,7 @@ export class Snap extends Scene {
       ctx.globalAlpha = Math.max(0, 1 - out)
       if (u === 1 && s < 0.45) for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2, r = 74 + s * 60; seg(ctx, Math.cos(a) * r, Math.sin(a) * r, Math.cos(a) * (r + 16), Math.sin(a) * (r + 16), C.yellow, 6) }
       ctx.scale(z, z)
-      for (const [w, col] of [[25, C.ink], [17, PLAYER_COLOR[this.slap.pl]]]) {
-        for (const [x, y, q, r] of [[-20, 0, -31, -42], [-7, -4, -10, -54], [7, -4, 11, -52], [20, 0, 31, -38], [-20, 22, -47, 8]]) seg(ctx, x, y, q, r, col, w)
-        const g = (w - 17) / 2
-        box(ctx, -31 - g, -14 - g, 62 + g * 2, 58 + g * 2, col, { r: 22 })
-        box(ctx, -19 - g, 34 - g, 38 + g * 2, 34 + g * 2, w > 20 ? C.ink : C.white, { r: 8 })
-      }
+      hand(ctx, PLAYER_COLOR[this.slap.pl])
       ctx.globalAlpha = 1
     })
   }

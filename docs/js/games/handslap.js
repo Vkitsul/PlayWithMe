@@ -3,7 +3,7 @@
 // roles, and pulling away from a feint (a swing that is not yet halfway) is a flinch: a point for the slapper.
 
 import { Scene, PLAYERS, other, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, circle, label } from '../draw.js'
+import { C, PLAYER_COLOR, circle, hand, label, seg } from '../draw.js'
 
 const GOAL = 5, SWIPE = 120, FWD = 2.2, BACK = 4, DODGE = 0.5, WAIT = 6, R = 34
 
@@ -88,7 +88,9 @@ export class HandSlap extends Scene {
       return this.after(0.9, () => this.swap())
     }
     this.score[pl]++
+    this.slapAt = this.time
     const p = this.handAt(this.dodger)
+    this.spark(p.x, p.y, 1, C.yellow)
     this.confetti(p.x, p.y, [PLAYER_COLOR[pl], C.yellow, C.white], 18)
     this.shake(6)
     sfx('splat')
@@ -110,32 +112,29 @@ export class HandSlap extends Scene {
   }
 
   drawHand(ctx, pl, palmUp) {
-    // Both hands reach toward the middle; the palm shows on the dodger's.
-    const p = this.handAt(pl), a = this.angle(pl) + Math.PI, col = PLAYER_COLOR[pl]
+    // Both hands reach toward the middle on their sleeves; the palm shows on the dodger's.
+    const p = this.handAt(pl), h = this.hands[pl], col = PLAYER_COLOR[pl], own = this.sp(this.W / 2, -40, pl), up = palmUp ? 0 : 1 - h.p, hurt = this.phase === 'done' && palmUp && this.slapAt ? Math.sin((this.time - this.slapAt) * 50) * 5 * Math.max(0, 1 - (this.time - this.slapAt) / 0.5) : 0
+    for (const [w, c] of [[60, C.ink], [51, C.white], [51, `${col}55`]]) seg(ctx, own.x, own.y, p.x, p.y + (pl ? -66 : 66), c, w)
     ctx.save()
-    ctx.translate(p.x, p.y)
-    ctx.rotate(a)
+    ctx.translate(p.x + hurt, p.y)
+    ctx.rotate(this.angle(pl))
+    if (up) { ctx.save(); ctx.globalAlpha = 0.22; ctx.translate(10, 16 + up * 14); hand(ctx, C.ink, palmUp ? -1 : 1); ctx.restore() }
     // The slapping hand is held up high until it comes down.
     if (!palmUp) ctx.scale(1.2 - 0.2 * this.hands[pl].p, 1.2 - 0.2 * this.hands[pl].p)
-    // A chunky mitten: four fingers pointing away from the owner, a thumb on the side.
-    for (let k = 0; k < 4; k++) this.part(ctx, -R * 0.55 + k * R * 0.37, R * 0.95, R * 0.27, col)
-    this.part(ctx, (palmUp ? -1 : 1) * R * 0.98, R * 0.15, R * 0.27, col)
-    this.part(ctx, 0, 0, R, col)
+    hand(ctx, col, palmUp ? -1 : 1)
     if (palmUp) {
-      circle(ctx, 0, R * 0.05, R * 0.5)
+      circle(ctx, 0, 12, R * 0.55)
       ctx.fillStyle = 'rgba(255,255,255,0.28)'
       ctx.fill()
+      for (const [x, y, q, r, t, u] of [[-17, 4, 0, -6, 18, 2], [-16, 16, 2, 6, 14, 22]]) { ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(q, r, t, u); ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(36,33,59,0.35)'; ctx.stroke() }
+    } else for (const x of [-20, -7, 7, 20]) {
+      ctx.beginPath()
+      ctx.arc(x, -9, 5, Math.PI + 0.4, -0.4)
+      ctx.lineWidth = 2.5
+      ctx.strokeStyle = 'rgba(36,33,59,0.35)'
+      ctx.stroke()
     }
     ctx.restore()
-  }
-
-  part(ctx, x, y, r, fill) {
-    circle(ctx, x, y, r)
-    ctx.fillStyle = fill
-    ctx.fill()
-    ctx.lineWidth = 4
-    ctx.strokeStyle = C.ink
-    ctx.stroke()
   }
 
   draw(ctx) {

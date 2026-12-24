@@ -50,8 +50,19 @@ export class BiggerSlice extends Scene {
   }
 
   pie(ctx, x, y, [n, d], a, r) {
-    disc(ctx, x, y, r + 6, '#E9B26B', 4)
+    // A crimped crust, the dish underneath, and glossy cherries in every slice that is left.
+    disc(ctx, x, y + 7, r + 12, 'rgba(36,33,59,0.25)', 0, false)
+    ctx.beginPath()
+    for (let k = 0; k <= 96; k++) { const t = (k / 96) * Math.PI * 2, q = r + 9 + 2.4 * Math.sin(t * 24); ctx.lineTo(x + Math.cos(t) * q, y + Math.sin(t) * q) }
+    ctx.closePath()
+    ctx.fillStyle = '#E3A556'
+    ctx.fill()
+    ctx.lineWidth = 4
+    ctx.strokeStyle = C.ink
+    ctx.stroke()
+    disc(ctx, x, y, r + 4, '#F6CE8B', 0, false)
     disc(ctx, x, y, r, '#FFF1D6', 0, false)
+    disc(ctx, x, y, r * 0.8, 'rgba(210,190,160,0.35)', 0, false)
     for (let k = 0; k < d; k++) {
       const s = a - Math.PI / 2 + (k / d) * Math.PI * 2, e = s + (Math.PI * 2) / d
       ctx.beginPath()
@@ -61,6 +72,14 @@ export class BiggerSlice extends Scene {
       if (k < n) {
         ctx.fillStyle = '#D9405A'
         ctx.fill()
+        ctx.save()
+        ctx.clip()
+        for (let q = 0; q < 40; q++) { const g = r * 0.96 * Math.sqrt((q + 0.5) / 40), t = q * 2.4 + a, cx = x + Math.cos(t) * g, cy = y + Math.sin(t) * g; disc(ctx, cx, cy, 6.5, '#B7223F', 0, false); disc(ctx, cx - 1.5, cy - 2, 1.8, 'rgba(255,255,255,0.75)', 0, false) }
+        ctx.restore()
+        ctx.beginPath()
+        ctx.moveTo(x, y)
+        ctx.arc(x, y, r, s, e)
+        ctx.closePath()
       }
       ctx.lineWidth = 2.5
       ctx.strokeStyle = C.ink
@@ -73,7 +92,9 @@ export class BiggerSlice extends Scene {
       const a = this.angle(pl), frozen = this.time - this.frozen[pl] < FREEZE
       this.q.pies.forEach((f, k) => {
         const p = this.sp(this.side(k).x, this.side(k).y, pl)
-        this.pie(ctx, p.x, p.y, f, a, 74)
+        // The wrong one shakes; the bigger one swells with pride.
+        const right = this.wait && k === this.q.answer
+        this.pie(ctx, p.x + (frozen && k !== this.q.answer ? Math.sin(this.time * 45) * 4 * Math.max(0, 1 - (this.time - this.frozen[pl]) / 0.5) : 0), p.y, f, a, right ? 75 + Math.sin(this.time * 11) * 2 : 72)
         if (this.wait) {
           const q = this.sp(this.side(k).x, 90, pl)
           label(ctx, `${f[0]}/${f[1]}`, q.x, q.y, 22, { angle: a, fill: k === this.q.answer ? C.yellow : C.white })

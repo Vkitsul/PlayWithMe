@@ -2,7 +2,7 @@
 // time. The same poses for both. First to copy six.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, shine } from '../draw.js'
 
 export const GOAL = 6
 /** Hands and feet: which side, where the limb starts, and how it may point (degrees up from straight out). */
@@ -23,7 +23,15 @@ export class StrikeAPose extends Scene {
   build() {
     let last = REST
     this.all = Array.from({ length: GOAL }, () => (last = pose(last)))
-    this.p = PLAYERS.map(() => ({ k: 0, now: [...REST], hold: new Map() }))
+    this.p = PLAYERS.map(() => ({ k: 0, now: [...REST], hold: new Map(), show: [...REST], v: REST.map(() => 0), hop: -9 }))
+  }
+
+  /** Arms and legs swing to their new place on springs. */
+  tick(dt) {
+    for (const me of this.p) me.now.forEach((want, i) => {
+      me.v[i] += ((want - me.show[i]) * 420 - me.v[i] * 17) * dt
+      me.show[i] += me.v[i] * dt
+    })
   }
 
   /** Where the end of a limb is, seen from the middle of the dancer. */
@@ -54,29 +62,45 @@ export class StrikeAPose extends Scene {
     buzz(10)
     if (me.k === GOAL - 1) return this.finish(pl)
     me.k++
+    me.hop = this.time
     this.pop('Bravo!', { players: [pl], size: 34, color: PLAYER_COLOR[pl], hold: 0.1 })
   }
 
   touchUp(id, x, y, pl) { this.p[pl].hold.delete(id) }
 
-  dancer(ctx, pl, x, y, size, now, color) {
+  dancer(ctx, pl, x, y, size, now, color, mood = 'happy') {
     const at = q => this.sp(x + q.x * size, y + q.y * size, pl)
     LIMBS.forEach((l, i) => {
       const a = at({ x: l.s * l.x, y: l.y }), b = at(this.tip(i, now[i]))
-      seg(ctx, a.x, a.y, b.x, b.y, C.ink, 17 * size)
-      seg(ctx, a.x, a.y, b.x, b.y, color, 10 * size)
-      disc(ctx, b.x, b.y, 12 * size, i % 2 ? '#5C4A3A' : C.white, 4 * size, false)
+      // Limbs bow a little at the elbow and the knee.
+      const bow = Math.sin((now[i] * Math.PI) / 90) * 7 * size + 6 * size, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 + (pl ? -bow : bow)
+      for (const [w, col] of [[18, C.ink], [11, color], [3.5, 'rgba(255,255,255,0.3)']]) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(mx, my, b.x, b.y); ctx.lineCap = 'round'; ctx.lineWidth = w * size; ctx.strokeStyle = col; ctx.stroke() }
+      disc(ctx, b.x, b.y, 13 * size, i % 2 ? '#7A4B2F' : C.white, 4 * size, false)
+      if (i % 2) disc(ctx, b.x, b.y, 6 * size, 'rgba(255,255,255,0.3)', 0, false)
+      else shine(ctx, b.x, b.y, 12 * size)
     })
     const m = at({ x: 0, y: 0 })
-    blob(ctx, m.x, m.y, 36 * size, color, { angle: this.angle(pl) })
+    blob(ctx, m.x, m.y, 36 * size, color, { angle: this.angle(pl), mood })
+    // A bow tie for the stage.
+    const n = at({ x: 0, y: -27 })
+    for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(n.x + s * 13 * size, n.y - 8 * size); ctx.lineTo(n.x + s * 13 * size, n.y + 8 * size); ctx.closePath(); ctx.lineJoin = 'round'; ctx.fillStyle = '#FF5A8A'; ctx.fill(); ctx.lineWidth = 3 * size; ctx.strokeStyle = C.ink; ctx.stroke() }
+    disc(ctx, n.x, n.y, 4 * size, '#FF5A8A', 3 * size, false)
   }
 
   draw(ctx) {
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl), f = this.sp(this.W / 2, 322, pl), t = this.sp(this.W / 2, 28, pl)
-      box(ctx, f.x - 76, f.y - 62, 152, 124, C.cream, { stroke: '#8A5A3C', line: 7, r: 10 })
+      // A spotlight on the floor, and the pose to copy in a gilded frame.
+      const m = this.sp(this.W / 2, MID - 8, pl), hop = Math.max(0, 1 - (this.time - me.hop) / 0.6)
+      ctx.beginPath()
+      ctx.ellipse(m.x, m.y, 128, 118, 0, 0, Math.PI * 2)
+      ctx.fillStyle = 'rgba(255,244,190,0.2)'
+      ctx.fill()
+      box(ctx, f.x - 82, f.y - 66, 164, 136, 'rgba(14,8,40,0.5)', { r: 14 })
+      box(ctx, f.x - 82, f.y - 68, 164, 136, '#F2B632', { stroke: C.ink, line: 4, r: 14 })
+      box(ctx, f.x - 73, f.y - 59, 146, 118, C.cream, { stroke: C.ink, line: 3, r: 8 })
       if (this.live || this.over) this.dancer(ctx, pl, this.W / 2, 322, 0.56, this.all[me.k], '#FFC93D')
-      this.dancer(ctx, pl, this.W / 2, MID, 1, me.now, PLAYER_COLOR[pl])
+      this.dancer(ctx, pl, this.W / 2, MID + Math.abs(Math.sin(hop * Math.PI * 2)) * 16, 1, me.show, PLAYER_COLOR[pl], hop ? 'wow' : 'happy')
       label(ctx, `Pose ${me.k + 1} of ${GOAL} · them ${this.p[1 - pl].k + 1}`, t.x, t.y, 18, { angle: a })
     }
   }

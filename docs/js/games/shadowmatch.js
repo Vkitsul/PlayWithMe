@@ -3,7 +3,7 @@
 // First to seven.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label } from '../draw.js'
 
 export const GOAL = 7, FREEZE = 2.5, SIZE = 6
 
@@ -93,19 +93,27 @@ export class ShadowMatch extends Scene {
     const w = Math.max(...cells.map(c => c[0])) + 1, h = Math.max(...cells.map(c => c[1])) + 1
     for (const [x, y] of cells) {
       const p = this.sp(cx + (x - w / 2 + 0.5) * u, cy + (y - h / 2 + 0.5) * u, pl)
-      box(ctx, p.x - u / 2, p.y - u / 2, u, u, fill, { stroke: fill === '#24213B' ? null : C.ink, line: 2, r: 3 })
+      const dark = fill === '#24213B'
+      if (!dark) box(ctx, p.x - u / 2, p.y - u / 2 + 5, u, u, C.ink, { r: 5 })
+      box(ctx, p.x - u / 2, p.y - u / 2, u, u, fill, { stroke: dark ? null : C.ink, line: 3, r: dark ? 2 : 5 })
+      if (!dark) { box(ctx, p.x - u / 2 + 4, p.y - u / 2 + 4, u - 8, 4, 'rgba(255,255,255,0.55)', { r: 2 }); box(ctx, p.x - u / 2 + 6, p.y - u / 2 + 11, u - 12, u - 17, 'rgba(255,255,255,0.16)', { r: 3 }) }
     }
   }
 
   draw(ctx) {
     for (const pl of PLAYERS) {
       const a = this.angle(pl), frozen = this.time - this.frozen[pl] < FREEZE
-      this.cells(ctx, this.q.shape, this.W / 2, 260, 22, PLAYER_COLOR[pl], pl)
+      // The solid stands in the light of a lamp.
+      const lamp = this.sp(this.W / 2, 262, pl)
+      disc(ctx, lamp.x, lamp.y, 88, 'rgba(255,240,180,0.35)', 0, false)
+      disc(ctx, lamp.x, lamp.y, 70, 'rgba(255,246,205,0.5)', 0, false)
+      this.cells(ctx, this.q.shape, this.W / 2, 268, 27, PLAYER_COLOR[pl], pl)
       this.q.choices.forEach((c, k) => {
         const s = this.slot(k), p = this.sp(s.x, s.y, pl)
         const good = this.wait && k === this.q.answer
-        box(ctx, p.x - this.W / 9, p.y - 46, (2 * this.W) / 9, 92, good ? '#9BD37E' : frozen ? 'rgba(224,54,79,0.35)' : 'rgba(255,255,255,0.7)', { stroke: C.ink, line: 3, r: 12 })
-        this.cells(ctx, c, s.x, s.y, 12, '#24213B', pl)
+        box(ctx, p.x - this.W / 9, p.y - 40, (2 * this.W) / 9, 92, 'rgba(36,33,59,0.35)', { r: 14 })
+        box(ctx, p.x - this.W / 9, p.y - 46, (2 * this.W) / 9, 92, good ? '#9BD37E' : frozen ? '#F3B4BC' : '#FFF6DF', { stroke: C.ink, line: 4, r: 14 })
+        this.cells(ctx, c, s.x, s.y, 13, '#24213B', pl)
       })
       const t = this.sp(this.W / 2, 40, pl)
       label(ctx, frozen ? 'Not that one!' : `${this.score[pl]} of ${GOAL} · them ${this.score[1 - pl]}`, t.x, t.y, 18, { angle: a, fill: frozen ? '#FFB3BB' : C.white })

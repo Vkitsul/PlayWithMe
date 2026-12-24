@@ -2,7 +2,7 @@
 // board. A wrong one costs a moment. The same boards for both, longer and longer. First to finish six.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 
 export const N = 5, LONG = [4, 5, 6, 7, 8, 10], FREEZE = 1.5
 const CELL = 58, MID = 208, WAYS = [[1, 0], [0, 1], [-1, 0], [0, -1]]
@@ -34,7 +34,17 @@ export class FollowTheArrows extends Scene {
     this.p = PLAYERS.map(() => ({ k: 0, wrong: -9, at: -1 }))
   }
 
-  drawStatic(ctx) { this.ground(ctx, 'garden') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'garden')
+    // A clipped hedge all round, with the tufts showing.
+    const s = CELL * 2.5 + 12
+    for (const pl of PLAYERS) {
+      const p = this.sp(this.W / 2, MID, pl)
+      box(ctx, p.x - s, p.y - s + 6, s * 2, s * 2, 'rgba(20,60,30,0.35)', { r: 20 })
+      box(ctx, p.x - s, p.y - s, s * 2, s * 2, '#3F8F48', { stroke: C.ink, line: 5, r: 20 })
+      for (let k = 0; k < 60; k++) { const u = ((k % 15) / 15) * (s * 2 - 12) - s + 6, v = s - 6, [x, y] = [[u, -v], [v, u], [-u, v], [-v, -u]][k >> 4 & 3]; disc(ctx, p.x + x, p.y + y, 4 + (k % 3), k % 2 ? '#5DB35F' : '#2F7A3C', 0, false) }
+    }
+  }
 
   touchDown(id, x, y, pl) {
     const me = this.p[pl], l = this.lp(x, y, pl), c = Math.round((l.x - this.W / 2) / CELL) + 2, r = Math.round((l.y - MID) / CELL) + 2
@@ -56,11 +66,15 @@ export class FollowTheArrows extends Scene {
       const me = this.p[pl], a = this.angle(pl), b = this.all[me.k], wrong = this.time - me.wrong < FREEZE
       for (let i = 0; i < N * N; i++) {
         const x = this.W / 2 + ((i % N) - 2) * CELL, y = MID + (Math.floor(i / N) - 2) * CELL, p = this.sp(x, y, pl)
-        box(ctx, p.x - 27, p.y - 27, 54, 54, wrong ? (i === me.at ? '#FFB3A7' : '#C9C6D6') : i === b.start ? PLAYER_COLOR[pl] : C.cream, { stroke: C.ink, line: 3.5, r: 10 })
+        box(ctx, p.x - 26, p.y - 23, 52, 52, '#5A5148', { r: 11 })
+        box(ctx, p.x - 26, p.y - 27, 52, 52, wrong ? (i === me.at ? '#FFB3A7' : '#C9C6D6') : i === b.start ? PLAYER_COLOR[pl] : (i % 2 ? '#F7EBD0' : '#EADBB8'), { stroke: C.ink, line: 3, r: 11 })
+        box(ctx, p.x - 19, p.y - 23, 38, 4, 'rgba(255,255,255,0.55)', { r: 2 })
         if (!(this.live || this.over)) continue
         const [dx, dy] = WAYS[b.arrows[i]], at = (u, v) => this.sp(x + dx * u - dy * v, y + dy * u + dx * v, pl), tip = at(18, 0), col = i === b.start && !wrong ? C.white : C.ink
-        for (const [u, v] of [[-16, 0], [6, 11], [6, -11]]) { const q = at(u, v); seg(ctx, q.x, q.y, tip.x, tip.y, col, 5) }
+        for (const [u, v] of [[-16, 0], [6, 11], [6, -11]]) { const q = at(u, v); seg(ctx, q.x, q.y, tip.x, tip.y, col, 6) }
       }
+      // The walker waits on its first square, leaning the way it will go.
+      if ((this.live || this.over) && !wrong) { const x = this.W / 2 + ((b.start % N) - 2) * CELL, y = MID + (Math.floor(b.start / N) - 2) * CELL, [dx, dy] = WAYS[b.arrows[b.start]], hop = Math.abs(Math.sin(this.time * 4)) * 5, p = this.sp(x - dx * (13 - hop) - dy * 13, y - dy * (13 - hop) + dx * 13, pl); blob(ctx, p.x, p.y, 10, PLAYER_COLOR[pl], { angle: a }) }
       const t = this.sp(this.W / 2, 32, pl)
       label(ctx, `Board ${me.k + 1} of ${LONG.length} · them ${this.p[1 - pl].k + 1}`, t.x, t.y, 18, { angle: a })
     }

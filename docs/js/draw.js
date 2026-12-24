@@ -491,3 +491,13 @@ export function duck(ctx, color, { mood = 'happy' } = {}) {
   box(ctx, 18, -20, 16, 10, C.orange, { stroke: C.ink, line: 2.5, r: 4 })
   blob(ctx, 8, -16, 15, color, { mood })
 }
+
+/** An open hand with its fingers up and a white cuff below; `thumb` is the side the thumb is on. */
+export function hand(ctx, color, thumb = -1) {
+  for (const [w, col] of [[25, C.ink], [17, color]]) {
+    const g = (w - 17) / 2
+    for (const [x, y, q, r] of [[-20, 0, -31, -42], [-7, -4, -10, -54], [7, -4, 11, -52], [20, 0, 31, -38], [20 * thumb, 22, 47 * thumb, 8]]) seg(ctx, x, y, q, r, col, w)
+    box(ctx, -31 - g, -14 - g, 62 + g * 2, 58 + g * 2, col, { r: 22 })
+    box(ctx, -19 - g, 34 - g, 38 + g * 2, 34 + g * 2, w > 20 ? C.ink : C.white, { r: 8 })
+  }
+}

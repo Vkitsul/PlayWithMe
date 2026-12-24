@@ -2,7 +2,7 @@
 // both; a wrong pair stops you for a moment. First to find five pairs.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, seg, shine } from '../draw.js'
 
 export const GOAL = 5, FREEZE = 1.5, MANY = 12
 const COLORS = ['#7BD88F', '#FFB347', '#8FC7FF', '#D9A6FF'], GAPX = 88, GAPY = 92
@@ -60,9 +60,13 @@ export class Twins extends Scene {
   monster(ctx, [c, eyes, horns, mouth], x, y, a) {
     ctx.save()
     ctx.translate(x, y)
-    ctx.rotate(a)
+    ctx.rotate(a + Math.sin(this.time * 2.2 + x * 0.3 + y) * 0.06)
+    // Little feet, then the body with a pale tummy.
+    for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(s * 11, 24, 8, 5, 0, 0, Math.PI * 2); ctx.fillStyle = COLORS[c]; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = C.ink; ctx.stroke() }
     for (const h of [[], [0], [-12, 12]][horns]) for (const [col, w] of [[C.ink, 11], [C.cream, 5]]) seg(ctx, h, -18, h * 1.4, -32, col, w)
     disc(ctx, 0, 0, 25, COLORS[c], 4, false)
+    disc(ctx, 0, 11, 11.5, 'rgba(255,255,255,0.32)', 0, false)
+    shine(ctx, 0, 0, 25)
     for (let e = 0; e < eyes; e++) {
       const ex = (e - (eyes - 1) / 2) * 14
       disc(ctx, ex, -6, 6.5, C.white, 2.5, false)
@@ -83,7 +87,8 @@ export class Twins extends Scene {
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl), wrong = this.time - me.frozen < FREEZE
       if (this.live || this.over) this.all.forEach((m, i) => {
-        const q = this.at(i), p = this.sp(q.x, q.y, pl), col = this.done && this.pair.includes(i) ? C.yellow : i === me.pick ? PLAYER_COLOR[pl] : wrong ? '#A7A3B8' : C.cream
+        const at = this.at(i), up = i === me.pick || (this.done && this.pair.includes(i)) ? 6 + Math.abs(Math.sin(this.time * 7)) * (this.done ? 9 : 2) : 0, q = { x: at.x + (wrong ? Math.sin(this.time * 45 + i) * 3 * Math.max(0, 1 - (this.time - me.frozen) / 0.5) : 0), y: at.y + up }, p = this.sp(q.x, q.y, pl), base = this.sp(at.x, at.y, pl), col = this.done && this.pair.includes(i) ? C.yellow : i === me.pick ? PLAYER_COLOR[pl] : wrong ? '#A7A3B8' : C.cream
+        box(ctx, base.x - 40, base.y - 37, 80, 84, 'rgba(14,8,40,0.55)', { r: 18 })
         box(ctx, p.x - 40, p.y - 42, 80, 84, col, { stroke: C.ink, line: 4, r: 18 })
         const c = this.sp(q.x, q.y - 5, pl)
         this.monster(ctx, m, c.x, c.y, a)
