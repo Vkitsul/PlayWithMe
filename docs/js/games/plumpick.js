@@ -2,7 +2,7 @@
 // you picked starts a new pick.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, seg, shine } from '../draw.js'
 import * as plums from '../rules/plumpick.js'
 
 const { N } = plums
@@ -34,7 +34,8 @@ export class PlumPick extends Scene {
     box(ctx, this.w / 2 - s / 2 + 10, this.midY - s / 2 + 10, s - 20, s - 20, '#E8BE8A', { r: 18 })
     for (let i = 0; i < plums.SIZE; i++) {
       const p = this.at(i)
-      disc(ctx, p.x, p.y, this.cell * 0.36, '#D3A26C', 0, false)
+      disc(ctx, p.x, p.y, this.cell * 0.37, '#B98450', 0, false)
+      disc(ctx, p.x, p.y + 3, this.cell * 0.34, '#D3A26C', 0, false)
     }
   }
 
@@ -53,6 +54,7 @@ export class PlumPick extends Scene {
   }
 
   take() {
+    this.off = this.picks.map((i, k) => ({ i, pl: this.s.turn, t: this.time + k * 0.05 }))
     this.s = this.rules.play(this.s, this.picks)
     this.picks = []
     sfx('pop')
@@ -66,9 +68,39 @@ export class PlumPick extends Scene {
   piece(ctx, i, on) {
     const p = this.at(i), r = this.cell * 0.34, up = this.s.turn ? 1 : -1
     if (on) disc(ctx, p.x, p.y, r + 6, PLAYER_COLOR[this.s.turn], 3, false)
-    disc(ctx, p.x, p.y, r, on ? '#B565D8' : '#8E44AD', 4, !on)
-    disc(ctx, p.x + up * r * 0.35, p.y + up * r * 0.35, r * 0.16, 'rgba(255,255,255,0.75)', 0, false)
-    seg(ctx, p.x, p.y + up * r * 0.8, p.x - up * 4, p.y + up * r * 1.2, '#5B7A2E', 4)
+    this.plum(ctx, p.x, p.y - (on ? 5 + Math.sin(this.time * 9 + i) * 2 : 0), r, up < 0 ? 0 : Math.PI, on)
+  }
+
+  /** A ripe plum: its groove, a bloom of light, a stalk with a leaf. */
+  plum(ctx, x, y, r, a, on = false) {
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate(a)
+    disc(ctx, 0, 0, r, on ? '#B565D8' : '#8E44AD', 4, !on)
+    ctx.save()
+    ctx.beginPath()
+    ctx.arc(0, 0, r - 2, 0, Math.PI * 2)
+    ctx.clip()
+    disc(ctx, r * 0.3, r * 0.45, r * 0.95, 'rgba(60,16,90,0.28)', 0, false)
+    disc(ctx, -r * 0.3, -r * 0.3, r * 0.62, 'rgba(255,190,255,0.28)', 0, false)
+    ctx.beginPath()
+    ctx.moveTo(1, -r)
+    ctx.quadraticCurveTo(r * 0.55, 0, 2, r)
+    ctx.lineWidth = 2.5
+    ctx.strokeStyle = 'rgba(50,14,80,0.5)'
+    ctx.stroke()
+    ctx.restore()
+    shine(ctx, 0, 0, r)
+    seg(ctx, 0, -r * 0.8, 3, -r * 1.25, C.ink, 6)
+    seg(ctx, 0, -r * 0.8, 3, -r * 1.22, '#8A5A34', 2.5)
+    ctx.beginPath()
+    ctx.ellipse(r * 0.42, -r * 1.05, r * 0.36, r * 0.17, -0.35, 0, Math.PI * 2)
+    ctx.fillStyle = '#7BC46B'
+    ctx.fill()
+    ctx.lineWidth = 2.5
+    ctx.strokeStyle = C.ink
+    ctx.stroke()
+    ctx.restore()
   }
 
   /** What the player to move reads, with `left` still there. */
@@ -78,6 +110,15 @@ export class PlumPick extends Scene {
     const s = this.s
     s.board.forEach((there, i) => there && this.piece(ctx, i, this.picks.includes(i)))
     this.under?.(ctx)
+    // What was picked flies over to whoever took it.
+    for (const g of this.off ?? []) {
+      const u = Math.max(0, (this.time - g.t) / 0.55), p = this.at(g.i), q = this.sp(this.W / 2, -30, g.pl)
+      if (u >= 1) continue
+      ctx.save()
+      ctx.translate((q.x - p.x) * u * u, (q.y - p.y) * u * u - Math.sin(u * Math.PI) * 40)
+      this.piece(ctx, g.i, false)
+      ctx.restore()
+    }
     this.drawTurnBar(ctx, this.over ? -1 : s.turn)
     if (this.over) return
     const left = s.board.filter(Boolean).length

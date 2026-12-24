@@ -44,7 +44,7 @@ export class TakeInLine extends Scene {
     this.sweep = null
     // Let go outside the square to think again.
     if (this.over || this.under(x, y) < 0) return
-    for (const i of taken) { const p = this.spot(i); this.puff(p.x, p.y, PLAYER_COLOR[this.turn], 13, 5) }
+    this.rolled = taken.map((i, k) => ({ ...this.spot(i), pl: this.turn, t: this.time + k * 0.06 }))
     this.s = rules.play(this.s, taken)
     this.turn = this.s.turn
     sfx('pop')
@@ -55,15 +55,71 @@ export class TakeInLine extends Scene {
     this.finish(won)
   }
 
+  /** An acorn: a ridged nut in a scaly cap. */
+  acorn(ctx, x, y, a = 0, size = 1) {
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate(a)
+    ctx.scale(size, size)
+    ctx.beginPath()
+    ctx.moveTo(-17, -4)
+    ctx.bezierCurveTo(-19, 16, -6, 24, 0, 29)
+    ctx.bezierCurveTo(6, 24, 19, 16, 17, -4)
+    ctx.closePath()
+    ctx.lineJoin = 'round'
+    ctx.fillStyle = '#E09A55'
+    ctx.fill()
+    ctx.lineWidth = 4
+    ctx.strokeStyle = C.ink
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.ellipse(-7, 8, 3.5, 9, 0.15, 0, Math.PI * 2)
+    ctx.fillStyle = 'rgba(255,240,210,0.6)'
+    ctx.fill()
+    seg(ctx, 0, -17, 4, -27, C.ink, 7)
+    seg(ctx, 0, -17, 4, -26, '#8A5A34', 2.5)
+    ctx.beginPath()
+    ctx.moveTo(-22, -3)
+    ctx.bezierCurveTo(-22, -24, 22, -24, 22, -3)
+    ctx.quadraticCurveTo(0, 4, -22, -3)
+    ctx.closePath()
+    ctx.fillStyle = '#8A5A34'
+    ctx.fill()
+    ctx.lineWidth = 4
+    ctx.strokeStyle = C.ink
+    ctx.stroke()
+    for (const [u, v] of [[-12, -8], [-4, -7], [4, -7], [12, -8], [-8, -13], [0, -13], [8, -13]]) { ctx.beginPath(); ctx.arc(u, v, 3.4, 0.2, Math.PI - 0.2); ctx.lineWidth = 1.8; ctx.strokeStyle = 'rgba(36,20,10,0.55)'; ctx.stroke() }
+    ctx.restore()
+  }
+
   draw(ctx) {
     this.s.left.forEach((on, i) => {
       const p = this.spot(i), hot = this.sweep?.taken.includes(i)
-      if (!on) return disc(ctx, p.x, p.y, 5, 'rgba(60,40,30,0.25)', 0, false)
-      if (hot) disc(ctx, p.x, p.y, 34, PLAYER_COLOR[this.turn], 0, false)
-      disc(ctx, p.x, p.y + 5, 20, '#D98F4E', 4)
-      seg(ctx, p.x, p.y - 20, p.x + 3, p.y - 27, C.ink, 6)
-      for (const [w, col] of [[21, C.ink], [13, '#8A5A34']]) seg(ctx, p.x - 12, p.y - 8, p.x + 12, p.y - 8, col, w)
+      // Each one lies on an oak leaf.
+      ctx.save()
+      ctx.translate(p.x, p.y + 6)
+      ctx.rotate(i * 1.7)
+      ctx.beginPath()
+      for (let k = 0; k <= 40; k++) { const a = (k / 40) * Math.PI * 2, r = 25 + 4.5 * Math.sin(a * 7); ctx.lineTo(Math.cos(a) * r * 1.12, Math.sin(a) * r * 0.72) }
+      ctx.closePath()
+      ctx.fillStyle = ['#E8863C', '#D9A53A', '#C9603A'][i % 3]
+      ctx.globalAlpha = on ? 1 : 0.6
+      ctx.fill()
+      ctx.lineWidth = 3
+      ctx.lineJoin = 'round'
+      ctx.strokeStyle = C.ink
+      ctx.stroke()
+      seg(ctx, -24, 0, 26, 0, 'rgba(36,33,59,0.35)', 2)
+      ctx.restore()
+      if (!on) return
+      if (hot) { disc(ctx, p.x, p.y, 35, PLAYER_COLOR[this.turn], 0, false); disc(ctx, p.x, p.y, 30, 'rgba(255,255,255,0.35)', 0, false) }
+      this.acorn(ctx, p.x, p.y - (hot ? 7 : 0), hot ? Math.sin(this.time * 14 + i) * 0.14 : Math.sin(i * 5) * 0.12, 0.95)
     })
+    // Taken acorns roll away to whoever swept them.
+    for (const g of this.rolled ?? []) {
+      const u = Math.max(0, (this.time - g.t) / 0.65), q = this.sp(this.W / 2, -40, g.pl)
+      if (u < 1) this.acorn(ctx, g.x + (q.x - g.x) * u * u, g.y + (q.y - g.y) * u * u - Math.abs(Math.sin(u * Math.PI * 2)) * 16 * (1 - u), u * 9 * (g.x < this.w / 2 ? 1 : -1))
+    }
     const n = this.s.left.filter(Boolean).length
     for (const pl of PLAYERS) {
       const t = this.sp(this.W / 2, 96, pl), u = this.sp(this.W / 2, 64, pl), mine = pl === this.turn

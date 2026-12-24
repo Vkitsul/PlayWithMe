@@ -2,7 +2,7 @@
 // Drag from the 1, or tap square by square; go back to undo. The same trails for both. First to finish three.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 
 export const N = 4, GAPS = [3, 5, 7]
 const CELL = 70, MID = 208
@@ -73,14 +73,26 @@ export class NumberTrail extends Scene {
   draw(ctx) {
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl), { given: shown } = this.all[me.k], at = i => this.sp(this.W / 2 + ((i % N) - 1.5) * CELL, MID + (Math.floor(i / N) - 1.5) * CELL, pl)
-      for (let i = 0; i < N * N; i++) { const p = at(i); box(ctx, p.x - 32, p.y - 32, 64, 64, me.path.includes(i) ? '#CDEBB8' : C.cream, { stroke: C.ink, line: 4, r: 14 }) }
+      for (let i = 0; i < N * N; i++) { const p = at(i); const on = me.path.includes(i)
+        // Paving stones in the moss; those on the trail are pressed in.
+        box(ctx, p.x - 32, p.y - 27, 64, 64, '#5D6B52', { stroke: C.ink, line: 4, r: 16 })
+        box(ctx, p.x - 32, p.y - 32 + (on ? 4 : 0), 64, 64, on ? '#CDEBB8' : '#F3E8CF', { stroke: C.ink, line: 3.5, r: 16 })
+        box(ctx, p.x - 23, p.y - 27 + (on ? 4 : 0), 30, 5, 'rgba(255,255,255,0.75)', { r: 2.5 })
+        for (const [u, v] of [[-22 + ((i * 7) % 12), 22], [21, -18 + ((i * 5) % 14)]]) disc(ctx, p.x + u, p.y + v + (on ? 4 : 0), 5, 'rgba(109,184,106,0.75)', 0, false)
+      }
       if (this.live || this.over) {
-        me.path.slice(1).forEach((i, k) => { const p = at(me.path[k]), q = at(i); seg(ctx, p.x, p.y, q.x, q.y, PLAYER_COLOR[pl], 12) })
+        me.path.slice(1).forEach((i, k) => { const p = at(me.path[k]), q = at(i); seg(ctx, p.x, p.y, q.x, q.y, C.ink, 18); seg(ctx, p.x, p.y, q.x, q.y, PLAYER_COLOR[pl], 11) })
+        // The walker stands on the last stone.
+        const h = at(me.path.at(-1)), e = this.head ??= [{ ...h }, { ...h }], w = e[pl]
+        if (Math.hypot(w.x - h.x, w.y - h.y) > 120) Object.assign(w, h)
+        w.x += (h.x - w.x) * 0.3
+        w.y += (h.y - w.y) * 0.3
         for (let i = 0; i < N * N; i++) {
           const p = at(i), k = me.path.indexOf(i)
           if (shown.has(i)) label(ctx, `${shown.get(i)}`, p.x, p.y, 30, { angle: a, fill: C.yellow })
           else if (k >= 0) label(ctx, `${k + 1}`, p.x, p.y, 21, { angle: a })
         }
+        blob(ctx, w.x + 17, w.y + (pl ? -17 : 17), 13, PLAYER_COLOR[pl], { angle: a, mood: 'happy' })
       }
       const t = this.sp(this.W / 2, 32, pl)
       label(ctx, `Trail ${me.k + 1} of ${GAPS.length} · them ${this.p[1 - pl].k + 1}`, t.x, t.y, 18, { angle: a })
