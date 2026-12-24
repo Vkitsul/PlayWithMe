@@ -2,7 +2,7 @@
 // bigger ring on a smaller one. The same start for both. First through two towers.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
 
 /** Rings, and how many moves it takes at least. */
 export const TOWERS = [[3, 6], [4, 11]]
@@ -49,12 +49,14 @@ export class Hanoi extends Scene {
       me.pick = post
       return sfx('tick')
     }
-    const to = move(me.at, me.pick, post)
+    const to = move(me.at, me.pick, post), from = me.pick
     if (post !== me.pick && !to) {
       me.no = this.time
       sfx('splat')
       buzz(20)
     } else if (to) {
+      const v = top(me.at, from)
+      me.fly = { v, from, to: post, low: me.at.filter(p => p === from).length - 1, t: this.time }
       me.at = to
       sfx('tap')
       buzz(6)
@@ -68,17 +70,35 @@ export class Hanoi extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl), on = this.live || this.over, put = (x, y, w, h, col, o) => { const p = this.sp(x, y, pl); box(ctx, p.x - w / 2, p.y - h / 2, w, h, col, o) }
       for (const k of [0, 1, 2]) put(this.W / 2 + (k - 1) * WIDE, FOOT + 88, 14, 186, '#B98A5E', { stroke: C.ink, line: 4, r: 6 })
+      // Posts of turned wood with a knob, on a board with a shadow.
+      this.facing(ctx, this.W / 2, FOOT, pl, () => {
+        for (const k of [-1, 0, 1]) { seg(ctx, k * WIDE - 3, -170, k * WIDE - 3, 0, 'rgba(255,255,255,0.35)', 3); disc(ctx, k * WIDE, -184, 10, k === 1 ? C.yellow : '#D9AE7C', 4, false) }
+        ctx.beginPath()
+        ctx.ellipse(0, 38, 178, 9, 0, 0, Math.PI * 2)
+        ctx.fillStyle = 'rgba(36,60,33,0.25)'
+        ctx.fill()
+      })
       put(this.W / 2, FOOT - 26, 350, 18, '#8A5A34', { stroke: C.ink, line: 5, r: 8 })
+      put(this.W / 2, FOOT - 23, 330, 4, 'rgba(255,255,255,0.25)', { r: 2 })
       const s = this.sp(this.W / 2 + WIDE, FOOT + 206, pl)
       label(ctx, '★', s.x, s.y, 34, { angle: a, fill: C.yellow })
       if (on) for (const k of [0, 1, 2]) {
         const rings = me.at.flatMap((p, v) => (p === k ? [v] : [])).reverse()
         rings.forEach((v, i) => {
-          const up = me.pick === k && i === rings.length - 1
-          put(this.W / 2 + (k - 1) * WIDE, up ? FOOT + 226 : FOOT + i * HIGH, 46 + v * 21, HIGH - 4, PAINT[v], { stroke: C.ink, line: 4.5, r: 15 })
+          const up = me.pick === k && i === rings.length - 1, f = me.fly?.v === v && i === rings.length - 1 ? me.fly : null, u = f ? (this.time - f.t) / 0.32 : 1
+          let x = this.W / 2 + (k - 1) * WIDE, y = up ? FOOT + 226 + Math.sin(this.time * 5) * 3 : FOOT + i * HIGH, sq = 0
+          // Over in an arc from where it hung, down the post, and a small squash when it lands.
+          if (u < 0.55) { const q = u / 0.55; x += (f.from - f.to) * WIDE * (1 - q); y = FOOT + 226 + Math.sin(q * Math.PI) * 18 }
+          else if (u < 1) y += (FOOT + 226 - y) * (1 - ((u - 0.55) / 0.45) ** 2)
+          else if (f && u < 2) sq = Math.sin((u - 1) * 9) * Math.exp(-(u - 1) * 5) * 0.16
+          if (this.time - me.no < 0.4 && !up) x += Math.sin(this.time * 60) * 2
+          const wide = (46 + v * 21) * (1 + sq), tall = (HIGH - 4) * (1 - sq)
+          put(x, y, wide, tall, PAINT[v], { stroke: C.ink, line: 4.5, r: 15 })
+          put(x, y + 7, wide - 22, 5, 'rgba(255,255,255,0.55)', { r: 3 })
+          put(x, y - 9, wide - 18, 5, 'rgba(36,33,59,0.18)', { r: 3 })
         })
       }
       const t = this.sp(this.W / 2, 28, pl), n = this.sp(this.W / 2, 372, pl)

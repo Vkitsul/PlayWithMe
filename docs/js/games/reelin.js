@@ -78,28 +78,58 @@ export class ReelIn extends Scene {
     }
   }
 
+  /** The fish seen from above, its nose to the player; its whole body snakes, wildly when it fights. */
+  fish(ctx, x, y, fight) {
+    const col = fight ? '#FF8A5C' : '#6CC3F0', pace = fight ? 22 : 7, wide = fight ? 12 : 6, bend = k => Math.sin(this.time * pace - k * 0.9) * wide * k * 0.32
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.lineJoin = 'round'
+    ctx.lineWidth = 4
+    ctx.strokeStyle = C.ink
+    ctx.fillStyle = col
+    ctx.beginPath()
+    ctx.moveTo(bend(3), -26)
+    ctx.quadraticCurveTo(bend(4) - 6, -36, bend(4.6) - 17, -48)
+    ctx.lineTo(bend(4.2), -40)
+    ctx.lineTo(bend(4.6) + 17, -48)
+    ctx.quadraticCurveTo(bend(4) + 6, -36, bend(3), -26)
+    ctx.closePath()
+    ctx.fill()
+    ctx.stroke()
+    for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(s * 17 + bend(1), -2, 11, 5.5, s * (0.7 + Math.sin(this.time * pace) * 0.25), 0, Math.PI * 2); ctx.fill(); ctx.stroke() }
+    ctx.beginPath()
+    ctx.moveTo(0, 24)
+    ctx.bezierCurveTo(20, 18, 20 + bend(1), -12, bend(3), -30)
+    ctx.bezierCurveTo(-20 + bend(1), -12, -20, 18, 0, 24)
+    ctx.closePath()
+    ctx.fill()
+    ctx.stroke()
+    for (const k of [0, 1, 2]) { ctx.beginPath(); ctx.arc(bend(k + 0.6), -2 - k * 8, 7 - k, 0.3, Math.PI - 0.3); ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(36,33,59,0.3)'; ctx.stroke() }
+    for (const s of [-1, 1]) { disc(ctx, s * 9, 10, 5, C.white, 2, false); disc(ctx, s * 9, 12, 2.2, C.ink, 0, false) }
+    ctx.restore()
+  }
+
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl), at = (x, y) => this.sp(x, y, pl), h = at(HUB.x, HUB.y), t = at(this.W / 2, 30), fight = this.fought && !this.over && this.time >= me.rest
-      const shake = fight ? Math.sin(this.time * 40) * 6 : 0, f = at(this.W / 2 + shake, 250 + me.far * 1.15), tip = at(this.W / 2, HUB.y + R)
-      if (this.time >= me.rest) seg(ctx, tip.x, tip.y, f.x, f.y, me.tight > 0.65 ? '#FF5A5A' : C.white, 3)
-      // The fish, head to the reel.
-      const up = pl ? -1 : 1
-      disc(ctx, f.x, f.y, 19, fight ? '#FF8A5C' : '#6CC3F0', 4, false)
-      ctx.beginPath()
-      ctx.moveTo(f.x, f.y - up * 14)
-      ctx.lineTo(f.x - 15, f.y - up * 35)
-      ctx.lineTo(f.x + 15, f.y - up * 35)
-      ctx.closePath()
-      ctx.fillStyle = fight ? '#FF8A5C' : '#6CC3F0'
-      ctx.fill()
-      ctx.lineWidth = 4
-      ctx.strokeStyle = C.ink
-      ctx.stroke()
-      for (const k of [-1, 1]) { disc(ctx, f.x + k * 8, f.y + up * 6, 5, C.white, 2, false); disc(ctx, f.x + k * 8, f.y + up * 7, 2, C.ink, 0, false) }
+      const shake = fight ? Math.sin(this.time * 40) * 6 : 0, on = this.time >= me.rest
+      this.facing(ctx, this.W / 2, 0, pl, () => {
+        const fx = shake + (fight ? Math.sin(this.time * 5) * 26 : Math.sin(this.time * 1.6) * 9), fy = -(250 + me.far * 1.15), bend = me.tight * 46 + (fight ? Math.sin(this.time * 34) * 3 : 0), tx = -18 - bend, ty = -(HUB.y + R + 34) + bend * 0.35
+        // Rings spread from where the line goes in; foam when it fights.
+        for (const u0 of [0, 0.5]) { const u = (this.time * (fight ? 1.6 : 0.7) + u0) % 1; ctx.beginPath(); ctx.ellipse(fx, fy, 20 + u * 34, 10 + u * 17, 0, 0, Math.PI * 2); ctx.lineWidth = 3 * (1 - u) + 0.5; ctx.strokeStyle = `rgba(255,255,255,${0.7 * (1 - u)})`; ctx.stroke() }
+        // The line hangs slack in a bow and straightens as it tightens.
+        if (on) { ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo((tx + fx) / 2 + 34 * (1 - Math.min(1, me.tight * 1.6)), (ty + fy) / 2, fx, fy + 24); ctx.lineWidth = 3; ctx.strokeStyle = me.tight > 0.65 ? '#FF5A5A' : C.white; ctx.stroke() }
+        if (on) this.fish(ctx, fx, fy, fight)
+        // The rod bends with the pull.
+        for (const [w, col] of [[11, C.ink], [6, '#C9803F']]) { ctx.beginPath(); ctx.moveTo(0, -HUB.y); ctx.quadraticCurveTo(4, -(HUB.y + R + 6), tx, ty); ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.strokeStyle = col; ctx.stroke() }
+        disc(ctx, tx, ty, 5, '#E3E5EF', 2.5, false)
+      })
       // The reel with its handle.
       disc(ctx, h.x, h.y, R, '#8A7BB8', 6)
+      // Line wound on the drum, holes that turn with it.
+      for (let q = 0; q < 6; q++) { const u = me.spin + q * 1.047, p = at(HUB.x + Math.cos(u) * R * 0.8, HUB.y + Math.sin(u) * R * 0.8); disc(ctx, p.x, p.y, 5.5, '#5F5290', 2.5, false) }
       disc(ctx, h.x, h.y, R * 0.6, '#FFE3A6', 4, false)
+      for (const r of [0.5, 0.4, 0.3]) { ctx.beginPath(); ctx.arc(h.x, h.y, R * r, 0, Math.PI * 2); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(160,110,50,0.45)'; ctx.stroke() }
       const k = at(HUB.x + Math.cos(me.spin) * R * 0.78, HUB.y + Math.sin(me.spin) * R * 0.78)
       seg(ctx, h.x, h.y, k.x, k.y, C.ink, 9)
       disc(ctx, k.x, k.y, 13, PLAYER_COLOR[pl], 4)
