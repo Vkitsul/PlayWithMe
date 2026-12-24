@@ -2,7 +2,7 @@
 // one is empty. The same three eggs for both; first through them.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
 
 const SAND = ['#4FB4FF', '#FF9F45'], X = [108, 270], Y = 236, RUN = { x: 189, y: 106 }, AGAIN = { x: 189, y: 60 }, FAST = 9
 
@@ -49,7 +49,7 @@ export class SandTimers extends Scene {
 
   build() {
     this.all = [2, 3, 4].map(n => egg(n))
-    this.p = PLAYERS.map(() => ({ k: 0, s: start(), from: start(), t0: -9, busy: 0 }))
+    this.p = PLAYERS.map(() => ({ k: 0, s: start(), from: start(), t0: -9, busy: 0, spun: [-9, -9] }))
   }
 
   drawStatic(ctx) { this.ground(ctx, 'kitchen') }
@@ -64,7 +64,7 @@ export class SandTimers extends Scene {
     const me = this.p[pl], l = this.lp(x, y, pl), { size, goal } = this.all[me.k], on = (b, w) => Math.abs(l.x - b.x) < w && Math.abs(l.y - b.y) < 23
     if (!this.live || this.over || this.time < me.busy) return
     const i = X.findIndex(v => Math.abs(v - l.x) < 70 && Math.abs(Y - l.y) < 92)
-    if (i >= 0) { me.s = flip(me.s, size, i); me.from = me.s; sfx('tap'); return buzz(6) }
+    if (i >= 0) { me.s = flip(me.s, size, i); me.from = me.s; me.spun[i] = this.time; sfx('tap'); return buzz(6) }
     if (on(AGAIN, 60)) { me.s = me.from = start(); return sfx('tick') }
     if (!on(RUN, 75)) return
     const n = run(me.s)
@@ -83,41 +83,68 @@ export class SandTimers extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl), { size, goal } = this.all[me.k], s = this.look(me), t = this.sp(this.W / 2, 28, pl), g = this.sp(this.W / 2, 362, pl)
-      if (this.live || this.over) this.local(ctx, pl, () => {
-        X.forEach((x, i) => {
-          const u = s.top[i] / size[i], half = 64, wide = 42
-          // Local y grows towards the middle: the upper bulb is on that side.
-          for (const [dir, part] of [[1, u], [-1, 1 - u]]) {
-            const at = v => [x - wide * Math.min(1, v * 1.25 + 0.08), x + wide * Math.min(1, v * 1.25 + 0.08)]
-            const shape = (lo, hi) => {
-              ctx.beginPath()
-              const n = 10, pts = [...Array(n + 1).keys()].map(k => lo + ((hi - lo) * k) / n)
-              pts.forEach((v, k) => ctx[k ? 'lineTo' : 'moveTo'](at(v)[0], Y + dir * v * half))
-              pts.reverse().forEach(v => ctx.lineTo(at(v)[1], Y + dir * v * half))
-              ctx.closePath()
-            }
-            shape(0, 1)
-            ctx.fillStyle = '#EAF7FF'
-            ctx.fill()
-            // Sand lies by the neck above and on the floor below.
-            if (part > 0.001) { dir > 0 ? shape(0, part) : shape(1 - part, 1); ctx.fillStyle = SAND[i]; ctx.fill() }
-            shape(0, 1)
-            ctx.lineWidth = 5
-            ctx.strokeStyle = C.ink
-            ctx.stroke()
+      if (this.live || this.over) {
+        X.forEach((x, i) => this.facing(ctx, x, Y, pl, () => {
+          // A glass that was turned swings right round.
+          const q = Math.min(1, (this.time - me.spun[i]) / 0.4), part = s.top[i] / size[i], running = s !== me.s && s.top[i] > 0
+          ctx.save()
+          ctx.rotate(Math.PI * (1 - q) ** 3)
+          for (const d of [-46, 46]) for (const [w, col] of [[10, C.ink], [5, '#D9A066']]) seg(ctx, d, -64, d, 64, col, w)
+          const glass = () => {
             ctx.beginPath()
-            ctx.roundRect(x - 52, Y + dir * (half + 6) - 7, 104, 14, 5)
-            ctx.fillStyle = '#B9794A'
-            ctx.fill()
-            ctx.stroke()
+            ctx.moveTo(-38, -64)
+            ctx.bezierCurveTo(-44, -22, -5, -22, -4, 0)
+            ctx.bezierCurveTo(-5, 22, -44, 22, -38, 64)
+            ctx.lineTo(38, 64)
+            ctx.bezierCurveTo(44, 22, 5, 22, 4, 0)
+            ctx.bezierCurveTo(5, -22, 44, -22, 38, -64)
+            ctx.closePath()
           }
-          if (s !== me.s && s.top[i] > 0) { ctx.fillStyle = SAND[i]; ctx.fillRect(x - 2, Y - half + 4, 4, half) }
+          glass()
+          ctx.fillStyle = '#EAF7FF'
+          ctx.fill()
+          ctx.save()
+          ctx.clip()
+          ctx.fillStyle = SAND[i]
+          // Above, the sand sinks in the middle while it runs; below it grows into a heap.
+          const h = 58 * part ** 0.65, low = 64 - 58 * (1 - part) ** 1.3
+          if (part > 0.001) { ctx.beginPath(); ctx.moveTo(-50, -h); ctx.quadraticCurveTo(0, -h + (running ? 16 : 5), 50, -h); ctx.lineTo(50, 0); ctx.lineTo(-50, 0); ctx.fill() }
+          if (part < 0.999) { ctx.beginPath(); ctx.moveTo(-50, low + 8); ctx.quadraticCurveTo(0, low - 12, 50, low + 8); ctx.lineTo(50, 70); ctx.lineTo(-50, 70); ctx.fill() }
+          if (running) {
+            ctx.fillRect(-2 + Math.sin(this.time * 30) * 0.6, -6, 4, low + 6)
+            for (let k = 0; k < 7; k++) { const u = (this.time * 3 + k / 7) % 1; disc(ctx, Math.sin(k * 2.4) * 16 * u, low - 6 * Math.sin(u * Math.PI) - 1 + u * 5, 2, SAND[i], 0, false) }
+          }
+          box(ctx, -27, -56, 6, 24, 'rgba(255,255,255,0.75)', { r: 3 })
+          box(ctx, -29, 34, 6, 22, 'rgba(255,255,255,0.5)', { r: 3 })
+          ctx.restore()
+          glass()
+          ctx.lineWidth = 4.5
+          ctx.strokeStyle = C.ink
+          ctx.stroke()
+          for (const y of [-71, 71]) box(ctx, -55, y - 8, 110, 16, '#B9794A', { stroke: C.ink, line: 4.5, r: 6 }), box(ctx, -47, y - 4, 94, 4, 'rgba(255,255,255,0.3)', { r: 2 })
+          ctx.restore()
+        }))
+        // The egg itself, in its pan; the ring round it fills up to the minute it is done.
+        this.facing(ctx, this.W / 2, Y, pl, () => {
+          const u = Math.min(1, s.t / goal), hot = s !== me.s
+          for (const [w, col, v] of [[11, C.ink, 1], [6, '#5A5470', 1], [6, C.yellow, u]]) { ctx.beginPath(); ctx.arc(0, 0, 23, -Math.PI / 2, -Math.PI / 2 + v * Math.PI * 2); ctx.lineWidth = w; ctx.strokeStyle = col; ctx.stroke() }
+          disc(ctx, 0, 0, 18, '#8FD3F5', 0, false)
+          if (hot) for (let k = 0; k < 5; k++) { const v = (this.time * 1.8 + k * 0.37) % 1; disc(ctx, Math.sin(k * 2.1) * 13, 10 - v * 20, 2.5 * (1 - v) + 1, 'rgba(255,255,255,0.8)', 0, false) }
+          ctx.rotate(hot ? Math.sin(this.time * 18) * 0.12 : 0)
+          ctx.beginPath()
+          ctx.ellipse(0, 1, 9.5, 12, 0, 0, Math.PI * 2)
+          ctx.fillStyle = `hsl(36 90% ${97 - u * 22}%)`
+          ctx.fill()
+          ctx.lineWidth = 3
+          ctx.strokeStyle = C.ink
+          ctx.stroke()
+          disc(ctx, -3, -4, 2, C.white, 0, false)
         })
-      })
+      }
       if (this.live || this.over) X.forEach((x, i) => {
-        const p = this.sp(x, Y + 86, pl), q = this.sp(x, Y + 30, pl)
+        const p = this.sp(x, Y + 90, pl), q = this.sp(x, Y + 30, pl)
         label(ctx, `${size[i]} min`, p.x, p.y, 19, { angle: a })
         if (s.top[i] > 0) label(ctx, `${Math.ceil(s.top[i] - 1e-6)}`, q.x, q.y, 22, { angle: a })
       })

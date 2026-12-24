@@ -76,11 +76,15 @@ export class TollGate extends Scene {
 
   tick(dt) {
     for (const pl of PLAYERS) {
-      const got = gate(this.p[pl], this.cars, this.now, dt)
+      const me = this.p[pl], got = gate(me, this.cars, this.now, dt)
+      // The bar as it is seen is springy: it wobbles at the top and claps down on its rest.
+      me.barV = (me.barV ?? 0) + ((me.up - (me.bar ?? 0)) * 900 - (me.barV ?? 0) * 22) * dt
+      me.bar = (me.bar ?? 0) + me.barV * dt
       if (!got) continue
       const bad = got !== 'paid'
       sfx({ paid: 'pop', slipped: 'splat', stopped: 'tick', crash: 'boom' }[got])
       if (bad) buzz(25)
+      if (got === 'crash') { const h = this.sp(GATE - 20, ROAD, pl); this.puff(h.x, h.y, '#C9CEDB', 14, 9); this.spark(h.x, h.y, 1, C.yellow); this.shake(4) }
       this.pop({ paid: '+1', slipped: 'No ticket! −1', stopped: 'It had a ticket!', crash: 'Crash! −1' }[got], { players: [pl], at: { x: this.W / 2, y: 300 }, size: 24, color: bad ? '#FF8A7A' : C.yellow, hold: 0.1 })
     }
     this.timeLeft -= dt
@@ -89,24 +93,41 @@ export class TollGate extends Scene {
 
   draw(ctx) {
     const s = flow(this.now)
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], t = this.sp(this.W / 2, 26, pl), a = this.angle(pl)
       if (this.live || this.over) this.cars.forEach((c, k) => {
         const past = me.past[k], turned = past === 'off' ? s - c.at : 0, x = past === 'off' ? GATE - 26 - Math.min(24, turned * 0.1) : GATE + s - c.at, y = ROAD - turned * 1.1
         if (x < -10 || x - c.len > this.W + 10 || y < 60) return
-        this.local(ctx, pl, () => {
+        // A car that is sent away swings its nose towards the player and drives off.
+        this.facing(ctx, x, y, pl, () => {
+          const u = Math.min(1, turned / 70), way = (u * u * (3 - 2 * u) * Math.PI) / 2, bob = Math.sin(this.time * 14 + k) * 0.7
           ctx.globalAlpha = Math.min(1, (y - 60) / 50)
-          for (const wx of [x - 12, x - c.len + 12]) for (const wy of [-18, 18]) box(ctx, wx - 7, y + wy - 4, 14, 8, C.ink, { r: 3 })
-          box(ctx, x - c.len, y - 18, c.len, 36, past === 'hit' ? '#A0A6B5' : c.paint, { stroke: C.ink, line: 4, r: 10 })
-          box(ctx, x - 19, y - 12, 9, 24, '#DDF3FF', { stroke: C.ink, line: 2.5, r: 3 })
-          disc(ctx, x - c.len / 2 - 6, y, 11, c.ok ? '#3DBB6E' : '#E8485A', 3, false)
+          ctx.rotate(way)
+          box(ctx, -c.len + 3, -14, c.len, 40, 'rgba(20,20,40,0.25)', { r: 12 })
+          for (const wx of [-12, -c.len + 12]) for (const wy of [-18, 18]) box(ctx, wx - 7, wy - 4, 14, 8, C.ink, { r: 3 })
+          ctx.translate(0, bob)
+          box(ctx, -c.len, -18, c.len, 36, past === 'hit' ? '#A0A6B5' : c.paint, { stroke: C.ink, line: 4, r: 10 })
+          box(ctx, -c.len + 6, -14, c.len - 14, 5, 'rgba(255,255,255,0.4)', { r: 2.5 })
+          for (const s of [-1, 1]) box(ctx, -6, s * 11 - 3, 5, 6, '#FFF3A8', { r: 2 }), box(ctx, -c.len + 1.5, s * 11 - 3, 4, 6, '#E8485A', { r: 2 })
+          box(ctx, -20, -13, 10, 26, '#DDF3FF', { stroke: C.ink, line: 2.5, r: 4 })
+          box(ctx, -c.len + 9, -12, 7, 24, '#DDF3FF', { stroke: C.ink, line: 2.5, r: 3 })
+          ctx.translate(-c.len / 2 - 3, 0)
+          disc(ctx, 0, 0, 11, c.ok ? '#3DBB6E' : '#E8485A', 3, false)
+          ctx.rotate(-way)
+          label(ctx, c.ok ? '✓' : '✗', 0, 0, 16, { fill: C.white, outline: null })
           ctx.globalAlpha = 1
         })
-        const m = this.sp(x - c.len / 2 - 6, y, pl)
-        if (y > 110) label(ctx, c.ok ? '✓' : '✗', m.x, m.y, 16, { angle: a, fill: C.white, outline: null })
       })
       // The barrier swings up and out of the way.
-      const b = me.up * 1.35, hx = GATE + 4, hy = ROAD - 54, e = this.sp(hx + Math.sin(b) * 104, hy + Math.cos(b) * 104, pl), h = this.sp(hx, hy, pl)
+      const b = (me.bar ?? 0) * 1.35, hx = GATE + 4, hy = ROAD - 54, e = this.sp(hx + Math.sin(b) * 104, hy + Math.cos(b) * 104, pl), h = this.sp(hx, hy, pl)
+      this.facing(ctx, hx, hy, pl, () => {
+        // The booth, and the post the bar comes to rest on, with a lamp.
+        box(ctx, -26, -22, 60, 54, 'rgba(20,20,40,0.25)', { r: 10 })
+        box(ctx, -30, -28, 60, 54, '#F3E7CF', { stroke: C.ink, line: 4, r: 10 })
+        for (let k = 0; k < 5; k++) box(ctx, -28 + k * 11.4, 16, 11.4, 9, k % 2 ? C.white : '#E8485A', {})
+        box(ctx, -8, -118, 16, 14, '#8A93A8', { stroke: C.ink, line: 3.5, r: 4 })
+        disc(ctx, 0, -128, 6, me.up > 0.5 ? '#6BE38A' : '#FF5A6B', 3, false)
+      })
       seg(ctx, h.x, h.y, e.x, e.y, C.ink, 15)
       for (let k = 0; k < 6; k++) seg(ctx, h.x + ((e.x - h.x) * k) / 6, h.y + ((e.y - h.y) * k) / 6, h.x + ((e.x - h.x) * (k + 1)) / 6, h.y + ((e.y - h.y) * (k + 1)) / 6, k % 2 ? C.white : '#E8485A', 8)
       // The keeper at the gate, in a peaked cap.

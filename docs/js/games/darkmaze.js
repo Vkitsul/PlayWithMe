@@ -31,7 +31,7 @@ export class DarkMaze extends Scene {
 
   build() {
     this.all = SIZES.map(n => maze(n))
-    this.p = PLAYERS.map(() => ({ k: 0, at: 0, t0: 0, bump: -9, found: new Set(), trail: [0] }))
+    this.p = PLAYERS.map(() => ({ k: 0, at: 0, t0: 0, bump: -9, found: new Set(), trail: [0], from: 0, went: -9 }))
   }
 
   begin() { for (const me of this.p) me.t0 = this.time }
@@ -52,31 +52,45 @@ export class DarkMaze extends Scene {
       sfx('thud')
       return buzz(25)
     }
-    me.at = j
+    Object.assign(me, { from: me.at, at: j, went: this.time })
     me.trail.push(j)
     sfx('tap')
     buzz(4)
     if (j !== n * n - 1) return
     sfx('cheer')
     if (me.k === SIZES.length - 1) return this.finish(pl)
-    Object.assign(me, { k: me.k + 1, at: 0, t0: this.time + 0.4, found: new Set(), trail: [0] })
+    Object.assign(me, { k: me.k + 1, at: 0, from: 0, t0: this.time + 0.4, found: new Set(), trail: [0] })
     this.pop('Out!', { players: [pl], size: 36, color: PLAYER_COLOR[pl], hold: 0.05 })
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl), n = SIZES[me.k], s = SIDE / n, open = this.all[me.k], on = this.live || this.over, light = on && (this.light(me) || this.over), m = this.sp(this.W / 2, MID, pl)
       box(ctx, m.x - SIDE / 2 - 5, m.y - SIDE / 2 - 5, SIDE + 10, SIDE + 10, light ? '#FFF3C4' : '#3B3A5A', { stroke: C.ink, line: 6, r: 12 })
       for (let i = 0; i < n * n; i++) { const q = this.xy(i, n), p = this.sp(q.x, q.y, pl); disc(ctx, p.x, p.y, 3, light ? '#D9C27A' : '#5C5B85', 0, false) }
+      const e = this.xy(n * n - 1, n), st = this.sp(e.x, e.y, pl), u0 = this.xy(me.from, n), b0 = this.xy(me.at, n), go = Math.min(1, (this.time - me.went) / 0.18), b = { x: u0.x + (b0.x - u0.x) * go, y: u0.y + (b0.y - u0.y) * go }, hit = this.time - me.bump, shake = hit < 0.3 ? Math.sin(this.time * 60) * 4 : 0, at = this.sp(b.x + shake, b.y, pl)
+      // In the dark a lantern lights the floor round the mascot, and the star glows at the far end.
+      if (on && !light) for (const [q, r, col] of [[at, s * 1.15 + Math.sin(this.time * 9) * 2, '255,214,120'], [st, s * 0.9 + Math.sin(this.time * 3) * 5, '255,230,140']]) {
+        ctx.save()
+        ctx.beginPath()
+        ctx.roundRect(m.x - SIDE / 2 - 2, m.y - SIDE / 2 - 2, SIDE + 4, SIDE + 4, 9)
+        ctx.clip()
+        const g = ctx.createRadialGradient(q.x, q.y, 4, q.x, q.y, r)
+        g.addColorStop(0, `rgba(${col},0.6)`)
+        g.addColorStop(1, `rgba(${col},0)`)
+        ctx.fillStyle = g
+        ctx.fillRect(q.x - r, q.y - r, r * 2, r * 2)
+        ctx.restore()
+      }
       me.trail.slice(1).forEach((j, k) => { const u = this.xy(me.trail[k], n), v = this.xy(j, n), p = this.sp(u.x, u.y, pl), q = this.sp(v.x, v.y, pl); seg(ctx, p.x, p.y, q.x, q.y, '#8F8DC7', 5) })
       if (on) for (let i = 0; i < n * n; i++) for (const j of near(i, n)) if (j > i && !open.has(edge(i, j)) && (light || me.found.has(edge(i, j)))) {
         const u = this.xy(i, n), v = this.xy(j, n), mx = (u.x + v.x) / 2, my = (u.y + v.y) / 2, up = j === i + 1 ? 0 : s / 2, side = j === i + 1 ? s / 2 : 0
         const p = this.sp(mx - up, my - side, pl), q = this.sp(mx + up, my + side, pl)
-        seg(ctx, p.x, p.y, q.x, q.y, light ? C.ink : '#FF7A6B', 7)
+        // Hedges while it is light, a red glow where a wall was bumped into.
+        for (const [w, col] of light ? [[13, C.ink], [7, '#5DAA5A'], [2.5, '#9BDB86']] : [[13, 'rgba(255,122,107,0.3)'], [6, '#FF7A6B']]) seg(ctx, p.x, p.y, q.x, q.y, col, w)
       }
-      const e = this.xy(n * n - 1, n), st = this.sp(e.x, e.y, pl), b = this.xy(me.at, n), shake = this.time - me.bump < 0.3 ? Math.sin(this.time * 60) * 4 : 0, at = this.sp(b.x + shake, b.y, pl)
-      label(ctx, '★', st.x, st.y, 38, { angle: a, fill: C.yellow })
-      blob(ctx, at.x, at.y, 20, PLAYER_COLOR[pl], { angle: a })
+      label(ctx, '★', st.x, st.y, 38 + Math.sin(this.time * 4) * 3, { angle: a, fill: C.yellow })
+      blob(ctx, at.x, at.y, 20, PLAYER_COLOR[pl], { angle: a, mood: hit < 0.6 ? 'wow' : 'happy', look: st })
       const t = this.sp(this.W / 2, 28, pl)
       label(ctx, `Maze ${me.k + 1} of ${SIZES.length} · them ${this.p[1 - pl].k + 1}`, t.x, t.y, 18, { angle: a })
     }
