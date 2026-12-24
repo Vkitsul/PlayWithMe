@@ -546,9 +546,15 @@ export class Pieces {
     this.make = make
     this.free = new Map()
     this.used = []
+    /** Pieces in the air in the last frame and in this one, and when a piece came down on a spot. */
+    this.air = []
+    this.up = []
+    this.down = new Map()
   }
 
   begin() {
+    this.air = this.up
+    this.up = []
     for (const [kind, mesh] of this.used) {
       mesh.visible = false
       if (!this.free.has(kind)) this.free.set(kind, [])
@@ -563,6 +569,15 @@ export class Pieces {
     mesh.scale.setScalar(scale)
     mesh.rotation.set(0, mesh.userData.yaw ?? 0, 0)
     this.view.at(mesh, p, y)
+    // A piece that comes down gives a little and springs back.
+    const t = this.view.game.time, spot = `${Math.round(p.x)},${Math.round(p.y)}`
+    if (y > 1) this.up.push({ kind, x: p.x, y: p.y })
+    else if (this.air.some(q => q.kind === kind && Math.hypot(q.x - p.x, q.y - p.y) < 34)) this.down.set(spot, t)
+    const u = (t - (this.down.get(spot) ?? -9)) / 0.32
+    if (y <= 1 && u >= 0 && u < 1) {
+      const give = Math.sin(u * Math.PI * 2) * (1 - u) * 0.38
+      mesh.scale.set(scale * (1 + give * 0.5), scale * (1 - give), scale * (1 + give * 0.5))
+    }
     this.used.push([kind, mesh])
     return mesh
   }
