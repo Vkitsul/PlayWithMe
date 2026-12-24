@@ -19,15 +19,30 @@ export class AngleGuess extends ClockTime {
   drawStatic(ctx) { this.ground(ctx, 'lab') }
 
   prompt(ctx, pl, a) {
-    const { deg, turn } = this.q, c = this.sp(this.W / 2, 270, pl), r = 95
-    const t0 = a + (turn * Math.PI) / 180, t1 = t0 + (deg * Math.PI) / 180
-    ctx.beginPath()
-    ctx.moveTo(c.x, c.y)
-    ctx.arc(c.x, c.y, 30, t0, t1)
-    ctx.closePath()
-    ctx.fillStyle = 'rgba(255,201,61,0.6)'
-    ctx.fill()
-    for (const t of [t0, t1]) seg(ctx, c.x, c.y, c.x + Math.cos(t) * r, c.y + Math.sin(t) * r, C.white, 7)
-    disc(ctx, c.x, c.y, 6, C.ink, 0, false)
+    this.panel(ctx, pl, a, 148, () => {
+      // Two wooden rulers on a hinge: they open up to the angle.
+      const { deg, turn } = this.q, r = 78, t = this.age, t0 = (turn * Math.PI) / 180, open = (deg * Math.PI) / 180 * (1 - Math.exp(-t * 6) * Math.cos(t * 9)), t1 = t0 + open
+      // Shifted so that the opening, not the hinge, sits in the middle of the card.
+      const mid = t0 + (deg * Math.PI) / 360
+      ctx.translate(-Math.cos(mid) * r * 0.5, 7 - Math.sin(mid) * r * 0.5)
+      ctx.beginPath()
+      ctx.moveTo(0, 0)
+      ctx.arc(0, 0, 40, t0, t1)
+      ctx.closePath()
+      ctx.fillStyle = 'rgba(255,201,61,0.75)'
+      ctx.fill()
+      ctx.beginPath()
+      ctx.arc(0, 0, 40, t0, t1)
+      ctx.lineWidth = 3
+      ctx.strokeStyle = '#D98A1E'
+      ctx.stroke()
+      for (const q of [t0, t1]) {
+        const c = Math.cos(q), s = Math.sin(q)
+        seg(ctx, 0, 0, c * r, s * r, C.ink, 13)
+        seg(ctx, 0, 0, c * r, s * r, '#F2C46D', 7)
+        for (let d = 20; d < r; d += 9) seg(ctx, c * d, s * d, c * d - s * 3, s * d + c * 3, '#8A5A34', 1.6)
+      }
+      disc(ctx, 0, 0, 8, '#E3E5EF', 3.5, false)
+    })
   }
 }

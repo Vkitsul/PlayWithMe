@@ -42,33 +42,52 @@ export class BalancePuzzle extends Scene {
 
   drawStatic(ctx) { this.ground(ctx, 'lab') }
 
-  shape(ctx, k, x, y, pl) {
+  shape(ctx, k, x, y) {
     const col = ['#E0364F', '#3F7FE0', '#FFC93D'][k]
-    if (k === 0) return disc(ctx, x, y, 9, col, 2, false)
-    if (k === 1) return box(ctx, x - 9, y - 9, 18, 18, col, { stroke: C.ink, line: 2, r: 2 })
+    if (k === 0) return disc(ctx, x, y, 10, col, 3, false)
+    if (k === 1) return box(ctx, x - 9.5, y - 9.5, 19, 19, col, { stroke: C.ink, line: 3, r: 4 })
     ctx.save()
     ctx.translate(x, y)
-    ctx.rotate(this.angle(pl))
+    ctx.lineJoin = 'round'
     ctx.beginPath()
-    ctx.moveTo(0, -10)
-    ctx.lineTo(10, 8)
-    ctx.lineTo(-10, 8)
+    ctx.moveTo(0, -11)
+    ctx.lineTo(11, 9)
+    ctx.lineTo(-11, 9)
     ctx.closePath()
     ctx.fillStyle = col
     ctx.fill()
-    ctx.lineWidth = 2
+    ctx.lineWidth = 3
     ctx.strokeStyle = C.ink
     ctx.stroke()
     ctx.restore()
   }
 
   scale(ctx, [l, r], y, tilt, pl) {
-    const c = this.sp(this.W / 2, y, pl), a0 = this.sp(this.W / 2 - 110, y + tilt * 12, pl), b0 = this.sp(this.W / 2 + 110, y - tilt * 12, pl)
-    seg(ctx, a0.x, a0.y, b0.x, b0.y, '#6B4A3A', 5)
-    disc(ctx, c.x, c.y, 6, C.ink, 0, false)
-    for (const [items, lx, dy] of [[l, this.W / 2 - 110, tilt * 12], [r, this.W / 2 + 110, -tilt * 12]]) items.forEach((k, j) => {
-      const p = this.sp(lx + (j - (items.length - 1) / 2) * 22, y + dy + 14, pl)
-      this.shape(ctx, k, p.x, p.y, pl)
+    this.facing(ctx, this.W / 2, y, pl, () => {
+      const lean = -tilt * 0.2, arm = 108
+      // A stand, and a beam that pans hang from on strings; they stay upright whatever the beam does.
+      seg(ctx, 0, 0, 0, 34, C.ink, 11)
+      seg(ctx, 0, 0, 0, 34, '#C98A4B', 5.5)
+      box(ctx, -26, 32, 52, 9, '#8A5A34', { stroke: C.ink, line: 3, r: 4 })
+      const ends = [-1, 1].map(s => [s * arm * Math.cos(lean), s * arm * Math.sin(lean)])
+      seg(ctx, ...ends[0], ...ends[1], C.ink, 11)
+      seg(ctx, ...ends[0], ...ends[1], '#F2B632', 5.5)
+      disc(ctx, 0, 0, 9, '#FF7A6B', 3.5, false)
+      ;[l, r].forEach((items, i) => {
+        const [x, dy] = ends[i], w = 40
+        for (const s of [-1, 1]) seg(ctx, x, dy, x + s * w, dy + 30, C.ink, 2.5)
+        ctx.beginPath()
+        ctx.moveTo(x - w - 5, dy + 30)
+        ctx.quadraticCurveTo(x, dy + 48, x + w + 5, dy + 30)
+        ctx.closePath()
+        ctx.lineJoin = 'round'
+        ctx.fillStyle = '#C9D0E4'
+        ctx.fill()
+        ctx.lineWidth = 3.5
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+        items.forEach((k, j) => this.shape(ctx, k, x + (j - (items.length - 1) / 2) * 23, dy + 19))
+      })
     })
   }
 
@@ -87,6 +106,7 @@ export class BalancePuzzle extends Scene {
     this.pop('Right!', { players: [pl], size: 30, color: PLAYER_COLOR[pl], hold: 0.3 })
     if (this.score[pl] >= GOAL) return this.finish(pl)
     this.wait = true
+    this.told = this.time
     this.after(1.2, () => {
       this.wait = false
       this.pz = puzzle()
@@ -94,16 +114,19 @@ export class BalancePuzzle extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    // Level scales tremble a little; the third one drops to its answer and swings to rest.
+    const u = this.wait || this.over ? this.time - (this.told ?? this.time) : 0, drop = this.pz.answer * (1 - Math.exp(-u * 4) * Math.cos(u * 10)), idle = k => Math.sin(this.time * 1.7 + k * 2) * 0.05
+    for (const pl of this.halves(ctx)) {
       const a = this.angle(pl), frozen = this.time - this.frozen[pl] < FREEZE
-      this.scale(ctx, this.pz.level[0], 320, 0, pl)
-      this.scale(ctx, this.pz.level[1], 230, 0, pl)
-      this.scale(ctx, this.pz.q, 90, this.wait ? this.pz.answer : 0, pl)
+      this.facing(ctx, this.W / 2, 0, pl, () => { box(ctx, -this.W / 2 + 14, -146, this.W - 28, 118, frozen ? 'rgba(255,150,165,0.55)' : 'rgba(255,243,184,0.75)', { stroke: C.ink, line: 4, r: 18 }) })
+      this.scale(ctx, this.pz.level[0], 338, idle(0), pl)
+      this.scale(ctx, this.pz.level[1], 246, idle(1), pl)
+      this.scale(ctx, this.pz.q, 112, u ? drop : idle(2), pl)
       for (const [lx, txt] of [[this.W / 2 - 110, 'left'], [this.W / 2, 'level'], [this.W / 2 + 110, 'right']]) {
-        const p = this.sp(lx, 45, pl)
+        const p = this.sp(lx, 46, pl)
         label(ctx, txt, p.x, p.y, 14, { angle: a, alpha: 0.75, fill: frozen ? '#FFB3BB' : C.white })
       }
-      const t = this.sp(this.W / 2, 160, pl)
+      const t = this.sp(this.W / 2, 172, pl)
       label(ctx, `?  ·  ${this.score[pl]} of ${GOAL} · them ${this.score[1 - pl]}`, t.x, t.y, 15, { angle: a })
     }
   }

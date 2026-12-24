@@ -24,17 +24,32 @@ export class Gauge extends ClockTime {
   drawStatic(ctx) { this.ground(ctx, 'railway') }
 
   prompt(ctx, pl, a) {
-    const { max, step, value } = this.q, cx = this.W / 2, cy = 230, r = 120
-    // The dial sweeps from the player's left round over the top to their right.
-    const at = (v, rr) => { const t = Math.PI * (1 - v / max); return this.sp(cx + Math.cos(t) * rr, cy + Math.sin(t) * rr, pl) }
-    const c = this.sp(cx, cy, pl)
-    for (let v = 0; v <= max + 1e-9; v += step / 2) {
-      const big = Math.abs(v / step - Math.round(v / step)) < 1e-9, p0 = at(v, r), p1 = at(v, r - (big ? 18 : 10))
-      seg(ctx, p0.x, p0.y, p1.x, p1.y, C.white, big ? 4 : 2)
-      if (big) { const t = at(v, r + 18); label(ctx, String(v), t.x, t.y, 14, { angle: a }) }
-    }
-    const tip = at(value, r - 22)
-    seg(ctx, c.x, c.y, tip.x, tip.y, '#E0364F', 6)
-    disc(ctx, c.x, c.y, 9, C.ink, 0, false)
+    this.panel(ctx, pl, a, 160, () => {
+      const { max, step, value } = this.q, r = 112, t = this.age
+      ctx.translate(0, 64)
+      // The dial sweeps from the left round over the top to the right; the needle swings up and settles.
+      const at = (v, rr) => { const q = Math.PI * (1 + v / max); return [Math.cos(q) * rr, Math.sin(q) * rr] }, shown = value * (1 - Math.exp(-t * 5) * Math.cos(t * 13))
+      ctx.beginPath()
+      ctx.arc(0, 0, r + 6, Math.PI, 0)
+      ctx.lineTo(r + 6, 12)
+      ctx.lineTo(-r - 6, 12)
+      ctx.closePath()
+      ctx.fillStyle = '#3B4263'
+      ctx.fill()
+      ctx.lineWidth = 5
+      ctx.lineJoin = 'round'
+      ctx.strokeStyle = C.ink
+      ctx.stroke()
+      for (const [from, to, col] of [[0, 0.5, '#7BD88F'], [0.5, 0.8, '#FFD34D'], [0.8, 1, '#FF7A6B']]) { ctx.beginPath(); ctx.arc(0, 0, r - 4, Math.PI * (1 + from), Math.PI * (1 + to)); ctx.lineWidth = 9; ctx.lineCap = 'butt'; ctx.strokeStyle = col; ctx.stroke() }
+      for (let v = 0; v <= max + 1e-9; v += step / 2) {
+        const big = Math.abs(v / step - Math.round(v / step)) < 1e-9
+        seg(ctx, ...at(v, r - 9), ...at(v, r - (big ? 24 : 16)), C.white, big ? 4 : 2.5)
+        if (big) label(ctx, String(v), ...at(v, r - 38), 15)
+      }
+      const tip = at(Math.max(0, Math.min(max * 1.03, shown)), r - 14)
+      seg(ctx, 0, 0, ...tip, C.ink, 9)
+      seg(ctx, 0, 0, ...tip, '#FF5A5A', 5)
+      disc(ctx, 0, 0, 11, '#E3E5EF', 4, false)
+    })
   }
 }

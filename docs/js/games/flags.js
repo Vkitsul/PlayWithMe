@@ -2,7 +2,7 @@
 // a disc or a cross are used, and never two that look alike (no Monaco next to Indonesia). The wrong answers are
 // flags of the same kind, so stripes are up against stripes. First to seven. (Scene from Clock Time.)
 
-import { C, box, disc } from '../draw.js'
+import { C, box, disc, seg } from '../draw.js'
 import { ClockTime } from './clocktime.js'
 
 const R = '#D52B1E', WH = '#FFFFFF', G = '#169B62', Y = '#FCD116', K = '#1B1B1B', B = '#0055A4'
@@ -43,9 +43,17 @@ export class Flags extends ClockTime {
     ctx.save()
     ctx.translate(p.x, p.y)
     ctx.rotate(a)
+    // On a pole, waving in the wind: drawn strip by strip, each a little higher or lower than the last.
+    const N = 15, lift = u => Math.sin(this.time * 4 - u * 6) * 7 * u
+    seg(ctx, -w / 2 - 6, -h / 2 - 12, -w / 2 - 6, h / 2 + 34, C.ink, 11)
+    seg(ctx, -w / 2 - 6, -h / 2 - 12, -w / 2 - 6, h / 2 + 34, '#D9A066', 5.5)
+    disc(ctx, -w / 2 - 6, -h / 2 - 14, 7, C.yellow, 3.5, false)
+    for (let k = 0; k < N; k++) {
+    const slope = Math.cos(this.time * 4 - (k / N) * 6)
     ctx.save()
+    ctx.translate(0, lift((k + 0.5) / N))
     ctx.beginPath()
-    ctx.roundRect(-w / 2, -h / 2, w, h, 8)
+    ctx.rect(-w / 2 + (k * w) / N, -h / 2, w / N + 0.7, h)
     ctx.clip()
     if (kind === 'v') c.forEach((col, i) => box(ctx, -w / 2 + (i * w) / c.length, -h / 2, w / c.length + 1, h, col, { r: 0 }))
     else if (kind === 'h') c.forEach((col, i) => box(ctx, -w / 2, -h / 2 + (i * h) / c.length, w, h / c.length + 1, col, { r: 0 }))
@@ -66,11 +74,18 @@ export class Flags extends ClockTime {
         }
       }
     }
+    // Light and shade in the folds.
+    ctx.fillStyle = slope > 0 ? `rgba(255,255,255,${slope * 0.2})` : `rgba(20,20,60,${-slope * 0.16})`
+    ctx.fillRect(-w / 2, -h / 2, w, h)
     ctx.restore()
+    }
     ctx.lineWidth = 4
+    ctx.lineJoin = 'round'
     ctx.strokeStyle = C.ink
     ctx.beginPath()
-    ctx.roundRect(-w / 2, -h / 2, w, h, 8)
+    for (let k = 0; k <= N; k++) ctx.lineTo(-w / 2 + (k * w) / N, -h / 2 + lift(k / N))
+    for (let k = N; k >= 0; k--) ctx.lineTo(-w / 2 + (k * w) / N, h / 2 + lift(k / N))
+    ctx.closePath()
     ctx.stroke()
     ctx.restore()
   }

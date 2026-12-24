@@ -913,9 +913,11 @@ export class WhichWayNow extends LargestFraction {
   ask() { return turnQuestion() }
   drawStatic(ctx) { this.ground(ctx, 'forest') }
   prompt(ctx, pl, a) {
-    const p = this.sp(this.W / 2, 330, pl)
-    label(ctx, this.q.text, p.x, p.y, 25, { angle: a, fill: C.yellow })
-    this.q.turns.forEach((t, k) => { const q = this.sp(this.W / 2, 290 - k * 33, pl); label(ctx, t, q.x, q.y, 25, { angle: a }) })
+    this.panel(ctx, pl, a, 160, () => {
+      const n = this.q.turns.length, gap = Math.min(33, 100 / n)
+      label(ctx, this.q.text, 0, -52, 23, { fill: '#D9591E', outline: null })
+      this.q.turns.forEach((t, k) => label(ctx, t, 0, 18 + (k - (n - 1) / 2) * gap, 25, { fill: C.ink, outline: null }))
+    })
   }
 }
 

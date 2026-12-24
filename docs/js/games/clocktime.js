@@ -74,19 +74,28 @@ export class ClockTime extends Scene {
 
   /** A question written on a card, in as many lines as it takes. */
   card(ctx, pl, a, text) {
-    const p = this.sp(this.W / 2, Math.min(264, this.H - 80), pl), w = this.W - 40, size = text.length > 44 ? 22 : 26, lines = wrapLines(ctx, text, size, w - 36)
+    const size = text.length > 44 ? 22 : 26, lines = wrapLines(ctx, text, size, this.W - 76)
+    this.panel(ctx, pl, a, 114, () => lines.forEach((l, i) => label(ctx, l, 0, 6 + (i - (lines.length - 1) / 2) * size * 1.2, size, { fill: C.ink, outline: null })))
+  }
+
+  /** Seconds since this question came up. */
+  get age() { return this.time - (this.askedAt ?? this.time) }
+
+  /** The card a question stands on, h high; `paint` draws on it with the middle of the card at the origin. */
+  panel(ctx, pl, a, h, paint) {
+    const p = this.sp(this.W / 2, Math.min(264, this.H - h / 2 - 23), pl), w = this.W - 40, top = -h / 2 - 1
     ctx.save()
     ctx.translate(p.x, p.y)
     ctx.rotate(a)
     // The mascot peeks over the card: it reads along, sulks after a wrong tap and hops for a right one.
     const won = this.wait && this.joy?.pl === pl, cold = !this.wait && this.time - this.frozen[pl] < FREEZE
-    blob(ctx, 42 - w / 2, -66 - (won ? Math.abs(Math.sin(this.time * 12)) * 5 : 0), 19, PLAYER_COLOR[pl], { mood: cold ? 'sad' : won ? 'happy' : 'wow', blink: (this.time + pl) % 3.7 > 3.58, look: { x: 0, y: this.wait ? -200 : 60 } })
-    box(ctx, -w / 2, -52, w, 114, C.ink, { r: 22 })
-    box(ctx, -w / 2, -58, w, 114, this.golden ? '#FFE9A8' : C.cream, { stroke: C.ink, line: 4, r: 22 })
-    box(ctx, -62, -74, 124, 28, this.golden ? C.yellow : PLAYER_COLOR[pl], { stroke: C.ink, line: 3, r: 14 })
-    label(ctx, this.golden ? '★ 2 points' : `Question ${this.qn}`, 0, -60, 15, this.golden ? { fill: C.ink, outline: null } : {})
-    for (const d of [-12, 12]) box(ctx, 42 - w / 2 + d - 6, -65, 12, 14, PLAYER_COLOR[pl], { stroke: C.ink, line: 3, r: 6 })
-    lines.forEach((l, i) => label(ctx, l, 0, 6 + (i - (lines.length - 1) / 2) * size * 1.2, size, { fill: C.ink, outline: null }))
+    blob(ctx, 42 - w / 2, top - 8 - (won ? Math.abs(Math.sin(this.time * 12)) * 5 : 0), 19, PLAYER_COLOR[pl], { mood: cold ? 'sad' : won ? 'happy' : 'wow', blink: (this.time + pl) % 3.7 > 3.58, look: { x: 0, y: this.wait ? -200 : 60 } })
+    box(ctx, -w / 2, top + 6, w, h, C.ink, { r: 22 })
+    box(ctx, -w / 2, top, w, h, this.golden ? '#FFE9A8' : C.cream, { stroke: C.ink, line: 4, r: 22 })
+    box(ctx, -62, top - 16, 124, 28, this.golden ? C.yellow : PLAYER_COLOR[pl], { stroke: C.ink, line: 3, r: 14 })
+    label(ctx, this.golden ? '★ 2 points' : `Question ${this.qn}`, 0, top - 2, 15, this.golden ? { fill: C.ink, outline: null } : {})
+    for (const d of [-12, 12]) box(ctx, 42 - w / 2 + d - 6, top - 7, 12, 14, PLAYER_COLOR[pl], { stroke: C.ink, line: 3, r: 6 })
+    paint()
     ctx.restore()
   }
 

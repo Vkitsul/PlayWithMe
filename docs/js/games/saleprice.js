@@ -1,7 +1,7 @@
 // Sale Price: a price tag and a discount. Tap what it costs after the discount; one wrong choice is the discount
 // itself, so read the question. First right answer scores; first to seven. (Scene from Clock Time.)
 
-import { C, box, label } from '../draw.js'
+import { C, disc, label, seg } from '../draw.js'
 import { ClockTime } from './clocktime.js'
 
 const OFFS = [10, 20, 25, 50, 75]
@@ -22,13 +22,38 @@ export class SalePrice extends ClockTime {
   drawStatic(ctx) { this.ground(ctx, 'city') }
 
   prompt(ctx, pl, a) {
-    const { off, price } = this.q, c = this.sp(this.W / 2, 275, pl), d = this.sp(this.W / 2 + 70, 320, pl)
-    ctx.save()
-    ctx.translate(c.x, c.y)
-    ctx.rotate(a)
-    box(ctx, -80, -45, 160, 90, '#FFFDF7', { stroke: C.ink, line: 4, r: 14 })
-    ctx.restore()
-    label(ctx, String(price), c.x, c.y, 44, { angle: a, fill: C.ink, outline: null })
-    label(ctx, `−${off}%`, d.x, d.y, 30, { angle: a, fill: '#E0364F' })
+    const { off, price } = this.q
+    this.panel(ctx, pl, a, 150, () => {
+      // A tag on a string that swings to rest, and a sticker slapped onto it.
+      const t = this.age, swing = Math.sin(t * 5) * 0.3 * Math.exp(-t * 1.2) + Math.sin(this.time * 1.5) * 0.015, u = Math.min(1, Math.max(0, t - 0.25) / 0.18)
+      ctx.translate(-120, 4)
+      seg(ctx, -28, -58, 12, 0, C.ink, 4)
+      seg(ctx, -28, -58, 12, 0, '#D9A066', 2)
+      ctx.rotate(swing)
+      ctx.beginPath()
+      for (const [x, y] of [[0, 0], [30, -44], [206, -44], [206, 44], [30, 44]]) ctx.lineTo(x, y)
+      ctx.closePath()
+      ctx.lineJoin = 'round'
+      ctx.lineWidth = 9
+      ctx.strokeStyle = C.ink
+      ctx.stroke()
+      ctx.fillStyle = '#8FE0C4'
+      ctx.fill()
+      disc(ctx, 20, 0, 7, C.cream, 3.5, false)
+      label(ctx, String(price), 104, 2, 54, { fill: C.ink, outline: null })
+      if (!u) return
+      ctx.translate(210, -24)
+      ctx.rotate(0.18)
+      ctx.scale(2.2 - 1.2 * u, 2.2 - 1.2 * u)
+      ctx.beginPath()
+      for (let k = 0; k < 24; k++) ctx.lineTo(Math.cos((k * Math.PI) / 12) * (k % 2 ? 36 : 43), Math.sin((k * Math.PI) / 12) * (k % 2 ? 36 : 43))
+      ctx.closePath()
+      ctx.fillStyle = '#FF5A6B'
+      ctx.fill()
+      ctx.lineWidth = 4
+      ctx.strokeStyle = C.ink
+      ctx.stroke()
+      label(ctx, `−${off}%`, 0, 1, 25)
+    })
   }
 }
