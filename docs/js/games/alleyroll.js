@@ -16,7 +16,7 @@ export class AlleyRoll extends Scene {
   get hint() { return 'Flick the ball up the alley · a stronger flick lands further · rings score 10 to 50, the corner cups 100 · nine balls' }
 
   build() {
-    this.p = PLAYERS.map(() => ({ score: [], swipe: null, ball: null }))
+    this.p = PLAYERS.map(() => ({ score: [], swipe: null, ball: null, glow: null }))
     this.mid = { x: this.W / 2, y: this.H - 90 }
     this.cups = [[-110, 60], [110, 60]]
   }
@@ -50,6 +50,8 @@ export class AlleyRoll extends Scene {
       const me = this.p[pl], b = me.ball
       if (!b || this.time - b.t0 < 1.3) continue
       me.score.push(b.got)
+      me.glow = { ...b.land, got: b.got, t: this.time }
+      if (b.got >= 50) { const p = this.sp(b.land.x, b.land.y, pl); this.confetti(p.x, p.y, [C.yellow, C.white, PLAYER_COLOR[pl]], b.got > 50 ? 30 : 16) }
       this.pop(b.got ? `+${b.got}` : 'Gutter', { players: [pl], size: 32, color: PLAYER_COLOR[pl], hold: 0.3 })
       sfx(b.got >= 50 ? 'cheer' : b.got ? 'pop' : 'thud')
       buzz(8)
@@ -62,8 +64,8 @@ export class AlleyRoll extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl)
+    for (const pl of this.halves(ctx)) {
+      const me = this.p[pl], a = this.angle(pl), lit = me.glow && this.time - me.glow.t < 0.8 && Math.sin(this.time * 26) > 0 ? me.glow.got : -1
       const l0 = this.sp(this.W / 2 - 60, 40, pl), l1 = this.sp(this.W / 2 + 60, this.ramp, pl)
       box(ctx, Math.min(l0.x, l1.x), Math.min(l0.y, l1.y), 120, Math.abs(l1.y - l0.y), '#E9C79A', { stroke: C.ink, line: 3, r: 10 })
       // Boards and arrows on the alley, lamps along its sides.
@@ -76,10 +78,15 @@ export class AlleyRoll extends Scene {
       const r = this.sp(this.W / 2, this.ramp, pl)
       box(ctx, r.x - 60, r.y - 8, 120, 16, '#8A5A2B', { stroke: C.ink, line: 3, r: 6 })
       const m = this.sp(this.mid.x, this.mid.y, pl)
-      for (const [i, [rad]] of [...RINGS].reverse().entries()) disc(ctx, m.x, m.y, rad, ['#4FA0FF', '#FFE9C2', '#FFC93D', '#FFE9C2', '#E0364F'][i], 3, false)
+      for (const [i, [rad]] of [...RINGS].reverse().entries()) {
+        // Rings stand up from the board: a shadow on the far side, light on the near rim, and the one that scored flashes.
+        disc(ctx, m.x, m.y, rad, RINGS[4 - i][1] === lit ? C.white : ['#4FA0FF', '#FFE9C2', '#FFC93D', '#FFE9C2', '#E0364F'][i], 3, false)
+        for (const [from, col] of [[Math.PI, 'rgba(36,33,59,0.28)'], [0, 'rgba(255,255,255,0.6)']]) { ctx.beginPath(); ctx.arc(m.x, m.y, rad - 4.5, from + a + 0.3, from + a + Math.PI - 0.3); ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.strokeStyle = col; ctx.stroke() }
+      }
+      RINGS.forEach(([rad, n], i) => { if (!i) return; const q = this.sp(this.mid.x, this.mid.y - (rad + RINGS[i - 1][0]) / 2, pl); label(ctx, `${n}`, q.x, q.y, 11, { angle: a, plate: false }) })
       for (const [cx, cy] of this.cups) {
         const c = this.sp(this.mid.x + cx, this.mid.y + cy, pl)
-        disc(ctx, c.x, c.y, CUP + 4, C.yellow, 3, false)
+        disc(ctx, c.x, c.y, CUP + 4 + (lit === 100 ? 4 : 0), lit === 100 ? C.white : C.yellow, 3, false)
         disc(ctx, c.x, c.y, CUP - 1, '#23305E', 2.5, false)
         const q = this.sp(this.mid.x + cx, this.mid.y + cy - 25, pl)
         label(ctx, '100', q.x, q.y, 12, { angle: a, fill: C.yellow, plate: false })
@@ -89,8 +96,11 @@ export class AlleyRoll extends Scene {
         // Up the alley to the ramp, then a hop to where it lands.
         const k = Math.min(1, (this.time - b.t0) / 1.1), up = Math.min(1, k / 0.55), hop = Math.max(0, (k - 0.55) / 0.45)
         const lx = this.W / 2 + (b.land.x - this.W / 2) * hop, ly = 60 + (this.ramp - 60) * up + (b.land.y - this.ramp) * hop
-        const p = this.sp(lx, ly, pl)
-        blob(ctx, p.x, p.y, 10 + Math.sin(hop * Math.PI) * 6, PLAYER_COLOR[pl], { angle: a + (hop ? 0 : up * 14), mood: 'wow' })
+        const high = Math.sin(hop * Math.PI), sink = b.got ? Math.max(0, (this.time - b.t0 - 1.1) / 0.2) : 0, p = this.sp(lx, ly + high * 16, pl), s = this.sp(lx, ly, pl)
+        disc(ctx, s.x + 3 + high * 6, s.y + 4 + high * 5, 10 - high * 2, 'rgba(36,33,59,0.28)', 0, false)
+        ctx.globalAlpha = 1 - Math.min(1, sink) * 0.7
+        blob(ctx, p.x, p.y, (10 + high * 7) * (1 - Math.min(1, sink) * 0.6), PLAYER_COLOR[pl], { angle: a + up * 18 + hop * 5, mood: 'wow' })
+        ctx.globalAlpha = 1
       } else if (me.score.length < BALLS) {
         const p = this.sp(this.W / 2, 60, pl)
         blob(ctx, p.x, p.y, 11, PLAYER_COLOR[pl], { angle: a })
