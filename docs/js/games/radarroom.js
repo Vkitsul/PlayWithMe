@@ -2,7 +2,7 @@
 // light up too, but cost a point. The same sky for both; most points in forty-five seconds.
 
 import { Scene, PLAYERS, buzz, leader, sfx } from '../engine.js'
-import { C, circle, disc, label, seg } from '../draw.js'
+import { C, box, circle, disc, label, seg } from '../draw.js'
 
 export const DURATION = 45, R = 148, REACH = 34
 const MID = { x: 189, y: 206 }
@@ -38,8 +38,23 @@ export class RadarRoom extends Scene {
     this.ground(ctx, 'space')
     for (const pl of PLAYERS) {
       const p = this.sp(MID.x, MID.y, pl)
-      disc(ctx, p.x, p.y, R + 14, '#5B5870', 6, false)
+      // The desk it is built into: steel with screws, lamps and knobs in its corners.
+      box(ctx, p.x - R - 26, p.y - R - 24, R * 2 + 52, R * 2 + 48, '#4A4768', { stroke: C.ink, line: 5, r: 34 })
+      box(ctx, p.x - R - 20, p.y - R - 18, R * 2 + 40, R * 2 + 36, '#625E86', { r: 28 })
+      for (const u of [-1, 1]) for (const v of [-1, 1]) {
+        const x = p.x + u * (R - 3), y = p.y + v * (R - 3)
+        if (u * v > 0) { disc(ctx, x, y, 15, '#2C2947', 4, false); disc(ctx, x, y, 10, '#FF7A6B', 3); seg(ctx, x, y, x + 5, y - 6, C.white, 3) }
+        else for (const [k, col] of ['#7CF08A', C.yellow, '#FF6B7A'].entries()) disc(ctx, x + (k - 1) * 13 * u, y + (k - 1) * 13 * v * -1, 5, col, 2.5, false)
+      }
+      disc(ctx, p.x, p.y, R + 13, '#2C2947', 5, false)
+      const glow = ctx.createRadialGradient(p.x, p.y, 10, p.x, p.y, R)
+      glow.addColorStop(0, '#1C6B55')
+      glow.addColorStop(1, '#0A2E2A')
       disc(ctx, p.x, p.y, R + 2, '#0E3B33', 4, false)
+      circle(ctx, p.x, p.y, R)
+      ctx.fillStyle = glow
+      ctx.fill()
+      for (let k = 0; k < 36; k++) { const a = (k / 36) * Math.PI * 2, r = k % 3 ? 6 : 10; seg(ctx, p.x + Math.cos(a) * (R + 10), p.y + Math.sin(a) * (R + 10), p.x + Math.cos(a) * (R + 10 - r), p.y + Math.sin(a) * (R + 10 - r), 'rgba(160,255,200,0.75)', k % 3 ? 1.5 : 3) }
       for (const k of [0.33, 0.66]) { circle(ctx, p.x, p.y, R * k); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(120,240,170,0.3)'; ctx.stroke() }
       seg(ctx, p.x - R, p.y, p.x + R, p.y, 'rgba(120,240,170,0.25)', 1.5)
       seg(ctx, p.x, p.y - R, p.x, p.y + R, 'rgba(120,240,170,0.25)', 1.5)
@@ -79,6 +94,8 @@ export class RadarRoom extends Scene {
       if (this.live || this.over) {
         // The beam and its fading tail.
         for (let k = 14; k >= 0; k--) { const b = beam(this.now) - k * 0.035; seg(ctx, ...at(0, 0), ...at(Math.cos(b) * R, Math.sin(b) * R), `rgba(140,255,180,${k ? 0.16 - k * 0.01 : 0.95})`, k ? 7 : 3) }
+        // A gleam on the glass.
+        this.facing(ctx, MID.x, MID.y, pl, () => { ctx.beginPath(); ctx.ellipse(-R * 0.36, -R * 0.62, R * 0.42, R * 0.16, -0.5, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,0.09)'; ctx.fill() })
         for (const [i, b] of me.blips) {
           const f = this.all[i], age = (this.now - b.t) / 1.5
           if (age > 1 || me.gone.has(i)) { me.blips.delete(i); continue }

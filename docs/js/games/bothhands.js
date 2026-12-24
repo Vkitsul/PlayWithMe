@@ -33,7 +33,11 @@ export class BothHands extends Scene {
     for (const me of this.p) {
       const was = me.on.every(Boolean)
       me.on = [0, 1].map(k => { const l = light(k, this.t, this.s); return [...me.hands.values()].some(h => Math.hypot(h.x - l.x, h.y - l.y) < REACH) })
-      if (me.on.every(Boolean)) me.time += dt
+      if (me.on.every(Boolean)) {
+        me.time += dt
+        // Stars rain off them for as long as both are held.
+        if (Math.floor(this.t * 5) !== Math.floor((this.t - dt) * 5)) { const l = light(Math.floor(this.t * 5) % 2, this.t, this.s), q = this.sp(l.x, l.y, this.p.indexOf(me)); this.spark(q.x, q.y, 0.35, C.yellow) }
+      }
       if (was !== me.on.every(Boolean)) sfx(was ? 'tick' : 'pop')
     }
     const [a, b] = this.p.map(me => me.time)
@@ -41,9 +45,23 @@ export class BothHands extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], both = me.on.every(Boolean), t = this.sp(this.W / 2, 28, pl)
       const at = [0, 1].map(k => light(k, this.t, this.s)), p = at.map(l => this.sp(l.x, l.y, pl))
+      // A spotlight from the player's edge follows each star across the stage.
+      for (const k of [0, 1]) {
+        const from = this.sp(k ? this.W - 16 : 16, -6, pl), dx = p[k].x - from.x, dy = p[k].y - from.y, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d, r = REACH + 8
+        const g = ctx.createLinearGradient(from.x, from.y, p[k].x, p[k].y), col = me.on[k] ? '255,226,120' : '255,255,255'
+        g.addColorStop(0, `rgba(${col},${me.on[k] ? 0.5 : 0.22})`)
+        g.addColorStop(1, `rgba(${col},${me.on[k] ? 0.2 : 0.06})`)
+        ctx.beginPath()
+        ctx.moveTo(from.x + nx * 8, from.y + ny * 8)
+        ctx.lineTo(p[k].x + nx * r, p[k].y + ny * r)
+        ctx.arc(p[k].x, p[k].y, r, Math.atan2(ny, nx), Math.atan2(-ny, -nx), true)
+        ctx.lineTo(from.x - nx * 8, from.y - ny * 8)
+        ctx.fillStyle = g
+        ctx.fill()
+      }
       // A trail behind each star, and a rainbow between them while both are held.
       for (const k of [0, 1]) for (let i = 1; i < 7; i++) {
         const l = light(k, Math.max(0, this.t - i * 0.09), this.s), q = this.sp(l.x, l.y, pl)

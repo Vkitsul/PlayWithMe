@@ -61,7 +61,7 @@ export class Boomerang extends Scene {
       if (me.t < 0) continue
       me.t = Math.min(1, me.t + dt / FLY)
       const b = round(me.v, me.t)
-      for (const f of me.there) if (!f.got && Math.hypot(f.x - b.x, f.y - b.y) < NEAR) (f.got = true, sfx('pop'), buzz(5))
+      for (const f of me.there) if (!f.got && Math.hypot(f.x - b.x, f.y - b.y) < NEAR) (f.got = true, f.at = this.time, sfx('pop'), buzz(5))
       if (me.t < 1) continue
       const got = me.there.filter(f => f.got).length
       me.score += got
@@ -107,11 +107,31 @@ export class Boomerang extends Scene {
         ctx.stroke()
         disc(ctx, x, y, r, PAINT[f.c], 3.5)
       }
-      if (this.live || this.over) for (const f of me.there) if (!f.got) {
+      // Each fruit grows on a cactus, which sways when it is plucked.
+      if (this.live || this.over) for (const f of me.there) {
+        const s = this.time - (f.at ?? -9), lean = Math.sin(s * 22) * Math.exp(-s * 4) * 0.35 + Math.sin(this.time * 1.5 + f.x) * 0.02
+        ctx.save()
+        ctx.translate(f.x, -f.y + 46)
         ctx.beginPath()
-        ctx.ellipse(f.x, -f.y + 17, 13, 4, 0, 0, Math.PI * 2)
-        ctx.fillStyle = 'rgba(36,33,59,0.2)'
+        ctx.ellipse(3, 0, 17, 5, 0, 0, Math.PI * 2)
+        ctx.fillStyle = 'rgba(120,60,20,0.28)'
         ctx.fill()
+        ctx.rotate(lean)
+        for (const [w, col] of [[17, C.ink], [10.5, '#5DA85A']]) {
+          ctx.beginPath()
+          ctx.moveTo(0, -2)
+          ctx.lineTo(0, -28)
+          const e = f.c % 2 ? 1 : -1
+          ctx.moveTo(0, -10)
+          ctx.quadraticCurveTo(e * 15, -9, e * 15, -21)
+          ctx.lineCap = ctx.lineJoin = 'round'
+          ctx.lineWidth = w
+          ctx.strokeStyle = col
+          ctx.stroke()
+        }
+        for (const y of [-7, -15, -23]) seg(ctx, -2.5, y, 2.5, y - 1, '#D9F2B4', 2)
+        ctx.restore()
+        if (f.got) continue
         fruit(f.x, -f.y + Math.sin(this.time * 2 + f.x) * 2, f, 15)
       }
       // While aiming only the farthest point shows, the round is for the eye to guess.
@@ -122,9 +142,10 @@ export class Boomerang extends Scene {
       }
       runner(ctx, HOME.x, -HOME.y, 25, PLAYER_COLOR[pl], { stride: me.id !== null ? 1.4 : 0, mood: 'happy', look: { x: b.x, y: -b.y } })
       if (flying) {
-        for (let i = 3; i; i--) {
-          const q = round(me.v, Math.max(0, me.t - i * 0.035))
-          disc(ctx, q.x, -q.y, 14 - i * 3, `rgba(255,255,255,${0.5 - i * 0.1})`, 0, false)
+        // The ribbon of air behind it.
+        for (let i = 14; i; i--) {
+          const q = round(me.v, Math.max(0, me.t - i * 0.014)), r = round(me.v, Math.max(0, me.t - (i - 1) * 0.014))
+          seg(ctx, q.x, -q.y, r.x, -r.y, `rgba(255,255,255,${0.62 - i * 0.042})`, 17 - i)
         }
         // What it picked comes back with it.
         me.there.filter(f => f.got).forEach((f, i) => {

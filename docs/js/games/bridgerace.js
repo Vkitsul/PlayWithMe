@@ -38,6 +38,7 @@ export class BridgeRace extends Scene {
       return buzz(25)
     }
     me.built.set(key, (n + 1) % 3)
+    ;(me.laid ??= new Map()).set(key, this.time)
     sfx('tap')
     buzz(6)
     if (!solved(all, me.built)) return
@@ -56,7 +57,14 @@ export class BridgeRace extends Scene {
       if (!on) continue
       for (const [key, n] of me.built) {
         const [p, q] = key.split('-').map(i => at(all[i])), flat = p.y === q.y
-        for (const off of n === 2 ? [-6, 6] : n ? [0] : []) for (const [lw, col] of [[9, C.ink], [5, '#E9B872']]) seg(ctx, p.x + (flat ? 0 : off), p.y + (flat ? off : 0), q.x + (flat ? 0 : off), q.y + (flat ? off : 0), col, lw)
+        for (const off of n === 2 ? [-6, 6] : n ? [0] : []) {
+          // Planks on two beams, laid from one end to the other as it is built.
+          const o = flat ? [0, off] : [off, 0], len = Math.hypot(q.x - p.x, q.y - p.y), ux = (q.x - p.x) / len, uy = (q.y - p.y) / len, u = Math.min(1, (this.time - (me.laid?.get(key) ?? -9)) / 0.3)
+          seg(ctx, p.x + o[0] + 1, p.y + o[1] + 5, p.x + o[0] + ux * len * u + 1, p.y + o[1] + uy * len * u + 5, 'rgba(20,50,90,0.25)', 9)
+          seg(ctx, p.x + o[0], p.y + o[1], p.x + o[0] + ux * len * u, p.y + o[1] + uy * len * u, C.ink, 12)
+          seg(ctx, p.x + o[0], p.y + o[1], p.x + o[0] + ux * len * u, p.y + o[1] + uy * len * u, '#E9B872', 7)
+          for (let d = 6; d < len * u; d += 7) seg(ctx, p.x + o[0] + ux * d - uy * 3.4, p.y + o[1] + uy * d + ux * 3.4, p.x + o[0] + ux * d + uy * 3.4, p.y + o[1] + uy * d - ux * 3.4, 'rgba(120,66,28,0.6)', 1.6)
+        }
       }
       all.forEach((o, i) => {
         const p = at(o), n = this.has(me, i)

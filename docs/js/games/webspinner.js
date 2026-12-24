@@ -34,7 +34,28 @@ export class WebSpinner extends Scene {
     this.p = PLAYERS.map(() => ({ id: null, from: null, to: null, web: null, got: new Set(), n: 0 }))
   }
 
-  drawStatic(ctx) { this.ground(ctx, 'garden') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'garden')
+    // Twigs reach in from both sides, with leaves on them.
+    for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
+      for (const [x, y, dx, dy] of [[0, -150, 62, -26], [0, -290, 84, 18], [this.W, -196, -74, -30], [this.W, -336, -58, 26]]) {
+        for (const [w, col] of [[13, C.ink], [7, '#8A5A34']]) { ctx.beginPath(); ctx.moveTo(x - Math.sign(dx) * 90, y - 4); ctx.quadraticCurveTo(x + dx * 0.5, y + 6, x + dx, y + dy); ctx.lineCap = 'round'; ctx.lineWidth = w; ctx.strokeStyle = col; ctx.stroke() }
+        for (const [u, s] of [[0.35, -1], [0.62, 1], [0.8, -1], [1, 0]]) {
+          ctx.save()
+          ctx.translate(x + dx * u, y + dy * u * u + (1 - u) * 4 + s * 9)
+          ctx.rotate(Math.atan2(dy, dx) + s * 0.9)
+          ctx.beginPath()
+          ctx.ellipse(6, 0, 13, 7, 0, 0, Math.PI * 2)
+          ctx.fillStyle = u > 0.7 ? '#8FD46B' : '#5DB85F'
+          ctx.fill()
+          ctx.lineWidth = 3
+          ctx.strokeStyle = C.ink
+          ctx.stroke()
+          ctx.restore()
+        }
+      }
+    })
+  }
 
   touchDown(id, x, y, pl) {
     const me = this.p[pl], l = this.lp(x, y, pl)

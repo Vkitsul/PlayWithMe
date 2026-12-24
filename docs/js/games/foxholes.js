@@ -47,13 +47,21 @@ export class FoxHoles extends Scene {
         const p = this.sp(this.x(i), LOW, pl), here = looking && i === me.seen
         this.facing(ctx, this.x(i), LOW, pl, () => {
           // Earth thrown up round the burrow, with grass at its edge.
+          ctx.beginPath()
+          ctx.ellipse(2, 12, 33, 23, 0, 0, Math.PI * 2)
+          ctx.fillStyle = 'rgba(20,50,30,0.3)'
+          ctx.fill()
           for (let k = 0; k < 9; k++) disc(ctx, Math.cos(k * 0.698) * 24, Math.sin(k * 0.698) * 22, 7, k % 2 ? '#B9814F' : '#9C6B43', 3, false)
           disc(ctx, 0, 0, 22, '#7A4E2E', 0, false)
           disc(ctx, 0, 1, 18, C.ink, 0, false)
           for (const u of [-18, -11, 13, 20]) seg(ctx, u, 25, u + (u > 0 ? 3 : -3), 14, '#57AE62', 4)
         })
         if (here && me.caught) {
-          this.facing(ctx, this.x(i), LOW + 4, pl, () => {
+          // It shoots up out of the hole and lands on its feet.
+          const u = Math.min(1, (this.time - (me.until - 1)) / 0.45), up = Math.sin(u * Math.PI) * 46 + u * 6, size = 1.1 + 0.25 * Math.sin(u * Math.PI)
+          this.facing(ctx, this.x(i), LOW + 4 + up, pl, () => {
+            ctx.scale(size, size)
+            ctx.rotate(Math.sin(u * Math.PI * 2) * 0.25)
             // The fox: pointed ears, white cheeks and a black nose.
             for (const e of [-1, 1]) {
               ctx.beginPath()
@@ -70,11 +78,28 @@ export class FoxHoles extends Scene {
             for (const e of [-1, 1]) disc(ctx, e * 11, 9, 6.5, C.white, 0, false)
             disc(ctx, 0, 5, 3.6, C.ink, 0, false)
           })
-        } else if (here) label(ctx, '×', p.x, p.y, 28, { angle: a })
+        } else if (here) {
+          // Nobody in: the torch lights up an empty hole, and dust comes out.
+          disc(ctx, p.x, p.y, 20, 'rgba(255,236,150,0.75)', 0, false)
+          disc(ctx, p.x, p.y, 13, '#A9774A', 2.5, false)
+          label(ctx, '×', p.x, p.y, 24, { angle: a })
+        }
         else if (!looking) for (const e of [-6, 6]) { const q = this.sp(this.x(i) + e, LOW + 2, pl); disc(ctx, q.x, q.y, 2.5, 'rgba(255,255,255,0.35)', 0, false) }
       }
       // The last looks, oldest on top, to think back.
-      me.log.forEach((i, k) => { const p = this.sp(this.x(i), LOW + 56 + (me.log.length - 1 - k) * 24, pl); disc(ctx, p.x, p.y, 8, PLAYER_COLOR[pl], 3, false) })
+      me.log.forEach((i, k) => this.facing(ctx, this.x(i), LOW + 56 + (me.log.length - 1 - k) * 24, pl, () => {
+        // Paw prints.
+        ctx.globalAlpha = 0.45 + (0.55 * (k + 1)) / me.log.length
+        ctx.beginPath()
+        ctx.ellipse(0, 3, 7, 5.5, 0, 0, Math.PI * 2)
+        ctx.fillStyle = PLAYER_COLOR[pl]
+        ctx.fill()
+        ctx.lineWidth = 2.5
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+        for (const u of [-7, 0, 7]) disc(ctx, u, u ? -5 : -8, 3.4, PLAYER_COLOR[pl], 2, false)
+        ctx.globalAlpha = 1
+      }))
       const t = this.sp(this.W / 2, 60, pl)
       label(ctx, `Foxes ${me.n} of ${GOAL} · them ${this.p[1 - pl].n}`, t.x, t.y, 18, { angle: a })
     }

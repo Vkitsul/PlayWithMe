@@ -155,7 +155,15 @@ export class ClockTime extends Scene {
     if (this.asked !== this.qn) (this.asked = this.qn), (this.askedAt = this.time)
     for (const pl of PLAYERS) {
       const a = this.angle(pl)
+      // The question swings in on a spring, and shakes its head at a wrong tap.
+      const age = this.age, c = this.sp(this.W / 2, 250, pl), grow = 1 - Math.exp(-age * 8) * Math.cos(age * 17), hit = this.time - this.frozen[pl], no = hit < 0.5 ? Math.sin(hit * 40) * (0.5 - hit) : 0
+      ctx.save()
+      ctx.translate(c.x + no * 16, c.y)
+      ctx.rotate(Math.exp(-age * 5) * Math.sin(age * 13) * 0.12 + no * 0.06)
+      ctx.scale(grow, grow)
+      ctx.translate(-c.x, -c.y)
       this.prompt(ctx, pl, a)
+      ctx.restore()
       const cold = 1 - (this.time - this.frozen[pl]) / FREEZE, frozen = cold > 0 && !this.wait
       this.q.choices.forEach((text, k) => {
         const right = k === this.q.answer && (this.wait || this.over), out = this.missed[pl].includes(k)

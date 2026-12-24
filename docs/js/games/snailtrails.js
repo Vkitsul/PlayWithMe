@@ -70,7 +70,7 @@ export class SnailTrails extends Scene {
 
   draw(ctx) {
     const f = this.field
-    for (const [w, col] of [[12, C.ink], [6, '#D99A5B']]) {
+    for (const [w, col] of [[16, C.ink], [9, '#D99A5B'], [2.5, '#F3C78F']]) {
       ctx.strokeStyle = col
       ctx.lineWidth = w
       ctx.strokeRect(f.x, f.y, f.w, f.h)
@@ -84,7 +84,9 @@ export class SnailTrails extends Scene {
         if (q) pen ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)
         pen = !!q
       }
-      for (const [col, w] of [[C.ink, 11], [PLAYER_COLOR[pl], 6.5], ['rgba(255,255,255,0.55)', 2]]) (ctx.strokeStyle = col), (ctx.lineWidth = w), ctx.stroke()
+      for (const [col, w] of [[C.ink, 14], [PLAYER_COLOR[pl], 9], ['rgba(255,255,255,0.5)', 2.5]]) (ctx.strokeStyle = col), (ctx.lineWidth = w), ctx.stroke()
+      // Wet slime glints as it dries.
+      for (let k = me.trail.length - 1, n = 0; k >= 0 && n < 14; k -= 4, n++) { const q = me.trail[k]; if (q) { const s = Math.max(0, Math.sin(this.time * 5 + k)) * (1 - n / 14); ctx.beginPath(); ctx.arc(q.x, q.y, 3.4 * s, 0, Math.PI * 2); ctx.fillStyle = C.white; ctx.fill() } }
     }
     for (const pl of PLAYERS) {
       const me = this.p[pl]
