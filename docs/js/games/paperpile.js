@@ -31,7 +31,7 @@ export class PaperPile extends Scene {
 
   build() {
     this.all = PILES.map(n => pile(n))
-    this.p = PLAYERS.map(() => ({ k: 0, gone: new Set(), wrong: -9, at: -1 }))
+    this.p = PLAYERS.map(() => ({ k: 0, gone: new Set(), wrong: -9, at: -1, fly: [] }))
   }
 
   drawStatic(ctx) { this.tabletop(ctx, 'room') }
@@ -47,6 +47,7 @@ export class PaperPile extends Scene {
       return buzz(25)
     }
     me.gone.add(i)
+    me.fly.push({ s: all[i], i, t: this.time, way: px < WIDE / 2 ? -1 : 1 })
     sfx('pop')
     buzz(5)
     if (me.gone.size < all.length) return
@@ -56,14 +57,51 @@ export class PaperPile extends Scene {
     this.pop('Tidy!', { players: [pl], size: 36, color: PLAYER_COLOR[pl], hold: 0.1 })
   }
 
+  /** A sheet of paper round the origin, `high` above what lies below, with a doodle that belongs to its colour. */
+  sheet(ctx, s, i, bad, high) {
+    const x = -s.w / 2, y = -s.h / 2
+    box(ctx, x + high, y + high * 1.2, s.w, s.h, 'rgba(20,16,50,0.3)', { r: 5 })
+    box(ctx, x, y, s.w, s.h, PAINT[i], { stroke: bad ? '#E0364F' : C.ink, line: 4, r: 5 })
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(x + 4, y + 4, s.w - 8, s.h - 8)
+    ctx.clip()
+    ctx.lineWidth = 3.5
+    ctx.strokeStyle = ctx.fillStyle = i === 8 ? 'rgba(76,155,255,0.45)' : 'rgba(255,255,255,0.45)'
+    if (i % 4 === 0) for (let v = y + 14; v < -y; v += 13) { ctx.beginPath(); ctx.moveTo(x, v); ctx.lineTo(-x, v); ctx.stroke() }
+    else if (i % 4 === 1) for (let v = y + 13; v < -y; v += 20) for (let u = x + 13; u < -x; u += 20) { ctx.beginPath(); ctx.arc(u, v, 3.6, 0, Math.PI * 2); ctx.fill() }
+    else if (i % 4 === 2) for (let u = x - s.h; u < -x; u += 22) { ctx.beginPath(); ctx.moveTo(u, -y); ctx.lineTo(u + s.h, y); ctx.stroke() }
+    else for (let v = y + 12; v < -y + 8; v += 17) { ctx.beginPath(); for (let u = x; u <= -x; u += 6) ctx.lineTo(u, v + Math.sin(u * 0.3) * 4); ctx.stroke() }
+    ctx.restore()
+    // A corner that curls up.
+    ctx.beginPath()
+    ctx.moveTo(-x - 17, -y)
+    ctx.quadraticCurveTo(-x - 15, -y - 13, -x, -y - 17)
+    ctx.lineTo(-x - 2, -y - 2)
+    ctx.closePath()
+    ctx.fillStyle = 'rgba(255,255,255,0.75)'
+    ctx.fill()
+    ctx.lineWidth = 3
+    ctx.lineJoin = 'round'
+    ctx.strokeStyle = C.ink
+    ctx.stroke()
+  }
+
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl), all = this.all[me.k], wrong = this.time - me.wrong < FREEZE
       if (this.live || this.over) all.forEach((s, i) => {
         if (me.gone.has(i)) return
-        const off = wrong && i === me.at ? Math.sin(this.time * 50) * 3 : 0, p = this.sp((this.W - WIDE) / 2 + s.x + off, FOOT + s.y, pl), q = this.sp((this.W - WIDE) / 2 + s.x + s.w + off, FOOT + s.y + s.h, pl)
-        box(ctx, Math.min(p.x, q.x), Math.min(p.y, q.y), s.w, s.h, PAINT[i], { stroke: wrong && i === me.at ? '#E0364F' : C.ink, line: 4, r: 5 })
+        // A covered sheet tugs against the ones on top of it and stays.
+        const off = wrong && i === me.at ? Math.sin(this.time * 50) * 4 * Math.max(0, 1 - (this.time - me.wrong) * 1.4) : 0
+        this.facing(ctx, (this.W - WIDE) / 2 + s.x + s.w / 2 + off, FOOT + s.y + s.h / 2, pl, () => this.sheet(ctx, s, i, wrong && i === me.at, 4))
       })
+      // Taken sheets sail off sideways, turning as they go.
+      me.fly = me.fly.filter(f => this.time - f.t < 0.55)
+      for (const f of me.fly) {
+        const u = (this.time - f.t) / 0.55
+        this.facing(ctx, (this.W - WIDE) / 2 + f.s.x + f.s.w / 2 + f.way * u * u * 330, FOOT + f.s.y + f.s.h / 2 + Math.sin(u * 2.4) * 34, pl, () => { ctx.rotate(f.way * u * 1.5); ctx.scale(1 + Math.sin(u * 3) * 0.12, 1 - Math.abs(Math.sin(u * 7)) * 0.25); this.sheet(ctx, f.s, f.i, false, 18) })
+      }
       const t = this.sp(this.W / 2, 30, pl), them = this.p[1 - pl]
       label(ctx, `Pile ${me.k + 1} of ${PILES.length}, ${all.length - me.gone.size} left · them ${them.k + 1}, ${PILES[them.k] - them.gone.size}`, t.x, t.y, 17, { angle: a })
     }

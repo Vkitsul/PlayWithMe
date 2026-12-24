@@ -2,7 +2,7 @@
 // gets the point. The same toaster for both; first to five.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
 
 export const GOAL = 5, END = 1.15
 
@@ -30,6 +30,7 @@ export class PerfectToast extends Scene {
     this.g = slice()
     this.t = -0.9
     this.taps = [null, null]
+    this.up = [null, null]
     this.told = false
   }
 
@@ -38,6 +39,7 @@ export class PerfectToast extends Scene {
   touchDown(id, x, y, pl) {
     if (!this.live || this.over || this.t <= 0 || this.told || this.taps[pl] !== null) return
     this.taps[pl] = shade(this.g, this.t)
+    this.up[pl] = this.time
     sfx('tap')
     buzz(10)
   }
@@ -70,29 +72,49 @@ export class PerfectToast extends Scene {
     box(ctx, x - c * 0.52, y - c * 0.52, c * 1.04, c * 0.5, colour(u), { r: c * 0.24 })
   }
 
+  /** A glass toaster round the slice at the origin: the wires behind it glow, and out it jumps when it is done. */
+  toaster(ctx, pl) {
+    const up = this.up[pl], since = up === null ? 0 : this.time - up, hot = up === null && this.t > 0, u = this.taps[pl] ?? shade(this.g, this.t)
+    // Thrown up by the spring, it drops back and rocks to rest a little higher.
+    const lift = up === null ? 0 : since < 0.42 ? Math.sin((since / 0.42) * 2.2) * 58 : 47 - Math.abs(Math.sin((since - 0.42) * 11)) * 9 * Math.exp(-(since - 0.42) * 6)
+    box(ctx, -80, -62, 160, 146, '#8A93A8', { stroke: C.ink, line: 5, r: 26 })
+    box(ctx, -69, -52, 138, 116, hot ? '#5A2A24' : '#3B3654', { r: 16 })
+    for (let y = -40; y < 62; y += 14) seg(ctx, -64, y, 64, y, hot ? `rgba(255,${110 + Math.round(Math.sin(this.time * 9 + y) * 30)},60,0.95)` : '#6B6784', 4)
+    ctx.save()
+    ctx.translate(0, 4 - lift)
+    ctx.rotate(up === null ? 0 : Math.sin(since * 13) * 0.09 * Math.exp(-since * 3))
+    this.toast(ctx, 0, 0, 122, u)
+    ctx.restore()
+    if (u > 0.72) for (let k = 0; k < 4; k++) { const f = (this.time * 0.7 + k / 4) % 1; disc(ctx, (k - 1.5) * 22 + Math.sin(f * 7 + k) * 7, -58 - lift - f * 40, 5 + f * 9, `rgba(90,86,104,${(1 - f) * Math.min(0.7, (u - 0.72) * 3)})`, 0, false) }
+    box(ctx, -80, 48, 160, 38, '#A9B1C4', { stroke: C.ink, line: 5, r: 14 })
+    box(ctx, -70, 53, 90, 6, 'rgba(255,255,255,0.6)', { r: 3 })
+    disc(ctx, 48, 67, 9, hot ? '#FF7A4A' : '#7BD88F', 3, false)
+    // The lever comes up with the toast.
+    box(ctx, 78, (up === null ? 26 : -26), 20, 13, PLAYER_COLOR[pl], { stroke: C.ink, line: 4, r: 5 })
+  }
+
   draw(ctx) {
-    for (const pl of PLAYERS) {
-      const a = this.angle(pl), m = this.sp(120, 195, pl), p = this.sp(282, 195, pl), t = this.sp(this.W / 2, 30, pl), tap = this.taps[pl]
+    for (const pl of this.halves(ctx)) {
+      const a = this.angle(pl), m = this.sp(108, 195, pl), p = this.sp(282, 195, pl), t = this.sp(this.W / 2, 30, pl), tap = this.taps[pl]
       const put = (text, x, y, size, o) => { const q = this.sp(x, y, pl); label(ctx, text, q.x, q.y, size, { angle: a, ...o }) }
       if (this.live || this.over) {
         ctx.save()
         ctx.translate(m.x, m.y)
         ctx.rotate(a)
-        this.toast(ctx, 0, 0, 150, tap ?? shade(this.g, this.t))
+        this.toaster(ctx, pl)
         ctx.restore()
+        disc(ctx, p.x, p.y, 76, '#FFFDF7', 5)
         ctx.beginPath()
-        ctx.ellipse(p.x, p.y, 78, 74, 0, 0, Math.PI * 2)
-        ctx.fillStyle = '#FFFDF7'
-        ctx.fill()
-        ctx.lineWidth = 5
-        ctx.strokeStyle = C.ink
+        ctx.arc(p.x, p.y, 63, 0, Math.PI * 2)
+        ctx.lineWidth = 4
+        ctx.strokeStyle = '#BFE0F5'
         ctx.stroke()
         ctx.save()
         ctx.translate(p.x, p.y)
         ctx.rotate(a)
         this.toast(ctx, 0, 0, 104, this.g.want)
         ctx.restore()
-        put(this.t <= 0 ? 'Ready…' : tap === null ? 'Tap!' : this.told ? `${Math.round(Math.abs(tap - this.g.want) * 100)} % off` : 'Out!', 120, 92, 22, { fill: C.yellow })
+        put(this.t <= 0 ? 'Ready…' : tap === null ? 'Tap!' : this.told ? `${Math.round(Math.abs(tap - this.g.want) * 100)} % off` : 'Out!', 112, 88, 22, { fill: C.yellow })
         put('Like this', 282, 92, 18)
       }
       label(ctx, `${this.score[pl]} of ${GOAL} · them ${this.score[1 - pl]}`, t.x, t.y, 17, { angle: a, fill: PLAYER_COLOR[pl], outline: C.white })

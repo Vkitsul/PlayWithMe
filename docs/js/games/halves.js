@@ -2,7 +2,7 @@
 // to half and half gets the point. The same pie for both; first to five.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, disc, label, seg } from '../draw.js'
 
 export const GOAL = 5
 const TIME = 9, MIDDLE = { x: 189, y: 212 }
@@ -66,8 +66,10 @@ export class CutInHalf extends Scene {
     this.pull[pl] = null
     d.b = this.at(x, y, pl)
     if (this.told || this.over || Math.hypot(d.a.x - d.b.x, d.a.y - d.b.y) < 40) return
-    this.cuts[pl] = { ...d, share: share(this.rim, d.a, d.b) }
-    sfx('tap')
+    this.cuts[pl] = { ...d, share: share(this.rim, d.a, d.b), t: this.time }
+    // Crumbs along the cut.
+    for (let k = 0; k < 6; k++) { const s = this.sp(MIDDLE.x + (d.b.x - d.a.x) * (k - 2.5) * 0.14 + (d.a.x + d.b.x) / 2, MIDDLE.y + (d.b.y - d.a.y) * (k - 2.5) * 0.14 + (d.a.y + d.b.y) / 2, pl); this.puff(s.x, s.y, '#F7C873', 5, 2) }
+    sfx('hit')
     buzz(10)
     if (this.cuts.every(Boolean)) this.tell()
   }
@@ -89,7 +91,7 @@ export class CutInHalf extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const a = this.angle(pl), t = this.sp(this.W / 2, 24, pl), at = p => this.sp(MIDDLE.x + p.x, MIDDLE.y + p.y, pl), cut = this.cuts[pl], path = (l, fill, line) => {
         ctx.beginPath()
         for (const p of l) { const q = at(p); ctx.lineTo(q.x, q.y) }
@@ -103,14 +105,33 @@ export class CutInHalf extends Scene {
         ctx.stroke()
       }
       if (this.live || this.over) {
-        path(this.rim, '#D98E45', 8)
-        path(this.rim.map(p => ({ x: p.x * 0.87, y: p.y * 0.87 })), '#F7C873')
-        if (cut) {
-          const s = side(this.rim, cut.a, cut.b)
-          if (s.length > 2) path(s, 'rgba(255,255,255,0.35)')
+        // The whole pie, or the two pieces that slide apart; crust, lattice and berries are cut along with it.
+        const apart = cut ? 11 * (1 - Math.exp(-(this.time - cut.t) * 9)) : 0, len = cut ? Math.hypot(cut.b.x - cut.a.x, cut.b.y - cut.a.y) : 1, nx = cut ? -(cut.b.y - cut.a.y) / len : 0, ny = cut ? (cut.b.x - cut.a.x) / len : 0
+        const pieces = cut ? [[side(this.rim, cut.a, cut.b), 1], [side(this.rim, cut.b, cut.a), -1]] : [[this.rim, 0]]
+        for (const [l, s] of pieces) {
+          if (l.length < 3) continue
+          const move = p => ({ x: p.x + nx * s * apart, y: p.y + ny * s * apart })
+          path(l.map(p => { const q = move(p); return { x: q.x + 5, y: q.y - 9 } }), 'rgba(36,33,59,0.2)')
+          path(l.map(move), '#D98E45', 8)
+          ctx.save()
+          ctx.beginPath()
+          for (const p of l) { const q = at(move(p)); ctx.lineTo(q.x, q.y) }
+          ctx.closePath()
+          ctx.clip()
+          path(this.rim.map(p => move({ x: p.x * 0.86, y: p.y * 0.86 })), '#B8324F')
+          ctx.save()
+          ctx.clip()
+          for (let k = 0; k < 40; k++) { const u = k * 2.4, d = 6 + k * 3.4, q = at(move({ x: Math.cos(u) * d, y: Math.sin(u) * d })); disc(ctx, q.x, q.y, 6, k % 3 ? '#D9476A' : '#7A2A5C', 0, false); disc(ctx, q.x - 2, q.y - 2, 1.8, 'rgba(255,255,255,0.55)', 0, false) }
+          for (const [ux, uy] of [[1, 1], [1, -1]]) for (let k = -4; k <= 4; k++) { const m = move({ x: k * 27 * uy, y: -k * 27 * ux }), p = at({ x: m.x - ux * 190, y: m.y - uy * 190 }), q = at({ x: m.x + ux * 190, y: m.y + uy * 190 }); seg(ctx, p.x, p.y, q.x, q.y, '#C98A42', 13); seg(ctx, p.x, p.y, q.x, q.y, '#F7C873', 9) }
+          ctx.restore()
+          // Pinches round the crust.
+          this.rim.forEach((p, k) => { if (k % 3) return; const q = at(move({ x: p.x * 0.88, y: p.y * 0.88 })), r = at(move({ x: p.x * 0.97, y: p.y * 0.97 })); seg(ctx, q.x, q.y, r.x, r.y, 'rgba(140,80,30,0.45)', 3.5) })
+          ctx.restore()
+          if (cut) path(l.map(move), 'rgba(0,0,0,0)', 5)
         }
+        for (const s of [-1, 0, 1]) { const u = (this.time * 0.35 + s * 0.3 + 1) % 1, q = at({ x: s * 42 + Math.sin(u * 7 + s) * 8, y: 30 + u * 60 }); if (!cut) disc(ctx, q.x, q.y, 7 + u * 10, `rgba(255,255,255,${0.4 * (1 - u)})`, 0, false) }
         const d = cut ?? this.pull[pl]
-        if (d && Math.hypot(d.a.x - d.b.x, d.a.y - d.b.y) > 4) {
+        if (d && !cut && Math.hypot(d.a.x - d.b.x, d.a.y - d.b.y) > 4) {
           const k = 190 / Math.hypot(d.a.x - d.b.x, d.a.y - d.b.y), m = { x: (d.a.x + d.b.x) / 2, y: (d.a.y + d.b.y) / 2 }, e = [-1, 1].map(s => at({ x: m.x + (d.b.x - d.a.x) * k * s, y: m.y + (d.b.y - d.a.y) * k * s }))
           ctx.save()
           const c = [this.sp(0, 44, pl), this.sp(this.W, 392, pl)]
@@ -118,6 +139,24 @@ export class CutInHalf extends Scene {
           ctx.rect(Math.min(c[0].x, c[1].x), Math.min(c[0].y, c[1].y), this.W, 348)
           ctx.clip()
           for (const [w, col] of [[7, C.ink], [3, PLAYER_COLOR[pl]]]) seg(ctx, e[0].x, e[0].y, e[1].x, e[1].y, col, w)
+          ctx.restore()
+          // The knife follows the finger, its blade along the cut.
+          const tip = at(d.b), from = at(d.a)
+          ctx.save()
+          ctx.translate(tip.x, tip.y)
+          ctx.rotate(Math.atan2(tip.y - from.y, tip.x - from.x))
+          ctx.beginPath()
+          ctx.moveTo(0, 0)
+          ctx.quadraticCurveTo(-14, 11, -52, 11)
+          ctx.lineTo(-52, -4)
+          ctx.closePath()
+          ctx.fillStyle = '#E3E8F2'
+          ctx.fill()
+          ctx.lineWidth = 3.5
+          ctx.lineJoin = 'round'
+          ctx.strokeStyle = C.ink
+          ctx.stroke()
+          for (const [w, col] of [[15, C.ink], [9, PLAYER_COLOR[pl]]]) seg(ctx, -58, 2, -84, 2, col, w)
           ctx.restore()
         }
         if (this.told) { const p = at({ x: 0, y: 0 }); label(ctx, cut ? `${cut.share} : ${(100 - cut.share).toFixed(1)}` : 'No cut', p.x, p.y, 32, { angle: a }) }
