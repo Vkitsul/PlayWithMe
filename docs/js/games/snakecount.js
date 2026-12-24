@@ -74,13 +74,28 @@ export class SnakeCount extends Scene {
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl), m = this.sp(X, Y, pl), now = counts(new Set([...me.way, tail])), t = this.sp(this.W / 2, 32, pl), at = i => { const q = this.at(i); return this.sp(q.x, q.y, pl) }
       box(ctx, m.x - (N * SIDE) / 2 - 6, m.y - (N * SIDE) / 2 - 6, N * SIDE + 12, N * SIDE + 12, '#7A5236', { stroke: C.ink, line: 5, r: 14 })
-      for (let i = 0; i < N * N; i++) { const p = at(i); box(ctx, p.x - SIDE / 2 + 1.5, p.y - SIDE / 2 + 1.5, SIDE - 3, SIDE - 3, '#EBD3A2', { r: 7 }) }
+      for (let i = 0; i < N * N; i++) { const p = at(i); box(ctx, p.x - SIDE / 2 + 1.5, p.y - SIDE / 2 + 1.5, SIDE - 3, SIDE - 3, (i + Math.floor(i / N)) % 2 ? '#E6CB92' : '#F1DDAF', { r: 7 }) }
       if (!on) continue
-      for (const [w, col] of [[30, C.ink], [22, PLAYER_COLOR[pl]]]) me.way.slice(1).forEach((i, k) => { const p = at(me.way[k]), q = at(i); seg(ctx, p.x, p.y, q.x, q.y, col, w) })
+      for (const [w, col] of [[32, C.ink], [24, PLAYER_COLOR[pl]]]) me.way.slice(1).forEach((i, k) => { const p = at(me.way[k]), q = at(i); seg(ctx, p.x, p.y, q.x, q.y, col, w) })
       const z = at(tail), h = at(head), up = pl ? 1 : -1
-      disc(ctx, z.x, z.y, 10, PLAYER_COLOR[pl], 4)
-      disc(ctx, h.x, h.y, 18, PLAYER_COLOR[pl], 4)
-      for (const k of [-1, 1]) { disc(ctx, h.x + k * 7, h.y + up * 4, 5, C.white, 2, false); disc(ctx, h.x + k * 7, h.y + up * 4, 2, C.ink, 0, false) }
+      // Pale belly bands along the back; the newest piece swells as it grows on.
+      me.way.slice(1).forEach((i, k) => { const p = at(me.way[k]), q = at(i); for (const f of [0.5, 1]) disc(ctx, p.x + (q.x - p.x) * f, p.y + (q.y - p.y) * f, f < 1 ? 5 : 7, 'rgba(255,255,255,0.42)', 0, false) })
+      // A tail with a rattle to reach, and a head that looks the way it came from, its tongue flicking out.
+      for (let k = 0; k < 3; k++) disc(ctx, z.x + Math.sin(this.time * 9 + k) * 1.5, z.y - up * (k * 7 - 7), 11 - k * 2.5, k % 2 ? C.yellow : PLAYER_COLOR[pl], 3.5, false)
+      const nx = me.way[1] === undefined ? h : at(me.way[1]), face = nx === h ? (pl ? Math.PI : 0) : Math.atan2(h.x - nx.x, nx.y - h.y)
+      ctx.save()
+      ctx.translate(h.x, h.y)
+      ctx.rotate(face)
+      if (Math.sin(this.time * 4) > 0.3) { seg(ctx, 0, -16, 0, -26, '#FF4F6B', 3); for (const e of [-1, 1]) seg(ctx, 0, -26, e * 4, -31, '#FF4F6B', 3) }
+      ctx.beginPath()
+      ctx.ellipse(0, -2, 17, 20, 0, 0, Math.PI * 2)
+      ctx.fillStyle = PLAYER_COLOR[pl]
+      ctx.fill()
+      ctx.lineWidth = 4
+      ctx.strokeStyle = C.ink
+      ctx.stroke()
+      for (const e of [-1, 1]) { disc(ctx, e * 8, -6, 5.5, C.white, 2, false); disc(ctx, e * 8, -7.5, 2.4, C.ink, 0, false); disc(ctx, e * 3, -17, 1.3, C.ink, 0, false) }
+      ctx.restore()
       edges(this, ctx, pl, want, now)
       const len = w => new Set([...w, tail]).size
       label(ctx, `${len(me.way)} of ${long} squares · them ${len(this.p[1 - pl].way)}`, t.x, t.y, 17, { angle: a })

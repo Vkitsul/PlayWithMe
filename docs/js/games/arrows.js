@@ -2,7 +2,7 @@
 // means swipe the opposite way. A wrong swipe sits you out until the next arrow. First to seven.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
 
 const GOAL = 7, SWIPE = 36
 /** Directions in local coordinates: up is toward the other player. */
@@ -77,14 +77,24 @@ export class ArrowRush extends Scene {
     const a = this.arrow
     for (const pl of PLAYERS) {
       const p = this.sp(this.W / 2, this.H * 0.6, pl)
-      box(ctx, p.x - 80, p.y - 80, 160, 160, this.out[pl] ? 'rgba(36,33,59,0.5)' : 'rgba(255,255,255,0.12)', { stroke: C.ink, line: 4, r: 34 })
+      // An arcade screen in its cabinet frame.
+      const lit = a && !this.out[pl], rim = lit ? (a.flip ? '#FF5A6B' : '#6CCB5F') : '#6F6A8C'
+      box(ctx, p.x - 96, p.y - 88, 192, 192, 'rgba(10,20,40,0.4)', { r: 40 })
+      box(ctx, p.x - 96, p.y - 96, 192, 192, PLAYER_COLOR[pl], { stroke: C.ink, line: 5, r: 40 })
+      for (let n = 0; n < 28; n++) { const t = (n / 28) * 4, e = Math.floor(t), f = (t - e) * 164 - 82, [x, y] = [[f, -86], [86, f], [-f, 86], [-86, -f]][e], on = (n + Math.floor(this.time * 6)) % 4 === 0; disc(ctx, p.x + x, p.y + y, 3.6, on ? '#FFFBD6' : C.yellow, 1.5, false) }
+      box(ctx, p.x - 76, p.y - 76, 152, 152, '#1D1A33', { stroke: C.ink, line: 4, r: 26 })
+      box(ctx, p.x - 70, p.y - 70, 140, 140, 'rgba(0,0,0,0)', { stroke: rim, line: 3, r: 22 })
+      for (let y = -60; y < 66; y += 12) seg(ctx, p.x - 62, p.y + y, p.x + 62, p.y + y, 'rgba(140,150,255,0.09)', 3)
       if (a && !this.out[pl]) {
         const k = Math.min(1, (this.time - a.t0) / 0.12)
         ctx.save()
         ctx.translate(p.x, p.y)
         // A local direction turned into the screen: Red's half is upside down.
         ctx.rotate(DIRS[a.dir].a + this.angle(pl))
-        ctx.scale(k, k)
+        // It springs out of the screen and leans the way it points.
+        const age = this.time - a.t0, big = k * (1 + Math.sin(age * 16) * Math.exp(-age * 6) * 0.25), nod = Math.max(0, Math.sin(age * 7)) * 7
+        ctx.scale(big, big)
+        ctx.translate(nod, 0)
         ctx.beginPath()
         ctx.moveTo(56, 0)
         ctx.lineTo(4, -44)
@@ -94,11 +104,18 @@ export class ArrowRush extends Scene {
         ctx.lineTo(4, 18)
         ctx.lineTo(4, 44)
         ctx.closePath()
-        ctx.fillStyle = a.flip ? '#FF5A6B' : '#6CCB5F'
+        const col = a.flip ? '#FF5A6B' : '#6CCB5F'
+        ctx.lineJoin = 'round'
+        ctx.shadowColor = col
+        ctx.shadowBlur = 26
+        ctx.fillStyle = col
         ctx.fill()
-        ctx.lineWidth = 5
+        ctx.shadowBlur = 0
+        ctx.lineWidth = 7
         ctx.strokeStyle = C.ink
         ctx.stroke()
+        // Bulbs that run toward the point.
+        for (let n = 0; n < 6; n++) { const on = Math.floor(this.time * 12) % 6 === n; disc(ctx, -42 + n * 16, 0, on ? 6 : 4.5, on ? '#FFFBD6' : 'rgba(255,255,255,0.45)', 0, false) }
         ctx.restore()
       }
       if (this.out[pl]) label(ctx, 'Wait for the next one', p.x, p.y, 17, { angle: this.angle(pl) })

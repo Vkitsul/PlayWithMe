@@ -162,6 +162,7 @@ export class Bridges extends Solo {
       return buzz(10)
     }
     this.bridges.set(kk, n)
+    ;(this.born ??= new Map()).set(kk, this.time)
     sfx(n ? 'tap' : 'tick')
     buzz(6)
     if (solved(this.islands, this.bridges)) {
@@ -178,10 +179,13 @@ export class Bridges extends Solo {
     for (const [kk, n] of this.bridges) {
       if (!n) continue
       const [a, b] = kk.split('-').map(Number), p = this.at(a), q = this.at(b), h = p.y === q.y
-      for (const off of n === 2 ? [-5, 5] : [0]) {
+      for (const off of n === 2 ? [-7, 7] : [0]) {
         const dx = h ? 0 : off, dy = h ? off : 0
-        seg(ctx, p.x + dx, p.y + dy, q.x + dx, q.y + dy, C.ink, 8)
-        seg(ctx, p.x + dx, p.y + dy, q.x + dx, q.y + dy, '#C98A55', 4)
+        // Planks on two ropes, laid from one shore to the other.
+        const u = Math.min(1, (t - (this.born?.get(kk) ?? -9)) / 0.25), ex = p.x + (q.x - p.x) * u, ey = p.y + (q.y - p.y) * u, long = Math.hypot(ex - p.x, ey - p.y), w = n === 2 ? 4 : 7
+        seg(ctx, p.x + dx + 2, p.y + dy + 5, ex + dx + 2, ey + dy + 5, 'rgba(10,60,100,0.3)', w * 2 + 2)
+        seg(ctx, p.x + dx, p.y + dy, ex + dx, ey + dy, C.ink, w * 2 + 4)
+        for (let s = 3; s < long; s += 6.5) { const f = s / long, x = p.x + dx + (ex - p.x) * f, y = p.y + dy + (ey - p.y) * f; seg(ctx, x - (h ? 0 : w - 1), y - (h ? w - 1 : 0), x + (h ? 0 : w - 1), y + (h ? w - 1 : 0), Math.floor(s / 6.5) % 2 ? '#C98A55' : '#E0A870', 4.5) }
       }
     }
     if (this.pick !== null) for (const j of neighbours(this.islands, this.pick)) {
@@ -193,15 +197,12 @@ export class Bridges extends Solo {
     }
     this.islands.forEach((o, i) => {
       const p = this.at(i), have = this.count(i), r = k * 0.38 + (this.pick === i ? Math.sin(t * 8) * 2 : 0)
-      circle(ctx, p.x, p.y + 3, r)
-      ctx.fillStyle = C.ink
-      ctx.fill()
-      circle(ctx, p.x, p.y, r)
-      ctx.fillStyle = have === o.n ? '#6CCB5F' : have > o.n ? '#FF7A7A' : this.pick === i ? C.yellow : '#F6E6C8'
-      ctx.fill()
-      ctx.lineWidth = 3
-      ctx.strokeStyle = C.ink
-      ctx.stroke()
+      // Foam, a sandy shore, grass that turns bright when the island has all its bridges, and a flag then.
+      const shore = (g, col, line) => { ctx.beginPath(); for (let n = 0; n < 24; n++) { const a = (n / 24) * Math.PI * 2, d = r + g + Math.sin(a * 3 + i * 2) * r * 0.07; ctx.lineTo(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d) } ctx.closePath(); ctx.fillStyle = col; ctx.fill(); if (line) { ctx.lineWidth = line; ctx.strokeStyle = C.ink; ctx.stroke() } }
+      shore(8 + Math.sin(t * 2 + i) * 1.5, 'rgba(255,255,255,0.4)')
+      shore(1, '#F6DDA4', 3.5)
+      shore(-r * 0.2, have === o.n ? '#6CCB5F' : have > o.n ? '#FF7A7A' : this.pick === i ? C.yellow : '#BFE08A')
+      if (have === o.n) { const x = p.x + r * 0.62, y = p.y - r * 0.5, w = Math.sin(t * 5 + i) * 1.5; seg(ctx, x, y, x, y - 20, C.ink, 3.5); ctx.beginPath(); ctx.moveTo(x, y - 20); ctx.lineTo(x + 12, y - 15 + w); ctx.lineTo(x, y - 10); ctx.closePath(); ctx.fillStyle = C.red; ctx.fill(); ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.strokeStyle = C.ink; ctx.stroke() }
       label(ctx, `${o.n}`, p.x, p.y + 1, r * 1.1, { fill: C.ink, outline: null })
     })
     this.drawHud(ctx, this.clock, { title: 'TIME', extra: ['ISLANDS', `${this.islands.length}`] })

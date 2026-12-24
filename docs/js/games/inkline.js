@@ -2,7 +2,7 @@
 // is done. The same coins for both; most money after five sheets.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, seg, shine } from '../draw.js'
 
 export const SHEETS = 5, INK = 430, TIME = 12
 const REACH = 19, SIZE = [0, 12, 16, 20], GOLD = ['', '#E9A06B', '#DDE3EC', '#FFD24A']
@@ -67,6 +67,7 @@ export class InkLine extends Scene {
     this.coins.forEach((c, i) => {
       if (me.got.has(i) || Math.hypot(c.x - p.x, c.y - p.y) > REACH) return
       me.got.add(i)
+      ;(me.when ??= {})[i] = this.time
       sfx('tick')
     })
   }
@@ -97,18 +98,45 @@ export class InkLine extends Scene {
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl), m = this.sp(this.W / 2, 228, pl), t = this.sp(this.W / 2, 28, pl), b = this.sp(this.W / 2, 54, pl)
       box(ctx, m.x - 172, m.y - 152, 344, 304, '#FFFDF4', { stroke: C.ink, line: 5, r: 14 })
+      for (let y = -118; y < 150; y += 28) seg(ctx, m.x - 166, m.y + y, m.x + 166, m.y + y, 'rgba(120,170,220,0.35)', 2)
+      this.facing(ctx, this.W / 2, 228, pl, () => { seg(ctx, -140, -148, -140, 148, 'rgba(230,90,110,0.4)', 2); disc(ctx, 128, 118, 9, 'rgba(60,70,150,0.14)', 0, false); disc(ctx, 141, 106, 4, 'rgba(60,70,150,0.14)', 0, false) })
       if (this.live || this.over) this.coins.forEach((c, i) => {
-        const p = this.sp(c.x, c.y, pl)
-        disc(ctx, p.x, p.y, SIZE[c.v], me.got.has(i) ? '#B9F0B4' : GOLD[c.v], 4)
+        // Coins lie on the paper; one the line has touched jumps and is ringed in light.
+        const p = this.sp(c.x, c.y, pl), got = me.got.has(i), age = got ? this.time - me.when[i] : 9, r = SIZE[c.v] * (1 + Math.sin(age * 18) * Math.exp(-age * 7) * 0.45)
+        disc(ctx, p.x + 2, p.y + 4, r, 'rgba(60,40,20,0.25)', 0, false)
+        if (got) disc(ctx, p.x, p.y, r + 6, 'rgba(110,220,110,0.55)', 0, false)
+        disc(ctx, p.x, p.y, r, GOLD[c.v], 4, false)
+        disc(ctx, p.x, p.y, r * 0.74, 'rgba(255,255,255,0.28)', 0, false)
+        shine(ctx, p.x, p.y, r)
         label(ctx, `${c.v}`, p.x, p.y, 8 + c.v * 4, { angle: a })
       })
       if (me.line.length > 1) {
-        ctx.beginPath()
-        me.line.forEach((q, i) => { const p = this.sp(q.x, q.y, pl); ctx[i ? 'lineTo' : 'moveTo'](p.x, p.y) })
-        ctx.lineWidth = 6
-        ctx.lineCap = ctx.lineJoin = 'round'
-        ctx.strokeStyle = PLAYER_COLOR[pl]
-        ctx.stroke()
+        for (const [w, col] of [[9, C.ink], [5.5, PLAYER_COLOR[pl]], [1.6, 'rgba(255,255,255,0.55)']]) {
+          ctx.beginPath()
+          for (const q of me.line) { const p = this.sp(q.x, q.y, pl); ctx.lineTo(p.x, p.y) }
+          ctx.lineWidth = w
+          ctx.lineCap = ctx.lineJoin = 'round'
+          ctx.strokeStyle = col
+          ctx.stroke()
+        }
+        const e = me.line.at(-1)
+        if (!me.done) this.facing(ctx, e.x, e.y, pl, () => {
+          // The pen that is drawing it.
+          ctx.rotate(0.6)
+          for (const [w, col] of [[15, C.ink], [9, PLAYER_COLOR[pl]]]) seg(ctx, 0, -24, 0, -66, col, w)
+          ctx.beginPath()
+          ctx.moveTo(0, 0)
+          ctx.lineTo(7, -20)
+          ctx.lineTo(-7, -20)
+          ctx.closePath()
+          ctx.fillStyle = '#FFD24A'
+          ctx.fill()
+          ctx.lineWidth = 3
+          ctx.lineJoin = 'round'
+          ctx.strokeStyle = C.ink
+          ctx.stroke()
+          seg(ctx, 0, -5, 0, -13, C.ink, 2)
+        })
       }
       // What is left in the bottle.
       box(ctx, b.x - 100, b.y - 8, 200, 16, '#E6DFF2', { stroke: C.ink, line: 4, r: 8 })

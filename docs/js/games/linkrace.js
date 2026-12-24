@@ -2,7 +2,7 @@
 // both; first to finish them. (Boards from Dot Link, games/dotlink.js; here no square has to be filled.)
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, shine } from '../draw.js'
 import { makeLinks } from './dotlink.js'
 
 export const SIZES = [5, 6, 7]
@@ -73,21 +73,27 @@ export class LinkRace extends Scene {
   draw(ctx) {
     for (const pl of PLAYERS) {
       const me = this.p[pl], n = SIZES[me.k], s = WIDE / n, a = this.angle(pl), m = this.sp(this.W / 2, MID, pl), t = this.sp(this.W / 2, 32, pl), scr = i => { const q = this.at(i, n); return this.sp(q.x, q.y, pl) }
-      box(ctx, m.x - WIDE / 2 - 8, m.y - WIDE / 2 - 8, WIDE + 16, WIDE + 16, '#7A5236', { stroke: C.ink, line: 5, r: 16 })
-      for (let i = 0; i < n * n; i++) { const p = scr(i); box(ctx, p.x - s / 2 + 2, p.y - s / 2 + 2, s - 4, s - 4, '#D8A66E', { r: 8 }) }
+      box(ctx, m.x - WIDE / 2 - 8, m.y - WIDE / 2 - 8, WIDE + 16, WIDE + 16, '#C9D1E4', { stroke: C.ink, line: 5, r: 16 })
+      for (const [u, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) disc(ctx, m.x + u * (WIDE / 2 + 3), m.y + v * (WIDE / 2 + 3), 4, '#8C93A8', 2.5, false)
+      for (let i = 0; i < n * n; i++) { const p = scr(i); box(ctx, p.x - s / 2 + 2, p.y - s / 2 + 2, s - 4, s - 4, '#2F2A4A', { r: 8 }); box(ctx, p.x - s / 2 + 6, p.y - s / 2 + 5, s - 12, 3, 'rgba(255,255,255,0.12)', { r: 2 }) }
       if (this.live || this.over) {
         me.paths.forEach((path, k) => {
           if (path.length < 2) return
-          for (const [w, col] of [[s * 0.4, C.ink], [s * 0.26, COLORS[k]]]) {
+          // Insulated wire: once both ends are joined a current runs through it.
+          const on = this.joined(me, k)
+          for (const [w, col, dash] of [[s * 0.44, C.ink], [s * 0.3, COLORS[k]], [s * 0.08, 'rgba(255,255,255,0.5)'], ...(on ? [[s * 0.13, '#FFFFFF', true]] : [])]) {
             ctx.beginPath()
             path.forEach((i, j) => { const p = scr(i); ctx[j ? 'lineTo' : 'moveTo'](p.x, p.y) })
+            ctx.setLineDash(dash ? [s * 0.16, s * 0.6] : [])
+            ctx.lineDashOffset = -this.time * s * 2.4
             ctx.lineWidth = w
             ctx.lineCap = ctx.lineJoin = 'round'
             ctx.strokeStyle = col
             ctx.stroke()
+            ctx.setLineDash([])
           }
         })
-        this.all[me.k].forEach((d, k) => { for (const i of d) { const p = scr(i); disc(ctx, p.x, p.y, s * 0.34, COLORS[k], 4) } })
+        this.all[me.k].forEach((d, k) => { for (const i of d) { const p = scr(i); if (this.joined(me, k)) disc(ctx, p.x, p.y, s * (0.44 + Math.sin(this.time * 8) * 0.03), `${COLORS[k]}66`, 0, false); disc(ctx, p.x, p.y, s * 0.35, COLORS[k], 4, false); disc(ctx, p.x, p.y, s * 0.17, C.ink, 0, false); shine(ctx, p.x, p.y, s * 0.35) } })
       }
       label(ctx, `Board ${me.k + 1} of ${SIZES.length} · ${me.paths.filter((_, k) => !this.joined(me, k)).length} to join · them ${this.p[1 - pl].k + 1}`, t.x, t.y, 17, { angle: a })
     }
