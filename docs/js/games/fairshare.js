@@ -2,7 +2,7 @@
 // to half and half, the more points (100 for a perfect split). Five cakes; the most points wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
 
 export const ROUNDS = 5, CY = 240
 
@@ -62,9 +62,10 @@ export class FairShare extends Scene {
     // A tap or a tiny swipe is no cut. The line through the swipe decides, wherever its ends are.
     if (Math.hypot(d.b.x - d.a.x, d.b.y - d.a.y) < 30) return
     const o = { x: this.W / 2, y: CY }, pts = judge(this.cake, sub(d.a, o), sub(d.b, o))
-    this.cuts[pl] = { a: d.a, b: d.b, pts }
+    this.cuts[pl] = { a: d.a, b: d.b, pts, t: this.time }
     this.total[pl] += pts
     sfx(pts >= 95 ? 'cheer' : 'splat')
+    if (pts >= 95) { const q = this.sp(o.x, o.y, pl); this.confetti(q.x, q.y, [C.yellow, C.white, PLAYER_COLOR[pl]], 24) }
     buzz(10)
     this.pop(`${pts}`, { players: [pl], size: 40, color: pts >= 95 ? C.yellow : C.white, hold: 0.4 })
     if (this.cuts.every(Boolean)) this.after(2, () => {
@@ -79,23 +80,77 @@ export class FairShare extends Scene {
   draw(ctx) {
     for (const pl of this.halves(ctx)) {
       const a = this.angle(pl), cut = this.cuts[pl], o = { x: this.W / 2, y: CY }
-      // The cake, and once cut, the two pieces in two colours.
+      // The cake, and once cut, the two pieces that slide apart, each with its share on it.
       const pieces = cut ? [clip(this.cake, sub(cut.a, o), sub(cut.b, o)), clip(this.cake, sub(cut.b, o), sub(cut.a, o))] : [this.cake]
-      pieces.forEach((poly, k) => {
-        ctx.beginPath()
-        poly.forEach((p, j) => { const q = this.sp(o.x + p.x, o.y + p.y, pl); ctx[j ? 'lineTo' : 'moveTo'](q.x, q.y) })
-        ctx.closePath()
-        ctx.fillStyle = k ? '#F7C6A3' : '#E9A06A'
-        ctx.fill()
-        ctx.lineWidth = 4
-        ctx.strokeStyle = C.ink
-        ctx.stroke()
+      const d = this.drag[pl], since = cut ? this.time - cut.t : 0, apart = cut ? 13 * (1 - Math.exp(-since * 7)) : 0
+      this.facing(ctx, o.x, o.y, pl, () => {
+        ctx.save()
+        ctx.scale(1, 0.8)
+        disc(ctx, 0, 8, 148, 'rgba(36,33,59,0.18)', 0, false)
+        disc(ctx, 0, 0, 148, '#FFFDF7', 5, false)
+        disc(ctx, 0, 0, 128, '#EAF2F7', 0, false)
+        ctx.restore()
+        pieces.forEach((poly, k) => {
+          if (poly.length < 3) return
+          const mid = poly.reduce((s, p) => ({ x: s.x + p.x / poly.length, y: s.y + p.y / poly.length }), { x: 0, y: 0 })
+          let nx = 0, ny = 0
+          if (cut) { const dx = cut.b.x - cut.a.x, dy = cut.b.y - cut.a.y, l = Math.hypot(dx, dy); nx = ((k ? 1 : -1) * dy) / l; ny = ((k ? -1 : 1) * dx) / l }
+          const path = (w = 0) => { ctx.beginPath(); poly.forEach(p => ctx.lineTo(p.x, -p.y + w)); ctx.closePath() }
+          ctx.save()
+          ctx.translate(nx * apart, -ny * apart)
+          ctx.lineJoin = 'round'
+          // Sponge below, a line of jam, icing on top.
+          for (const [w, col, line] of [[16, '#C98246', 7], [9, '#E0506A', 0], [5, '#F0B878', 0]]) {
+            path(w)
+            ctx.fillStyle = ctx.strokeStyle = col
+            if (line) (ctx.strokeStyle = C.ink), (ctx.lineWidth = line)
+            else ctx.lineWidth = 1
+            ctx.stroke()
+            ctx.fill()
+          }
+          path()
+          ctx.lineWidth = 7
+          ctx.strokeStyle = C.ink
+          ctx.stroke()
+          ctx.fillStyle = '#FFD0DC'
+          ctx.fill()
+          ctx.save()
+          ctx.clip()
+          path()
+          ctx.lineWidth = 24
+          ctx.strokeStyle = '#FF9EB8'
+          ctx.stroke()
+          for (let q = 0; q < 60; q++) { const x = ((q * 53) % 230) - 115, y = ((q * 89) % 210) - 105, v = q * 1.7; seg(ctx, x, y, x + Math.cos(v) * 6, y + Math.sin(v) * 6, ['#4FB4FF', '#FFD34D', '#7BD88F', '#FFFFFF', '#A86BF0'][q % 5], 3) }
+          ctx.restore()
+          if (cut) label(ctx, `${Math.round((100 * area(poly)) / area(this.cake))}%`, mid.x, -mid.y, 22)
+          ctx.restore()
+        })
+        // The knife goes along the swipe, its line runs right across.
+        if (d) {
+          const p = { x: d.a.x - o.x, y: o.y - d.a.y }, q = { x: d.b.x - o.x, y: o.y - d.b.y }, l = Math.hypot(q.x - p.x, q.y - p.y)
+          if (l > 8) {
+            const ux = (q.x - p.x) / l, uy = (q.y - p.y) / l
+            ctx.setLineDash([7, 9])
+            seg(ctx, p.x - ux * 300, p.y - uy * 300, p.x + ux * 300, p.y + uy * 300, 'rgba(36,33,59,0.4)', 3)
+            ctx.setLineDash([])
+            seg(ctx, p.x, p.y, q.x, q.y, C.white, 4)
+          }
+          ctx.translate(q.x, q.y)
+          ctx.rotate(l > 8 ? Math.atan2(q.y - p.y, q.x - p.x) : 0)
+          ctx.beginPath()
+          ctx.moveTo(8, 0)
+          ctx.quadraticCurveTo(-8, -13, -58, -12)
+          ctx.lineTo(-58, 3)
+          ctx.closePath()
+          ctx.fillStyle = '#E8EDF5'
+          ctx.fill()
+          ctx.lineWidth = 3.5
+          ctx.lineJoin = 'round'
+          ctx.strokeStyle = C.ink
+          ctx.stroke()
+          box(ctx, -96, -13, 40, 17, PLAYER_COLOR[pl], { stroke: C.ink, line: 3.5, r: 7 })
+        }
       })
-      const d = this.drag[pl]
-      if (d) {
-        const p = this.sp(d.a.x, d.a.y, pl), q = this.sp(d.b.x, d.b.y, pl)
-        seg(ctx, p.x, p.y, q.x, q.y, PLAYER_COLOR[pl], 4)
-      }
       const t = this.sp(this.W / 2, 22, pl)
       label(ctx, `Cake ${Math.min(this.round + 1, ROUNDS)} of ${ROUNDS} · ${this.total[pl]} – ${this.total[1 - pl]}`, t.x, t.y, 15, { angle: a })
       if (cut && !this.cuts[1 - pl]) { const w = this.sp(this.W / 2, 80, pl); label(ctx, 'Waiting for them…', w.x, w.y, 16, { angle: a, alpha: 0.8 }) }
