@@ -2,7 +2,7 @@
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
 import { C, PLAYER_COLOR, blob, box, label, seg } from '../draw.js'
-import { pips } from '../dice3.js'
+import { thrownDie } from '../dice3.js'
 import { LADDERS, SNAKES, walk } from '../rules/snakes.js'
 
 const STEP = 0.2, JUMP = 0.6, ROLL = 0.55
@@ -120,12 +120,11 @@ export class SnakesAndLadders extends Scene {
       blob(ctx, p.x + (same ? (pl ? 6 : -6) : 0), p.y - this.cell * 0.12, this.cell * 0.34, PLAYER_COLOR[pl], { angle: this.angle(pl) })
     }
     // The die, rolling on the roller's side.
-    const d = this.die, rolling = this.time - d.t0 < ROLL, q = this.sp(this.W - 44, 56, d.pl), s = 44
+    const d = this.die, q = this.sp(this.W - 44, 56, d.pl), s = 44
     ctx.save()
     ctx.translate(q.x, q.y)
-    ctx.rotate(this.angle(d.pl) + (rolling ? Math.sin(this.time * 30) * 0.4 : 0))
-    box(ctx, -s / 2, -s / 2, s, s, '#FFFDF7', { stroke: C.ink, line: 3, r: 9 })
-    pips(ctx, rolling ? 1 + (Math.floor(this.time * 20) % 6) : d.n, 0, 0, s)
+    ctx.rotate(this.angle(d.pl))
+    thrownDie(ctx, d.n, s, { since: this.time - d.t0 })
     ctx.restore()
     const turn = this.over ? -1 : this.turn
     this.drawTurnBar(ctx, turn)

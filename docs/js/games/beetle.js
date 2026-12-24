@@ -3,8 +3,8 @@
 // head. First to finish the beetle wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, circle, disc, label, notebook, seg } from '../draw.js'
-import { pips } from '../dice3.js'
+import { C, PLAYER_COLOR, circle, disc, label, notebook, seg } from '../draw.js'
+import { thrownDie } from '../dice3.js'
 
 export const PARTS = { 6: ['body', 1], 5: ['head', 1], 4: ['tail', 1], 3: ['legs', 6], 2: ['feelers', 2], 1: ['eyes', 2] }
 const WAIT = 0.75
@@ -113,14 +113,13 @@ export class BeetleDrive extends Scene {
 
   draw(ctx) {
     for (const pl of PLAYERS) {
-      const b = this.bugs[pl], d = this.dice[pl], rolling = this.time - d.t0 < 0.35, a = this.angle(pl)
+      const b = this.bugs[pl], d = this.dice[pl], a = this.angle(pl)
       this.beetle(ctx, pl, b)
       const q = this.sp(this.W - 50, 60, pl), s = 46
       ctx.save()
       ctx.translate(q.x, q.y)
-      ctx.rotate(a + (rolling ? Math.sin(this.time * 30) * 0.4 : 0))
-      box(ctx, -s / 2, -s / 2, s, s, this.time - d.t0 < WAIT ? '#EEE6D6' : '#FFFDF7', { stroke: C.ink, line: 3, r: 9 })
-      pips(ctx, rolling ? 1 + (Math.floor(this.time * 20) % 6) : d.n, 0, 0, s)
+      ctx.rotate(a)
+      thrownDie(ctx, d.n, s, { since: this.time - d.t0, idle: this.time - d.t0 < WAIT ? '#EEE6D6' : '#FFFDF7' })
       ctx.restore()
       const t = this.sp(this.W / 2 - 30, 40, pl)
       label(ctx, this.need(b), t.x, t.y, 15, { angle: a, alpha: 0.9 })

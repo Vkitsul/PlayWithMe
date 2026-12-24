@@ -3,7 +3,7 @@
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
 import { C, PLAYER_COLOR, box, label } from '../draw.js'
-import { pips } from '../dice3.js'
+import { thrownDie } from '../dice3.js'
 import { NAMES, hand, compare } from '../rules/dicepoker.js'
 
 export const ROLLS = 3, GOAL = 3
@@ -15,7 +15,7 @@ export class DicePoker extends Scene {
   build() {
     this.first = Math.random() < 0.5 ? 0 : 1
     this.wins = [0, 0]
-    this.size = Math.min((this.W - 40) / 5.6, 62)
+    this.size = Math.min((this.W - 40) / 6.1, 60)
     this.deal()
   }
 
@@ -79,17 +79,22 @@ export class DicePoker extends Scene {
   draw(ctx) {
     const s = this.size
     for (const pl of PLAYERS) {
-      const me = this.hands[pl], a = this.angle(pl), shaking = pl === this.turn && this.time - (this.rollT ?? -9) < 0.35
+      const me = this.hands[pl], a = this.angle(pl), since = pl === this.turn ? this.time - (this.rollT ?? -9) : 9
+      // A felt tray for the hand.
+      this.facing(ctx, this.W / 2, this.H * 0.55, pl, () => {
+        box(ctx, -s * 2.95, -s * 0.85, s * 5.9, s * 1.75, '#8A5230', { stroke: C.ink, line: 4, r: 20 })
+        box(ctx, -s * 2.95 + 8, -s * 0.85 + 8, s * 5.9 - 16, s * 1.75 - 16, pl === this.turn && !this.over ? '#3F9468' : '#2F6E50', { stroke: 'rgba(36,33,59,0.5)', line: 3, r: 14 })
+      })
       me.dice.forEach((d, k) => {
         const l = this.at(k), p = this.sp(l.x, l.y + (d.hold ? 10 : 0), pl)
         ctx.save()
         ctx.translate(p.x, p.y)
-        ctx.rotate(a + (shaking && !d.hold ? Math.sin(this.time * 40 + k) * 0.3 : 0))
-        box(ctx, -s / 2, -s / 2, s, s, d.hold ? '#FFE9A8' : '#FFFDF7', { stroke: d.hold ? PLAYER_COLOR[pl] : C.ink, line: d.hold ? 5 : 3, r: s * 0.2 })
-        if (d.v) pips(ctx, d.v, 0, 0, s)
+        ctx.rotate(a)
+        if (!d.v) ctx.globalAlpha = 0.45
+        thrownDie(ctx, d.v, s, { since: d.hold ? 9 : since, k, held: d.hold ? PLAYER_COLOR[pl] : null })
         ctx.restore()
       })
-      const t = this.sp(this.W / 2, this.H * 0.55 + s, pl)
+      const t = this.sp(this.W / 2, this.H * 0.55 + s * 1.25, pl)
       label(ctx, me.rolls ? NAMES[hand(me.dice.map(d => d.v)).rank] : '', t.x, t.y, 18, { angle: a, fill: C.white })
       if (pl === this.turn && !me.done && !this.over && !this.busy) {
         const b = this.buttons()

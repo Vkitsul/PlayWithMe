@@ -56,16 +56,30 @@ export class Euclid extends Scene {
     })
   }
 
-  /** Two bars, split into blocks as long as the smaller number. */
+  /** Two bars of toffee, split into blocks as long as the smaller number; what is taken breaks off and falls. */
   middle(ctx, a) {
-    const s = this.s, low = Math.min(...s.nums), long = Math.min(300, this.W - 60)
+    const s = this.s, low = Math.min(...s.nums), long = Math.min(300, this.W - 60), x0 = this.w / 2 - long / 2, turned = a ? -1 : 1
     s.nums.forEach((n, i) => {
-      const y = this.midY + (i ? 38 : -38), w = (Math.max(0, this.tall[i]) / 100) * long, x0 = this.w / 2 - long / 2, unit = (low / 100) * long
-      box(ctx, x0 - 6, y - 30, long + 12, 60, 'rgba(36,33,59,0.35)', { r: 12 })
-      if (w > 2) box(ctx, x0, y - 24, w, 48, i ? '#FFC93D' : '#7BD88F', { stroke: C.ink, line: 4, r: 8 })
-      if (low) for (let x = unit; x < w - 3; x += unit) box(ctx, x0 + x - 1.5, y - 20, 3, 40, 'rgba(36,33,59,0.45)')
+      const y = this.midY + (i ? 40 : -40), was = this.seenAt?.[i] ?? n, block = (x, w, fall = 0) => {
+        ctx.save()
+        ctx.translate(x + w / 2, y + fall * fall * 700 * turned)
+        ctx.rotate(fall * 2.2)
+        ctx.globalAlpha = Math.max(0, 1 - fall * 1.7)
+        box(ctx, -w / 2, -25, w, 50, i ? '#FFC93D' : '#7BD88F', { stroke: C.ink, line: 3.5, r: Math.min(9, w / 2) })
+        if (w > 14) box(ctx, -w / 2 + 5, -20, w - 10, 7, 'rgba(255,255,255,0.55)', { r: 3.5 })
+        if (w > 18) box(ctx, -w / 2 + 5, 14, w - 10, 6, 'rgba(36,33,59,0.14)', { r: 3 })
+        ctx.restore()
+      }
+      box(ctx, x0 - 8, y - 32, long + 16, 64, 'rgba(36,33,59,0.35)', { stroke: C.ink, line: 3, r: 14 })
+      const split = (from, to, unit, fall) => { for (let v = from; v < to - 0.01; v += unit) block(x0 + (v / 100) * long, (Math.min(unit, to - v) / 100) * long, fall) }
+      if (n > 0) split(0, n, low || n, 0)
+      if (was > n && this.wasNums[1 - i] === s.nums[1 - i]) { (this.bits ??= []).push({ i, from: n, to: was, unit: Math.min(...this.wasNums), t: this.time }) }
+      for (const b of this.bits ?? []) if (b.i === i) split(b.from, b.to, b.unit, this.time - b.t)
       label(ctx, `${n}`, this.w / 2, y, 30, { angle: a })
     })
+    this.bits = this.bits?.filter(b => this.time - b.t < 0.7)
+    this.wasNums = s.nums
+    this.seenAt = [...s.nums]
   }
 
   draw(ctx) {

@@ -3,7 +3,7 @@
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
 import { C, PLAYER_COLOR, box, label } from '../draw.js'
-import { pips } from '../dice3.js'
+import { thrownDie } from '../dice3.js'
 import { CATS, score, total } from '../rules/yacht.js'
 
 export const ROLLS = 3, SIZE = 50
@@ -70,14 +70,12 @@ export class Yacht extends Scene {
       if (mine) {
         if (this.rolls < ROLLS && !this.wait) this.button(ctx, this.rolls ? `Roll again (${ROLLS - this.rolls})` : 'Roll the dice', { x: this.W / 2, y: 62 }, pl, C.yellow, 170)
         else this.button(ctx, 'Pick a box', { x: this.W / 2, y: 62 }, pl, '#DDD', 170)
-        const shaking = this.time - (this.rollT ?? -9) < 0.3
         this.dice.forEach((d, k) => {
           const l = this.die(k), p = this.sp(l.x, l.y - (d.hold ? 8 : 0), pl)
           ctx.save()
           ctx.translate(p.x, p.y)
-          ctx.rotate(a + (shaking && !d.hold ? Math.sin(this.time * 40 + k) * 0.3 : 0))
-          box(ctx, -SIZE / 2, -SIZE / 2, SIZE, SIZE, d.hold ? '#FFE9A8' : '#FFFDF7', { stroke: d.hold ? PLAYER_COLOR[pl] : C.ink, line: d.hold ? 5 : 3, r: SIZE * 0.2 })
-          if (d.v) pips(ctx, d.v, 0, 0, SIZE)
+          ctx.rotate(a)
+          thrownDie(ctx, d.v, SIZE, { since: d.hold ? 9 : this.time - (this.rollT ?? -9), k, held: d.hold ? PLAYER_COLOR[pl] : null })
           ctx.restore()
         })
       } else {

@@ -3,8 +3,8 @@
 // again. First to 4000 wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, label } from '../draw.js'
-import { pips } from '../dice3.js'
+import { C, PLAYER_COLOR, label } from '../draw.js'
+import { thrownDie } from '../dice3.js'
 import { GOAL, DICE, score, scores } from '../rules/hotdice.js'
 
 export class HotDice extends Scene {
@@ -90,15 +90,14 @@ export class HotDice extends Scene {
   }
 
   draw(ctx) {
-    const pl = this.turn, a = this.angle(pl), s = this.size, shaking = this.time - (this.rollT ?? -9) < 0.35
+    const pl = this.turn, a = this.angle(pl), s = this.size
     this.dice.forEach((d, k) => {
       const p = this.at(k)
       ctx.save()
       ctx.translate(p.x, p.y - (d.sel ? 8 : 0))
-      ctx.rotate(a + (shaking && !d.kept ? Math.sin(this.time * 40 + k) * 0.3 : 0))
+      ctx.rotate(a)
       ctx.globalAlpha = d.kept ? 0.35 : 1
-      box(ctx, -s / 2, -s / 2, s, s, d.sel ? '#FFE9A8' : '#FFFDF7', { stroke: d.sel ? PLAYER_COLOR[pl] : C.ink, line: d.sel ? 5 : 3, r: s * 0.2 })
-      pips(ctx, d.v, 0, 0, s)
+      thrownDie(ctx, d.v, s, { since: d.kept ? 9 : this.time - (this.rollT ?? -9), k, held: d.sel ? PLAYER_COLOR[pl] : null })
       ctx.restore()
     })
     if (!this.over && !this.busy) {

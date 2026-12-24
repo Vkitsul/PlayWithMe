@@ -3,8 +3,8 @@
 // whenever you like after that. Higher cargo wins the round; first to three rounds.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, box, label } from '../draw.js'
-import { pips } from '../dice3.js'
+import { C, PLAYER_COLOR, box, label, seg } from '../draw.js'
+import { thrownDie } from '../dice3.js'
 
 export const GOAL = 3, ROLLS = 3
 const ROLL = 0.5, NEED = [6, 5, 4], ROLE = ['Ship', 'Captain', 'Crew']
@@ -83,26 +83,44 @@ export class ShipCaptainCrew extends Scene {
     })
   }
 
-  die(ctx, x, y, n, a, s, lift) {
-    ctx.save()
-    ctx.translate(x, y)
-    ctx.rotate(a)
-    box(ctx, -s / 2, -s / 2 - lift, s, s, '#FFFDF7', { stroke: C.ink, line: 3, r: s * 0.2 })
-    pips(ctx, n, 0, -lift, s)
-    ctx.restore()
-  }
-
   draw(ctx) {
-    const h = this.hand, pl = this.turn, a = this.angle(pl), rolling = this.time - h.t0 < ROLL, s = Math.min(50, this.W / 7)
+    const h = this.hand, pl = this.turn, a = this.angle(pl), s = Math.min(52, this.W / 7)
     // Kept dice on the left with their jobs, free dice on the right.
     const row = [...h.kept.map((n, k) => ({ n, role: ROLE[k] })), ...h.free.map(n => ({ n }))]
+    // The deck of a little boat: places for ship, captain and crew at the bow, cargo behind.
+    this.facing(ctx, this.W / 2, this.H * 0.55, pl, () => {
+      const long = (s + 12) * 2.5 + 8, wide = s * 1.02
+      ctx.rotate(Math.sin(this.time * 1.4) * 0.012)
+      for (const [g, col] of [[9, '#8A5230'], [0, '#E3B27A']]) {
+        ctx.beginPath()
+        ctx.moveTo(-long - 22 - g, 0)
+        ctx.quadraticCurveTo(-long + 6, -wide - g, -long + 60, -wide - g)
+        ctx.lineTo(long - 8, -wide - g)
+        ctx.quadraticCurveTo(long + 10 + g, -wide - g, long + 10 + g, -wide + 20)
+        ctx.lineTo(long + 10 + g, wide - 20)
+        ctx.quadraticCurveTo(long + 10 + g, wide + g, long - 8, wide + g)
+        ctx.lineTo(-long + 60, wide + g)
+        ctx.quadraticCurveTo(-long + 6, wide + g, -long - 22 - g, 0)
+        ctx.closePath()
+        ctx.fillStyle = col
+        ctx.fill()
+        ctx.lineWidth = g ? 4 : 2.5
+        ctx.strokeStyle = g ? C.ink : 'rgba(36,33,59,0.45)'
+        ctx.stroke()
+      }
+      for (const y of [-wide / 2, 0, wide / 2]) seg(ctx, -long + 12, y, long, y, 'rgba(138,82,48,0.3)', 2.5)
+      for (let k = 0; k < 5; k++) box(ctx, (k - 2) * (s + 12) - s / 2 - 3, -s / 2 - 3, s + 6, s + 9, k < 3 ? 'rgba(255,201,61,0.45)' : 'rgba(36,33,59,0.16)', { r: 12 })
+    })
     row.forEach((d, k) => {
       const p = this.sp(this.W / 2 + (k - 2) * (s + 12), this.H * 0.55, pl)
-      const n = rolling && !d.role ? 1 + ((Math.floor(this.time * 18) + k) % 6) : d.n
-      this.die(ctx, p.x, p.y, n, a + (rolling && !d.role ? Math.sin(this.time * 25 + k) * 0.4 : 0), s, d.role ? 6 : 0)
+      ctx.save()
+      ctx.translate(p.x, p.y)
+      ctx.rotate(a)
+      thrownDie(ctx, d.n, s, { since: d.role ? 9 : this.time - h.t0, k, held: d.role ? PLAYER_COLOR[pl] : null })
+      ctx.restore()
       if (d.role) {
-        const q = this.sp(this.W / 2 + (k - 2) * (s + 12), this.H * 0.55 - s * 0.85, pl)
-        label(ctx, d.role, q.x, q.y, 13, { angle: a, fill: C.yellow })
+        const q = this.sp(this.W / 2 + (k - 2) * (s + 12), this.H * 0.55 - s * 0.82, pl)
+        label(ctx, d.role, q.x, q.y, 14, { angle: a, fill: C.white })
       }
     })
     if (!this.over && this.live && !this.waiting) {
