@@ -25,9 +25,32 @@ export class CowLift extends Scene {
     this.p = PLAYERS.map(() => ({ x: this.W / 2, want: this.W / 2, id: null, n: 0, next: 3, on: [0, 1, 2].map(k => this.join(k)) }))
   }
 
-  join(k) { const { kind, x, dir } = this.all[k % this.all.length]; return { k, kind, x, dir, y: GRASS, v: 0, t: 0, turn: 0 } }
+  join(k) { const { kind, x, dir } = this.all[k % this.all.length]; return { k, kind, x, dir, y: GRASS, v: 0, t: 0, turn: 0, a: 0, w: 0, flat: 0 } }
 
-  drawStatic(ctx) { this.ground(ctx, 'meadow') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'meadow')
+    // Dusk over the fields: sky, hills, a fence and the grass the animals walk on.
+    for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
+      const g = ctx.createLinearGradient(0, -this.H, 0, -GRASS)
+      g.addColorStop(0, '#2B2E6B')
+      g.addColorStop(0.6, '#6B5BA8')
+      g.addColorStop(1, '#F2A48C')
+      ctx.fillStyle = g
+      ctx.fillRect(-60, -this.H, this.W + 120, this.H - GRASS + 6)
+      for (let k = 0; k < 26; k++) disc(ctx, (k * 83) % this.W, -this.H + 8 + ((k * 47) % 150), 1 + (k % 3) * 0.6, 'rgba(255,255,255,0.8)', 0, false)
+      for (const [base, high, len, c] of [[GRASS + 26, 16, 50, '#5C6FA0'], [GRASS + 8, 12, 80, '#4F9A6B']]) {
+        ctx.beginPath()
+        ctx.moveTo(-60, -GRASS + 14)
+        for (let x = -60; x <= this.W + 60; x += 8) ctx.lineTo(x, -base - Math.sin(x / len + base) * high)
+        ctx.lineTo(this.W + 60, -GRASS + 14)
+        ctx.fillStyle = c
+        ctx.fill()
+      }
+      for (let x = -52; x < this.W + 60; x += 30) box(ctx, x, -GRASS - 14, 7, 26, C.cream, { stroke: C.ink, line: 2.5, r: 3 })
+      for (const y of [-10, 0]) box(ctx, -60, -GRASS + y, this.W + 120, 5, C.cream, { stroke: C.ink, line: 2, r: 1 })
+      box(ctx, -60, -GRASS + 8, this.W + 120, 40, '#7CCB6E', {})
+    })
+  }
 
   touchDown(id, x, y, pl) { const me = this.p[pl]; if (me.id === null) Object.assign(me, { id, want: this.lp(x, y, pl).x }) }
   touchMove(id, x, y, pl) { if (this.p[pl].id === id) this.p[pl].want = this.lp(x, y, pl).x }
@@ -47,8 +70,24 @@ export class CowLift extends Scene {
         if (o.x > this.W - 24) o.dir = -1
         o.x += o.dir * v * dt
         // The beam is as wide as a cow, and only there while the saucer is being flown.
-        if (me.id !== null && Math.abs(o.x - me.x) < 25) { o.v = 0; o.y += 105 * dt }
-        else if (o.y > GRASS) { o.v += 420 * dt; o.y = Math.max(GRASS, o.y - o.v * dt) }
+        if (me.id !== null && Math.abs(o.x - me.x) < 25) { o.v = 0; o.y += 105 * dt; o.w += (Math.sin(o.t * 9) * 5 - o.a * 6 + (o.x - me.x) * 0.12) * dt }
+        else if (o.y > GRASS) {
+          // Out of the beam it tumbles, bounces on the grass and gets up again.
+          o.v += 620 * dt
+          o.y -= o.v * dt
+          if (o.y <= GRASS) {
+            o.y = GRASS
+            o.flat = Math.min(0.4, o.v / 700)
+            o.v = o.v > 110 ? -o.v * 0.4 : 0
+            if (o.v) (o.y += 1), sfx('tap')
+            o.w *= 0.4
+            const s = this.sp(o.x, GRASS - 14, pl)
+            this.puff(s.x, s.y, '#A9DB83', 9, 5)
+          }
+        } else (o.w -= o.a * 60 * dt), (o.w *= 1 - 8 * dt)
+        o.w *= 1 - 0.8 * dt
+        o.a += o.w * dt
+        o.flat *= Math.exp(-7 * dt)
         if (o.y < SKY - 18) return o
         me.n += points
         sfx('pop')
@@ -91,15 +130,27 @@ export class CowLift extends Scene {
         ctx.moveTo(p.x, p.y)
         for (const k of [q, r, s]) ctx.lineTo(k.x, k.y)
         ctx.closePath()
-        ctx.fillStyle = 'rgba(255,240,130,0.55)'
+        const g = ctx.createLinearGradient(p.x, p.y, p.x, r.y)
+        g.addColorStop(0, 'rgba(255,246,160,0.95)')
+        g.addColorStop(1, 'rgba(255,240,130,0.25)')
+        ctx.fillStyle = g
         ctx.fill()
+        // Rings of light climb up the beam.
+        for (let k = 0; k < 4; k++) {
+          const u = (this.time * 1.1 + k / 4) % 1, c = this.sp(me.x, GRASS - 12 + (SKY - GRASS) * u, pl)
+          ctx.beginPath()
+          ctx.ellipse(c.x, c.y, 27 - 13 * u, 7 - 3 * u, 0, 0, Math.PI * 2)
+          ctx.lineWidth = 3
+          ctx.strokeStyle = `rgba(255,255,255,${0.9 * Math.sin(u * Math.PI)})`
+          ctx.stroke()
+        }
       }
       for (const o of me.on) {
         const g = this.sp(o.x, GRASS - 16, pl)
         circle(ctx, g.x, g.y, 11)
         ctx.fillStyle = 'rgba(36,33,59,0.18)'
         ctx.fill()
-        this.facing(ctx, o.x, o.y, pl, () => { ctx.rotate(o.y > GRASS + 4 ? Math.sin(o.t * 14) * 0.25 : 0); this.animal(ctx, o.kind, o.y > GRASS + 4) })
+        this.facing(ctx, o.x, o.y, pl, () => { ctx.translate(0, 14); ctx.scale(1.25 + o.flat, 1.25 - o.flat); ctx.translate(0, -14 - (o.y <= GRASS && KINDS[o.kind].v ? Math.abs(Math.sin(o.t * 9)) * 4 : 0)); ctx.rotate(o.a); this.animal(ctx, o.kind, o.y > GRASS + 4) })
       }
       this.facing(ctx, me.x, SKY, pl, () => {
         // The pilot under a glass dome, and lamps that run round the rim.

@@ -4,12 +4,13 @@
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
 import { C, PLAYER_COLOR, blob, box, circle, disc, label, seg } from '../draw.js'
 
-export const HEARTS = 3, FLY = 0.45, GRAB = 34, FUSE = [5, 11]
+export const HEARTS = 3, FLY = 0.45, GRAB = 40, G = 1500, FUSE = [5, 11]
 
 export class HotPotato extends Scene {
   get hint() { return 'Tap the potato to grab it, then swipe it to the other side · whoever has it when it bursts loses a heart' }
 
   build() {
+    this.marks = []
     this.hearts = [HEARTS, HEARTS]
     this.serve(Math.random() < 0.5 ? 0 : 1)
   }
@@ -24,7 +25,7 @@ export class HotPotato extends Scene {
   }
 
   land(pl) {
-    this.tater = { pl, x: 60 + Math.random() * (this.W - 120), y: 120 + Math.random() * (this.H - 220), vx: (Math.random() - 0.5) * 260, vy: (Math.random() - 0.5) * 260, held: null, fly: null }
+    this.tater = { pl, x: 60 + Math.random() * (this.W - 120), y: 120 + Math.random() * (this.H - 220), vx: (Math.random() - 0.5) * 260, vy: (Math.random() - 0.5) * 260, held: null, fly: null, z: 60, vz: 0, a: 0, w: 0, flat: 0 }
   }
 
   touchDown(id, x, y, pl) {
@@ -51,6 +52,26 @@ export class HotPotato extends Scene {
   tick(dt) {
     const p = this.tater
     if (!p || this.over) return
+    p.flat *= Math.exp(-9 * dt)
+    if (!p.fly && !p.held) {
+      // It hops along on the table: gravity, a hard landing, a new kick, and a roll that matches the way it goes.
+      p.vz -= G * dt
+      p.z += p.vz * dt
+      p.a += p.w * dt
+      if (p.z < 0) {
+        p.z = 0
+        p.vz = 330 + Math.random() * 150
+        p.flat = 0.28
+        const turn = (Math.random() - 0.5) * 1.6, c = Math.cos(turn), s = Math.sin(turn)
+        ;[p.vx, p.vy] = [p.vx * c - p.vy * s, p.vx * s + p.vy * c]
+        p.w = p.vx * 0.012
+        const q = this.sp(p.x, p.y - 20, p.pl)
+        this.puff(q.x, q.y, '#FFF1D6', 7, 4)
+        this.marks.push({ x: p.x, y: p.y, pl: p.pl, at: this.time })
+        sfx('tap')
+      }
+    }
+    this.marks = this.marks.filter(m => this.time - m.at < 2.4)
     if (p.fly && this.time - p.fly.t0 >= FLY) this.land(1 - p.pl)
     else if (!p.fly && !p.held) {
       p.x += p.vx * dt
@@ -76,6 +97,15 @@ export class HotPotato extends Scene {
 
   draw(ctx) {
     const p = this.tater, hot = p ? (this.time - this.lit) / this.fuse : 0
+    // Scorched rings where it touched the cloth.
+    for (const m of this.marks) {
+      const q = this.sp(m.x, m.y - 24, m.pl), k = (this.time - m.at) / 2.4
+      ctx.beginPath()
+      ctx.ellipse(q.x, q.y, 24, 12, 0, 0, Math.PI * 2)
+      ctx.lineWidth = 6
+      ctx.strokeStyle = `rgba(120,62,20,${0.4 * (1 - k)})`
+      ctx.stroke()
+    }
     if (p) {
       let x = p.x, y = p.y, pl = p.pl, high = 0
       if (p.fly) {
@@ -89,15 +119,16 @@ export class HotPotato extends Scene {
       this.facing(ctx, x, y, pl, () => {
         ctx.fillStyle = 'rgba(36,33,59,0.22)'
         ctx.beginPath()
-        ctx.ellipse(0, r * 0.95 + high * 26, r * 0.9, r * 0.28, 0, 0, Math.PI * 2)
+        ctx.ellipse(0, r * 0.95 + high * 26, r * (0.95 - p.z * 0.003), r * 0.3, 0, 0, Math.PI * 2)
         ctx.fill()
         // Oven gloves under a potato that is held.
         if (p.held) for (const side of [-1, 1]) {
           box(ctx, side * r * 0.95 - 13, -2, 26, 32, PLAYER_COLOR[pl], { stroke: C.ink, line: 3, r: 12 })
           box(ctx, side * r * 0.95 - 15, 22, 30, 10, C.white, { stroke: C.ink, line: 3, r: 4 })
         }
-        ctx.translate(wob, 0)
-        ctx.rotate(high ? high * 2.4 : Math.sin(this.time * 5) * 0.12)
+        ctx.translate(wob, p.held ? 0 : -p.z)
+        ctx.scale(1 + p.flat, 1 - p.flat)
+        ctx.rotate(high ? high * 2.4 : p.held ? 0 : Math.sin(p.a) * 0.5)
         // Steam, then the stalk that burns down like a fuse.
         for (let k = 0; k < 3; k++) {
           const u = (this.time * 0.7 + k / 3) % 1

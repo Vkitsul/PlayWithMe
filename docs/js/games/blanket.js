@@ -5,7 +5,7 @@
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
 import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 
-export const GOAL = 6, GRAVITY = 520, LONG = 170, SHORT = 30, R = 13, RIM = 34, RIM_Y = 215, KICK = 430, FLOOR = 46
+export const GOAL = 6, GRAVITY = 520, LONG = 170, SHORT = 30, R = 17, RIM = 34, RIM_Y = 215, KICK = 430, FLOOR = 46
 
 /**
  * Bounces ball `b` off the blanket from (ax, ay) to (bx, by) (y grows upwards) if it just fell through it.
@@ -30,7 +30,7 @@ export class BounceBlanket extends Scene {
 
   build() {
     this.drops = Array.from({ length: 80 }, () => ({ x: 110 + Math.random() * (this.W - 220), vx: (Math.random() - 0.5) * 40 }))
-    this.p = PLAYERS.map(() => ({ n: 0, score: 0, hands: new Map(), ball: null, next: 0 }))
+    this.p = PLAYERS.map(() => ({ n: 0, score: 0, hands: new Map(), ball: null, next: 0, dip: 0, dipV: 0, at: 0.5 }))
   }
 
   begin() { for (const me of this.p) me.next = this.time + 0.6 }
@@ -46,6 +46,9 @@ export class BounceBlanket extends Scene {
   tick(dt) {
     for (const pl of PLAYERS) {
       const me = this.p[pl]
+      // The cloth springs back after every bounce.
+      me.dipV += (-me.dip * 520 - me.dipV * 7) * dt
+      me.dip += me.dipV * dt
       if (!me.ball) {
         if (this.time < me.next) continue
         me.ball = { ...this.drops[me.n++ % this.drops.length], y: this.H - 24, vy: 0 }
@@ -58,7 +61,14 @@ export class BounceBlanket extends Scene {
       // The middle of the screen is the ceiling, so a ball never leaves its half.
       if (b.y > this.H - R) (b.y = this.H - R), (b.vy = -Math.abs(b.vy) * 0.3)
       const [p, q] = [...me.hands.values()]
+      b.a = (b.a ?? 0) + (b.w ?? 0) * dt
+      const fell = -b.vy
       if (q && bounce(b, old, p, q)) {
+        me.dipV = Math.min(900, 240 + fell)
+        me.at = Math.max(0.12, Math.min(0.88, (b.x - p.x) / (q.x - p.x || 1)))
+        b.w = b.vx * 0.05
+        const s = this.sp(b.x, b.y - R, pl)
+        this.puff(s.x, s.y, '#FFFFFF', 8, 5)
         sfx('thud')
         buzz(8)
       }
@@ -102,10 +112,19 @@ export class BounceBlanket extends Scene {
       if (hands.length === 2) {
         const d = Math.hypot(hands[0].x - hands[1].x, hands[0].y - hands[1].y), ok = d <= LONG && d >= SHORT
         ctx.globalAlpha = ok ? 1 : 0.3
-        seg(ctx, hands[0].x, hands[0].y, hands[1].x, hands[1].y, C.ink, 16)
-        seg(ctx, hands[0].x, hands[0].y, hands[1].x, hands[1].y, PLAYER_COLOR[pl], 10)
-        // Patches on the blanket.
-        for (let k = 1; k < 6; k += 2) { const f = k / 6, g = (k + 0.7) / 6, at = u => [hands[0].x + (hands[1].x - hands[0].x) * u, hands[0].y + (hands[1].y - hands[0].y) * u]; seg(ctx, ...at(f), ...at(g), C.white, 6) }
+        // It sags between the hands, more when they are close, and dips where the ball landed.
+        const down = pl ? -1 : 1, slack = ok ? 26 * (1 - d / LONG) + 5 : 44, cloth = u => [hands[0].x + (hands[1].x - hands[0].x) * u, hands[0].y + (hands[1].y - hands[0].y) * u + down * (slack * 4 * u * (1 - u) + me.dip * Math.max(0, 1 - Math.abs(u - me.at) * 2.2))]
+        for (const [w, col, dash] of [[22, C.ink, []], [15, PLAYER_COLOR[pl], []], [15, 'rgba(255,255,255,0.75)', [9, 13]]]) {
+          ctx.beginPath()
+          for (let u = 0; u <= 1.001; u += 0.05) ctx.lineTo(...cloth(u))
+          ctx.setLineDash(dash)
+          ctx.lineWidth = w
+          ctx.lineCap = dash.length ? 'butt' : 'round'
+          ctx.lineJoin = 'round'
+          ctx.strokeStyle = col
+          ctx.stroke()
+        }
+        ctx.setLineDash([])
         ctx.globalAlpha = 1
       }
       for (const h of hands) blob(ctx, h.x, h.y, 16, PLAYER_COLOR[pl], { angle: a, look: me.ball ? this.sp(me.ball.x, me.ball.y, pl) : null })
@@ -113,7 +132,9 @@ export class BounceBlanket extends Scene {
         const b = this.sp(me.ball.x, me.ball.y, pl)
         disc(ctx, b.x, b.y, R, C.yellow, 4, false)
         ctx.beginPath()
-        ctx.arc(b.x, b.y, R * 0.6, me.ball.x * 0.08, me.ball.x * 0.08 + 2)
+        ctx.arc(b.x, b.y, R * 0.6, (me.ball.a ?? 0) + Math.PI, (me.ball.a ?? 0) + Math.PI + 2)
+        ctx.moveTo(b.x + Math.cos(me.ball.a ?? 0) * R * 0.6, b.y + Math.sin(me.ball.a ?? 0) * R * 0.6)
+        ctx.arc(b.x, b.y, R * 0.6, me.ball.a ?? 0, (me.ball.a ?? 0) + 2)
         ctx.lineWidth = 3
         ctx.strokeStyle = C.red
         ctx.stroke()

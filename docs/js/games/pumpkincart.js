@@ -24,7 +24,7 @@ export class PumpkinCart extends Scene {
 
   build() {
     this.roads = []
-    this.p = PLAYERS.map(() => ({ x: 0, v: 0, n: 0, load: LOAD, home: 0, held: new Set(), fallen: [] }))
+    this.p = PLAYERS.map(() => ({ x: 0, v: 0, n: 0, load: LOAD, home: 0, held: new Set(), fallen: [], y: 0, vy: 0, tip: 0, tipV: 0 }))
   }
 
   way(n) { while (this.roads.length <= n) this.roads.push(road()); return this.roads[n] }
@@ -39,7 +39,13 @@ export class PumpkinCart extends Scene {
       const me = this.p[pl], was = me.x
       me.v = Math.max(0, Math.min(TOP, me.v + (me.held.size ? 4.2 : -6.5) * dt))
       me.x += me.v * dt
-      for (const f of me.fallen) (f.x += f.vx * dt, f.y += f.vy * dt, f.vy -= 500 * dt)
+      // The cart rides on springs: it rises late over a bump, drops late behind it, and rocks as it goes.
+      const ground = this.high(this.way(me.n), me.x), slope = this.high(this.way(me.n), me.x + 1) - this.high(this.way(me.n), me.x - 1.1)
+      me.vy += ((ground - me.y) * 420 - me.vy * 11) * dt
+      me.y += me.vy * dt
+      me.tipV += ((slope / 46 + (me.held.size && me.v < TOP ? 0.06 : me.v > 0.2 && !me.held.size ? -0.09 : 0) - me.tip) * 260 - me.tipV * 9) * dt
+      me.tip += me.tipV * dt
+      for (const f of me.fallen) (f.x += f.vx * dt, f.y += f.vy * dt, f.vy -= 700 * dt, f.a = (f.a ?? 0) - 7 * dt, f.y < ROAD + 8 && f.vy < 0 && f.y > ROAD - 14 ? (f.vy *= -0.5, f.vx = -me.v * SCALE) : 0)
       me.fallen = me.fallen.filter(f => f.y > 0)
       for (const [at, size] of this.way(me.n)) if (was < at && me.x >= at) {
         const n = Math.min(me.load, lost(size, me.v))
@@ -62,6 +68,23 @@ export class PumpkinCart extends Scene {
   /** Height of the road at metre x. */
   high(road, x) { const b = road.find(([at]) => Math.abs(at - x) < 0.9); return b ? (6 + b[1] * 8) * (1 + Math.cos(((x - b[0]) / 0.9) * Math.PI)) * 0.5 : 0 }
 
+  pumpkin(ctx, x, y, r, turn) {
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate(turn)
+    seg(ctx, 0, -r + 2, 2, -r - 5, C.ink, 6)
+    seg(ctx, 0, -r + 2, 2, -r - 4, '#5DA84E', 3)
+    disc(ctx, 0, 0, r, '#FF8A3D', 3.5, false)
+    for (const s of [-1, 1]) {
+      ctx.beginPath()
+      ctx.ellipse(0, 0, r * 0.45, r * 0.9, 0, s * 1.57 - 1.57, s * 1.57 + 1.57)
+      ctx.lineWidth = 2
+      ctx.strokeStyle = 'rgba(150,62,10,0.6)'
+      ctx.stroke()
+    }
+    ctx.restore()
+  }
+
   draw(ctx) {
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl), way = this.way(me.n), px = m => CART + (m - me.x) * SCALE, up = m => ROAD + this.high(way, m)
@@ -76,12 +99,20 @@ export class PumpkinCart extends Scene {
         label(ctx, '!'.repeat(size + 1), s.x, s.y, 14, { angle: a })
       }
       if (px(LONG) < this.W + 20) { const h = this.sp(px(LONG) + 4, ROAD + 34, pl); box(ctx, h.x - 24, h.y - 30, 48, 60, '#FF8A3D', { stroke: C.ink, line: 4, r: 8 }) }
-      const w1 = this.sp(CART - 24, up(me.x - 1.1) + 12, pl), w2 = this.sp(CART + 22, up(me.x + 1.05) + 12, pl), m = this.sp(CART - 12, up(me.x) + 26, pl), d = this.sp(CART + 30, up(me.x) + 40, pl)
-      for (let k = 0; k < me.load; k++) { const q = this.sp(CART - 36 + (k % 3) * 19 + (k > 2 ? 4 : 0), up(me.x) + 42 + (k > 2 ? 15 : 0), pl); disc(ctx, q.x, q.y, 10.5, '#FF8A3D', 3.5) }
-      box(ctx, m.x - 34, m.y - 9, 68, 18, '#B98A5E', { stroke: C.ink, line: 4, r: 6 })
-      blob(ctx, d.x, d.y, 17, PLAYER_COLOR[pl], { angle: a })
-      for (const w of [w1, w2]) disc(ctx, w.x, w.y, 11, '#5C5675', 4, false)
-      for (const f of me.fallen) { const q = this.sp(f.x, f.y, pl); disc(ctx, q.x, q.y, 10, '#FF8A3D', 3.5) }
+      const w1 = this.sp(CART - 24, up(me.x - 1.1) + 12, pl), w2 = this.sp(CART + 22, up(me.x + 1.05) + 12, pl), ride = ROAD + me.y
+      this.facing(ctx, CART - 6, ride + 24, pl, () => {
+        ctx.rotate(-me.tip)
+        for (let k = 0; k < me.load; k++) this.pumpkin(ctx, -32 + (k % 3) * 21 + (k > 2 ? 8 : 0), -20 - (k > 2 ? 16 : 0) - me.vy * 0.02 * (k > 2 ? 1.6 : 1), 12.5, Math.sin(k * 5) * 0.3 - me.tip)
+        blob(ctx, 36, -18, 18, PLAYER_COLOR[pl], { mood: me.fallen.length ? 'wow' : 'happy' })
+        box(ctx, -46, -11, 94, 21, '#B98A5E', { stroke: C.ink, line: 4, r: 6 })
+        for (const x of [-26, 0, 26]) seg(ctx, x, -7, x, 6, 'rgba(92,52,28,0.45)', 2.5)
+      })
+      for (const w of [w1, w2]) {
+        disc(ctx, w.x, w.y, 13, '#8A5A34', 4, false)
+        for (let k = 0; k < 3; k++) { const q = (me.x * SCALE) / 13 + (k * Math.PI) / 3; seg(ctx, w.x - Math.cos(q) * 9, w.y - Math.sin(q) * 9, w.x + Math.cos(q) * 9, w.y + Math.sin(q) * 9, C.ink, 2.5) }
+        disc(ctx, w.x, w.y, 4, '#E8C27A', 2, false)
+      }
+      for (const f of me.fallen) this.facing(ctx, f.x, f.y, pl, () => this.pumpkin(ctx, 0, 0, 12.5, f.a ?? 0))
       // The gauge takes the colour of the highest bump that can be taken at this speed.
       const g = this.sp(this.W / 2, 92, pl), fill = me.v / TOP, side = pl ? 1 : -1
       box(ctx, g.x - 120, g.y - 13, 240, 26, C.cream, { stroke: C.ink, line: 4, r: 12 })

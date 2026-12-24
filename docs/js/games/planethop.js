@@ -4,7 +4,7 @@
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
 import { C, PLAYER_COLOR, blob, circle, disc, label } from '../draw.js'
 
-export const HOPS = 10, ORBIT = 36, CATCH = 46, TURN = 2.7, FLY = 270, BACK = 0.5
+export const HOPS = 10, ORBIT = 36, CATCH = 46, TURN = 2.7, FLY = 270, BACK = 0.5, TUG = 520
 const COLORS = ['#FFB347', '#7BD88F', '#FF8FB1', '#8FC7FF', '#D7A6FF']
 
 /** A chain of planets in a W by H half, each a good hop away from the one before. */
@@ -25,12 +25,12 @@ export class PlanetHop extends Scene {
 
   build() {
     this.chain = chain(this.W, this.H)
-    this.p = PLAYERS.map(() => ({ n: 0, a: Math.PI / 2, dir: 1, fly: null, rest: 0 }))
+    this.p = PLAYERS.map(() => ({ n: 0, a: Math.PI / 2, dir: 1, fly: null, rest: 0, far: ORBIT, trail: [] }))
   }
 
   drawStatic(ctx) { this.ground(ctx, 'space') }
 
-  moon(me) { const c = this.chain[me.n]; return me.fly ?? { x: c.x + Math.cos(me.a) * ORBIT, y: c.y + Math.sin(me.a) * ORBIT } }
+  moon(me) { const c = this.chain[me.n]; return me.fly ?? { x: c.x + Math.cos(me.a) * me.far, y: c.y + Math.sin(me.a) * me.far } }
 
   touchDown(id, x, y, pl) {
     const me = this.p[pl]
@@ -43,15 +43,24 @@ export class PlanetHop extends Scene {
   tick(dt) {
     for (const pl of PLAYERS) {
       const me = this.p[pl], m = me.fly
+      me.trail.push(this.moon(me))
+      me.trail = me.trail.slice(-26).map(q => ({ x: q.x, y: q.y }))
       if (!m) {
         me.a += me.dir * TURN * dt
+        me.far += (ORBIT - me.far) * Math.min(1, dt * 6)
         continue
       }
+      const next = this.chain[me.n + 1]
+      // The next planet tugs at it once it is near, so a close pass bends round into its orbit.
+      const near = Math.hypot(m.x - next.x, m.y - next.y)
+      if (near < CATCH * 2.2) (m.vx += ((next.x - m.x) / near) * TUG * dt), (m.vy += ((next.y - m.y) / near) * TUG * dt)
       m.x += m.vx * dt
       m.y += m.vy * dt
-      const next = this.chain[me.n + 1], d = Math.hypot(m.x - next.x, m.y - next.y)
+      const d = Math.hypot(m.x - next.x, m.y - next.y)
       if (d < CATCH) {
-        Object.assign(me, { n: me.n + 1, a: Math.atan2(m.y - next.y, m.x - next.x), dir: spin(m, next), fly: null })
+        Object.assign(me, { n: me.n + 1, a: Math.atan2(m.y - next.y, m.x - next.x), dir: spin(m, next), fly: null, far: d })
+        const s = this.sp(next.x, next.y, pl)
+        this.spark(s.x, s.y, 1.2, C.yellow)
         sfx(`note${me.n % 4}`)
         buzz(10)
         if (me.n >= HOPS) return this.finish(pl)
@@ -97,10 +106,17 @@ export class PlanetHop extends Scene {
         })
       }
       // The rocket points the way it goes, with a flame while it flies.
+      me.trail.forEach((q, i) => {
+        const s = this.sp(q.x, q.y, pl)
+        ctx.globalAlpha = (i / me.trail.length) * 0.6
+        disc(ctx, s.x, s.y, 1.5 + (i / me.trail.length) * 5, me.fly ? C.yellow : C.white, 0, false)
+      })
+      ctx.globalAlpha = 1
       const m = this.moon(me), vx = me.fly ? m.vx : -Math.sin(me.a) * me.dir, vy = me.fly ? m.vy : Math.cos(me.a) * me.dir
       ctx.globalAlpha = this.time < me.rest ? 0.4 : 1
       this.facing(ctx, m.x, m.y, pl, () => {
         ctx.rotate(Math.atan2(vx, vy))
+        ctx.scale(1.25, 1.25)
         ctx.lineWidth = 2.5
         ctx.lineJoin = 'round'
         ctx.strokeStyle = C.ink

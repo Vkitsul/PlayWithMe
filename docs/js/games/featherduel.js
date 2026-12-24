@@ -28,7 +28,8 @@ export class FeatherDuel extends Scene {
   /** The feather, measured from the middle of the field: +y is towards Blue. It starts off towards `pl`. */
   serve(pl) {
     this.served = this.time
-    this.f = { x: 0, y: pl === 0 ? 1 : -1, vx: (Math.random() - 0.5) * 120, vy: pl === 0 ? 70 : -70 }
+    this.trail = []
+    this.f = { x: 0, y: pl === 0 ? 1 : -1, a: 0, w: 0, rock: Math.random() * 6, vx: (Math.random() - 0.5) * 120, vy: pl === 0 ? 70 : -70 }
   }
 
   drawStatic(ctx) {
@@ -54,6 +55,7 @@ export class FeatherDuel extends Scene {
     sfx(p ? 'shoot' : 'tick')
     if (!p) return
     f.vx += p.x
+    f.w += (p.x > 0 ? 1 : -1) * 9 * Math.min(1, Math.hypot(p.x, p.y) / PUFF)
     f.vy += p.y
     const v = Math.hypot(f.vx, f.vy)
     if (v > MAX) (f.vx *= MAX / v), (f.vy *= MAX / v)
@@ -62,6 +64,13 @@ export class FeatherDuel extends Scene {
   tick(dt) {
     if (this.hold) return
     const f = this.f, edge = this.W / 2 - SIDE
+    // It rocks from side to side as it falls and slides the way it leans; a puff sets it spinning.
+    f.rock += dt * 3.1
+    f.w += ((Math.sin(f.rock) * 0.75 + f.vx * 0.0022 - f.a) * 26 - f.w * 4.2) * dt
+    f.a += f.w * dt
+    f.vx += Math.sin(f.rock) * 150 * dt
+    this.trail.push({ x: f.x, y: f.y, at: this.time })
+    this.trail = this.trail.filter(t => this.time - t.at < 0.45)
     f.vy += Math.sign(f.y || 1) * (PULL + GROW * (this.time - this.served)) * dt
     f.vx *= 1 - DRAG * dt
     f.vy *= 1 - DRAG * dt
@@ -87,7 +96,16 @@ export class FeatherDuel extends Scene {
     for (const p of this.puffs) {
       const k = (this.time - p.at) / 0.3
       ctx.globalAlpha = 1 - k
-      disc(ctx, p.x, p.y, 14 + k * 34, 'rgba(255,255,255,0.5)', 2, false)
+      // A burst of air: curls that fly out from the finger.
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2 + p.x, r = 14 + k * 52
+        ctx.beginPath()
+        ctx.arc(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r, 9, a - 1.4, a + 1.6)
+        ctx.lineWidth = 5 * (1 - k) + 1
+        ctx.lineCap = 'round'
+        ctx.strokeStyle = C.white
+        ctx.stroke()
+      }
       ctx.globalAlpha = 1
     }
     const f = this.f
@@ -97,15 +115,26 @@ export class FeatherDuel extends Scene {
       for (const ink of [true, false]) for (const k of [-1, 0, 1]) disc(ctx, x + k * 20, y + down * (18 - (k ? 0 : 3)), (k ? 13 : 17) + (ink ? 4 : 0), ink ? C.ink : C.white, 0, false)
       blob(ctx, x, y, blow ? 21 : 18, PLAYER_COLOR[pl], { angle: a, look: { x: this.w / 2 + f.x, y: this.midY + f.y }, mood: blow ? 'wow' : 'happy' })
     }
+    ctx.beginPath()
+    for (const t of this.trail) ctx.lineTo(this.w / 2 + t.x, this.midY + t.y)
+    ctx.lineWidth = 7
+    ctx.lineJoin = ctx.lineCap = 'round'
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)'
+    ctx.stroke()
     ctx.save()
     ctx.translate(this.w / 2 + f.x, this.midY + f.y)
-    ctx.rotate(Math.sin(this.time * 3) * 0.5 + f.vx * 0.003)
+    ctx.rotate(f.a)
+    ctx.scale(1.3, 1.3 * (0.72 + 0.28 * Math.cos(f.rock)))
     ctx.beginPath()
     ctx.moveTo(-34, 0)
     ctx.quadraticCurveTo(-10, -22, 30, -6)
     ctx.quadraticCurveTo(36, 0, 30, 6)
     ctx.quadraticCurveTo(-10, 22, -34, 0)
-    ctx.fillStyle = C.cream
+    const g = ctx.createLinearGradient(-34, 0, 34, 0)
+    g.addColorStop(0, '#FFFFFF')
+    g.addColorStop(0.55, '#FFE9A8')
+    g.addColorStop(1, '#FF9F5A')
+    ctx.fillStyle = g
     ctx.fill()
     ctx.lineWidth = 3.5
     ctx.strokeStyle = C.ink
