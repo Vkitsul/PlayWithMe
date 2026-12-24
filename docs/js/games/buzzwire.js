@@ -2,7 +2,7 @@
 // ring copies your finger. Touch the wire and it buzzes you back to the last knot. The same wires for both. First past three.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, circle, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, circle, disc, label, seg } from '../draw.js'
 
 export const WIRES = 3, POINTS = 240, SLACK = 15, KNOT = 60
 
@@ -78,9 +78,36 @@ export class BuzzWire extends Scene {
         for (const q of pts) ctx.lineTo(q.x, q.y)
         ctx.lineCap = ctx.lineJoin = 'round'
         for (const [col, w] of [[C.ink, 10], [hot ? '#FF7A6B' : '#F2C14E', 4]]) (ctx.strokeStyle = col), (ctx.lineWidth = w), ctx.stroke()
+        // The part that is done shines, and a light runs up the rest.
+        ctx.beginPath()
+        for (const q of pts.slice(0, me.i + 1)) ctx.lineTo(q.x, q.y)
+        ctx.strokeStyle = PLAYER_COLOR[pl]
+        ctx.lineWidth = 5
+        ctx.stroke()
+        ctx.beginPath()
+        for (const q of pts) ctx.lineTo(q.x - 1, q.y - 1)
+        ctx.strokeStyle = 'rgba(255,255,255,0.65)'
+        ctx.lineWidth = 1.6
+        ctx.stroke()
+        const run = pts[Math.floor(me.i + ((this.time * 0.45) % 1) * (POINTS - me.i))]
+        disc(ctx, run.x, run.y, 4, C.white, 0, false)
+        // Where it touched, little bolts jump off the wire.
+        if (hot) for (let k = 0; k < 6; k++) { const q = pts[Math.min(POINTS, me.i + k * 7)], u = Math.random() * 6.28; ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x + Math.cos(u) * 12, q.y + Math.sin(u) * 12); ctx.lineTo(q.x + Math.cos(u + 0.5) * 20, q.y + Math.sin(u + 0.5) * 20); ctx.lineWidth = 3; ctx.strokeStyle = C.yellow; ctx.stroke() }
+        // A wooden block holds each end.
+        for (const y of [this.wires[me.n][0].y - 14, this.wires[me.n][POINTS].y + 14]) this.facing(ctx, this.wires[me.n][y < 200 ? 0 : POINTS].x, y, pl, () => { box(ctx, -30, -11, 60, 22, '#B9764F', { stroke: C.ink, line: 4, r: 6 }); for (const s of [-1, 1]) disc(ctx, s * 20, 0, 3.5, '#E3E5EF', 2, false) })
         for (let i = 0; i <= POINTS; i += KNOT) disc(ctx, pts[i].x, pts[i].y, i && i < POINTS ? 6 : 10, i === POINTS ? '#7BD88F' : C.cream, 3, false)
       }
-      const p = this.sp(me.x, me.y, pl)
+      const p = this.sp(me.x, me.y, pl), way = this.wires[me.n], q0 = way[Math.max(0, me.i - 4)], q1 = way[Math.min(POINTS, me.i + 4)]
+      // The handle hangs on the outside of the ring, square to the wire.
+      this.facing(ctx, me.x, me.y, pl, () => {
+        if (hot) ctx.translate(Math.sin(this.time * 90) * 3, 0)
+        let u = Math.atan2(-(q1.y - q0.y), q1.x - q0.x) + Math.PI / 2
+        if (Math.sin(u) < 0) u += Math.PI
+        ctx.rotate(u - Math.PI / 2)
+        seg(ctx, 0, SLACK + 8, 0, SLACK + 20, C.ink, 9)
+        box(ctx, -8, SLACK + 16, 16, 34, PLAYER_COLOR[pl], { stroke: C.ink, line: 3.5, r: 7 })
+        for (const y of [8, 15, 22]) seg(ctx, -4, SLACK + 18 + y, 4, SLACK + 18 + y, 'rgba(36,33,59,0.4)', 2.5)
+      })
       circle(ctx, p.x, p.y, SLACK + 6)
       for (const [col, w] of [[C.ink, 11], [PLAYER_COLOR[pl], 5]]) (ctx.strokeStyle = col), (ctx.lineWidth = w), ctx.stroke()
       const t = this.sp(this.W / 2, 28, pl), them = this.p[1 - pl]
