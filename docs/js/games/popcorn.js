@@ -18,7 +18,7 @@ export class Popcorn extends Scene {
 
   build() {
     this.list = pops(this.W)
-    this.p = PLAYERS.map(() => ({ x: this.W / 2, score: 0, next: 0, air: [] }))
+    this.p = PLAYERS.map(() => ({ x: this.W / 2, score: 0, next: 0, air: [], to: this.W / 2, v: 0, gulp: 0 }))
     this.clock = null
   }
 
@@ -28,13 +28,16 @@ export class Popcorn extends Scene {
   get pot() { return { x: this.W / 2, y: this.H - 40 } }
 
   touchDown(id, x, y, pl) { this.touchMove(id, x, y, pl) }
-  touchMove(id, x, y, pl) { if (this.live) this.p[pl].x = Math.max(BUCKET, Math.min(this.W - BUCKET, this.lp(x, y, pl).x)) }
+  touchMove(id, x, y, pl) { if (this.live) this.p[pl].to = Math.max(BUCKET, Math.min(this.W - BUCKET, this.lp(x, y, pl).x)) }
 
   tick(dt) {
     this.clock ??= this.time
     const now = this.now
     for (const pl of PLAYERS) {
-      const me = this.p[pl]
+      const me = this.p[pl], was = me.x
+      me.x += (me.to - me.x) * Math.min(1, dt * 18)
+      me.v = (me.x - was) / dt
+      me.gulp *= Math.exp(-8 * dt)
       while (me.next < this.list.length && this.list[me.next].t <= now) {
         const k = this.list[me.next++]
         me.air.push({ x: this.pot.x, y: this.pot.y, vx: k.vx, vy: k.vy, burnt: k.burnt })
@@ -45,7 +48,25 @@ export class Popcorn extends Scene {
         k.x += k.vx * dt
         k.y += k.vy * dt
         if (k.x < 10 || k.x > this.W - 10) k.vx *= -1
-        if (k.y <= LINE && k.y > LINE - 20 && Math.abs(k.x - me.x) < BUCKET && !k.done) {
+        k.turn = (k.turn ?? k.vx) + (k.spin ?? k.vx * 0.03) * dt
+        // The rim knocks a piece away; the table lets it hop once or twice.
+        const off = k.x - me.x
+        if (k.vy < 0 && Math.abs(k.y - LINE - 6) < 9 && Math.abs(Math.abs(off) - BUCKET) < 8) {
+          k.vy = 95
+          k.vx = Math.sign(off) * 70 + me.v * 0.3
+          k.spin = -k.spin || 6
+          sfx('tick')
+        }
+        if (k.y < 34 && k.vy < 0 && !k.done) {
+          k.vy = -k.vy * 0.42
+          k.vx *= 0.6
+          k.hops = (k.hops ?? 0) + 1
+          if (k.hops > 3) k.done = true
+        }
+        if (k.y <= LINE && k.y > LINE - 20 && k.vy < 0 && !k.hops && Math.abs(off) < BUCKET && !k.done) {
+          me.gulp = 1
+          const q = this.sp(k.x, LINE + 6, pl)
+          this.puff(q.x, q.y, k.burnt ? '#8A6A58' : '#FFF6D6', 7, 3)
           k.done = true
           me.score += k.burnt ? -2 : 1
           sfx(k.burnt ? 'splat' : 'pop')
@@ -67,6 +88,8 @@ export class Popcorn extends Scene {
         // A pot with a lid that rattles as the corn pops, over small flames.
         const jump = Math.abs(Math.sin(this.time * 22)) * 3
         for (const x of [-24, -8, 8, 24]) disc(ctx, x, 25 + Math.sin(this.time * 20 + x) * 1.5, 5, x % 16 ? C.yellow : C.orange, 2, false)
+        // Steam curls up from the lid.
+        for (const s of [-1, 1]) { const u = (this.time * 0.6 + s * 0.25 + 1) % 1; disc(ctx, s * 24 + Math.sin(u * 7) * 6, -34 - u * 26, 5 + u * 7, `rgba(255,255,255,${0.45 * (1 - u)})`, 0, false) }
         for (const side of [-1, 1]) box(ctx, side * 48 - 9, -10, 18, 10, C.ink, { r: 5 })
         box(ctx, -43, -18, 86, 40, '#5B6076', { stroke: C.ink, line: 3.5, r: 12 })
         box(ctx, -34, -11, 10, 22, 'rgba(255,255,255,0.3)', { r: 5 })
@@ -74,11 +97,16 @@ export class Popcorn extends Scene {
         disc(ctx, 0, -28 - jump, 5, C.red, 3, false)
       })
       for (const k of me.air) this.facing(ctx, k.x, k.y, pl, () => {
-        ctx.rotate(k.x * 0.06 + k.y * 0.03)
+        ctx.globalAlpha = k.hops > 2 ? 0.5 : 1
+        ctx.scale(1.2, 1.2)
+        ctx.rotate(k.turn ?? 0)
         for (const ink of [true, false]) for (const [x, y, r] of [[-5, -3, 6], [5, -4, 6.5], [0, 5, 6.5]]) disc(ctx, x, y, ink ? r + 2 : r, ink ? C.ink : k.burnt ? '#6B3A1E' : '#FFF6D6', 0, false)
         disc(ctx, 0, 0, 2.5, k.burnt ? '#2E1A10' : '#FFC93D', 0, false)
       })
       this.facing(ctx, me.x, LINE - 14, pl, () => {
+        // It leans as it runs and squashes at a catch.
+        ctx.rotate(Math.max(-0.22, Math.min(0.22, me.v * 0.0006)))
+        ctx.scale(1 + me.gulp * 0.09, 1 - me.gulp * 0.12)
         // A striped bucket, with what has been caught showing at the top.
         const full = Math.max(0, Math.min(9, me.score))
         for (let k = 0; k < full; k++) disc(ctx, -32 + k * 8, -22 - (k % 2) * 5, 8, '#FFF6D6', 2.5, false)

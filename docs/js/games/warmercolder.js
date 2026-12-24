@@ -24,7 +24,7 @@ export class WarmerColder extends Scene {
 
   hideNew() {
     this.spot = hide()
-    this.p = PLAYERS.map(() => ({ holes: [], last: -9 }))
+    this.p = PLAYERS.map(() => ({ holes: [], last: -9, at: { x: this.W / 2 + 34, y: 100 } }))
     this.found = false
   }
 
@@ -38,6 +38,11 @@ export class WarmerColder extends Scene {
     const d = Math.hypot(l.x - this.spot.x, l.y - this.spot.y), prev = me.holes.at(-1)
     me.holes.push({ ...l, d })
     me.last = this.time
+    // Sand flies out of the hole; the hotter it is, the harder the ground shakes.
+    const s = this.sp(l.x, l.y, pl)
+    this.confetti(s.x, s.y, ['#F3C27C', '#E0A45A', '#FFE0A8'], 14)
+    buzz(Math.round(Math.max(4, 40 - d * 0.2)))
+    if (d < 80 && d > REACH) this.puff(s.x, s.y, glow(d), 12, 6)
     if (d <= REACH) {
       this.score[pl]++
       this.found = true
@@ -51,10 +56,24 @@ export class WarmerColder extends Scene {
     if (prev) this.pop(d < prev.d ? 'Warmer' : 'Colder', { players: [pl], size: 24, color: d < prev.d ? '#FF9F7A' : '#8FB8E0', hold: 0.1 })
   }
 
+  /** The diggers run to where they dig. */
+  tick(dt) {
+    for (const me of this.p) {
+      const last = me.holes.at(-1)
+      if (!last) continue
+      const k = Math.min(1, dt * 9)
+      me.at.x += (Math.min(last.x + 34, this.W - 22) - me.at.x) * k
+      me.at.y += (last.y + 6 - me.at.y) * k
+    }
+  }
+
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
       const me = this.p[pl], last = me.holes.at(-1)
-      for (const h of me.holes) this.facing(ctx, h.x, h.y, pl, () => {
+      me.holes.forEach((h, n) => this.facing(ctx, h.x, h.y, pl, () => {
+        // The newest hole opens under the spade; its glow beats like a heart, faster the nearer it is.
+        if (h === last) { const open = Math.min(1, (this.time - me.last) / 0.18), beat = Math.sin(this.time * (4 + 14 * Math.max(0, 1 - h.d / 200))) * 4; disc(ctx, 0, 0, 25 + beat, glow(h.d).replace('rgb', 'rgba').replace(')', ',0.35)'), 0, false); ctx.scale(open, open) }
+        else ctx.globalAlpha = n < me.holes.length - 6 ? 0.45 : 0.85
         // A hole with the sand thrown up behind it; its ring says how warm it is.
         for (const [x, y, r] of [[-15, -8, 8], [0, -15, 10], [15, -8, 8]]) disc(ctx, x, y, r, '#F3C27C', 2.5, false)
         disc(ctx, 0, 0, 16, glow(h.d), 3, false)
@@ -62,11 +81,11 @@ export class WarmerColder extends Scene {
         ctx.ellipse(0, 1, 10, 9, 0, 0, Math.PI * 2)
         ctx.fillStyle = '#5C341C'
         ctx.fill()
-      })
+      }))
       // The digger stands by the newest hole.
-      const at = last ?? { x: this.W / 2, y: 96 }, dug = this.time - me.last
-      this.facing(ctx, Math.min(at.x + 34, this.W - 22), at.y + 6, pl, () => {
-        runner(ctx, 0, 0, 15, PLAYER_COLOR[pl], { stride: 0.6, mood: !last ? 'happy' : last.d < 70 ? 'wow' : last.d > 190 ? 'sad' : 'happy' })
+      const dug = this.time - me.last
+      this.facing(ctx, me.at.x, me.at.y, pl, () => {
+        runner(ctx, 0, 0, 15, PLAYER_COLOR[pl], { stride: (me.at.x + me.at.y) * 0.12, mood: !last ? 'happy' : last.d < 70 ? 'wow' : last.d > 190 ? 'sad' : 'happy' })
         ctx.translate(-17, 2)
         ctx.rotate(-0.5 - Math.max(0, 1 - dug / WAIT) * 1.1)
         seg(ctx, 0, -16, 0, 10, C.ink, 7)
@@ -74,6 +93,10 @@ export class WarmerColder extends Scene {
         box(ctx, -7, 8, 14, 15, '#C7D0DA', { stroke: C.ink, line: 2.5, r: 5 })
       })
       if (this.found) this.facing(ctx, this.spot.x, this.spot.y, pl, () => {
+        // The chest pops up out of the sand.
+        const up = Math.min(1, dug > 9 ? 1 : (this.time - Math.max(...this.p.map(q => q.last))) / 0.3)
+        ctx.translate(0, -Math.sin(up * Math.PI) * 26)
+        ctx.scale(0.4 + up * 0.6, 0.4 + up * 0.6)
         for (let k = 0; k < 8; k++) {
           const u = (k * Math.PI) / 4 + this.time
           seg(ctx, Math.cos(u) * 28, Math.sin(u) * 28, Math.cos(u) * 38, Math.sin(u) * 38, C.yellow, 4)
