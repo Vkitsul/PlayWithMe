@@ -2,7 +2,7 @@
 // there. Tap a turtle by mistake and it hides in its shell for a while. Most turtles home in forty-five seconds.
 
 import { Scene, PLAYERS, buzz, leader, sfx } from '../engine.js'
-import { C, circle, disc, label, seg } from '../draw.js'
+import { C, box, circle, disc, label, seg } from '../draw.js'
 
 export const DURATION = 45, NEST = 345, SEA = 66, HIDE = 1.2
 const FAR = 250
@@ -49,14 +49,16 @@ export class TurtleDash extends Scene {
   drawStatic(ctx) {
     this.tabletop(ctx, 'beach')
     for (const pl of PLAYERS) {
-      const p = this.sp(this.W / 2, 26, pl), q = this.sp(this.W / 2, NEST + 8, pl)
-      ctx.beginPath()
-      ctx.roundRect(p.x - this.W / 2 - 14, p.y - 38, this.W + 28, 76, 26)
-      ctx.fillStyle = '#5FBDEB'
-      ctx.fill()
-      ctx.lineWidth = 5
-      ctx.strokeStyle = C.white
-      ctx.stroke()
+      const q = this.sp(this.W / 2, NEST + 8, pl)
+      // The sea along the player's edge, with wet sand, foam and a few glints.
+      this.facing(ctx, 0, 0, pl, () => {
+        const left = -this.field.x - 6, wide = this.w + 12, wave = (r, y, col) => { for (let x = left; x < left + wide + r; x += r * 1.5) disc(ctx, x, y + Math.sin(x * 0.05) * 3, r, col, 0, false) }
+        wave(17, -SEA + 8, '#E3C07C')
+        wave(15, -SEA + 16, C.white)
+        wave(15, -SEA + 23, '#5FBDEB')
+        box(ctx, left, -SEA + 22, wide, SEA + 40, '#5FBDEB')
+        for (let k = 0; k < 9; k++) { const x = left + 20 + ((k * 97) % (wide - 40)), y = -34 + ((k * 13) % 28); seg(ctx, x, y, x + 14, y, 'rgba(255,255,255,0.45)', 3) }
+      })
       ctx.beginPath()
       ctx.ellipse(q.x, q.y, 158, 22, 0, 0, Math.PI * 2)
       ctx.fillStyle = 'rgba(160,110,60,0.35)'
