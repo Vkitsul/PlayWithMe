@@ -4,7 +4,7 @@
 // Both run the same course; the lower time wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, boat, box, circle, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, boat, box, circle, disc, label, lilypad, seg } from '../draw.js'
 
 export const GATES = 20, GAP = 80, SPACING = 300, STROKE = 55, TURN = 0.62, DRAG = 0.8, SLIDE = 2.6, STONE = 17, PENALTY = 3, CURRENT = 30
 
@@ -91,7 +91,7 @@ export class KayakSlalom extends Scene {
       for (let i = 0; i < 9; i++) {
         const y = this.H - (((i * 47 + me.d) % this.H) + this.H) % this.H, x = 30 + ((i * 97) % (this.W - 60))
         if (i % 3) seg(ctx, x, -y, x + 22, -y, 'rgba(255,255,255,0.4)', 3)
-        else disc(ctx, x, -y, 11, '#5DBB63', 2.5, false)
+        else lilypad(ctx, x, -y, 13, i)
       }
       // Banks of the river, and rocks with foam around them.
       for (const s of [-1, 1]) {

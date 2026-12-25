@@ -708,3 +708,17 @@ export function treetop(ctx, x, y, r) {
   disc(ctx, x, y, r * 0.74, '#57AE62', 0, false)
   for (const [u, v] of [[-0.3, -0.23], [0.27, -0.35], [0.12, 0.3]]) disc(ctx, x + u * r, y + v * r, r * 0.15, '#7CCB7F', 0, false)
 }
+
+/** A lily pad with its notch turned by `k`; every other one has a flower on it. */
+export function lilypad(ctx, x, y, r, k) {
+  ctx.beginPath()
+  ctx.moveTo(x, y)
+  ctx.arc(x, y, r, 0.4 + k, Math.PI * 2 - 0.3 + k)
+  ctx.closePath()
+  ctx.fillStyle = '#5DBB63'
+  ctx.fill()
+  ctx.lineWidth = 2.5
+  ctx.strokeStyle = C.ink
+  ctx.stroke()
+  if (k % 2) for (let n = 0; n < 5; n++) disc(ctx, x + Math.cos(n * 1.257) * r * 0.3, y + Math.sin(n * 1.257) * r * 0.3, r * 0.26, n ? '#FFD0E4' : '#FFE3EF', 0, false)
+}

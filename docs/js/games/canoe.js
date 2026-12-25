@@ -3,7 +3,7 @@
 // you dead. Both rivers have the same rocks. First to the finish wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, boat, box, chequers, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, boat, box, chequers, disc, label, lilypad, seg } from '../draw.js'
 
 export const FINISH = 5000, STROKE = 45, MAXV = 280, TURN = 0.2, DRAG = 0.6, BOAT = 110
 
@@ -69,19 +69,7 @@ export class CanoeRace extends Scene {
       for (let i = 0; i < 9; i++) {
         const y = this.H - (((i * 47 + me.dist) % this.H) + this.H) % this.H, x = 30 + ((i * 97) % (this.W - 60))
         if (i % 3) seg(ctx, x, -y, x + 22, -y, 'rgba(255,255,255,0.4)', 3)
-        else {
-          // A lily pad with its notch, now and then a flower on it.
-          ctx.beginPath()
-          ctx.moveTo(x, -y)
-          ctx.arc(x, -y, 13, 0.4 + i, Math.PI * 2 - 0.3 + i)
-          ctx.closePath()
-          ctx.fillStyle = '#5DBB63'
-          ctx.fill()
-          ctx.lineWidth = 2.5
-          ctx.strokeStyle = C.ink
-          ctx.stroke()
-          if (i % 2) for (let k = 0; k < 5; k++) disc(ctx, x + Math.cos(k * 1.257) * 4, -y + Math.sin(k * 1.257) * 4, 3.4, k ? '#FFD0E4' : '#FFE3EF', 0, false)
-        }
+        else lilypad(ctx, x, -y, 13, i)
       }
       // The two banks slide past: sand, stones and tufts of reed.
       for (const e of [0, 1]) {
