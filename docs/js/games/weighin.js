@@ -31,7 +31,10 @@ export class WeighIn extends Scene {
     this.p = PLAYERS.map(() => ({ on: new Map(), tilt: tip(this.q.crate), w: 0, level: null }))
   }
 
-  drawStatic(ctx) { this.ground(ctx, 'courtyard') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'courtyard')
+    this.vista(ctx, 168, false)
+  }
 
   slot(i) { return { x: this.W / 2 + (i - (STONES - 1) / 2) * 58, y: 82 } }
 

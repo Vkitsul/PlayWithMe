@@ -35,7 +35,10 @@ export class BounceBlanket extends Scene {
 
   begin() { for (const me of this.p) me.next = this.time + 0.6 }
 
-  drawStatic(ctx) { this.ground(ctx, 'garden') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'garden')
+    this.vista(ctx, 44, false)
+  }
 
   basket(me) { return me.score % 2 ? 42 : this.W - 42 }
 

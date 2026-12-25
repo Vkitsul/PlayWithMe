@@ -36,6 +36,7 @@ export class WebSpinner extends Scene {
 
   drawStatic(ctx) {
     this.ground(ctx, 'garden')
+    this.vista(ctx, 52)
     // Twigs reach in from both sides, with leaves on them.
     for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
       for (const [x, y, dx, dy] of [[0, -150, 62, -26], [0, -290, 84, 18], [this.W, -196, -74, -30], [this.W, -336, -58, 26]]) {
