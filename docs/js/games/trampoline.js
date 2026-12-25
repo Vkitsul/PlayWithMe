@@ -1,11 +1,11 @@
 // Trampoline: bounce higher by tapping just as you land on the mat. Up in the air, tap to start a somersault; land
 // in the middle of one and you crash back to a little hop. Every somersault scores more the higher you bounce.
-// Forty seconds; the most points wins.
+// A star hangs in the air: bounce up to it for extra points. Forty seconds; the most points wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, label, runner, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, label, runner, seg } from '../draw.js'
 
-export const TIME = 40, G = 900, MIN = 60, MAX = 320, BOOST = 1.25, LOSS = 0.85, WINDOW = 0.15, FLIP = 0.55, STUN = 1
+export const TIME = 40, G = 900, MIN = 60, MAX = 320, BOOST = 1.25, LOSS = 0.85, WINDOW = 0.15, FLIP = 0.55, STUN = 1, STAR = 5
 
 /** Air time for a bounce to height h. */
 export const air = h => 2 * Math.sqrt((2 * h) / G)
@@ -15,14 +15,32 @@ export const next = (h, timed) => Math.max(MIN, Math.min(MAX, timed ? h * BOOST 
 export const points = h => Math.round(h / 20)
 
 export class Trampoline extends Scene {
-  get hint() { return 'Tap as you land to bounce higher · tap in the air to somersault · land mid-flip and you crash · 40 seconds' }
+  get hint() { return 'Tap as you land to bounce higher · tap in the air to somersault · catch the stars · land mid-flip and you crash' }
 
   build() {
-    this.p = PLAYERS.map(() => ({ h: MIN, t0: 0, timed: false, flip: null, spins: 0, score: 0, stun: -9 }))
+    this.p = PLAYERS.map(() => ({ h: MIN, t0: 0, timed: false, flip: null, spins: 0, score: 0, stun: -9, up: 0, star: this.hang() }))
     this.end = null
   }
 
-  drawStatic(ctx) { this.ground(ctx, 'gym') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'gym')
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
+      // The wall of the hall: tall windows, a dado and climbing bars.
+      const top = -this.H + 8, foot = -58, half = this.W / 2 - 8
+      box(ctx, -half, top, half * 2, foot - top, '#CDE6F3', { stroke: C.ink, line: 4, r: 8 })
+      box(ctx, -half + 2, foot - 34, half * 2 - 4, 32, '#8FBBD6')
+      for (const x of [-52, 46]) {
+        box(ctx, x - 34, top + 22, 68, this.H - 196, '#EAF7FF', { stroke: '#7FA9C4', line: 4, r: 10 })
+        seg(ctx, x, top + 24, x, top + this.H - 176, '#7FA9C4', 3)
+        seg(ctx, x - 32, top + 22 + (this.H - 196) / 2, x + 32, top + 22 + (this.H - 196) / 2, '#7FA9C4', 3)
+      }
+      for (const x of [-half + 14, -half + 54]) seg(ctx, x, top + 16, x, foot - 4, '#A8713D', 6)
+      for (let y = top + 28; y < foot - 10; y += 19) seg(ctx, -half + 14, y, -half + 54, y, '#C98F55', 5)
+    })
+  }
+
+  /** A star hangs somewhere above; whoever bounces up to it takes it, and the next one hangs elsewhere. */
+  hang() { return 100 + Math.random() * (MAX - 130) }
 
   /** Seconds until this player next lands. */
   left(me) { return me.t0 + air(me.h) - this.time }
@@ -50,6 +68,17 @@ export class Trampoline extends Scene {
         me.flip = null
         me.spins++
         me.score += points(me.h)
+      }
+      // Only on the way up, so that a star hung lower down waits for the next bounce.
+      const k = Math.min(1, (t - me.t0) / air(me.h)), up = 4 * me.h * k * (1 - k) + 12, was = me.up
+      me.up = up
+      if (was < me.star && up >= me.star) {
+        const q = this.sp(this.W / 2, 100 + (me.star * (this.H - 148)) / MAX, pl)
+        this.spark(q.x, q.y, 240, C.yellow)
+        me.star = this.hang()
+        me.score += STAR
+        this.pop(`Star! +${STAR}`, { players: [pl], size: 24, color: C.yellow, hold: 0.3 })
+        sfx('note3')
       }
       if (this.left(me) > 0) continue
       if (me.flip !== null) {
@@ -101,6 +130,16 @@ export class Trampoline extends Scene {
       ctx.stroke()
       ctx.lineWidth = 8
       ctx.strokeStyle = near ? C.yellow : '#5B6CE0'
+      ctx.stroke()
+      const sy = -mat - 22 - me.star * scale
+      ctx.beginPath()
+      for (let i = 0; i < 10; i++) { const a = (i * Math.PI) / 5 - Math.PI / 2 + Math.sin(t * 2) * 0.2, r = i % 2 ? 6.5 : 14; ctx.lineTo(Math.cos(a) * r, sy + Math.sin(a) * r) }
+      ctx.closePath()
+      ctx.lineJoin = 'round'
+      ctx.lineWidth = 3
+      ctx.strokeStyle = C.ink
+      ctx.fillStyle = C.yellow
+      ctx.fill()
       ctx.stroke()
       ctx.save()
       ctx.translate(0, -mat - 22 - up * scale + dent)

@@ -2,7 +2,7 @@
 // in the water and you get a face full of water and a moment's pause. Both tubs bob the same way. First to ten.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, disc, label, seg, shine } from '../draw.js'
+import { C, disc, label, seg, shine } from '../draw.js'
 
 export const APPLES = 5, GOAL = 10, HIGH = 0.72, SPLASH = 0.8
 
@@ -90,7 +90,7 @@ export class AppleBob extends Scene {
         if (h < HIGH) { ctx.beginPath(); ctx.arc(p.x, p.y, r + 5, 0, Math.PI * 2); ctx.fillStyle = `rgba(79,180,255,${0.15 + (HIGH - h) * 0.75})`; ctx.fill() }
       })
       const l = this.sp(this.W / 2, 22, pl)
-      label(ctx, `${me.got} of ${GOAL} · them ${this.p[1 - pl].got}${this.time - me.wet < SPLASH ? ' · wiping your face…' : ''}`, l.x, l.y, 15, { angle: a, fill: PLAYER_COLOR[pl] })
+      label(ctx, `${me.got} of ${GOAL} · them ${this.p[1 - pl].got}${this.time - me.wet < SPLASH ? ' · wiping your face…' : ''}`, l.x, l.y, 15, { angle: a })
     }
   }
 }

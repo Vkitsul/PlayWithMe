@@ -64,16 +64,25 @@ export class PogoRace extends Scene {
       const me = this.p[pl], h = this.height(me), M = 26, x = this.W * 0.32, y = -92 - h, squash = Math.max(0, 1 - h / 22)
       const run = who => { const air = (2 * who.v) / GRAVITY, k = who.ground >= 0 ? 1 : Math.min(1, (this.time - who.t0) / air); return who.dist - metres(who.v) * (1 - k) * (who.dist > 0 ? 1 : 0) }
       const here = run(me), px = m => x + (m - here) * M
-      for (const [slow, base, high, len, c] of [[0.2, 128, 24, 70, '#9BD98A'], [0.45, 108, 14, 40, '#7CC96C']]) {
+      const left = -this.field.x - 10, right = this.w - this.field.x + 10
+      box(ctx, left, -this.H - 6, right - left, this.H - 70, '#A9DDF7')
+      disc(ctx, this.W - 52, -this.H + 62, 22, '#FFE27A', 0, false)
+      const far = right - left + 80
+      for (let k = 0; k < 5; k++) {
+        const u = ((((k * 137 - here * M * 0.08) % far) + far) % far) + left - 40, v = -this.H + 44 + ((k * 67) % 120)
+        for (const [a, b, r] of [[-17, 3, 11], [0, -5, 16], [18, 3, 12]]) disc(ctx, u + a, v + b, r, '#FFFFFF', 0, false)
+        box(ctx, u - 27, v + 2, 56, 12, '#FFFFFF', { r: 6 })
+      }
+      for (const [slow, base, high, len, c] of [[0.09, 168, 34, 95, '#C3E9C0'], [0.2, 128, 24, 70, '#9BD98A'], [0.45, 108, 14, 40, '#7CC96C']]) {
         ctx.beginPath()
-        ctx.moveTo(-10, -80)
-        for (let u = -10; u <= this.W + 10; u += 10) ctx.lineTo(u, -base - Math.sin((u + here * M * slow) / len) * high)
-        ctx.lineTo(this.W + 10, -80)
+        ctx.moveTo(left, -80)
+        for (let u = left; u <= right; u += 10) ctx.lineTo(u, -base - Math.sin((u + here * M * slow) / len) * high)
+        ctx.lineTo(right, -80)
         ctx.fillStyle = c
         ctx.fill()
       }
-      box(ctx, -20, -86, this.W + 40, 30, '#B57A4A', { stroke: C.ink, line: 4, r: 4 })
-      box(ctx, -20, -84, this.W + 40, 9, '#5FB84E', {})
+      box(ctx, left, -86, right - left, 30, '#B57A4A', { stroke: C.ink, line: 4, r: 4 })
+      box(ctx, left, -84, right - left, 9, '#5FB84E', {})
       for (let m = Math.floor(here / 3) * 3 - 6; px(m) < this.W + 30; m += 3) {
         if (m < 0 || m > FINISH) continue
         const u = px(m)

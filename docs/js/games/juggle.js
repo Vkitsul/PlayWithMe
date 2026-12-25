@@ -91,6 +91,22 @@ export class JuggleOff extends Scene {
       const low = this.balls[pl].reduce((a, b) => (!a || b.y < a.y ? b : a), null), me = this.jugglers?.[pl] ?? this.W / 2
       this.jugglers ??= [this.W / 2, this.W / 2]
       this.jugglers[pl] = me + ((low?.x ?? this.W / 2) - me) * 0.12
+      // Two spotlights follow the juggler.
+      this.facing(ctx, 0, 0, pl, () => {
+        for (const [x, tint] of [[this.W * 0.12, 'rgba(255,214,120,0.17)'], [this.W * 0.88, 'rgba(150,210,255,0.17)']]) {
+          ctx.beginPath()
+          for (const [u, v] of [[x - 9, -this.H + 12], [x + 9, -this.H + 12], [me + 58, -60], [me - 58, -60]]) ctx.lineTo(u, v)
+          ctx.closePath()
+          ctx.fillStyle = tint
+          ctx.fill()
+          ctx.save()
+          ctx.translate(x, -this.H + 14)
+          ctx.rotate(Math.atan2(x - me, this.H - 74))
+          box(ctx, -13, -10, 26, 20, '#4A4F6E', { stroke: C.ink, line: 3, r: 6 })
+          box(ctx, -10, 7, 20, 6, '#FFF3C4', { stroke: C.ink, line: 2, r: 3 })
+          ctx.restore()
+        }
+      })
       for (const b of this.balls[pl]) {
         const near = Math.max(0, 1 - b.y / this.H)
         this.facing(ctx, b.x, 62, pl, () => {
