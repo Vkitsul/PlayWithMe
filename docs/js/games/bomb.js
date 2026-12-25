@@ -1,12 +1,12 @@
-// Hot Bomb: swipe the bomb over to the other half. Nobody knows when it goes off; whoever has it in
-// their half then loses the round. First to 3.
+// Hot Bomb: swipe the bomb over to the other half. Nobody knows when it goes off; whoever has it in their half then
+// loses the round. A springy post in each half throws it back at you if you aim badly. First to 3.
 
 import { Scene, PLAYERS, Flick, other, buzz, sfx } from '../engine.js'
 import { C, PLAYER_COLOR, box, seg } from '../draw.js'
-import { THREE, View3D, ball, blob, toon, outline, rolling } from '../three-kit.js'
+import { THREE, View3D, ball, blob, puck, toon, topSticker, outline, rolling } from '../three-kit.js'
 import { clampSpeed, speed } from '../physics.js'
 
-const WIN = 3, R = 24, REACH = 30, MAX = 900
+const WIN = 3, R = 24, REACH = 30, MAX = 900, POST = 26
 
 export class HotBomb extends Scene {
   get hint() { return 'Swipe the bomb away · don’t have it when it blows' }
@@ -17,6 +17,7 @@ export class HotBomb extends Scene {
     this.score = [0, 0]
     this.bomb = this.world.body({ r: R, m: 1, e: 0.85, damping: 0.75 })
     for (const [a, b, c, d] of [[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0, 1], [0, 1, 0, 0]]) this.world.seg(f.x + a * f.w, f.y + b * f.h, f.x + c * f.w, f.y + d * f.h)
+    this.posts = PLAYERS.map(pl => Object.assign(this.world.body({ ...this.sp(this.W * 0.24, this.H * 0.66, pl), r: POST, m: Infinity, e: 1.3 }), { hitAt: -9 }))
     this.swipes = new Map()
     this.arm(Math.random() < 0.5 ? 0 : 1)
     this.armed = false
@@ -77,6 +78,12 @@ export class HotBomb extends Scene {
     this.spark3 = ball(C.yellow, 6)
     this.spark3.position.set(13, R * 2 + 8, -10)
     this.bomb3.add(fuse, this.spark3)
+    this.posts3 = this.posts.map(p => {
+      const g = puck('#FFFDF7', POST, 18), cap = puck(C.orange, POST * 0.74, 10, topSticker(C.orange, '★'))
+      cap.position.y = 17
+      g.add(cap)
+      return v.add(v.at(g, p))
+    })
     this.blobs3 = PLAYERS.map(pl => v.add(v.at(blob(PLAYER_COLOR[pl], 30, this.angle(pl)), this.sp(this.W / 2, 54, pl))))
     return v
   }
@@ -88,6 +95,7 @@ export class HotBomb extends Scene {
     v.at(this.bomb3, b)
     this.roll3(b)
     this.trail3(b, 0, b.on)
+    this.posts.forEach((p, i) => this.posts3[i].scale.setScalar(1 + 0.22 * Math.max(0, 1 - (this.time - p.hitAt) / 0.25)))
     this.bomb3.scale.setScalar(1 + Math.max(0, Math.sin(this.time * (6 + heat * 26))) * (0.04 + heat * 0.12))
     this.bomb3.body.material.color.set(Math.sin(this.time * (6 + heat * 26)) > 0.3 ? new THREE.Color('#3B3F5C').lerp(new THREE.Color('#FF5A6B'), heat) : '#3B3F5C')
     this.spark3.scale.setScalar(0.8 + Math.random() * 0.6)
@@ -138,6 +146,11 @@ export class HotBomb extends Scene {
   tick(dt) {
     if (!this.armed) return
     clampSpeed(this.bomb, MAX)
+    for (const p of this.posts) if (this.time - p.hitAt > 0.2 && Math.hypot(this.bomb.x - p.x, this.bomb.y - p.y) < R + POST + 3) {
+      p.hitAt = this.time
+      this.spark((this.bomb.x + p.x) / 2, (this.bomb.y + p.y) / 2, 0.5, C.yellow)
+      sfx('pop')
+    }
     this.fuse -= dt
     this.nextTick -= dt
     if (this.nextTick <= 0) {

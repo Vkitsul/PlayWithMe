@@ -1,14 +1,14 @@
-// Snake Duel: two snakes leave a trail that never goes away. Tap the left or right side of your
-// half to turn that way. Hit a wall or any trail and you lose the round. First to 3.
+// Snake Duel: two snakes leave a trail behind them. Tap the left or right side of your half to turn that way. Hit a
+// wall or any trail and you lose the round. An apple on the halfway line wipes away your own trail. First to 3.
 
-import { Scene, PLAYERS, other, buzz } from '../engine.js'
-import { C, PLAYER_COLOR, box, label, seg } from '../draw.js'
+import { Scene, PLAYERS, other, buzz, sfx } from '../engine.js'
+import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
 import { THREE, View3D, blob, toon } from '../three-kit.js'
 
-const WIN = 3, CELL = 12
+const WIN = 3, CELL = 12, APPLE = 70
 
 export class SnakeDuel extends Scene {
-  get hint() { return 'Tap the left or right of your half to turn · don’t crash' }
+  get hint() { return 'Tap the left or right of your half to turn · don’t crash · an apple clears your trail' }
 
   build() {
     this.cols = Math.floor(this.W / CELL)
@@ -32,6 +32,8 @@ export class SnakeDuel extends Scene {
     for (const s of this.snakes) this.grid[s.y * this.cols + s.x] = this.snakes.indexOf(s)
     this.acc = 0
     this.steps = 0
+    this.apple = null
+    this.ripe = APPLE
     this.running = false
   }
 
@@ -101,6 +103,13 @@ export class SnakeDuel extends Scene {
       head.look(s.dx, s.dy)
     })
     v.draw(ctx)
+    if (this.apple) {
+      const x = this.gx + (this.apple.x + 0.5) * CELL, y = this.gy + (this.apple.y + 0.5) * CELL, r = 12 + Math.sin(this.time * 6)
+      seg(ctx, x, y - 8, x + 3, y - 18, C.ink, 4)
+      disc(ctx, x + 9, y - 16, 4, '#6BCB6B', 2.5)
+      disc(ctx, x, y, r, '#FF5F57', 3.5)
+      disc(ctx, x - 4, y - 4, 3, 'rgba(255,255,255,0.8)', 0, false)
+    }
     this.drawScore(ctx, this.score, this.H - 26, 24)
   }
 
@@ -137,7 +146,29 @@ export class SnakeDuel extends Scene {
       this.grid[s.y * this.cols + s.x] = pl
       this.age[s.y * this.cols + s.x] = this.steps
     })
-    if (crashed.some(Boolean)) this.endRound(crashed)
+    if (crashed.some(Boolean)) return this.endRound(crashed)
+    this.fruit()
+  }
+
+  /** Grows an apple halfway between the players, and clears the trail of whoever gets within a square of it. */
+  fruit() {
+    if (!this.apple) {
+      if (this.steps < this.ripe) return
+      // Off to one side, clear of the score in the middle.
+      const off = 2 + Math.floor(Math.random() * (this.cols * 0.32 - 2)), x = Math.random() < 0.5 ? off : this.cols - 1 - off, y = Math.floor(this.rows / 2)
+      if (this.grid[y * this.cols + x] === -1) this.apple = { x, y }
+      return
+    }
+    const a = this.apple, pl = this.snakes.findIndex(s => Math.abs(s.x - a.x) < 2 && Math.abs(s.y - a.y) < 2)
+    if (pl < 0) return
+    const me = this.snakes[pl], at = me.y * this.cols + me.x
+    this.grid.forEach((who, i) => { if (who === pl && i !== at) this.grid[i] = -1 })
+    this.spark(this.gx + (a.x + 0.5) * CELL, this.gy + (a.y + 0.5) * CELL, 0.8, '#FF6B6B')
+    this.pop('Yum! All clear', { players: [pl], size: 28, color: C.yellow, hold: 0.2 })
+    sfx('pop')
+    buzz(15)
+    this.apple = null
+    this.ripe = this.steps + APPLE
   }
 
   endRound(crashed) {
