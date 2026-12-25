@@ -62,7 +62,7 @@ export class LaneDash extends Scene {
   draw(ctx) {
     for (const pl of PLAYERS) {
       const me = this.p[pl], top = this.H - 8, wide = this.laneX(1) - this.laneX(0)
-      this.facing(ctx, this.W / 2, 0, pl, () => road(ctx, -wide * 1.5, -top, wide * 3, top - 48, '#7A7F92', { shift: this.dist, lanes: 2 }))
+      this.facing(ctx, this.W / 2, 0, pl, () => road(ctx, -wide * 1.5, -this.H, wide * 3, this.H + 60, '#7A7F92', { shift: this.dist, lanes: 2 }))
       // The pavement on both sides: trees, lamps and hydrants go by.
       for (let k = 0; k < 8; k++) {
         const e = k % 2 ? 1 : -1, ly = 60 + ((((k * 97 - this.dist) % (top - 50)) + top - 50) % (top - 50)), x = this.W / 2 + e * (wide * 1.5 + 17)
@@ -75,7 +75,7 @@ export class LaneDash extends Scene {
       }
       for (const r of this.road) {
         const ly = RUN + r.d - this.dist
-        if (ly < 74 || ly > top - 26) continue
+        if (ly < -30 || ly > top - 26) continue
         r.lanes.forEach((on, l) => {
           if (on) this.facing(ctx, this.laneX(l), ly, pl, () => {
             // Crates, barrels and cones, the same for both.

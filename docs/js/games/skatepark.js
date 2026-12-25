@@ -72,10 +72,10 @@ export class SkatePark extends Scene {
     const t = this.t0 === null ? 0 : this.time - this.t0
     for (const pl of this.halves(ctx)) this.facing(ctx, this.W / 2, 0, pl, () => {
       const me = this.p[pl], air = t - me.jump < AIR ? (t - me.jump) / AIR : 0, up = Math.sin(air * Math.PI), down = t < me.down
-      road(ctx, -74, -this.H + 6, 148, this.H - 46, '#B9B4C4', { shift: t * SPEED, lanes: 2, line: 'rgba(36,33,59,0.14)' })
+      road(ctx, -74, -this.H, 148, this.H + 60, '#B9B4C4', { shift: t * SPEED, lanes: 2, line: 'rgba(36,33,59,0.14)' })
       for (const side of [-1, 1]) {
-        seg(ctx, side * 74, -44, side * 74, -this.H + 10, C.ink, 9)
-        seg(ctx, side * 74, -44, side * 74, -this.H + 10, side < 0 ? '#FFC93D' : '#FF8F3A', 4)
+        seg(ctx, side * 74, 30, side * 74, -this.H + 4, C.ink, 9)
+        seg(ctx, side * 74, 30, side * 74, -this.H + 4, side < 0 ? '#FFC93D' : '#FF8F3A', 4)
       }
       for (let k = me.k; k < BOXES; k++) {
         const ly = ME + (this.list[k] - t) * SPEED
