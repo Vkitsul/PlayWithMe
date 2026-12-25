@@ -3,7 +3,7 @@
 // ran. First right program takes the round; first to five.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
 
 export const GOAL = 5, N = 5, SLOTS = 3, MOST = 14, STEP = 0.15, DIRS = [[0, 1], [1, 0], [0, -1], [-1, 0]]
 const CELL = 42, ARROWS = ['↑', '→', '↓', '←']
@@ -94,15 +94,38 @@ export class LoopBot extends Scene {
       const me = this.bots[pl], a = this.angle(pl), step = me.path ? Math.min(me.path.length - 1, (this.time - me.at) / STEP) : 0
       for (let i = 0; i < N * N; i++) {
         const q = this.cell(i), p = this.sp(q.x, q.y, pl), rock = this.q.rocks.includes(i)
-        box(ctx, p.x - CELL / 2 + 1, p.y - CELL / 2 + 1, CELL - 2, CELL - 2, rock ? '#6B7385' : (i + Math.floor(i / N)) % 2 ? '#F4E9D8' : '#FFF8EA', { stroke: rock ? C.ink : undefined, line: 3, r: 6 })
-        if (i === this.q.star) label(ctx, '★', p.x, p.y, 32, { angle: a, fill: C.yellow })
+        box(ctx, p.x - CELL / 2 + 1, p.y - CELL / 2 + 1, CELL - 2, CELL - 2, (i + Math.floor(i / N)) % 2 ? '#C9D3EA' : '#DCE4F6', { r: 6 })
+        for (const [u, v] of [[-1, -1], [1, 1]]) disc(ctx, p.x + u * 15, p.y + v * 15, 1.8, 'rgba(60,70,110,0.35)', 0, false)
+        if (rock) {
+          // A wooden crate, planked and braced.
+          box(ctx, p.x - 18, p.y - 13, 36, 34, 'rgba(36,33,59,0.35)', { r: 6 })
+          box(ctx, p.x - 18, p.y - 18, 36, 36, '#C98A4B', { stroke: C.ink, line: 3.5, r: 5 })
+          seg(ctx, p.x - 12, p.y - 12, p.x + 12, p.y + 12, '#8A5230', 5)
+          box(ctx, p.x - 13, p.y - 13, 26, 26, 'rgba(0,0,0,0)', { stroke: '#8A5230', line: 3, r: 2 })
+        }
+        if (i === this.q.star) { disc(ctx, p.x, p.y, 18 + Math.sin(this.time * 5) * 2, 'rgba(255,214,74,0.5)', 0, false); label(ctx, '★', p.x, p.y, 32, { angle: a + Math.sin(this.time * 2) * 0.15, fill: C.yellow }) }
       }
       const path = me.path ?? [this.q.start], i = Math.floor(step), f = step - i, from = this.cell(path[i]), to = this.cell(path[Math.min(path.length - 1, i + 1)])
-      const b = this.sp(from.x + (to.x - from.x) * f, from.y + (to.y - from.y) * f, pl)
-      blob(ctx, b.x, b.y, 15, PLAYER_COLOR[pl], { angle: a })
+      const moving = me.path && step < path.length - 1, bump = moving && path[i] === path[i + 1], [dx, dy] = moving ? DIRS[me.program[i % SLOTS]] : [0, 0], jolt = bump ? Math.sin(f * Math.PI) * 6 : 0
+      // The tracks it has left so far.
+      if (me.path) for (let k = 0; k < i; k++) { const u = this.cell(path[k]), v = this.cell(path[k + 1]), p = this.sp(u.x, u.y, pl), q = this.sp(v.x, v.y, pl); seg(ctx, p.x, p.y, q.x, q.y, `${PLAYER_COLOR[pl]}77`, 6) }
+      this.facing(ctx, from.x + (to.x - from.x) * f + dx * jolt, from.y + (to.y - from.y) * f + dy * jolt, pl, () => {
+        const lamp = bump ? '#FF5A6B' : moving ? '#6CCB5F' : C.yellow
+        disc(ctx, 2, 8, 17, 'rgba(36,33,59,0.3)', 0, false)
+        for (const e of [-1, 1]) { box(ctx, e * 15 - 4.5, -9, 9, 24, C.ink, { r: 4 }); for (let k = 0; k < 3; k++) seg(ctx, e * 15 - 2.5, -4 + ((k * 7 + this.time * (moving ? 40 : 0)) % 20), e * 15 + 2.5, -4 + ((k * 7 + this.time * (moving ? 40 : 0)) % 20), '#8A93A8', 2) }
+        seg(ctx, 0, -13, 0, -23, C.ink, 3.5)
+        disc(ctx, 0, -24, 4, lamp, 2.5, false)
+        box(ctx, -14, -15, 28, 31, PLAYER_COLOR[pl], { stroke: C.ink, line: 3.5, r: 8 })
+        box(ctx, -10.5, -10, 21, 14, '#1D1A33', { stroke: C.ink, line: 2, r: 5 })
+        for (const e of [-1, 1]) disc(ctx, e * 4.5 + dx * 2, -3 - dy * 2, bump ? 1.6 : 2.8, '#9BF3FF', 0, false)
+        for (const x of [-5, 0, 5]) seg(ctx, x, 9, x, 11, 'rgba(255,255,255,0.7)', 2.5)
+      })
+      // The three steps on one tape that runs round again.
+      const tape = this.sp(this.W / 2, 126, pl)
+      box(ctx, tape.x - 88, tape.y - 25, 176, 50, '#3B3654', { stroke: C.ink, line: 3.5, r: 14 })
       for (let k = 0; k < SLOTS; k++) {
         const p = this.sp(this.W / 2 + (k - 1) * 54, 126, pl), on = me.path && i % SLOTS === k && step < path.length - 1
-        box(ctx, p.x - 23, p.y - 19, 46, 38, on ? C.yellow : 'rgba(255,255,255,0.75)', { stroke: C.ink, line: 3, r: 8 })
+        box(ctx, p.x - 23, p.y - 19, 46, 38, on ? C.yellow : me.program[k] !== undefined ? PLAYER_COLOR[pl] : 'rgba(255,255,255,0.28)', { stroke: C.ink, line: 3, r: 8 })
         if (me.program[k] !== undefined) label(ctx, ARROWS[me.program[k]], p.x, p.y, 24, { angle: a })
       }
       for (let k = 0; k < 4; k++) this.button(ctx, ARROWS[k], this.pad(k), pl, me.path ? '#D8D8E0' : C.yellow, 62)

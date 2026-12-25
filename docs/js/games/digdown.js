@@ -75,7 +75,7 @@ export class DigDown extends Scene {
     let any = false
     for (let k = 1; k <= n; k++) any = dig(this.p[pl], from.c + ((to.c - from.c) * k) / n, from.r + ((to.r - from.r) * k) / n) || any
     this.last = { ...this.last, [id]: to }
-    if (any) { sfx('tick'); buzz(3) }
+    if (any) { sfx('tick'); buzz(3); if (Math.random() < 0.5) this.puff(x, y, '#F0C66B', 5, 2) }
   }
 
   tick(dt) {
@@ -98,11 +98,18 @@ export class DigDown extends Scene {
     for (const pl of PLAYERS) {
       const me = this.p[pl], g = this.all[me.k], t = this.sp(this.W / 2, 22, pl), on = this.live || this.over
       this.local(ctx, pl, () => {
-        box(ctx, LEFT - 5, BASE - 5, COLS * CELL + 10, ROWS * CELL + 10, '#8A5A33', { stroke: C.ink, line: 5, r: 10 })
+        box(ctx, LEFT - 5, BASE - 5, COLS * CELL + 10, ROWS * CELL + 10, '#6E4526', { stroke: C.ink, line: 5, r: 10 })
+        const solid = (c, r) => c < 0 || r < 0 || c >= COLS || r >= ROWS || (on ? me.cell[at(c, r)] : SAND) === SAND
         for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
           const v = on ? me.cell[at(c, r)] : SAND, x = LEFT + c * CELL, y = BASE + r * CELL
-          if (v === SAND) { ctx.fillStyle = (c * 7 + r * 13) % 5 ? '#F0C66B' : '#E3B252'; ctx.fillRect(x, y, CELL + 0.5, CELL + 0.5) }
-          if (v === ROCK) box(ctx, x, y, CELL + 0.5, CELL, '#8E93A3', { r: 3 })
+          if (v === SAND) { ctx.fillStyle = r > ROWS - 3 ? '#F7D68A' : r > 9 ? '#F0C66B' : '#E8B758'; ctx.fillRect(x, y, CELL + 0.5, CELL + 0.5)
+            // Grains, a light lip where sand ends above and a dark one where it ends below or beside a tunnel.
+            if ((c * 7 + r * 13) % 6 === 0) { ctx.fillStyle = 'rgba(150,95,30,0.35)'; ctx.fillRect(x + ((c * 5) % 9), y + ((r * 3) % 9), 3, 3) }
+            if (!solid(c, r + 1)) { ctx.fillStyle = '#FFEBB0'; ctx.fillRect(x, y + CELL - 3.5, CELL + 0.5, 4) }
+            if (!solid(c, r - 1)) { ctx.fillStyle = '#B9803A'; ctx.fillRect(x, y, CELL + 0.5, 3.5) }
+            for (const e of [-1, 1]) if (!solid(c + e, r)) { ctx.fillStyle = '#CF9A48'; ctx.fillRect(e < 0 ? x : x + CELL - 2.5, y, 3, CELL) }
+          }
+          if (v === ROCK) { box(ctx, x, y, CELL + 0.5, CELL, C.ink); box(ctx, x + (c % 3 ? 0 : 1.5), y + 2, CELL + 0.5 - (c % 3 ? 0 : 1.5), CELL - 4, c % 2 ? '#8E93A3' : '#9CA2B4'); ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.fillRect(x + 1, y + CELL - 5, CELL - 1, 2) }
         }
         if (!on) return
         me.cell.forEach((v, i) => {
@@ -113,9 +120,23 @@ export class DigDown extends Scene {
           ctx.lineWidth = 2
           ctx.strokeStyle = C.ink
           ctx.stroke()
+          circle(ctx, LEFT + (i % COLS) * CELL + CELL / 2 - 2, BASE + Math.floor(i / COLS) * CELL + CELL / 2 + 2, 1.8)
+          ctx.fillStyle = 'rgba(255,255,255,0.85)'
+          ctx.fill()
         })
         const bx = LEFT + g.bucket * CELL, w = BUCKET * CELL
-        box(ctx, bx - 4, BASE - 22, w + 8, 24, PLAYER_COLOR[pl], { stroke: C.ink, line: 4, r: 6 })
+        // A tin bucket that fills up and gives a little with each marble.
+        const give = me.n !== me.was ? ((me.was = me.n), (me.gave = this.time), 0) : this.time - (me.gave ?? -9), sink = Math.exp(-give * 9) * 4
+        ctx.beginPath()
+        for (const [x, y] of [[bx - 7, BASE + 3], [bx + w + 7, BASE + 3], [bx + w - 1, BASE - 27 + sink], [bx + 1, BASE - 27 + sink]]) ctx.lineTo(x, y)
+        ctx.closePath()
+        ctx.lineJoin = 'round'
+        ctx.fillStyle = PLAYER_COLOR[pl]
+        ctx.fill()
+        ctx.lineWidth = 4
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+        box(ctx, bx - 10, BASE - 2, w + 20, 8, '#DDE3EE', { stroke: C.ink, line: 3, r: 4 })
         box(ctx, LEFT + g.door * CELL - 8, BASE + ROWS * CELL + 2, 30, 14, '#C7CEDB', { stroke: C.ink, line: 4, r: 4 })
       })
       const b = this.sp(LEFT + (g.bucket + BUCKET / 2) * CELL, BASE - 10, pl)

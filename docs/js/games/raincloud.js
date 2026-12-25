@@ -41,7 +41,7 @@ export class RainCloud extends Scene {
 
   drawStatic(ctx) {
     this.ground(ctx, 'garden')
-    for (const pl of PLAYERS) { const p = this.sp(26, 92, pl); ctx.beginPath(); ctx.ellipse(p.x, p.y, 48, 34, 0, 0, 7); ctx.fillStyle = '#5FB9EE'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = C.ink; ctx.stroke() }
+    for (const pl of PLAYERS) { const p = this.sp(26, 92, pl); ctx.beginPath(); ctx.ellipse(p.x, p.y, 48, 34, 0, 0, 7); ctx.fillStyle = '#5FB9EE'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = C.ink; ctx.stroke(); for (const [r, y] of [[30, -4], [18, 5]]) { ctx.beginPath(); ctx.ellipse(p.x, p.y + y, r, r * 0.4, 0, 0.3, 2.6); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.stroke() } disc(ctx, p.x + (pl ? -26 : 26), p.y + 12, 8, '#5FA844', 3, false) }
   }
 
   go(pl, x, y) { this.p[pl].want = Math.max(26, Math.min(this.W - 26, this.lp(x, y, pl).x)) }
@@ -66,9 +66,25 @@ export class RainCloud extends Scene {
       const me = this.p[pl], a = this.angle(pl), at = (x, y) => this.sp(x, y, pl), t = at(this.W / 2, 24)
       me.buds.forEach((b, k) => {
         const x = place(k), tall = 26 + b.full * 66, p = at(x, SOIL - 22), q = at(x, SOIL - 22 + tall), dry = b.full < 0.25
-        seg(ctx, p.x, p.y, q.x, q.y, C.ink, 10)
-        seg(ctx, p.x, p.y, q.x, q.y, dry ? '#B59A5B' : '#5FA844', 5)
-        disc(ctx, q.x, q.y, 9 + b.full * 9, dry ? '#C9B58A' : TINT[k], 4)
+        // A mound, a stalk that sways and droops when it is dry, leaves, and petals that open as it fills.
+        const wet = this.live && me.wet === k, bend = Math.sin(this.time * 2 + k) * 3 + (dry ? 16 : 0), stem = dry ? '#B59A5B' : '#5FA844', bloom = Math.max(0.2, b.full)
+        this.facing(ctx, x, SOIL - 22, pl, () => {
+          ctx.lineCap = 'round'
+          ctx.beginPath()
+          ctx.ellipse(0, 3, 21, 9, 0, 0, Math.PI * 2)
+          ctx.fillStyle = b.full > 0.5 ? '#6B4326' : '#9A6B42'
+          ctx.fill()
+          ctx.lineWidth = 3.5
+          ctx.strokeStyle = C.ink
+          ctx.stroke()
+          for (const [w, col] of [[9, C.ink], [4.5, stem]]) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(0, -tall * 0.7, bend, -tall + (dry ? 9 : 0)); ctx.lineWidth = w; ctx.strokeStyle = col; ctx.stroke() }
+          for (const e of [-1, 1]) { ctx.beginPath(); ctx.ellipse(e * 9, -tall * (e > 0 ? 0.42 : 0.28), 9, 4.5, e * (dry ? 0.7 : -0.5), 0, Math.PI * 2); ctx.fillStyle = stem; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = C.ink; ctx.stroke() }
+          ctx.translate(bend, -tall + (dry ? 9 : 0))
+          ctx.scale(1.4 + (wet ? Math.sin(this.time * 18) * 0.08 : 0), 1.4)
+          for (let n = 0; n < 7; n++) { const t = (n / 7) * Math.PI * 2; disc(ctx, Math.cos(t) * (3 + bloom * 9), Math.sin(t) * (3 + bloom * 9), 4 + bloom * 4.5, dry ? '#C9B58A' : TINT[k], 3, false) }
+          disc(ctx, 0, 0, 4 + bloom * 4, dry ? '#A08B6B' : '#FFE27A', 3, false)
+          if (!dry) for (const e of [-1, 1]) disc(ctx, e * (1.4 + bloom * 1.4), -0.5, 1.1 + bloom * 0.5, C.ink, 0, false)
+        })
         // How much is still missing.
         const g = at(x, SOIL - 36)
         seg(ctx, g.x - 17, g.y, g.x + 17, g.y, C.ink, 9)
@@ -79,7 +95,19 @@ export class RainCloud extends Scene {
       if (me.x < POND && me.water < 1) for (let k = 0; k < 5; k++) { const u = (this.time * 1.5 + k / 5) % 1, d = at(me.x - 12 + k * 6, 112 + u * (HIGH - 140)); circle(ctx, d.x, d.y, 4); ctx.fillStyle = '#CFEBFA'; ctx.fill() }
       const shade = 1 - me.water
       for (const [ink, r] of [[true, 4], [false, 0]]) for (const [dx, dy, s] of [[-24, -4, 17], [0, 6, 23], [24, -4, 17]]) { const c = at(me.x + dx, HIGH + dy); circle(ctx, c.x, c.y, s + r); ctx.fillStyle = ink ? C.ink : `rgb(${150 + shade * 105},${178 + shade * 77},${215 + shade * 40})`; ctx.fill() }
-      const w = at(me.x, HIGH + 2)
+      // Its face: puffed cheeks while it rains, worried once it is dry.
+      this.facing(ctx, me.x, HIGH + 9, pl, () => {
+        const low = me.water < 0.2, wet = me.wet >= 0
+        for (const e of [-1, 1]) { disc(ctx, e * 9, -3, 3, C.ink, 0, false); disc(ctx, e * 9 - 1, -4, 1, C.white, 0, false); disc(ctx, e * 16, 2, 3.5, 'rgba(255,130,160,0.6)', 0, false) }
+        ctx.beginPath()
+        if (wet) ctx.arc(0, 3, 2.8, 0, Math.PI * 2)
+        else ctx.arc(0, low ? 7 : 1, 4, low ? Math.PI * 1.15 : 0.2, low ? Math.PI * 1.85 : Math.PI - 0.2)
+        ctx.lineWidth = 2.5
+        ctx.lineCap = 'round'
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+      })
+      const w = at(me.x, HIGH - 14)
       label(ctx, me.water > 0 ? `${Math.round(me.water * 100)}%` : 'dry!', w.x, w.y, 16, { angle: a, fill: me.water > 0.2 ? C.white : '#FF8A7A' })
       label(ctx, `${me.n} blooms · them ${this.p[1 - pl].n}`, t.x, t.y, 18, { angle: a })
     }
