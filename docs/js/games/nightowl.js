@@ -3,7 +3,7 @@
 // places. First to seven.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, disc, label, seg, treetop } from '../draw.js'
 
 export const GOAL = 7, BEAM = 70, FIND = 24, GLINT = 3
 
@@ -17,7 +17,11 @@ export class NightOwl extends Scene {
     this.p = PLAYERS.map(() => ({ got: 0, torch: null, id: null, since: 0 }))
   }
 
-  drawStatic(ctx) { this.ground(ctx, 'haunted') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'forest')
+    // The wood the torch lights up, the same from both ends.
+    for (const pl of PLAYERS) for (let k = 0; k < 16; k++) { const p = this.sp(((k * 83) % 100) / 100 * this.W, 70 + ((k * 37) % 100) / 100 * (this.H - 90), pl); treetop(ctx, p.x, p.y, 17 + (k % 4) * 4) }
+  }
 
   touchDown(id, x, y, pl) {
     const me = this.p[pl]
@@ -101,10 +105,9 @@ export class NightOwl extends Scene {
     for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl), owl = this.spots[me.got]
       // Darkness over your half, with a hole where the torch shines.
-      const f = this.field, top = pl === 0 ? this.midY : f.y
       ctx.save()
       ctx.beginPath()
-      ctx.rect(f.x, top, f.w, f.h / 2)
+      ctx.rect(-6, pl ? -6 : this.midY, this.w + 12, this.h - this.midY + 6)
       if (me.torch) {
         const t = this.sp(me.torch.x, me.torch.y, pl)
         ctx.moveTo(t.x + BEAM, t.y)
