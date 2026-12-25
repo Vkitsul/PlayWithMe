@@ -47,7 +47,10 @@ export class WindyWashing extends Scene {
 
   get now() { return DURATION - this.timeLeft }
 
-  drawStatic(ctx) { this.ground(ctx, 'meadow') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'meadow')
+    this.vista(ctx, 120, false)
+  }
 
   x(k) { return this.W / 2 + (k - (THINGS - 1) / 2) * 60 }
 
