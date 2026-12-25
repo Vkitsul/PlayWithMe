@@ -9,6 +9,14 @@ export const SWINGS = 5, BELL = 0.95, BONUS = 50
 
 /** The gauge, 0..1, `held` seconds into swing k: up and down, quicker each swing. */
 export const gauge = (held, k) => (1 - Math.cos((held * Math.PI * 2) / (1.3 - 0.15 * k))) / 2
+/** How high the puck is, 0..1 of the tower, t seconds after the blow: thrown up against gravity, it stops at `power`,
+ *  or knocks on the bell, falls back and gives two small bounces on the pad. */
+export function height(power, t) {
+  const rise = 0.5 * Math.sqrt(power)
+  if (t < 2 * rise) return power * (1 - (1 - t / rise) ** 2)
+  for (const [from, high, half] of [[2 * rise, power * 0.09, rise * 0.3], [2.6 * rise, power * 0.02, rise * 0.14]]) if (t < from + 2 * half) return high * (1 - (1 - (t - from) / half) ** 2)
+  return 0
+}
 export const points = power => Math.round(power * 100) + (power >= BELL ? BONUS : 0)
 
 export class HighStriker extends Scene {
@@ -37,7 +45,7 @@ export class HighStriker extends Scene {
   tick() {
     for (const pl of PLAYERS) {
       const me = this.p[pl]
-      if (!me.puck || this.time - me.puck.t0 < 1.1) continue
+      if (!me.puck || this.time - me.puck.t0 < 1.4) continue
       const got = points(me.puck.power)
       me.hits.push(got)
       if (me.puck.power >= BELL) sfx('cheer')
@@ -62,14 +70,14 @@ export class HighStriker extends Scene {
       }
       const bell = this.sp(this.W / 2, top + 12, pl)
       // The bell shakes when the puck reaches it; a lever pad stands at the foot.
-      const rung = me.puck && me.puck.power >= BELL && this.time - me.puck.t0 > 0.5 && this.time - me.puck.t0 < 1.1
+      const rung = me.puck && me.puck.power >= BELL && this.time - me.puck.t0 > 0.45 && this.time - me.puck.t0 < 1.4
       disc(ctx, bell.x + (rung ? Math.sin(this.time * 60) * 4 : 0), bell.y, 19, C.yellow, 4)
       disc(ctx, bell.x, bell.y, 6, '#E09A1F', 2.5, false)
       this.facing(ctx, this.W / 2, base, pl, () => { box(ctx, -64, -5, 92, 14, '#8A5230', { stroke: C.ink, line: 3.5, r: 6 }); disc(ctx, -46, -6, 11, C.red, 3.5, false) })
       if (me.puck) {
         // Up and back down along the tower.
-        const k = Math.min(1, (this.time - me.puck.t0) / 1.1), h = me.puck.power * Math.sin(k * Math.PI)
-        const q = this.sp(this.W / 2, base + (top - base) * h, pl)
+        const since = this.time - me.puck.t0, h = height(me.puck.power, since), q = this.sp(this.W / 2, base + (top - base) * h, pl)
+        for (let i = 1; i < 5; i++) { const g = this.sp(this.W / 2, base + (top - base) * height(me.puck.power, Math.max(0, since - i * 0.03)), pl); disc(ctx, g.x, g.y, 11 - i * 1.7, `rgba(255,160,60,${0.4 - i * 0.08})`, 0, false) }
         blob(ctx, q.x, q.y, 13, C.orange, { angle: a, mood: 'wow' })
       }
       // The power gauge beside the tower while the mallet is up.

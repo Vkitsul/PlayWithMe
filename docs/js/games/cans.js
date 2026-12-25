@@ -5,7 +5,7 @@ import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
 import { C, PLAYER_COLOR, box, disc, label, runner, seg } from '../draw.js'
 
 export const CAN = 34, BALL = 11, COOL = 0.7
-const FLY = 0.45
+const FLY = 0.45, GRAVITY = 900, FLOOR = 46
 
 /** Can k: row 0 has cans 0 to 2, row 1 cans 3 and 4, row 2 can 5. Offsets from the pyramid's center. */
 export const SPOTS = [[-1, 0], [0, 0], [1, 0], [-0.5, 1], [0.5, 1], [0, 2]]
@@ -29,6 +29,8 @@ export class CanKnockdown extends Scene {
   build() {
     this.up = PLAYERS.map(() => Array(6).fill(true))
     this.balls = []
+    /** Cans and balls tumbling to the ground after a hit, in their player's own coordinates. */
+    this.loose = []
     this.ready = [0, 0]
     this.swipe = new Map()
     this.phase = PLAYERS.map(() => Math.random() * 6)
@@ -54,12 +56,33 @@ export class CanKnockdown extends Scene {
     buzz(6)
   }
 
-  tick() {
+  /** Knocked off: a can struck by the ball is thrown away from it, one that only lost its footing topples. */
+  tumble(pl, k, off) {
+    const [dx, row] = SPOTS[k], away = dx * CAN - off, struck = Math.abs(away) < CAN / 2 + BALL
+    this.loose.push({ pl, x: this.center(pl) + dx * CAN, y: this.shelfY() + row * CAN * 0.95, vx: away * (struck ? 9 : 3) + (Math.random() - 0.5) * 60, vy: struck ? 190 + Math.random() * 120 : 60 + row * 30, a: 0, w: (away < 0 ? -1 : 1) * (5 + Math.random() * 7), t0: this.time })
+  }
+
+  tick(dt) {
+    for (const o of this.loose) {
+      o.vy -= GRAVITY * dt
+      o.x += o.vx * dt
+      o.y += o.vy * dt
+      o.a += o.w * dt
+      if (o.y > FLOOR || o.vy > 0) continue
+      // The ground: a tinny bounce, losing most of its speed, until it only rolls.
+      if (o.vy < -160) sfx('tick')
+      Object.assign(o, { y: FLOOR, vy: o.vy < -90 ? -o.vy * 0.42 : 0, vx: o.vx * 0.7, w: o.w * 0.6 })
+    }
+    this.loose = this.loose.filter(o => this.time - o.t0 < 2.4)
     for (const b of this.balls.filter(b => this.time - b.t0 >= FLY)) {
       this.balls.splice(this.balls.indexOf(b), 1)
       const before = this.up[b.pl], after = knock(before, b.to - this.center(b.pl))
       const fell = before.filter(Boolean).length - after.filter(Boolean).length
       this.up[b.pl] = after
+      const off = b.to - this.center(b.pl)
+      before.forEach((was, k) => { if (was && !after[k]) this.tumble(b.pl, k, off) })
+      // The ball drops too: back off the cans it hit, or on past the shelf it missed.
+      this.loose.push({ pl: b.pl, ball: true, x: b.to, y: this.shelfY(), vx: (b.to - b.x0) * (fell ? -0.4 : 0.8), vy: fell ? 60 : 160, a: 0, w: 9, t0: this.time - 1 })
       if (!fell) continue
       const p = this.sp(b.to, this.shelfY(), b.pl)
       this.spark(p.x, p.y, 0.5)
@@ -71,6 +94,21 @@ export class CanKnockdown extends Scene {
         this.finish(b.pl)
       }
     }
+  }
+
+  /** One tin, its face wide-eyed once it is in the air. */
+  can(ctx, p, angle, pl, flying = false) {
+    ctx.save()
+    ctx.translate(p.x, p.y)
+    ctx.rotate(angle)
+    box(ctx, -CAN / 2 + 2, -CAN / 2, CAN - 4, CAN, '#C9D3DB', { stroke: C.ink, line: 3, r: 5 })
+    box(ctx, -CAN / 2 + 3, -9, CAN - 6, 18, PLAYER_COLOR[pl])
+    for (const y of [-CAN / 2 + 4, CAN / 2 - 4]) seg(ctx, -CAN / 2 + 5, y, CAN / 2 - 5, y, 'rgba(36,33,59,0.35)', 2)
+    for (const side of [-1, 1]) disc(ctx, side * 5, -2, flying ? 4.6 : 3.6, C.white, 1.5, false), disc(ctx, side * 5, -1.5, 1.7, C.ink, 0, false)
+    if (flying) disc(ctx, 0, 6, 2.4, C.ink, 0, false)
+    else seg(ctx, -3, 5, 3, 5, C.ink, 2)
+    seg(ctx, -CAN / 2 + 6, -11, -CAN / 2 + 6, 11, 'rgba(255,255,255,0.6)', 3)
+    ctx.restore()
   }
 
   draw(ctx) {
@@ -90,17 +128,19 @@ export class CanKnockdown extends Scene {
       SPOTS.forEach(([dx, row], k) => {
         if (!this.up[pl][k]) return
         const p = this.sp(c + dx * CAN, sy + row * CAN * 0.95, pl)
-        ctx.save()
-        ctx.translate(p.x, p.y)
-        ctx.rotate(a)
-        box(ctx, -CAN / 2 + 2, -CAN / 2, CAN - 4, CAN, '#C9D3DB', { stroke: C.ink, line: 3, r: 5 })
-        box(ctx, -CAN / 2 + 3, -9, CAN - 6, 18, PLAYER_COLOR[pl])
-        for (const y of [-CAN / 2 + 4, CAN / 2 - 4]) seg(ctx, -CAN / 2 + 5, y, CAN / 2 - 5, y, 'rgba(36,33,59,0.35)', 2)
-        for (const side of [-1, 1]) disc(ctx, side * 5, -2, 3.6, C.white, 1.5, false), disc(ctx, side * 5, -1.5, 1.7, C.ink, 0, false)
-        seg(ctx, -3, 5, 3, 5, C.ink, 2)
-        seg(ctx, -CAN / 2 + 6, -11, -CAN / 2 + 6, 11, 'rgba(255,255,255,0.6)', 3)
-        ctx.restore()
+        this.can(ctx, p, a, pl)
       })
+      for (const o of this.loose) if (o.pl === pl) {
+        const p = this.sp(o.x, o.y, pl), g = this.sp(o.x, FLOOR - 16, pl), h = Math.min(1, (o.y - FLOOR) / 260)
+        ctx.globalAlpha = Math.max(0, Math.min(1, (2.4 - this.time + o.t0) * 3))
+        ctx.beginPath()
+        ctx.ellipse(g.x, g.y, 16 * (1 - h * 0.5), 5 * (1 - h * 0.5), 0, 0, Math.PI * 2)
+        ctx.fillStyle = 'rgba(20,20,50,0.3)'
+        ctx.fill()
+        if (o.ball) disc(ctx, p.x, p.y, BALL, C.yellow, 3)
+        else this.can(ctx, p, a + o.a, pl, true)
+        ctx.globalAlpha = 1
+      }
       const t = this.sp(this.W / 2, 40, pl)
       label(ctx, this.time < this.ready[pl] ? 'Reloading…' : 'Swipe up to throw', t.x, t.y, 18, { angle: a, fill: C.white })
     }
