@@ -518,3 +518,17 @@ export function horse(ctx, color) {
   disc(ctx, 5, -7, 2.8, C.ink, 0, false)
   disc(ctx, 18, 4, 1.4, C.ink, 0, false)
 }
+
+/** A hand from the back with `n` fingers up: the rest stay folded as knuckles. */
+export function fingers(ctx, color, n, u = 1) {
+  // Thumb last, as people count.
+  const all = [[-20, -4, -29, -44], [-7, -8, -10, -56], [7, -8, 10, -54], [20, -4, 30, -40], [-26, 20, -50, 2]].map(([x, y, q, r], i) => [x, y, ...(i < n ? [x + (q - x) * u, y + (r - y) * u] : i === 4 ? [-14, 6] : [x, y - 9])])
+  for (const [w, col] of [[25, C.ink], [17, color]]) {
+    const g = (w - 17) / 2
+    for (const f of all) seg(ctx, ...f, col, w)
+    box(ctx, -31 - g, -14 - g, 62 + g * 2, 56 + g * 2, col, { r: 22 })
+    box(ctx, -19 - g, 34 - g, 38 + g * 2, 30 + g * 2, w > 20 ? C.ink : C.white, { r: 8 })
+  }
+  for (const x of [-10, 0, 10]) seg(ctx, x, -6, x, 2, 'rgba(36,33,59,0.3)', 2.5)
+  if (n < 5) seg(ctx, -22, 14, -6, 8, 'rgba(36,33,59,0.45)', 3)
+}

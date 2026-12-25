@@ -2,7 +2,7 @@
 // When both are ready the hands open. Call the total right, and the other player wrong, for a point. First to five.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, fingers, label } from '../draw.js'
 
 export const GOAL = 5
 
@@ -63,20 +63,6 @@ export class Morra extends Scene {
     })
   }
 
-  /** A hand from the back with `n` fingers up: the rest stay folded as knuckles. */
-  fingers(ctx, color, n, u) {
-    // Thumb last, as people count.
-    const all = [[-20, -4, -29, -44], [-7, -8, -10, -56], [7, -8, 10, -54], [20, -4, 30, -40], [-26, 20, -50, 2]].map(([x, y, q, r], i) => [x, y, ...(i < n ? [x + (q - x) * u, y + (r - y) * u] : i === 4 ? [-14, 6] : [x, y - 9])])
-    for (const [w, col] of [[25, C.ink], [17, color]]) {
-      const g = (w - 17) / 2
-      for (const f of all) seg(ctx, ...f, col, w)
-      box(ctx, -31 - g, -14 - g, 62 + g * 2, 56 + g * 2, col, { r: 22 })
-      box(ctx, -19 - g, 34 - g, 38 + g * 2, 30 + g * 2, w > 20 ? C.ink : C.white, { r: 8 })
-    }
-    for (const x of [-10, 0, 10]) seg(ctx, x, -6, x, 2, 'rgba(36,33,59,0.3)', 2.5)
-    if (n < 5) seg(ctx, -22, 14, -6, 8, 'rgba(36,33,59,0.45)', 3)
-  }
-
   draw(ctx) {
     for (const pl of PLAYERS) {
       const a = this.angle(pl), ready = this.show[pl] !== null && this.call[pl] !== null
@@ -102,7 +88,7 @@ export class Morra extends Scene {
         ctx.translate(0, this.open ? 0 : ready ? -6 : Math.abs(Math.sin(this.time * 4)) * -9)
         ctx.rotate(this.open ? spring * 0.12 : Math.sin(this.time * 2) * 0.05)
         ctx.scale(0.86 + u * 0.5 + spring * 0.12, 0.86 + u * 0.5 + spring * 0.12)
-        this.fingers(ctx, PLAYER_COLOR[pl], this.show[pl] && this.open ? this.show[pl] : 0, u)
+        fingers(ctx, PLAYER_COLOR[pl], this.open ? this.show[pl] : 0, u)
         if (ready && !this.open) label(ctx, '✓', 0, 14, 28, { fill: C.white })
       })
       if (this.open) {

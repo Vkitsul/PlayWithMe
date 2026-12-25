@@ -1,6 +1,6 @@
 // Dodgem (rules in rules/dodgem.js): drive your three cars off the far side, but leave the other player a move.
 
-import { C, PLAYER_COLOR, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 import { TurnBoard } from './turnboard.js'
 import * as rules from '../rules/dodgem.js'
 
@@ -37,6 +37,25 @@ export class Dodgem extends TurnBoard {
     box(ctx, x + 4 * g + 6, y, g * 0.95, 4 * g, PLAYER_COLOR[1] + '66', { stroke: C.ink, line: 3, r: 12 })
     label(ctx, '↑', this.ox, y - g * 0.7, g * 0.7, { fill: C.white })
     label(ctx, '→', x + 4 * g + 6 + g * 0.47, this.midY, g * 0.7, { fill: C.white })
+  }
+
+  /** A bumper car from above, nose toward its exit, its driver at the wheel. */
+  piece(ctx, x, y, v, i) {
+    const r = this.r / 25
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate(v ? Math.PI / 2 : 0)
+    ctx.scale(r, r)
+    box(ctx, -19, -23, 44, 56, 'rgba(20,16,40,0.35)', { r: 16 })
+    for (const e of [-1, 1]) for (const u of [-15, 13]) box(ctx, e * 21 - 4, u - 7, 8, 14, C.ink, { r: 3 })
+    box(ctx, -23, -30, 46, 58, '#3B3654', { stroke: C.ink, line: 3, r: 18 })
+    box(ctx, -18, -25, 36, 48, PLAYER_COLOR[v], { stroke: C.ink, line: 3, r: 13 })
+    box(ctx, -4, -23, 8, 14, C.white, { r: 2 })
+    for (const e of [-1, 1]) disc(ctx, e * 12, -24, 3.6, '#FFF3B0', 2, false)
+    disc(ctx, 0, 5, 13.5, '#2A2140', 0, false)
+    seg(ctx, -7, -7, 7, -7, C.ink, 4)
+    ctx.restore()
+    blob(ctx, x - (v ? 4 : 0) * r, y + (v ? 0 : 4) * r, 12 * r, PLAYER_COLOR[v], { angle: this.angle(v), blink: (this.time + i * 0.37) % 4 > 3.88 })
   }
 
   status(pl) { return `${this.s.off[pl]} of ${rules.CARS} cars out` }

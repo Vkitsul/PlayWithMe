@@ -27,13 +27,22 @@ export class Triangles extends ClockTime {
     if (!this.live && !this.over) return
     const { rays, floors, top } = this.q, T = { x: 60 + top * 258, y: 372 }, at = (u, f) => { const b = { x: 54 + u * 270, y: 182 }; return this.sp(b.x + (T.x - b.x) * f, b.y + (T.y - b.y) * f, pl) }
     const lines = [...rays.map(u => [at(u, 0), at(u, 1)]), ...floors.map(f => [at(0, f), at(1, f)])], [p, q, r] = [at(0, 0), at(1, 0), at(0, 1)]
-    ctx.beginPath()
-    ctx.moveTo(p.x, p.y)
-    ctx.lineTo(q.x, q.y)
-    ctx.lineTo(r.x, r.y)
-    ctx.closePath()
-    ctx.fillStyle = '#FFE9B0'
-    ctx.fill()
+    const shape = pts => { ctx.beginPath(); for (const o of pts) ctx.lineTo(o.x, o.y); ctx.closePath() }
+    // A stained-glass window: every pane its own color, lead between them.
+    shape([p, q, r].map(o => ({ x: o.x, y: o.y + 8 })))
+    ctx.lineJoin = 'round'
+    ctx.lineWidth = 16
+    ctx.strokeStyle = 'rgba(60,40,20,0.3)'
+    ctx.stroke()
+    shape([p, q, r])
+    ctx.lineWidth = 18
+    ctx.strokeStyle = C.ink
+    ctx.stroke()
+    ctx.lineWidth = 9
+    ctx.strokeStyle = '#A5693B'
+    ctx.stroke()
+    const GLASS = ['#FFB3C7', '#FFE08A', '#9FD8F5', '#B9E6A0', '#D3BBF7'], up = [...floors, 1]
+    for (let j = 0; j < up.length - 1; j++) for (let k = 0; k < rays.length - 1; k++) { shape([at(rays[k], up[j]), at(rays[k + 1], up[j]), at(rays[k + 1], up[j + 1]), at(rays[k], up[j + 1])]); ctx.fillStyle = GLASS[(k + j * 2) % 5]; ctx.fill() }
     for (const [a, b] of lines) seg(ctx, a.x, a.y, b.x, b.y, C.ink, 5)
   }
 }
