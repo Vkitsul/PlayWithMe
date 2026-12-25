@@ -112,6 +112,7 @@ export class Fetch extends Scene {
   }
 
   draw(ctx) {
+    this.stands(ctx)
     const b = this.disc
     for (const pl of PLAYERS) {
       const d = this.dogs[pl], l = this.lp(d.x, d.y, pl), run = Math.hypot(d.vx, d.vy) > 25, mine = this.holder === pl
