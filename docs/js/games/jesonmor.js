@@ -1,6 +1,6 @@
 // Jeson Mor (rules in rules/jesonmor.js): knights only. Land on the star, then leave it, to win.
 
-import { C, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, horse, label } from '../draw.js'
 import { TurnBoard } from './turnboard.js'
 import * as rules from '../rules/jesonmor.js'
 
@@ -30,6 +30,17 @@ export class JesonMor extends TurnBoard {
     }
     const m = this.spot(MID)
     label(ctx, '★', m.x, m.y, k * 0.9, { fill: C.yellow })
+  }
+
+  /** Real knights, turned to their player; the rivals look at each other. */
+  piece(ctx, x, y, v, i) {
+    disc(ctx, x + 1.5, y + this.r * 0.45, this.r * 0.8, 'rgba(60,30,10,0.35)', 0, false)
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate(this.angle(v))
+    ctx.scale((i % N < N / 2 ? 1 : -1) * this.r / 23, this.r / 23)
+    horse(ctx, PLAYER_COLOR[v])
+    ctx.restore()
   }
 
   status(pl) { return `${this.s.board.filter(v => v === pl).length} knights` }

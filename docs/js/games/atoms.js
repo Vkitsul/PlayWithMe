@@ -1,7 +1,7 @@
 // Atom Burst (rules in rules/atoms.js): add atoms; a full cell bursts into its neighbors and takes them over.
 
 import { buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, circle, disc } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, shine } from '../draw.js'
 import { TurnBoard } from './turnboard.js'
 import * as rules from '../rules/atoms.js'
 
@@ -29,18 +29,28 @@ export class AtomBurst extends TurnBoard {
     }
   }
 
-  /** A colored cell with one dot per atom; one short of bursting, it trembles. */
+  /** A nucleus with one electron per atom, each on its own ring; one short of bursting, it glows and trembles. */
   piece(ctx, x, y, v, i) {
     const full = v.n === rules.cap(i) - 1, j = full ? Math.sin(this.time * 40 + i) * 1.6 : 0
-    disc(ctx, x + j, y, this.r, PLAYER_COLOR[v.pl], 3)
-    for (let k = 0; k < v.n; k++) {
-      const a = (k / v.n) * Math.PI * 2 + this.time * (full ? 4 : 1.2), d = v.n > 1 ? this.r * 0.42 : 0
-      circle(ctx, x + j + Math.cos(a) * d, y + Math.sin(a) * d, this.r * 0.24)
-      ctx.fillStyle = C.white
-      ctx.fill()
+    const r = this.r, col = PLAYER_COLOR[v.pl]
+    if (full) disc(ctx, x, y, r * (1.12 + Math.sin(this.time * 9 + i) * 0.07), `${col}66`, 0, false)
+    const orbit = k => {
+      ctx.save()
+      ctx.translate(x + j, y)
+      ctx.rotate((k / Math.max(1, v.n)) * Math.PI + 0.5)
+      ctx.beginPath()
+      ctx.ellipse(0, 0, r * 1.02, r * 0.42, 0, 0, Math.PI * 2)
       ctx.lineWidth = 2
-      ctx.strokeStyle = C.ink
+      ctx.strokeStyle = 'rgba(255,255,255,0.6)'
       ctx.stroke()
+      ctx.restore()
+    }
+    for (let k = 0; k < v.n; k++) orbit(k)
+    disc(ctx, x + j, y, r * 0.52, col, 3, false)
+    shine(ctx, x + j, y, r * 0.52)
+    for (let k = 0; k < v.n; k++) {
+      const a = this.time * (full ? 6 : 2.4) + k * 2.1, w = (k / v.n) * Math.PI + 0.5, u = Math.cos(a) * r * 1.02, q = Math.sin(a) * r * 0.42
+      disc(ctx, x + j + u * Math.cos(w) - q * Math.sin(w), y + u * Math.sin(w) + q * Math.cos(w), r * 0.2, C.yellow, 2.2, false)
     }
   }
 

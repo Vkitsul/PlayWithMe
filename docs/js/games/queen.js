@@ -1,7 +1,7 @@
 // Corner the Queen (rules in rules/queen.js): move the shared queen left, down or diagonally down-left. Whoever
 // puts her on the star wins.
 
-import { C, box, disc, label } from '../draw.js'
+import { C, box, disc, label, shine } from '../draw.js'
 import { TurnBoard } from './turnboard.js'
 import * as rules from '../rules/queen.js'
 
@@ -16,7 +16,7 @@ export class CornerTheQueen extends TurnBoard {
 
   setup() {
     this.cell = Math.min(this.W - 24, this.field.h - 250) / N
-    this.r = this.cell * 0.4
+    this.r = this.cell * 0.46
   }
 
   /** Row 0 is the bottom of the screen, column 0 the left: the star corner is bottom left. */
@@ -36,8 +36,22 @@ export class CornerTheQueen extends TurnBoard {
   }
 
   piece(ctx, x, y) {
-    disc(ctx, x, y, this.r, '#B98CFF', 3)
-    label(ctx, '👑', x, y - 2, this.r * 1.1, { outline: null })
+    // One queen for both, so her crown is drawn from straight above: points all round, a jewel on each.
+    const r = this.r
+    disc(ctx, x + 2, y + 6, r, 'rgba(60,30,14,0.35)', 0, false)
+    disc(ctx, x, y, r, '#B98CFF', 3.5, false)
+    ctx.beginPath()
+    for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2 + this.time * 0.25, d = r * (k % 2 ? 0.56 : 0.95); ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d) }
+    ctx.closePath()
+    ctx.lineJoin = 'round'
+    ctx.fillStyle = '#FFD24A'
+    ctx.fill()
+    ctx.lineWidth = 2
+    ctx.strokeStyle = C.ink
+    ctx.stroke()
+    for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2 + this.time * 0.25; disc(ctx, x + Math.cos(a) * r * 0.88, y + Math.sin(a) * r * 0.88, r * 0.13, k % 2 ? C.white : '#FF6B8A', 0, false) }
+    disc(ctx, x, y, r * 0.3, '#8A5CC9', 1.5, false)
+    shine(ctx, x, y, r * 0.3)
   }
 
   turnText() { return this.pick === null ? 'Tap the queen' : 'Tap where she goes' }
