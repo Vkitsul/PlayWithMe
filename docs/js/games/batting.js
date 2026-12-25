@@ -29,6 +29,12 @@ export class Batting extends Scene {
     const r = runs(off)
     me.runs += r
     me.log.push(r)
+    if (r) {
+      me.lap = { n: r, t0: this.time }
+      const at = this.sp(this.W / 2, PLATE, pl)
+      this.spark(at.x, at.y, r / 4)
+      if (r === 4) this.shake(6)
+    }
     sfx(r === 4 ? 'cheer' : r ? 'hit' : 'tick')
     buzz(r ? 20 : 5)
     this.pop(r === 4 ? 'Home run!' : r ? 'Hit!' : off < 0 ? 'Too early' : 'Too late', { players: [pl], size: 30, color: r ? C.yellow : '#FFB3BB', hold: 0.3 })
@@ -89,6 +95,15 @@ export class Batting extends Scene {
         const hit = me.swung !== null && me.swung !== 9 ? runs(me.swung) : 0, f = since / p.time, gone = me.swung === null ? 0 : since - p.time - me.swung
         if (hit) disc(ctx, me.swung * 900 + me.swung * gone * 900, -PLATE - gone * (hit === 4 ? 900 : 420), 8 + gone * 14, C.white, 2.5)
         else if (f < 1.5) disc(ctx, Math.sin(Math.min(f, 1) * Math.PI) * p.curve * 0.5, -(MOUND - 60 + (PLATE - MOUND + 60) * f), 8, C.white, 2.5)
+      }
+      // Every run is one mascot going right round the bases, four of them after a home run.
+      if (me.lap) for (let i = 0; i < me.lap.n; i++) {
+        const u = ((this.time - me.lap.t0) / 1.5) * (me.lap.n > 1 ? 5 : 4) - i * 0.33
+        if (u <= 0 || u >= 4) continue
+        const [a, b] = [Math.floor(u), Math.floor(u) + 1].map(c => [[0, 127], [127, 0], [0, -127], [-127, 0], [0, 127]][c]), f = u % 1, y0 = -(PLATE + MOUND) / 2 + 8
+        const x = a[0] + (b[0] - a[0]) * f, y = y0 + a[1] + (b[1] - a[1]) * f
+        if (Math.random() < 0.25) { const q = this.sp(this.W / 2 + x, -y, pl); this.puff(q.x, q.y, '#E8C692', 7, 1) }
+        runner(ctx, x, y - Math.abs(Math.sin(this.time * 14 + i)) * 5, 12, PLAYER_COLOR[pl], { stride: Math.sin(this.time * 18 + i) * 2 })
       }
       // One dot for every pitch.
       for (let i = 0; i < PITCHES; i++) {

@@ -13,6 +13,20 @@ export function drive(power, off) {
   return { metres: Math.abs(side) > FAIRWAY ? metres * 0.6 : metres, side }
 }
 
+/** The drive at share `u` of its time: how far along it is and how high, both 0..1. It carries, bounces twice and rolls out. */
+export function flight(u) {
+  let t0 = 0, d0 = 0
+  for (const [t1, d1, high] of [[0.6, 0.8, 1], [0.76, 0.91, 0.2], [0.86, 0.96, 0.06], [1, 1, 0]]) {
+    if (u <= t1) {
+      const f = (u - t0) / (t1 - t0)
+      return { d: d0 + (d1 - d0) * (high ? f : 1 - (1 - f) ** 2), h: high * 4 * f * (1 - f) }
+    }
+    t0 = t1
+    d0 = d1
+  }
+  return { d: 1, h: 0 }
+}
+
 export class LongDrive extends Scene {
   get hint() { return 'Tap to swing · tap to set the power · tap as the needle reaches the mark · three drives, longest total' }
 
@@ -90,6 +104,11 @@ export class LongDrive extends Scene {
     for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
       const me = this.p[pl], swung = me.ball ? Math.min(1, (this.time - me.ball.t0) / 0.2) : 0, wind = me.phase === 1 ? this.bar(me) : me.phase === 2 ? me.power : 0
       // Little flags where the earlier drives came down.
+      // Turf flying from the tee, then where the ball comes down.
+      if (me.ball) for (const [at, y] of [[0, 0], [0.6, 0.8]]) {
+        const f = ((this.time - me.ball.t0) / 1.2 - at) / 0.16
+        if (f > 0 && f < 1) for (let i = 0; i < 6; i++) disc(ctx, me.ball.side * (me.ball.metres / MAX) * len * y * 0.9 + Math.cos(i * 1.1 + 0.3) * 22 * f, -70 - (me.ball.metres / MAX) * len * y - Math.abs(Math.sin(i * 1.1 + 0.3)) * 26 * f, 4 * (1 - f) + 1, i % 2 ? '#8A5A33' : '#5DB35F', 0, false)
+      }
       me.shots.forEach((m, i) => {
         const y = -70 - (m / MAX) * len, x = -54 + i * 18
         seg(ctx, x, y, x, y - 20, C.ink, 3)
@@ -106,10 +125,10 @@ export class LongDrive extends Scene {
       if (me.ball) {
         const k = Math.min(1, (this.time - me.ball.t0) / 1.2)
         for (let i = 5; i >= 0; i--) {
-          const j = Math.max(0, k - i * 0.035), d = (me.ball.metres / MAX) * len * j, x = me.ball.side * d * 0.9
-          if (!i) circle(ctx, x + Math.sin(j * Math.PI) * 14, -70 - d + Math.sin(j * Math.PI) * 20, 7), (ctx.fillStyle = 'rgba(36,33,59,0.25)'), ctx.fill()
+          const j = Math.max(0, k - i * 0.03), { d: far, h } = flight(j), d = (me.ball.metres / MAX) * len * far, x = me.ball.side * d * 0.9
+          if (!i) circle(ctx, x + h * 16, -68 - d + h * 26, 7 - h * 2), (ctx.fillStyle = 'rgba(36,33,59,0.25)'), ctx.fill()
           if (i) circle(ctx, x, -70 - d, 6 - i * 0.7), (ctx.fillStyle = 'rgba(255,255,255,0.5)'), ctx.fill()
-          else disc(ctx, x, -70 - d, 8 + Math.sin(j * Math.PI) * 7, C.white, 3)
+          else disc(ctx, x, -70 - d, 7 + h * 9, C.white, 3)
         }
       } else if (me.shots.length < DRIVES) disc(ctx, 0, -70, 7, C.white, 3)
       // Power, with the last of it in red, then the aim needle running over the mark.

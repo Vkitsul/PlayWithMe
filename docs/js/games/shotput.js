@@ -45,6 +45,9 @@ export class ShotPut extends Scene {
       me.throws.push(me.fly.m)
       this.pop(`${me.fly.m.toFixed(2)} m`, { players: [pl], size: 32, color: PLAYER_COLOR[pl], hold: 0.4 })
       sfx('thud')
+      buzz(20)
+      const p = this.sp(40 + me.fly.m * Math.min(14, (this.W - 60) / 23), 108, pl)
+      this.puff(p.x, p.y, '#F6E2B0', 26, 12)
       me.fly = null
       Object.assign(me, { phase: 'power', t0: this.time })
     }
@@ -63,6 +66,18 @@ export class ShotPut extends Scene {
       for (let m = 5; m <= 20; m += 5) {
         seg(ctx, x0 + m * k, -floor + 4, x0 + m * k, -floor + 18, C.white, 3)
         label(ctx, `${m} m`, x0 + m * k, -floor + 30, 13)
+      }
+      // Every shot leaves its dent in the sand.
+      for (const m of me.throws) {
+        const x = x0 + m * k
+        ctx.beginPath()
+        ctx.ellipse(x, -floor + 7, 12, 5, 0, 0, Math.PI * 2)
+        ctx.fillStyle = '#B98F55'
+        ctx.fill()
+        ctx.beginPath()
+        ctx.ellipse(x, -floor + 9, 11, 3.4, 0, 0, Math.PI)
+        ctx.fillStyle = '#F6E2B0'
+        ctx.fill()
       }
       const flag = (m, col) => {
         const x = x0 + m * k
