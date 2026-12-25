@@ -2,7 +2,7 @@
 // get every one wins the round, and one wrong square knocks you out of it. More squares each round. First to five.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label } from '../draw.js'
 import { shuffle } from '../solo.js'
 
 const GOAL = 5, SHOW = 1.5, RECALL = 10
@@ -43,12 +43,13 @@ export class FlashGrid extends Scene {
       for (let i = 0; i < this.n * this.n; i++) {
         const p = this.spot(pl, i), lit = q.lit.has(i), tapped = q.taps[pl].has(i)
         const show = q.phase === 'show' && lit, reveal = q.phase === 'done' && lit
-        let fill = 'rgba(255,255,255,0.55)'
-        if (show) fill = C.yellow
-        else if (tapped) fill = lit ? PLAYER_COLOR[pl] : '#5B4F7A'
-        else if (reveal) fill = 'rgba(255,201,61,0.55)'
-        box(ctx, p.x - k / 2 + 4, p.y - k / 2 + 7, k - 8, k - 8, 'rgba(36,33,59,0.35)', { r: 12 })
-        box(ctx, p.x - k / 2 + 4, p.y - k / 2 + 4, k - 8, k - 8, fill, { stroke: C.ink, line: 3, r: 12 })
+        // Lamps in a panel: they light up with a glow, and a tapped one is pushed in for a moment.
+        const age = tapped ? t - q.when[pl][i] : 9, down = age < 0.12 ? 3 : 0, on = show || reveal || (tapped && lit), col = show || (reveal && !tapped) ? C.yellow : tapped ? (lit ? PLAYER_COLOR[pl] : '#4A4066') : '#DCE3F4', s = k - 10, born = show ? Math.min(1, (t - q.t0) / 0.15 - (i % 5) * 0.2) : 1
+        if (on) disc(ctx, p.x, p.y, k * 0.62, `${col}55`, 0, false)
+        box(ctx, p.x - s / 2, p.y - s / 2 + 5, s, s, '#4A4668', { stroke: C.ink, line: 3, r: 13 })
+        box(ctx, p.x - s / 2, p.y - s / 2 + down, s, s, born > 0 ? col : '#DCE3F4', { stroke: C.ink, line: 3, r: 13 })
+        box(ctx, p.x - s / 2 + 8, p.y - s / 2 + 6 + down, s - 16, 5, on ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.6)', { r: 2.5 })
+        disc(ctx, p.x, p.y + 2 + down, s * 0.23, on ? 'rgba(255,255,255,0.8)' : 'rgba(120,130,170,0.25)', 0, false)
         if (tapped && !lit) label(ctx, '✕', p.x, p.y, k * 0.4, { fill: '#FF7A85', angle: this.angle(pl) })
       }
       const m = this.sp(this.W / 2, this.H - 40, pl)
@@ -66,6 +67,7 @@ export class FlashGrid extends Scene {
       const p = this.spot(pl, i)
       if (Math.abs(x - p.x) > this.k / 2 || Math.abs(y - p.y) > this.k / 2 || q.taps[pl].has(i)) continue
       q.taps[pl].add(i)
+      ;(q.when ??= [{}, {}])[pl][i] = this.time
       if (!q.lit.has(i)) {
         q.out[pl] = true
         sfx('splat')

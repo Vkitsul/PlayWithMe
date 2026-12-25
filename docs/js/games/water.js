@@ -50,11 +50,34 @@ export class WaterRace extends Scene {
     }
     v.draw(ctx)
     for (const pl of PLAYERS) {
-      const g = this.guns[pl], n = this.sp(g.x, GUN_Y, pl), tip = this.sp(g.x, GUN_Y + 26, pl)
-      seg(ctx, n.x, n.y, tip.x, tip.y, C.ink, 14)
-      seg(ctx, n.x, n.y, tip.x, tip.y, PLAYER_COLOR[pl], 8)
+      const g = this.guns[pl], d = this.ducks[pl], kick = g.id !== null ? Math.sin(t * 60) * 1.5 : 0
+      // The duck's beak, tail and wing go on top of its round body, looking the way it swims.
+      if (d.under <= 0) this.facing(ctx, d.x, this.railY, pl, () => {
+        ctx.scale(d.dir, 1)
+        ctx.translate(0, -Math.abs(Math.sin(t * 6)) * 3)
+        ctx.lineJoin = 'round'
+        for (const [pts, col] of [[[[-19, -4], [-32, -12], [-21, 8]], '#FFD23D'], [[[17, -4], [33, 1], [17, 7]], '#FF8A3D']]) { ctx.beginPath(); for (const [x, y] of pts) ctx.lineTo(x, y); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = C.ink; ctx.stroke() }
+        ctx.beginPath()
+        ctx.ellipse(-6, 9, 9, 5.5, Math.sin(t * 9) * 0.3 - 0.2, 0, Math.PI * 2)
+        ctx.fillStyle = '#F2B21E'
+        ctx.fill()
+        ctx.stroke()
+      })
+      else { const q = this.sp(d.x, this.railY, pl); for (const k of [0, 0.5]) { const u = (t * 1.6 + k) % 1; ctx.beginPath(); ctx.ellipse(q.x, q.y, 10 + u * 22, 5 + u * 9, 0, 0, Math.PI * 2); ctx.lineWidth = 3; ctx.strokeStyle = `rgba(255,255,255,${0.8 * (1 - u)})`; ctx.stroke() } }
+      this.facing(ctx, g.x, GUN_Y - kick, pl, () => {
+        // A fairground water cannon: a brass nozzle on a stand with a round tank.
+        box(ctx, -20, 4, 40, 12, '#8A5230', { stroke: C.ink, line: 3, r: 5 })
+        for (const [w, col] of [[21, C.ink], [14, PLAYER_COLOR[pl]]]) seg(ctx, 0, 3, 0, -18, col, w)
+        box(ctx, -9, -31, 18, 11, '#FFD24A', { stroke: C.ink, line: 3, r: 4 })
+        circle(ctx, 0, 2, 9)
+        ctx.fillStyle = '#BFEFFF'
+        ctx.fill()
+        ctx.lineWidth = 3
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+      })
       // The balloon over the gun grows as it fills.
-      const b = this.sp(this.W - 24, 100, pl), r = 8 + 24 * (g.shown / 100)
+      const b = this.sp(this.W - 24, 100, pl), full = g.shown / 100, r = 9 + 27 * full + (full > 0.75 ? Math.sin(t * 30) * 1.2 : 0)
       seg(ctx, b.x, b.y, this.sp(this.W - 24, 40, pl).x, this.sp(this.W - 24, 40, pl).y, C.ink, 2)
       circle(ctx, b.x, b.y, r)
       ctx.fillStyle = PLAYER_COLOR[pl]
@@ -67,12 +90,15 @@ export class WaterRace extends Scene {
       ctx.fill()
     }
     for (const w of this.drops) {
-      circle(ctx, w.x, w.y, 5)
-      ctx.fillStyle = '#7FD8FF'
+      const q = this.sp(w.lx, w.ly - 24, w.pl)
+      seg(ctx, q.x, q.y, w.x, w.y, '#2E86C1', 11)
+    }
+    for (const w of this.drops) {
+      const q = this.sp(w.lx, w.ly - 24, w.pl)
+      seg(ctx, q.x, q.y, w.x, w.y, '#8FE0FF', 7)
+      circle(ctx, w.x - 1, w.y, 1.8)
+      ctx.fillStyle = C.white
       ctx.fill()
-      ctx.lineWidth = 2
-      ctx.strokeStyle = '#2E86C1'
-      ctx.stroke()
     }
   }
 

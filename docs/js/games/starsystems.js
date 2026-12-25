@@ -129,7 +129,8 @@ export class StarSystems extends Scene {
         box(ctx, a.x - 5, a.y - 5, side + 10, side + 10, '#2C2F5B', { stroke: C.ink, line: 5, r: 8 })
         for (const i of ALL) {
           const q = this.spot(2 * (i % N), 2 * Math.floor(i / N)), k = on ? me.own[i] : -1
-          box(ctx, q.x + 0.5, q.y + 0.5, CELL - 1, CELL - 1, '#F4F1FF', { r: 2 })
+          box(ctx, q.x + 0.5, q.y + 0.5, CELL - 1, CELL - 1, (i + Math.floor(i / N)) % 2 ? '#343868' : '#3B3F73', { r: 2 })
+          if (k < 0) for (const [u, v, r] of [[0.3, 0.25, 1.2], [0.7, 0.6, 1.6]]) disc(ctx, q.x + CELL * ((u + i * 0.37) % 0.9 + 0.05), q.y + CELL * ((v + i * 0.23) % 0.9 + 0.05), r, `rgba(255,255,255,${0.3 + 0.25 * Math.sin(this.time * 2 + i)})`, 0, false)
           if (k < 0) continue
           // Squares cut off from their star are paler.
           ctx.globalAlpha = loose[k].has(i) ? 1 : 0.4
@@ -142,10 +143,15 @@ export class StarSystems extends Scene {
           for (const [j, p, q] of [[c < N - 1 ? i + 1 : -1, [2 * c + 2, 2 * r], [2 * c + 2, 2 * r + 2]], [r < N - 1 ? i + N : -1, [2 * c, 2 * r + 2], [2 * c + 2, 2 * r + 2]]]) {
             if (j < 0) continue
             const wall = me.own[i] !== me.own[j], u = this.spot(...p), v = this.spot(...q)
-            seg(ctx, u.x, u.y, v.x, v.y, wall ? C.ink : 'rgba(30,30,60,0.18)', wall ? 4 : 2)
+            seg(ctx, u.x, u.y, v.x, v.y, wall ? C.ink : 'rgba(30,30,60,0.22)', wall ? 5 : 2)
           }
         }
-        stars.forEach((s, k) => { const q = this.spot(...s); disc(ctx, q.x, q.y, me.id !== null && me.star === k ? 12 : 9, '#FFF6C2', 4, false) })
+        stars.forEach((s, k) => { const q = this.spot(...s); const held = me.id !== null && me.star === k, r = held ? 14 : 11
+          // Every star is a small sun with rays, and a planet that goes round it.
+          for (let n = 0; n < 8; n++) { const w = (n / 8) * Math.PI * 2 + this.time * 0.5; seg(ctx, q.x + Math.cos(w) * (r + 1), q.y + Math.sin(w) * (r + 1), q.x + Math.cos(w) * (r + 6), q.y + Math.sin(w) * (r + 6), C.ink, 4.5); seg(ctx, q.x + Math.cos(w) * r, q.y + Math.sin(w) * r, q.x + Math.cos(w) * (r + 5), q.y + Math.sin(w) * (r + 5), '#FFD24A', 2) }
+          disc(ctx, q.x, q.y, r, '#FFE27A', 3.5, false)
+          for (const e of [-1, 1]) disc(ctx, q.x + e * r * 0.36, q.y, 1.8, C.ink, 0, false)
+          const w = this.time * 1.6 + k; disc(ctx, q.x + Math.cos(w) * 19, q.y + Math.sin(w) * 19, 3.4, HUE[k], 2, false) })
       })
       label(ctx, `Sky ${me.k + 1} of ${BOARDS} · ${me.own.filter(v => v < 0).length} squares free · them ${this.p[1 - pl].k + 1}`, t.x, t.y, 16, { angle: this.angle(pl) })
     }

@@ -36,10 +36,12 @@ export class NumberLine extends Scene {
     const l = this.lp(x, y, pl)
     if (Math.abs(l.y - LY) > 60) return
     this.taps[pl] = valueAt(l.x)
+    ;(this.pinned ??= [0, 0])[pl] = this.time
     sfx('tap')
     buzz(6)
     if (this.taps.some(t => t === null)) return
     this.reveal = true
+    this.shownAt = this.time
     const w = closer(this.n, ...this.taps)
     if (w !== null) this.score[w]++
     sfx(w === null ? 'tick' : 'pop')
@@ -54,28 +56,53 @@ export class NumberLine extends Scene {
   draw(ctx) {
     for (const pl of PLAYERS) {
       const a = this.angle(pl), at = v => this.sp(X0 + ((X1 - X0) * v) / MAX, LY, pl)
-      const p0 = at(0), p1 = at(MAX)
-      seg(ctx, p0.x, p0.y, p1.x, p1.y, C.ink, 6)
+      // A wooden ruler with a brass end at each side; the notches are cut along the edge that faces the middle.
+      this.facing(ctx, (X0 + X1) / 2, LY, pl, () => {
+        const L = X1 - X0
+        box(ctx, -L / 2 - 20, -20, L + 40, 58, 'rgba(36,33,59,0.25)', { r: 10 })
+        box(ctx, -L / 2 - 20, -26, L + 40, 58, '#E9BE7C', { stroke: C.ink, line: 4.5, r: 10 })
+        for (const y of [8, 20]) seg(ctx, -L / 2 - 6, y, L / 2 + 6, y + 1.5, 'rgba(138,82,48,0.25)', 2.5)
+        for (const e of [-1, 1]) box(ctx, e * (L / 2 + 13) - 5, -23, 10, 52, '#FFD24A', { stroke: C.ink, line: 2.5, r: 3 })
+        for (let v = 0; v <= 100; v += 5) { const x = (v / 100 - 0.5) * L; seg(ctx, x, -24, x, v % 50 ? (v % 10 ? -16 : -11) : -2, C.ink, v % 50 ? 2.2 : 4) }
+      })
       for (const v of [0, 50, 100]) {
-        const t = at(v), q = this.sp(X0 + ((X1 - X0) * v) / MAX, LY - 30, pl)
-        seg(ctx, t.x, t.y - 12, t.x, t.y + 12, C.ink, 4)
-        label(ctx, String(v), q.x, q.y, 16, { angle: a })
+        const q = this.sp(X0 + ((X1 - X0) * v) / MAX, LY - 15, pl)
+        label(ctx, String(v), q.x, q.y, 19, { angle: a, fill: C.ink, outline: null })
       }
-      for (const v of [10, 20, 30, 40, 60, 70, 80, 90]) {
-        const t = at(v)
-        seg(ctx, t.x, t.y - 5, t.x, t.y + 5, 'rgba(36,33,59,0.5)', 2)
-      }
-      const big = this.sp(this.W / 2, 300, pl)
-      label(ctx, String(this.n), big.x, big.y, 56, { angle: a, fill: C.yellow })
+      this.facing(ctx, this.W / 2, 300, pl, () => {
+        // The number to place, on a slate.
+        box(ctx, -66, -42, 132, 92, 'rgba(36,33,59,0.3)', { r: 14 })
+        box(ctx, -66, -48, 132, 92, '#A5693B', { stroke: C.ink, line: 4.5, r: 14 })
+        box(ctx, -55, -38, 110, 72, '#2F5E50', { stroke: C.ink, line: 3, r: 7 })
+        label(ctx, String(this.n), 0, -1, 54, { fill: '#FFFDF7', outline: null })
+      })
       for (const who of PLAYERS) {
         const v = this.taps[who]
         if (v === null || (who !== pl && !this.reveal)) continue
         const m = at(v)
-        disc(ctx, m.x, m.y, 11, PLAYER_COLOR[who], 3)
+        // A pin dropped into the wood, standing above its exact spot.
+        const u = Math.min(1, (this.time - this.pinned[who]) / 0.18)
+        this.facing(ctx, X0 + ((X1 - X0) * v) / MAX, LY + 24 + (1 - u) * 60, pl, () => {
+          ctx.beginPath()
+          ctx.moveTo(0, 0)
+          ctx.bezierCurveTo(-5, -14, -14, -18, -14, -29)
+          ctx.arc(0, -29, 14, Math.PI, 0)
+          ctx.bezierCurveTo(14, -18, 5, -14, 0, 0)
+          ctx.closePath()
+          ctx.fillStyle = PLAYER_COLOR[who]
+          ctx.fill()
+          ctx.lineWidth = 3.5
+          ctx.lineJoin = 'round'
+          ctx.strokeStyle = C.ink
+          ctx.stroke()
+          disc(ctx, 0, -29, 5.5, C.white, 2.5, false)
+        })
       }
       if (this.reveal) {
-        const m = at(this.n)
-        box(ctx, m.x - 3, m.y - 20, 6, 40, C.yellow, { stroke: C.ink, line: 2, r: 3 })
+        const m = at(this.n), age = this.time - this.shownAt, k = 1 + Math.sin(age * 18) * Math.exp(-age * 6) * 0.5
+        seg(ctx, m.x, m.y - 26, m.x, m.y + 26, C.ink, 9)
+        seg(ctx, m.x, m.y - 25, m.x, m.y + 25, C.yellow, 4)
+        label(ctx, '★', this.sp(X0 + ((X1 - X0) * this.n) / MAX, LY - 14, pl).x, this.sp(0, LY - 14, pl).y, 26 * k, { angle: a, fill: C.yellow })
       }
       const t = this.sp(this.W / 2, 24, pl)
       label(ctx, `${this.score[pl]} of ${GOAL} · them ${this.score[1 - pl]}${this.taps[pl] !== null && !this.reveal ? ' · waiting for them' : ''}`, t.x, t.y, 15, { angle: a })

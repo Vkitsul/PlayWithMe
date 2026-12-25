@@ -2,7 +2,7 @@
 // together. Pick one and see. Work out the rule and pick only the good ones. The same wood for both. First through three.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, circle, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, circle, disc, label, seg } from '../draw.js'
 
 export const N = 4, WOODS = 3, SICK = 3.5
 const CELL = 72, MID = 208, CAPS = ['#E8484F', '#8A5CC9', '#FFC93D']
@@ -50,6 +50,8 @@ export class GoodMushrooms extends Scene {
     }
     sfx('pop')
     buzz(5)
+    const at = this.sp(this.xy(i).x, this.xy(i).y, pl)
+    this.puff(at.x, at.y, CAPS[all[i].cap], 8, 6)
     if (all.some((m, k) => !bad(rule, m) && !me.got.has(k))) return
     sfx('cheer')
     if (me.k === WOODS - 1) return this.finish(pl)
@@ -64,14 +66,40 @@ export class GoodMushrooms extends Scene {
     const s = m.big ? 1.25 : 0.8
     ctx.scale(s, s)
     ctx.globalAlpha = gone ? 0.35 : 1
-    box(ctx, -8, -2, 16, 24, '#FFF3D9', { stroke: C.ink, line: 3.5, r: 7 })
+    // Grass and a shadow, a stalk with its skirt, and a round cap that curls in underneath.
     ctx.beginPath()
-    ctx.arc(0, 2, 23, Math.PI, 0)
+    ctx.ellipse(0, 22, 19, 5, 0, 0, Math.PI * 2)
+    ctx.fillStyle = 'rgba(16,50,30,0.35)'
+    ctx.fill()
+    ctx.lineJoin = 'round'
+    ctx.beginPath()
+    ctx.moveTo(-7, 0)
+    ctx.quadraticCurveTo(-6, 12, -11, 20)
+    ctx.quadraticCurveTo(0, 25, 11, 20)
+    ctx.quadraticCurveTo(6, 12, 7, 0)
+    ctx.closePath()
+    ctx.fillStyle = '#FFF3D9'
+    ctx.fill()
+    ctx.lineWidth = 3.5
+    ctx.strokeStyle = C.ink
+    ctx.stroke()
+    for (const x of [-15, 14]) for (const t of [-0.4, 0.3]) seg(ctx, x, 22, x + Math.sin(t) * 9, 22 - Math.cos(t) * 9, '#7FD07A', 2.5)
+    ctx.beginPath()
+    ctx.moveTo(-24, 0)
+    ctx.bezierCurveTo(-25, -30, 25, -30, 24, 0)
+    ctx.bezierCurveTo(20, 8, 8, 4, 0, 4)
+    ctx.bezierCurveTo(-8, 4, -20, 8, -24, 0)
     ctx.closePath()
     ctx.fillStyle = CAPS[m.cap]
     ctx.fill()
     ctx.lineWidth = 3.5
     ctx.strokeStyle = C.ink
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.arc(-3, -2, 16, Math.PI * 1.1, Math.PI * 1.45)
+    ctx.lineWidth = 3.5
+    ctx.lineCap = 'round'
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)'
     ctx.stroke()
     if (m.spots) for (const [x, y, r] of [[-11, -5, 4], [1, -13, 4.5], [12, -5, 3.5]]) {
       circle(ctx, x, y, r)

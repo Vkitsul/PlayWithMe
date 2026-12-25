@@ -74,10 +74,15 @@ export class DronePost extends Scene {
       this.local(ctx, pl, () => {
         ROOFS.forEach((_, i) => {
           const r = this.roof(i), lit = me.box && this.route[me.n] === i
-          box(ctx, r.x - 24, r.y - 40, 48, 26, '#E8BE8A', { stroke: C.ink, line: 4, r: 4 })
-          box(ctx, r.x - 30, r.y - 16, 60, 10, lit ? C.yellow : '#C95B4A', { stroke: C.ink, line: 4, r: 4 })
+          // A house with windows, a flat roof to land on and a lamp at each corner of it.
+          box(ctx, r.x - 25, r.y - 52, 50, 40, ['#E8BE8A', '#BFD6E8', '#F0B9A8', '#CFE0B4', '#E3C6EC', '#F3DC9A'][i], { stroke: C.ink, line: 3.5, r: 4 })
+          for (const x of [-15, 5]) box(ctx, r.x + x, r.y - 36, 10, 11, lit || (i + Math.floor(this.time)) % 3 === 0 ? '#FFF3B0' : '#7FA6C9', { stroke: C.ink, line: 2, r: 2 })
+          box(ctx, r.x - 4.5, r.y - 51, 9, 11, '#8A5230', { stroke: C.ink, line: 2, r: 1 })
+          box(ctx, r.x - 31, r.y - 18, 62, 12, lit ? C.yellow : '#C95B4A', { stroke: C.ink, line: 3.5, r: 4 })
+          for (const x of [-26, 26]) circle(ctx, r.x + x, r.y - 4, lit && Math.sin(this.time * 9) > 0 ? 4.5 : 3), (ctx.fillStyle = lit ? '#FFFBD6' : '#7C748F'), ctx.fill(), (ctx.lineWidth = 2), (ctx.strokeStyle = C.ink), ctx.stroke()
         })
         box(ctx, DEPOT.x * this.W - 36, DEPOT.y - 36, 72, 24, me.box ? '#B8BFCE' : C.yellow, { stroke: C.ink, line: 4, r: 6 })
+        for (const [x, y, w] of [[-27, 0, 15], [-11, 0, 17], [8, 0, 15], [-19, 13, 14]]) box(ctx, DEPOT.x * this.W + x, DEPOT.y - 33 + y, w, 13, '#C98F5A', { stroke: C.ink, line: 2.5, r: 2 })
       })
       const g = me.box ? this.roof(this.route[me.n]) : { x: DEPOT.x * this.W, y: DEPOT.y }, z = this.sp(g.x, g.y, pl)
       circle(ctx, z.x, z.y, ZONE)
@@ -89,14 +94,38 @@ export class DronePost extends Scene {
         disc(ctx, z.x, z.y, ZONE * Math.min(1, me.over / HOVER), C.yellow, 0, false)
         ctx.globalAlpha = 1
       }
-      const d = this.sp(me.x, me.y, pl)
+      // The wind, as streaks that drift over the town.
+      for (let k = 0; k < 6; k++) { const x = ((k * 97 + this.time * gust * 60 + 4000) % (this.W + 80)) - 40, w = this.sp(x, 120 + ((k * 71) % 230), pl), e = this.sp(x + gust * 46, 120 + ((k * 71) % 230), pl); if (Math.abs(gust) > 0.12) seg(ctx, w.x, w.y, e.x, e.y, 'rgba(255,255,255,0.5)', 3) }
+      const d = this.sp(me.x, me.y, pl), low = this.sp(me.x, me.y - 26, pl)
+      ctx.beginPath()
+      ctx.ellipse(low.x, low.y, 20, 6, 0, 0, Math.PI * 2)
+      ctx.fillStyle = 'rgba(20,16,40,0.28)'
+      ctx.fill()
       ctx.save()
       ctx.translate(d.x, d.y)
       ctx.rotate(a + Math.max(-0.35, Math.min(0.35, (me.vx * s) / 600)) * s)
-      if (me.box) box(ctx, -9, 6, 18, 16, '#C98F5A', { stroke: C.ink, line: 3, r: 3 })
-      seg(ctx, -22, -4, 22, -4, C.ink, 5)
-      for (const x of [-22, 22]) seg(ctx, x - 11 * Math.cos(this.time * 40), -10, x + 11 * Math.cos(this.time * 40), -10, C.ink, 4)
-      box(ctx, -13, -11, 26, 18, PLAYER_COLOR[pl], { stroke: C.ink, line: 4, r: 8 })
+      if (me.box) {
+        // The parcel hangs from a line and swings behind.
+        ctx.save()
+        ctx.rotate(Math.sin(this.time * 6) * 0.1 - Math.max(-0.5, Math.min(0.5, (me.vx * s) / 420)) * s)
+        seg(ctx, 0, 6, 0, 16, C.ink, 2.5)
+        box(ctx, -10, 14, 20, 17, '#C98F5A', { stroke: C.ink, line: 3, r: 3 })
+        box(ctx, -2.5, 15, 5, 15, '#FFE39A')
+        ctx.restore()
+      }
+      for (const x of [-15, 15]) seg(ctx, x * 0.6, 8, x, 13, C.ink, 3)
+      seg(ctx, -25, -6, 25, -6, C.ink, 7)
+      seg(ctx, -24, -6, 24, -6, '#DDE3EE', 2.5)
+      for (const x of [-25, 25]) {
+        seg(ctx, x, -6, x, -13, C.ink, 4)
+        ctx.beginPath()
+        ctx.ellipse(x, -14, 15, 3.5, 0, 0, Math.PI * 2)
+        ctx.fillStyle = 'rgba(255,255,255,0.55)'
+        ctx.fill()
+        seg(ctx, x - 14 * Math.cos(this.time * 40), -14, x + 14 * Math.cos(this.time * 40), -14, C.ink, 3)
+      }
+      box(ctx, -15, -14, 30, 22, PLAYER_COLOR[pl], { stroke: C.ink, line: 4, r: 10 })
+      for (const x of [-5.5, 5.5]) { circle(ctx, x, -3, 4.5); ctx.fillStyle = C.white; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = C.ink; ctx.stroke(); circle(ctx, x + Math.max(-1.5, Math.min(1.5, me.vx * s / 120)) * s, -3, 2); ctx.fillStyle = C.ink; ctx.fill() }
       ctx.restore()
       const t = this.sp(this.W / 2, 24, pl)
       label(ctx, `Parcels ${me.n} of ${GOAL} · them ${this.p[1 - pl].n} · wind ${gust > 0.12 ? '→' : gust < -0.12 ? '←' : '·'}`, t.x, t.y, 17, { angle: a })

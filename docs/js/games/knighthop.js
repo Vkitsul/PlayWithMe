@@ -2,7 +2,7 @@
 // board exactly once. Tap any square to start; Undo takes hops back. As fast as you can.
 
 import { buzz, sfx } from '../engine.js'
-import { C, blob, box, label } from '../draw.js'
+import { C, box, disc, horse, label, seg } from '../draw.js'
 import { Solo, tile } from '../solo.js'
 
 export const N = 6
@@ -80,6 +80,7 @@ export class KnightHop extends Solo {
       const q = this.at(i), seen = p.indexOf(i), dark = (i + Math.floor(i / N)) % 2
       const fill = seen >= 0 ? (dark ? '#7FC97A' : '#9ADB93') : dark ? '#E8D3B0' : '#F6E6C8'
       tile(ctx, q.x - k / 2 + 2, q.y - k / 2 + 2, k - 4, k - 6, fill, { r: 8, depth: 3, line: 2.5 })
+      if (seen >= 0 && i !== last) { const w = this.at(p[seen + 1] ?? i); if (w !== q) seg(ctx, q.x, q.y, w.x, w.y, 'rgba(255,255,255,0.16)', 3) }
       if (seen >= 0 && i !== last) label(ctx, `${seen + 1}`, q.x, q.y, k * 0.34, { fill: C.white })
       if (open.has(i) && p.length) {
         box(ctx, q.x - k * 0.14, q.y - k * 0.14 - 2, k * 0.28, k * 0.28, `rgba(255,201,61,${0.7 + 0.3 * Math.sin(t * 6 + i)})`, { stroke: C.ink, line: 2, r: k * 0.14 })
@@ -92,7 +93,15 @@ export class KnightHop extends Solo {
         q = { x: a.x + (q.x - a.x) * f, y: a.y + (q.y - a.y) * f }
         hop = Math.sin(f * Math.PI) * k * 0.6
       }
-      blob(ctx, q.x, q.y - k * 0.08 - hop, k * 0.34, C.blue, { mood: this.done ? 'wow' : open.size ? 'happy' : 'sad', blink: t % 3.4 > 3.28 })
+      // The knight itself: it turns to face its jump, and hangs its head when it is stuck.
+      const from = this.jump ? this.at(this.jump.from) : q, way = from.x > this.at(last).x ? -1 : 1, s = k / 58
+      disc(ctx, q.x + 2, q.y + k * 0.14 + hop * 0.2, k * 0.32, 'rgba(36,33,59,0.3)', 0, false)
+      ctx.save()
+      ctx.translate(q.x, q.y - k * 0.06 - hop)
+      ctx.rotate(open.size || this.done ? way * Math.sin(t * 2.4) * 0.04 : way * 0.4)
+      ctx.scale(way * s, s * (this.done ? 1 + Math.abs(Math.sin(t * 8)) * 0.12 : 1))
+      horse(ctx, C.blue)
+      ctx.restore()
     } else label(ctx, 'Tap a square to start', this.w / 2, this.oy - 22, 18)
     const u = this.undoBtn
     tile(ctx, u.x, u.y, u.w, u.h, p.length ? C.cream : '#CFC9DA', { r: 23 })
