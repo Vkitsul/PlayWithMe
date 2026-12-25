@@ -47,8 +47,15 @@ export class FoldCube extends ClockTime {
     const { cells, art, ask, right } = this.q, t = this.sp(this.W / 2, 372, pl), k = 56
     cells.forEach(([x, y], i) => {
       const p = this.sp(this.W / 2 + x * k, 262 + y * k, pl)
+      box(ctx, p.x - k / 2, p.y - k / 2 + 8, k, k, 'rgba(20,10,50,0.45)', { r: 5 })
+    })
+    cells.forEach(([x, y], i) => {
+      const p = this.sp(this.W / 2 + x * k, 262 + y * k, pl)
       box(ctx, p.x - k / 2, p.y - k / 2, k, k, i === ask ? '#FFC93D' : this.wait && i === right ? '#9BE08A' : '#FFFDF4', { stroke: C.ink, line: 4, r: 5 })
-      label(ctx, art[i], p.x, p.y, 28, { angle: a, outline: null })
+      ctx.setLineDash([5, 5])
+      box(ctx, p.x - k / 2 + 6, p.y - k / 2 + 6, k - 12, k - 12, null, { stroke: 'rgba(36,33,59,0.18)', line: 2, r: 4 })
+      ctx.setLineDash([])
+      label(ctx, art[i], p.x, p.y, 32, { angle: a, outline: null })
     })
     label(ctx, `What is opposite ${art[ask]}?`, t.x, t.y, 23, { angle: a, fill: C.yellow })
   }

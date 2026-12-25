@@ -2,7 +2,7 @@
 // a safe square shows how many mines touch it. First to ten mines.
 
 import { PLAYERS, sfx, buzz } from '../engine.js'
-import { C, PLAYER_COLOR, box, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
 import { TurnBoard } from './turnboard.js'
 import * as rules from '../rules/minehunt.js'
 
@@ -33,14 +33,34 @@ export class MineHunt extends TurnBoard {
     const k = this.cell
     if (v === HIDDEN) {
       box(ctx, x - k / 2 + 2, y - k / 2 + 2, k - 4, k - 4, '#4FA34A', { r: 7 })
-      return box(ctx, x - k / 2 + 2, y - k / 2 + 2, k - 4, k - 8, '#7DCB5C', { stroke: 'rgba(36,33,59,0.35)', line: 2, r: 7 })
+      box(ctx, x - k / 2 + 2, y - k / 2 + 2, k - 4, k - 8, '#7DCB5C', { stroke: 'rgba(36,33,59,0.35)', line: 2, r: 7 })
+      // Blades of grass, and a daisy on some squares.
+      const n = Math.round(x * 7 + y * 3)
+      for (const u of [-0.22, 0.05, 0.24]) seg(ctx, x + u * k, y + k * 0.16, x + u * k + (n % 3) - 1, y - k * 0.04, '#5DB04C', 2.2)
+      if (n % 5 === 0) { for (let p = 0; p < 5; p++) disc(ctx, x + Math.cos(p * 1.257) * 3, y - k * 0.18 + Math.sin(p * 1.257) * 3, 2.3, C.white, 0, false); disc(ctx, x, y - k * 0.18, 1.8, C.yellow, 0, false) }
+      return
     }
     box(ctx, x - k / 2 + 2, y - k / 2 + 2, k - 4, k - 4, '#F2D9AE', { r: 7 })
     if (v === CLAIMED || v === CLAIMED + 1) {
       // A dug-up mine with its finder's flag.
-      box(ctx, x - k * 0.2, y - k * 0.05, k * 0.4, k * 0.3, '#3B3950', { r: k * 0.15 })
-      seg(ctx, x, y + k * 0.05, x, y - k * 0.32, C.ink, 3)
-      box(ctx, x, y - k * 0.34, k * 0.26, k * 0.17, PLAYER_COLOR[v - CLAIMED], { stroke: C.ink, line: 2, r: 2 })
+      const col = PLAYER_COLOR[v - CLAIMED]
+      box(ctx, x - k / 2 + 2, y - k / 2 + 2, k - 4, k - 4, `${col}55`, { r: 7 })
+      for (let p = 0; p < 8; p++) seg(ctx, x, y + k * 0.1, x + Math.cos(p * 0.785) * k * 0.33, y + k * 0.1 + Math.sin(p * 0.785) * k * 0.33, C.ink, 3)
+      disc(ctx, x, y + k * 0.1, k * 0.23, '#4B4666', 2.5, false)
+      disc(ctx, x - k * 0.07, y + k * 0.03, k * 0.05, 'rgba(255,255,255,0.8)', 0, false)
+      const flap = Math.sin(this.time * 4 + x) * 1.5
+      seg(ctx, x, y - k * 0.08, x, y - k * 0.42, C.ink, 3)
+      ctx.beginPath()
+      ctx.moveTo(x, y - k * 0.44)
+      ctx.lineTo(x + k * 0.36, y - k * 0.31 + flap)
+      ctx.lineTo(x, y - k * 0.18)
+      ctx.closePath()
+      ctx.fillStyle = col
+      ctx.fill()
+      ctx.lineJoin = 'round'
+      ctx.lineWidth = 2
+      ctx.strokeStyle = C.ink
+      ctx.stroke()
     } else if (v > NUM) label(ctx, String(v - NUM), x, y, k * 0.55, { fill: INK[v - NUM], outline: null, angle: this.angle(this.s.turn) })
   }
 

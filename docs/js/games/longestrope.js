@@ -1,6 +1,6 @@
 // The Longest Rope: four ropes lie curled up on the floor. Which one is the longest when you pull it straight? (Scene from Clock Time.)
 
-import { C, box } from '../draw.js'
+import { C, box, disc } from '../draw.js'
 import { ClockTime } from './clocktime.js'
 import { even, squiggle } from './drawagain.js'
 
@@ -28,14 +28,19 @@ export class LongestRope extends ClockTime {
     this.q.all.forEach((way, k) => {
       const X = this.W / 2 + (k % 2 ? 1 : -1) * (W / 2 + 5), Y = k < 2 ? 326 : 226, m = this.sp(X, Y, pl)
       box(ctx, m.x - W / 2, m.y - H / 2, W, H, this.wait && k === this.q.answer ? '#FFF3B8' : '#FFFDF4', { stroke: C.ink, line: 4, r: 14 })
-      for (const [w, col] of [[9, C.ink], [5, COLOR[k]]]) {
+      // Ink, then the rope, then its twist as slanting light dashes; a knot at either end.
+      for (const [w, col, twist] of [[13, C.ink], [8.5, COLOR[k]], [8.5, 'rgba(255,255,255,0.45)', 1]]) {
+        ctx.setLineDash(twist ? [2.5, 6] : [])
         ctx.beginPath()
         way.forEach((q, i) => { const p = this.sp(X + q.x, Y + q.y, pl); ctx[i ? 'lineTo' : 'moveTo'](p.x, p.y) })
-        ctx.lineCap = ctx.lineJoin = 'round'
+        ctx.lineCap = twist ? 'butt' : 'round'
+        ctx.lineJoin = 'round'
         ctx.lineWidth = w
         ctx.strokeStyle = col
         ctx.stroke()
       }
+      ctx.setLineDash([])
+      for (const q of [way[0], way.at(-1)]) { const p = this.sp(X + q.x, Y + q.y, pl); disc(ctx, p.x, p.y, 7.5, COLOR[k], 3, false) }
     })
   }
 }
