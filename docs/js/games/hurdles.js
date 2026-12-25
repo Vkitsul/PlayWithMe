@@ -23,11 +23,12 @@ export class Hurdles extends Scene {
 
   drawStatic(ctx) {
     this.ground(ctx, 'meadow')
+    const left = -this.field.x - 6, wide = this.w + 12
     for (const pl of PLAYERS) this.local(ctx, pl, () => {
       // The stand, with a striped banner in front of it.
-      box(ctx, -8, GROUND + 14, this.W + 16, this.H - GROUND - 46, '#5A6BB8', { stroke: C.ink, line: 4, r: 0 })
-      for (let k = 0; k < 8; k++) box(ctx, (this.W * k) / 8, GROUND + 4, this.W / 8, 20, k % 2 ? '#5B6CE0' : '#FFF3DE', { stroke: C.ink, line: 3, r: 0 })
-      box(ctx, -8, GROUND - 34, this.W + 16, 36, '#D9744F', { stroke: C.ink, line: 4, r: 0 })
+      box(ctx, left, GROUND + 14, wide, this.H - GROUND - 46, '#5A6BB8', { stroke: C.ink, line: 4, r: 0 })
+      for (let k = 0; k < 8; k++) box(ctx, left + (wide * k) / 8, GROUND + 4, wide / 8, 20, k % 2 ? '#5B6CE0' : '#FFF3DE', { stroke: C.ink, line: 3, r: 0 })
+      box(ctx, left, GROUND - 34, wide, 36, '#D9744F', { stroke: C.ink, line: 4, r: 0 })
       for (const [k, name] of ['L', 'JUMP', 'R'].entries()) {
         const x = (this.W / 3) * k + 8, w = this.W / 3 - 16
         box(ctx, x, PAD_Y - 32 - 4, w, 64, C.ink, { r: 18 })
@@ -43,15 +44,15 @@ export class Hurdles extends Scene {
   draw(ctx) {
     const t = this.time
     for (const pl of PLAYERS) {
-      const r = this.runners[pl], seats = [], wide = Math.ceil((this.W + 40) / 27) * 27
+      const r = this.runners[pl], seats = [], wide = Math.ceil((this.w + 60) / 27) * 27
       // The people in the stand slide by more slowly than the track, and jump up for the last metres.
-      for (let row = 0, y = GROUND + 38; y < this.H - 42; row++, y += 23) for (let k = 0; k < wide / 27; k++) seats.push([((((k + (row % 2) / 2) * 27 - r.d * PX * 0.35) % wide) + wide) % wide - 20, -y])
+      for (let row = 0, y = GROUND + 38; y < this.H - 42; row++, y += 23) for (let k = 0; k < wide / 27; k++) seats.push([((((k + (row % 2) / 2) * 27 - r.d * PX * 0.35) % wide) + wide) % wide - this.field.x - 20, -y])
       this.facing(ctx, 0, 0, pl, () => {
         ctx.beginPath()
-        ctx.rect(-6, -this.H + 34, this.W + 12, this.H - GROUND - 60)
+        ctx.rect(-this.field.x - 6, -this.H + 34, this.w + 12, this.H - GROUND - 60)
         ctx.clip()
         fans(ctx, seats, t, r.d > RACE * 0.75 ? 1 : 0.25)
-        box(ctx, -8, -this.H, this.W + 16, this.H - GROUND - 16, 'rgba(58,70,140,0.35)')
+        box(ctx, -this.field.x - 6, -this.H, this.w + 12, this.H - GROUND - 16, 'rgba(58,70,140,0.35)')
       })
       // Lane marks slide by to show the speed; the finish line is a checkered strip.
       for (let m = Math.floor(r.d - 12); m < r.d + 16; m++) {
@@ -64,7 +65,7 @@ export class Hurdles extends Scene {
         const a = this.at(pl, RACE, -1 + k * 0.25), b = this.at(pl, RACE, -0.75 + k * 0.25)
         seg(ctx, a.x, a.y, b.x, b.y, k % 2 ? C.ink : C.white, 8)
       }
-      if (Math.abs(fin.x - this.at(pl, r.d).x) < this.W) {
+      if (Math.abs(fin.x - this.at(pl, r.d).x) < this.w) {
         const top = this.at(pl, RACE, 3)
         seg(ctx, fin.x, fin.y, top.x, top.y, C.ink, 3)
       }

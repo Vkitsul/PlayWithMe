@@ -21,9 +21,9 @@ export class LongJump extends Scene {
     this.vista(ctx, 74)
     for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
       const b = this.W * BOARD
-      box(ctx, 8, -90, this.W - 16, 34, '#D9744F', { stroke: C.ink, line: 4, r: 8 })
-      for (let x = 26; x < b - 30; x += 40) seg(ctx, x, -73, x + 20, -73, 'rgba(255,255,255,0.6)', 3)
-      box(ctx, b + 6, -90, this.W - b - 16, 34, '#F2D27A', { stroke: C.ink, line: 4, r: 8 })
+      box(ctx, -this.field.x - 6, -90, this.w + 12, 34, '#D9744F', { stroke: C.ink, line: 4, r: 0 })
+      for (let x = -14; x < b - 30; x += 40) seg(ctx, x, -73, x + 20, -73, 'rgba(255,255,255,0.6)', 3)
+      box(ctx, b + 6, -90, this.w - this.field.x - b, 34, '#F2D27A', { stroke: C.ink, line: 4, r: 0 })
       box(ctx, b - 5, -94, 10, 40, C.white, { stroke: C.ink, line: 3, r: 3 })
     })
   }

@@ -18,17 +18,18 @@ export class TripleJump extends Scene {
 
   drawStatic(ctx) {
     this.ground(ctx, 'meadow')
+    const left = -this.field.x - 6, wide = this.w + 12, right = left + wide
     for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
       // The stand behind the track, its wall hung with pennants.
-      box(ctx, -8, -this.H + 6, this.W + 16, this.H - LANE - 36, '#5A6BB8', { stroke: C.ink, line: 4, r: 0 })
-      box(ctx, -8, -LANE - 52, this.W + 16, 24, '#F5F0FF', { stroke: C.ink, line: 4, r: 0 })
-      for (let x = 14, k = 0; x < this.W; x += 26, k++) seg(ctx, x - 6, -LANE - 40, x + 6, -LANE - 40, FANS[k % FANS.length], 9)
-      box(ctx, -8, -LANE - 24, this.W + 16, 58, '#D9744F', { stroke: C.ink, line: 4, r: 0 })
-      for (const y of [-14, 24]) seg(ctx, -8, -LANE + y, PIT, -LANE + y, 'rgba(255,255,255,0.75)', 3)
-      box(ctx, PIT, -LANE - 24, this.W - PIT + 8, 58, '#F2D49B', { stroke: C.ink, line: 4, r: 0 })
+      box(ctx, left, -this.H, wide, this.H - LANE - 30, '#5A6BB8', { stroke: C.ink, line: 4, r: 0 })
+      box(ctx, left, -LANE - 52, wide, 24, '#F5F0FF', { stroke: C.ink, line: 4, r: 0 })
+      for (let x = -38, k = 0; x < right; x += 26, k++) seg(ctx, x - 6, -LANE - 40, x + 6, -LANE - 40, FANS[k % FANS.length], 9)
+      box(ctx, left, -LANE - 24, wide, 58, '#D9744F', { stroke: C.ink, line: 4, r: 0 })
+      for (const y of [-14, 24]) seg(ctx, left, -LANE + y, PIT, -LANE + y, 'rgba(255,255,255,0.75)', 3)
+      box(ctx, PIT, -LANE - 24, right - PIT, 58, '#F2D49B', { stroke: C.ink, line: 4, r: 0 })
       // Raked sand, with the metres written along the far edge.
-      for (let y = -6; y < 32; y += 7) seg(ctx, PIT + 7, -LANE + y, this.W + 4, -LANE + y, 'rgba(190,140,70,0.35)', 2)
-      for (let m = 11; BOARD + m * PX < this.W - 6; m++) {
+      for (let y = -6; y < 32; y += 7) seg(ctx, PIT + 7, -LANE + y, right, -LANE + y, 'rgba(190,140,70,0.35)', 2)
+      for (let m = 11; BOARD + m * PX < right - 20; m++) {
         seg(ctx, BOARD + m * PX, -LANE - 22, BOARD + m * PX, -LANE - (m % 2 ? 17 : 13), C.ink, 2)
         if (m % 2 === 0) label(ctx, `${m}`, BOARD + m * PX, -LANE - 5, 11, { fill: C.ink, outline: null })
       }
@@ -118,9 +119,9 @@ export class TripleJump extends Scene {
     for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
       const me = this.p[pl], t = this.time - me.t0, glad = me.phase === 'air' ? 1 : 0.25
       const seats = []
-      for (let row = 0, y = LANE + 62; y < this.H - 6; row++, y += 24) for (let x = 12 + (row % 2) * 13; x < this.W; x += 27) seats.push([x, -y])
+      for (let row = 0, y = LANE + 62; y < this.H - 6; row++, y += 24) for (let x = -42 + (row % 2) * 13; x < this.w - this.field.x + 10; x += 27) seats.push([x, -y])
       fans(ctx, seats, this.time, glad)
-      box(ctx, -8, -this.H + 8, this.W + 16, this.H - LANE - 62, 'rgba(58,70,140,0.32)')
+      box(ctx, -this.field.x - 6, -this.H, this.w + 12, this.H - LANE - 54, 'rgba(58,70,140,0.32)')
       for (const x of me.dents) {
         ctx.beginPath()
         ctx.ellipse(x, -LANE + 20, 15, 7, 0, 0, Math.PI * 2)

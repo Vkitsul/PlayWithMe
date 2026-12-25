@@ -99,9 +99,9 @@ export class HighJump extends Scene {
       const r = this.run[pl], m = this.p[pl], y = -base - this.bar * scale + 18, off = r.off !== null && r.off !== Infinity
       // Seen a little from above: a lined run-up, the take-off board, a deep mat, and a bar between two posts.
       const fell = r.off === Infinity || (off && r.t - r.at > 0.45 && r.h < this.bar), drop = fell ? r.t - r.at - (off ? 0.45 : 0) : 0, soft = off && r.t - r.at > 0.88 ? Math.exp(-(r.t - r.at - 0.88) * 5) * Math.abs(Math.cos((r.t - r.at - 0.88) * 14)) * 9 : 0
-      box(ctx, 8, floor - 6, this.W - 16, 50, 'rgba(36,20,10,0.25)', { r: 12 })
-      box(ctx, 8, floor - 12, this.W - 16, 50, '#D9744F', { stroke: C.ink, line: 4, r: 12 })
-      for (const y of [4, 21]) seg(ctx, 18, floor + y, BAR - 14, floor + y, 'rgba(255,255,255,0.55)', 2.5)
+      box(ctx, -this.field.x - 6, floor - 6, this.w + 12, 50, 'rgba(36,20,10,0.25)', { r: 0 })
+      box(ctx, -this.field.x - 6, floor - 12, this.w + 12, 50, '#D9744F', { stroke: C.ink, line: 4, r: 0 })
+      for (const y of [4, 21]) seg(ctx, -this.field.x, floor + y, BAR - 14, floor + y, 'rgba(255,255,255,0.55)', 2.5)
       box(ctx, MARK - 24, floor - 9, 48, 44, 'rgba(155,227,126,0.75)', { r: 5 })
       box(ctx, MARK - 4, floor - 9, 8, 44, C.white, { stroke: C.ink, line: 2, r: 2 })
       const post = dx => { for (const [w, col] of [[10, C.ink], [5, '#E8ECF7']]) seg(ctx, BAR + dx, floor + dx * 0.8 + 6, BAR + dx, y - 20 + dx * 0.8, col, w); box(ctx, BAR + dx - 9, floor + dx * 0.8 + 3, 18, 7, '#8A93A8', { stroke: C.ink, line: 2.5, r: 3 }) }

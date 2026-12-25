@@ -83,8 +83,8 @@ export class PoleVault extends Scene {
     const k = 34, base = 120, px = this.W - 70, floor = -base + 12
     for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
       const me = this.p[pl], them = this.p[1 - pl], t = this.time - me.t0, bar = -base - this.bar * k
-      box(ctx, 8, floor, this.W - 16, 24, '#D9744F', { stroke: C.ink, line: 4, r: 8 })
-      for (let x = 24; x < px - 40; x += 40) seg(ctx, x, floor + 12, x + 20, floor + 12, 'rgba(255,255,255,0.6)', 3)
+      box(ctx, -this.field.x - 6, floor, this.w + 12, 24, '#D9744F', { stroke: C.ink, line: 4, r: 0 })
+      for (let x = -16; x < px - 40; x += 40) seg(ctx, x, floor + 12, x + 20, floor + 12, 'rgba(255,255,255,0.6)', 3)
       box(ctx, px + 6, floor - 22, this.W - px - 18, 26, '#5B6CE0', { stroke: C.ink, line: 4, r: 8 })
       for (const [w, col] of [[9, C.ink], [4, C.white]]) seg(ctx, px, floor, px, bar - 18, col, w)
       // Touched on the way over, the bar drops off its pegs, end over end.

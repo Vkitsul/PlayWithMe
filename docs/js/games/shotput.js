@@ -64,7 +64,7 @@ export class ShotPut extends Scene {
     for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
       const me = this.p[pl], x0 = 40, t = this.time - me.t0, them = this.p[1 - pl].throws, aiming = !me.fly && me.throws.length < THROWS
       // Seen from the side: the sandy landing strip with its metre marks, and flags at the throws so far.
-      box(ctx, 12, -floor, this.W - 24, 46, '#E7C68C', { stroke: C.ink, line: 4, r: 12 })
+      box(ctx, -this.field.x - 6, -floor, this.w + 12, 46, '#E7C68C', { stroke: C.ink, line: 4, r: 0 })
       box(ctx, 16, -floor + 3, 52, 14, '#CFCBD8', { r: 6 })
       for (let m = 5; m <= 20; m += 5) {
         seg(ctx, x0 + m * k, -floor + 4, x0 + m * k, -floor + 18, C.white, 3)
