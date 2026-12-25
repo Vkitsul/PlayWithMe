@@ -2,7 +2,7 @@
 // rectangle covers. Drag from corner to corner to draw a box; tap a box to rub it out.
 
 import { buzz, sfx } from '../engine.js'
-import { C, box, label } from '../draw.js'
+import { C, box, disc, label, seg } from '../draw.js'
 import { Solo } from '../solo.js'
 
 export const COLS = 6, ROWS = 8
@@ -63,7 +63,11 @@ export class BoxSplit extends Solo {
     this.backdrop(ctx, 'courtyard')
     const k = this.k
     box(ctx, this.ox - 8, this.oy - 4, COLS * k + 16, ROWS * k + 16, 'rgba(36,33,59,0.3)', { r: 16 })
-    box(ctx, this.ox - 8, this.oy - 8, COLS * k + 16, ROWS * k + 16, '#FFFDF4', { stroke: C.ink, line: 4, r: 16 })
+    box(ctx, this.ox - 8, this.oy - 8, COLS * k + 16, ROWS * k + 16, '#F4E6CC', { stroke: C.ink, line: 4, r: 16 })
+    // A quilt to be pieced together: linen backing with a running stitch along its hem.
+    ctx.setLineDash([7, 6])
+    box(ctx, this.ox - 3, this.oy - 3, COLS * k + 6, ROWS * k + 6, null, { stroke: '#D09A6A', line: 2.5, r: 12 })
+    ctx.setLineDash([])
     for (let i = 0; i <= COLS; i++) box(ctx, this.ox + i * k - 1, this.oy, 2, ROWS * k, 'rgba(36,33,59,0.15)')
     for (let i = 0; i <= ROWS; i++) box(ctx, this.ox, this.oy + i * k - 1, COLS * k, 2, 'rgba(36,33,59,0.15)')
   }
@@ -106,16 +110,44 @@ export class BoxSplit extends Solo {
     }
   }
 
+  /** A patch of printed cloth, stitched down all round; it puffs up as it is sewn on. */
+  patch(ctx, o, x, y, w, h) {
+    const kind = (o.c + o.r * 2 + o.w) % 4
+    ctx.save()
+    ctx.beginPath()
+    ctx.roundRect(x + 2, y + 2, w - 4, h - 4, 8)
+    ctx.clip()
+    if (kind === 0) for (let a = 9; a < w; a += 18) for (let b = 9; b < h; b += 18) disc(ctx, x + a, y + b, 3.4, 'rgba(255,255,255,0.65)', 0, false)
+    else if (kind === 1) for (let a = -h; a < w; a += 15) seg(ctx, x + a, y + h, x + a + h, y, 'rgba(255,255,255,0.42)', 5)
+    else if (kind === 2) {
+      for (let a = 10; a < w; a += 20) seg(ctx, x + a, y, x + a, y + h, 'rgba(255,255,255,0.4)', 7)
+      for (let b = 10; b < h; b += 20) seg(ctx, x, y + b, x + w, y + b, 'rgba(255,255,255,0.4)', 7)
+    } else for (let a = 11; a < w; a += 22) for (let b = 11; b < h; b += 22) {
+      for (let n = 0; n < 4; n++) disc(ctx, x + a + Math.cos(n * 1.571) * 3.6, y + b + Math.sin(n * 1.571) * 3.6, 3, 'rgba(255,255,255,0.75)', 0, false)
+      disc(ctx, x + a, y + b, 2.2, '#FFC93D', 0, false)
+    }
+    seg(ctx, x + 6, y + 4, x + w - 6, y + 4, 'rgba(255,255,255,0.55)', 4)
+    seg(ctx, x + 6, y + h - 4, x + w - 6, y + h - 4, 'rgba(36,33,59,0.18)', 5)
+    ctx.restore()
+    ctx.setLineDash([6, 5])
+    box(ctx, x + 6, y + 6, w - 12, h - 12, null, { stroke: 'rgba(36,33,59,0.55)', line: 2, r: 6 })
+    ctx.setLineDash([])
+  }
+
   draw(ctx) {
     const k = this.k, { clues } = this.p
     const shown = this.drag ? [...this.boxes, { ...this.rect(this.drag.from, this.drag.to), live: true }] : this.boxes
     for (const o of shown) {
       const ok = fits(clues, o), x = this.ox + o.c * k + 3, y = this.oy + o.r * k + 3
       box(ctx, x, y, o.w * k - 6, o.h * k - 6, o.live ? 'rgba(79,180,255,0.25)' : ok ? o.tint : 'rgba(255,255,255,0.6)', { stroke: o.live ? C.blue : ok ? C.ink : '#FF5A6B', line: 3, r: 10 })
+      if (ok && !o.live) this.patch(ctx, o, x, y, o.w * k - 6, o.h * k - 6)
       if (o.live) label(ctx, `${o.w * o.h}`, x + o.w * k - 18, y + 12, 14, { fill: C.blue })
     }
     for (const [i, n] of clues) {
       const x = this.ox + (i % COLS + 0.5) * k, y = this.oy + (Math.floor(i / COLS) + 0.5) * k
+      // Each number is sewn on as a button.
+      disc(ctx, x, y + 2, k * 0.33, 'rgba(36,33,59,0.25)', 0, false)
+      disc(ctx, x, y, k * 0.33, '#FFFDF4', 2.5, false)
       label(ctx, `${n}`, x, y, k * 0.45, { fill: C.ink, outline: null })
     }
     const covered = this.boxes.reduce((n, o) => n + o.w * o.h, 0)
