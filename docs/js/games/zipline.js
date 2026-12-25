@@ -3,7 +3,7 @@
 // First to the end.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, disc, label, scenery, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 
 export const WIRES = 4, LONG = 900, SAFE = 130, BRAKE = 420, CRASH = 4, REST = 0.7, CREEP = 40
 
@@ -20,7 +20,7 @@ export class ZipLine extends Scene {
 
   drawStatic(ctx) {
     this.ground(ctx, 'meadow')
-    for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => scenery(ctx, -this.field.x - 6, this.w - this.field.x + 6, -this.H, -58, 0))
+    this.vista(ctx, 58)
   }
 
   touchDown(id, x, y, pl) { this.p[pl].ids.add(id) }

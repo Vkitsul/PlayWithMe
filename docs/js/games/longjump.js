@@ -18,6 +18,7 @@ export class LongJump extends Scene {
 
   drawStatic(ctx) {
     this.ground(ctx, 'meadow')
+    this.vista(ctx, 74)
     for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
       const b = this.W * BOARD
       box(ctx, 8, -90, this.W - 16, 34, '#D9744F', { stroke: C.ink, line: 4, r: 8 })

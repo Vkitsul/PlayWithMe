@@ -32,6 +32,7 @@ export class CraneDrop extends Scene {
 
   drawStatic(ctx) {
     this.ground(ctx, 'railway')
+    this.vista(ctx, TRUCK_Y - 14)
     for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
       // The road the lorries come along, and the crane's bridge on two towers.
       box(ctx, -40, -TRUCK_Y + 12, this.W + 80, 40, '#6B6F85', { stroke: C.ink, line: 4, r: 0 })

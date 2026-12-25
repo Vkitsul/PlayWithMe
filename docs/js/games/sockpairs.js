@@ -30,6 +30,7 @@ export class SockPairs extends Scene {
 
   drawStatic(ctx) {
     this.ground(ctx, 'garden')
+    this.vista(ctx, 52)
     // The washing lines the socks blow off, sagging between their posts, pegs left behind.
     for (const pl of PLAYERS) this.facing(ctx, this.W / 2, this.H - 26, pl, () => {
       const w = this.W / 2 - 18, sag = u => 14 * (1 - u * u)

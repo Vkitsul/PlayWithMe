@@ -26,7 +26,10 @@ export class Sunflower extends Scene {
     this.t0 = null
   }
 
-  drawStatic(ctx) { this.ground(ctx, 'garden') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'garden')
+    this.vista(ctx, 48, false)
+  }
 
   /** The weather now: 'sun', 'rain' or null, and what is coming soon. */
   sky(t) {

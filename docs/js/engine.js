@@ -6,7 +6,7 @@
 
 import { World } from './physics.js'
 import { disposeScene } from './three-kit.js'
-import { C, FONT, PLAYER_COLOR, blinking, box, label, ribbon, wrapLines, nextFrame } from './draw.js'
+import { C, FONT, PLAYER_COLOR, blinking, box, label, nextFrame, ribbon, scenery, wrapLines } from './draw.js'
 import { sfx } from './sound.js'
 import { store } from './store.js'
 import { drawAmbience } from './ambience.js'
@@ -256,6 +256,11 @@ export class Scene {
     }
     paint()
     ctx.restore()
+  }
+
+  /** Sky and hills behind each half of a game seen from the side, standing on the ground at local height `base`. */
+  vista(ctx, base, sun) {
+    for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => scenery(ctx, -this.field.x - 6, this.w - this.field.x + 6, -this.H, -base, 0, sun))
   }
 
   /** Goes over both players and keeps what is drawn for each one inside their own half. */

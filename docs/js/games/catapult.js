@@ -20,7 +20,10 @@ export class Catapult extends Scene {
     this.p = PLAYERS.map(() => ({ hold: null, shots: [], fly: null, last: null }))
   }
 
-  drawStatic(ctx) { this.ground(ctx, 'meadow') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'meadow')
+    this.vista(ctx, 96)
+  }
 
   /** Side view across the half: the catapult on the left, distance to the right. */
   get x0() { return 30 }
@@ -85,8 +88,8 @@ export class Catapult extends Scene {
     const sx = d => this.x0 + (d / FAR) * (this.W - this.x0 - 30)
     for (const pl of this.halves(ctx)) this.facing(ctx, 0, 0, pl, () => {
       const me = this.p[pl], y = -112, fresh = me.last && this.time - me.last.at < 1.1
-      box(ctx, 8, y, this.W - 16, 34, '#B57A4A', { stroke: C.ink, line: 4, r: 10 })
-      box(ctx, 11, y + 2, this.W - 22, 9, '#7CC85A', { r: 4 })
+      box(ctx, -this.field.x - 8, y, this.w + 16, 34, '#B57A4A', { stroke: C.ink, line: 4, r: 0 })
+      box(ctx, -this.field.x - 8, y + 2, this.w + 16, 9, '#7CC85A')
       for (const s of me.shots) if (!s.hit) disc(ctx, sx(s.d), y + 3, 7, '#8A5A34', 0, false)
       if (fresh) this.tower(ctx, sx(this.towers[me.shots.length - 1]), y, me.last.hit ? me.last.at : null)
       else if (me.shots.length < THROWS) this.tower(ctx, sx(this.towers[me.shots.length]), y, null)

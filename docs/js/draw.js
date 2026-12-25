@@ -774,10 +774,10 @@ export function infield(ctx, pts, clear) {
 }
 
 /** Sky, sun, clouds and rolling hills from `top` down to `base`, sliding by at their own pace as `shift` grows. */
-export function scenery(ctx, left, right, top, base, shift) {
+export function scenery(ctx, left, right, top, base, shift, sun = true) {
   const far = right - left + 80
   box(ctx, left, top - 6, right - left, base - top + 6, '#A9DDF7')
-  disc(ctx, right - 62, top + 62, 22, '#FFE27A', 0, false)
+  if (sun) disc(ctx, right - 62, top + 62, 22, '#FFE27A', 0, false)
   for (let k = 0; k < 5; k++) {
     const u = ((((k * 137 - shift * 0.08) % far) + far) % far) + left - 40, v = top + 44 + ((k * 67) % 120)
     for (const [a, b, r] of [[-17, 3, 11], [0, -5, 16], [18, 3, 12]]) disc(ctx, u + a, v + b, r, '#FFFFFF', 0, false)

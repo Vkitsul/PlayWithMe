@@ -21,7 +21,10 @@ export class Pinwheel extends Scene {
 
   begin() { this.t0 = this.time }
 
-  drawStatic(ctx) { this.ground(ctx, 'meadow') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'meadow')
+    this.vista(ctx, 70)
+  }
 
   band() { return this.bands[Math.floor((this.time - this.t0) / SHIFT) % this.bands.length] }
 

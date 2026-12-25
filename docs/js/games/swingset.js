@@ -2,7 +2,7 @@
 // you lose height. First to swing level with the top bar wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, disc, label, scenery, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 
 export const GOAL = Math.PI / 2, START = 0.25
 const RATE = 3.2, DAMP = 0.015
@@ -20,7 +20,7 @@ export class SwingSet extends Scene {
 
   drawStatic(ctx) {
     this.ground(ctx, 'meadow')
-    for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => scenery(ctx, -this.field.x - 6, this.w - this.field.x + 6, -this.H, -36, 0))
+    this.vista(ctx, 36)
   }
 
   /** Swing angle; |cos| of the phase is how near the middle of a swing it is. */

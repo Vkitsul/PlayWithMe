@@ -19,7 +19,10 @@ export class BubbleWand extends Scene {
 
   limit() { return LOW + Math.random() * (HIGH - LOW) }
 
-  drawStatic(ctx) { this.ground(ctx, 'meadow') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'meadow')
+    this.vista(ctx, 56)
+  }
 
   touchDown(id, x, y, pl) {
     const me = this.p[pl]

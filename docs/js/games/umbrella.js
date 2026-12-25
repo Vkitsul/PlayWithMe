@@ -3,7 +3,7 @@
 // blob wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, circle, label, runner, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, circle, label, runner, seg } from '../draw.js'
 
 export const TIME = 40, FALL = 260, HEAD = 62, CANOPY = 150, WIDE = 44, BODY = 18
 
@@ -27,7 +27,12 @@ export class Umbrella extends Scene {
     this.t0 = null
   }
 
-  drawStatic(ctx) { this.ground(ctx, 'city') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'meadow')
+    this.vista(ctx, 48, false)
+    // A grey day.
+    for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => box(ctx, -this.field.x - 6, -this.H, this.w + 12, this.H - 48, 'rgba(92,104,140,0.5)'))
+  }
 
   touchDown(id, x, y, pl) { this.aim[pl] = Math.max(30, Math.min(this.W - 30, this.lp(x, y, pl).x)) }
   touchMove(id, x, y, pl) { this.touchDown(id, x, y, pl) }
