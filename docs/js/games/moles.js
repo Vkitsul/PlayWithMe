@@ -1,15 +1,15 @@
 // Mole Mash: both players get the same moles at the same moment in their own garden. Golden ones are
-// worth 3, hedgehogs cost 2. Most points after 30 seconds wins.
+// worth 3, hedgehogs cost 2, and one in a hard hat takes two bops for 2 points. Most points after 30 seconds wins.
 
 import { Scene, PLAYERS, leader, buzz, sfx } from '../engine.js'
 import { C, box } from '../draw.js'
 import { THREE, View3D, Pieces, blob, toon, outline } from '../three-kit.js'
 
 const DURATION = 30
-const KINDS = { mole: { points: 1, color: '#B97A4A' }, gold: { points: 3, color: '#FFC93D' }, hog: { points: -2, color: '#6E7192' } }
+const KINDS = { mole: { points: 1, color: '#B97A4A' }, gold: { points: 3, color: '#FFC93D' }, hog: { points: -2, color: '#6E7192' }, hard: { points: 0, color: '#B97A4A' }, bare: { points: 2, color: '#B97A4A' } }
 
 export class MoleMash extends Scene {
-  get hint() { return 'Bop the moles · gold is 3 · leave the spiky ones alone' }
+  get hint() { return 'Bop the moles · gold is 3 · hard hats take two bops · leave the spiky ones alone' }
 
   build() {
     this.timeLeft = DURATION
@@ -62,6 +62,12 @@ export class MoleMash extends Scene {
       const nose = outline(new THREE.Mesh(new THREE.SphereGeometry(this.r * 0.15, 12, 8), toon('#FF9EB8')), [1.25, 1.25, 1.25])
       nose.position.set(0, this.r * 1.98, this.r * 0.02)
       g.face.add(nose)
+      if (kind === 'hard') {
+        const hat = outline(new THREE.Mesh(new THREE.SphereGeometry(this.r * 0.8, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), toon('#FF9F43')), [1.12, 1.12, 1.12])
+        hat.position.set(0, this.r * 1.25, -this.r * 0.55)
+        hat.rotation.x = -0.75
+        g.add(hat)
+      }
     }
     return g
   }
@@ -92,6 +98,14 @@ export class MoleMash extends Scene {
     const i = this.up[pl].findIndex((m, k) => m && m.hitAt === undefined && Math.hypot(l.x - this.hole(k).x, l.y - this.hole(k).y) < this.r * 1.45)
     if (i < 0) return
     const m = this.up[pl][i], p = KINDS[m.kind].points, at = this.hole(i)
+    if (m.kind === 'hard') {
+      // The hat flies off; the mole is dazed for a moment longer.
+      const c = this.sp(at.x, at.y, pl)
+      Object.assign(m, { kind: 'bare', stay: m.stay + 0.45 })
+      this.spark(c.x, c.y, 0.7, '#FF9F43')
+      sfx('tap')
+      return buzz(12)
+    }
     m.hitAt = this.time
     this.score[pl] += p
     this.pop(p > 0 ? `+${p}` : String(p), { players: [pl], at, size: 34, color: p > 0 ? C.yellow : C.red, hold: 0.15 })
@@ -119,8 +133,8 @@ export class MoleMash extends Scene {
     const free = [...Array(9).keys()].filter(i => !this.up[0][i] && !this.up[1][i])
     if (!free.length) return
     const i = free[Math.floor(Math.random() * free.length)], roll = Math.random()
-    const kind = roll < 0.1 ? 'gold' : roll < 0.28 ? 'hog' : 'mole'
-    const stay = (kind === 'gold' ? 0.85 : 1.25) - rush * 0.35
+    const kind = roll < 0.1 ? 'gold' : roll < 0.28 ? 'hog' : roll < 0.45 ? 'hard' : 'mole'
+    const stay = (kind === 'gold' ? 0.85 : 1.25) - rush * 0.35 + (kind === 'hard' ? 0.2 : 0)
     for (const pl of PLAYERS) this.up[pl][i] = { kind, t0: this.time, stay }
     sfx('tick')
   }
