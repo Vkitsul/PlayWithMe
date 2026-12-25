@@ -24,9 +24,10 @@ export class LadderToss extends Scene {
 
   drawStatic(ctx) {
     this.ground(ctx, 'meadow')
+    this.vista(ctx, 52)
     for (const pl of PLAYERS) {
-      const a = this.sp(this.W / 2 - HALF, this.H * 0.56, pl), b = this.sp(this.W / 2 - HALF, this.H * 0.92, pl)
-      const c = this.sp(this.W / 2 + HALF, this.H * 0.56, pl), d = this.sp(this.W / 2 + HALF, this.H * 0.92, pl)
+      const a = this.sp(this.W / 2 - HALF, 50, pl), b = this.sp(this.W / 2 - HALF, this.H * 0.92, pl)
+      const c = this.sp(this.W / 2 + HALF, 50, pl), d = this.sp(this.W / 2 + HALF, this.H * 0.92, pl)
       for (const [p, q] of [[a, b], [c, d]]) seg(ctx, p.x, p.y, q.x, q.y, C.ink, 15), seg(ctx, p.x, p.y, q.x, q.y, '#D99A5B', 9)
       RUNGS.forEach((r, k) => {
         const p = this.sp(this.W / 2 - HALF, r * this.H, pl), q = this.sp(this.W / 2 + HALF, r * this.H, pl), t = this.sp(this.W / 2 + HALF + 18, r * this.H, pl)

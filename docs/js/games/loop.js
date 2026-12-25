@@ -2,7 +2,7 @@
 // First to finish 5 laps.
 
 import { Scene, PLAYERS, other, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, label } from '../draw.js'
+import { C, PLAYER_COLOR, label, treetop } from '../draw.js'
 import { THREE, View3D, block, toon, outline } from '../three-kit.js'
 import * as rules from '../rules/loop.js'
 
@@ -55,16 +55,11 @@ export class TurboLoop extends Scene {
 
   drawStatic(ctx) {
     this.ground(ctx, 'railway')
-    // Bushes outside the road.
+    // Trees beside the road.
     for (let i = 0; i < 40; i++) {
       const x = ((i * 97) % 100) / 100 * this.w, y = ((i * 61) % 100) / 100 * this.h
       if (this.tr.pts.some(p => Math.hypot(p.x + this.w / 2 - x, p.y + this.midY - y) < ROAD * 0.72)) continue
-      for (const [dx, dy, r, fill] of [[2, 4, 11, 'rgba(36,33,59,0.22)'], [0, 0, 11, '#4FA356'], [-3, -3, 5, '#79C77A']]) {
-        ctx.beginPath()
-        ctx.arc(x + dx, y + dy, r, 0, Math.PI * 2)
-        ctx.fillStyle = fill
-        ctx.fill()
-      }
+      treetop(ctx, x, y, 11 + (i % 4))
     }
     ctx.lineCap = 'butt'
     ctx.lineJoin = 'round'
