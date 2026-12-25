@@ -1,6 +1,6 @@
 // Col (rules in rules/col.js): color a square, never next to your own color. Color the last one to win.
 
-import { C, PLAYER_COLOR, box } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc } from '../draw.js'
 import { TurnBoard } from './turnboard.js'
 import * as rules from '../rules/col.js'
 
@@ -9,7 +9,7 @@ const { COLS, ROWS } = rules
 export class Col extends TurnBoard {
   get rules() { return rules }
   get count() { return COLS * ROWS }
-  get hint() { return 'Color a square, never beside one of your own · color the last square to win' }
+  get hint() { return 'Plant a square, never beside one of your own · plant the last bed to win' }
 
   setup() {
     this.cell = Math.min((this.W - 24) / COLS, (this.field.h - 260) / ROWS, 64)
@@ -30,10 +30,16 @@ export class Col extends TurnBoard {
 
   piece(ctx, x, y, v) {
     const k = this.cell
+    // A flower bed in the player's color: four blooms nodding over dark soil.
     box(ctx, x - k / 2 + 3, y - k / 2 + 3, k - 6, k - 6, PLAYER_COLOR[v], { stroke: C.ink, line: 3, r: 8 })
-    box(ctx, x - k / 2 + 8, y - k / 2 + 7, k - 16, (k - 16) * 0.3, 'rgba(255,255,255,0.3)', { r: 4 })
+    box(ctx, x - k / 2 + 7, y - k / 2 + 7, k - 14, k - 14, '#3F7F45', { r: 6 })
+    for (let n = 0; n < 4; n++) {
+      const fx = x + (n % 2 ? 1 : -1) * k * 0.19 + Math.sin(this.time * 1.6 + n + x) * 1.2, fy = y + (n > 1 ? 1 : -1) * k * 0.19
+      for (let p = 0; p < 5; p++) disc(ctx, fx + Math.cos(p * 1.257 + n) * k * 0.09, fy + Math.sin(p * 1.257 + n) * k * 0.09, k * 0.085, v ? '#FF8A95' : '#7FC4FF', 1.2, false)
+      disc(ctx, fx, fy, k * 0.06, C.yellow, 1.6, false)
+    }
   }
 
-  turnText() { return 'Color a square' }
+  turnText() { return 'Plant a bed' }
   status(pl) { return `${rules.moves({ ...this.s, turn: pl }).length} squares open to you` }
 }

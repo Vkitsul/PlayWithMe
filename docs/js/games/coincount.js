@@ -1,10 +1,10 @@
 // Small Change: a handful of coins on the counter. How much is it? (Scene from Clock Time.)
 
-import { C, disc, label } from '../draw.js'
+import { C, box, coin } from '../draw.js'
 import { ClockTime } from './clocktime.js'
 
 export const COINS = [1, 2, 5, 10, 20, 50]
-const R = { 1: 17, 2: 20, 5: 22, 10: 21, 20: 24, 50: 27 }, COLOR = { 1: '#E39A6B', 2: '#E39A6B', 5: '#E39A6B', 10: '#FFD24A', 20: '#FFD24A', 50: '#FFD24A' }
+const R = { 1: 17, 2: 20, 5: 22, 10: 21, 20: 24, 50: 27 }
 
 /** Five to eight coins lying apart, what they are worth, and three sums that are near it. */
 export function handful(random = Math.random) {
@@ -28,10 +28,17 @@ export class CoinCount extends ClockTime {
   drawStatic(ctx) { this.ground(ctx, 'vault') }
 
   prompt(ctx, pl, a) {
+    // A drawstring cloth with the coins tipped out on it.
+    this.facing(ctx, this.W / 2, 262, pl, () => {
+      box(ctx, -166, -88, 332, 184, 'rgba(20,16,40,0.35)', { r: 34 })
+      box(ctx, -166, -94, 332, 184, '#7A3B63', { stroke: C.ink, line: 4.5, r: 34 })
+      ctx.setLineDash([9, 8])
+      box(ctx, -154, -82, 308, 160, null, { stroke: '#E8B7D2', line: 2.5, r: 26 })
+      ctx.setLineDash([])
+    })
     if (this.live || this.over) for (const c of this.q.coins) {
       const p = this.sp(c.x, c.y, pl)
-      disc(ctx, p.x, p.y, R[c.v], COLOR[c.v], 4)
-      label(ctx, `${c.v}`, p.x, p.y, R[c.v] * 0.95, { angle: a })
+      coin(ctx, p.x, p.y, R[c.v] * (this.wait ? 1 + Math.sin(this.time * 9 + c.x) * 0.06 : 1), c.v, a)
     }
   }
 }

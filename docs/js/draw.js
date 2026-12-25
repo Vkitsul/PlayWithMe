@@ -636,3 +636,16 @@ export function frenchFace(ctx, w, h, rank, suit, fill) {
   court(ctx, rank, fill === C.ink ? '#8C9BE8' : '#FF8A95')
   ctx.restore()
 }
+
+/** A coin worth v with a milled edge; the small ones are copper. */
+export function coin(ctx, x, y, r, v, angle = 0) {
+  const gold = v >= 10
+  disc(ctx, x, y + r * 0.16, r, gold ? '#C98A1E' : '#8F5530', 3, false)
+  disc(ctx, x, y, r, gold ? '#FFC93D' : '#E0A060', 3, false)
+  circle(ctx, x, y, r * 0.76)
+  ctx.lineWidth = 1.8
+  ctx.strokeStyle = gold ? '#D99A1F' : '#A9683A'
+  ctx.stroke()
+  shine(ctx, x, y, r * 0.9)
+  label(ctx, String(v), x, y, r * 0.86, { angle, fill: C.ink, outline: null })
+}

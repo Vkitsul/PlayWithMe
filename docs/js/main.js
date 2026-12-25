@@ -658,7 +658,7 @@ const SECTIONS = [
     game('Crokinole', 'Flick for the hole', '#F2D9AE', 'crokinole', 'Crokinole'),
     game('Paper Soccer', 'Dot to dot to goal', '#FFFDF7', 'papersoccer', 'PaperSoccer'),
     game('Vector Race', 'Speed carries over', '#5C6370', 'vectorrace', 'VectorRace'),
-    game('Phutball', 'Jump the men', '#E9C99A', 'phutball', 'Phutball'),
+    game('Phutball', 'Jump the cones', '#E9C99A', 'phutball', 'Phutball'),
     game('Ming Mang', 'Trap and turn', '#E9C99A', 'mingmang', 'MingMang'),
     game('Four Field Kono', 'Jump your own', '#F2D9AE', 'fourkono', 'FourFieldKono'),
     game('Crosslinks', 'Plank by plank', '#E9D3A6', 'crosslinks', 'Crosslinks'),

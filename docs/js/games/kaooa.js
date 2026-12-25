@@ -32,11 +32,44 @@ export class Kaooa extends TurnBoard {
   }
 
   piece(ctx, x, y, v, i) {
-    if (v === this.s.crows) return blob(ctx, x, y, this.r * 0.85, PLAYER_COLOR[v], { angle: this.angle(v), blink: (this.time + i * 0.37) % 4 > 3.88 })
-    // The vulture: big, with a hooked orange beak.
-    blob(ctx, x, y, this.r * 1.15, PLAYER_COLOR[v], { angle: this.angle(v), mood: 'happy' })
-    const up = v ? -1 : 1
-    disc(ctx, x, y + up * this.r * 0.55, this.r * 0.3, '#FF8F3A', 2.5)
+    // Birds: wings that beat now and then, a tuft or a ruff, and a beak over the blob's mouth.
+    const crow = v === this.s.crows, r = this.r * (crow ? 0.85 : 1.15), beat = Math.max(0, Math.sin(this.time * 1.3 + i * 2)) ** 8 * Math.sin(this.time * 22) * 0.35
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate(this.angle(v))
+    ctx.lineJoin = 'round'
+    ctx.strokeStyle = C.ink
+    for (const e of [-1, 1]) {
+      ctx.save()
+      ctx.scale(e, 1)
+      ctx.rotate(beat)
+      ctx.beginPath()
+      ctx.moveTo(r * 0.5, -r * 0.4)
+      for (const [u, w] of [[1.75, -0.65], [1.6, -0.1], [1.4, 0.3], [1.05, 0.65], [0.5, 0.6]]) ctx.lineTo(r * u, r * w)
+      ctx.closePath()
+      ctx.fillStyle = crow ? '#3B3654' : '#7A4A2A'
+      ctx.fill()
+      ctx.lineWidth = 3
+      ctx.stroke()
+      ctx.restore()
+    }
+    if (crow) for (const u of [-0.25, 0, 0.25]) seg(ctx, 0, -r * 0.8, u * r, -r * 1.35, C.ink, 3.5)
+    else for (let k = 0; k < 9; k++) { const w = Math.PI * (0.08 + k * 0.105); disc(ctx, Math.cos(w) * r * 0.95, Math.sin(w) * r * 0.95, r * 0.26, '#FFF6E4', 2.5, false) }
+    ctx.restore()
+    blob(ctx, x, y, r, PLAYER_COLOR[v], { angle: this.angle(v), blink: (this.time + i * 0.37) % 4 > 3.88 })
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate(this.angle(v))
+    ctx.beginPath()
+    ctx.moveTo(-r * 0.24, r * 0.16)
+    ctx.lineTo(r * 0.24, r * 0.16)
+    ctx.quadraticCurveTo(r * 0.2, r * 0.6, crow ? 0 : -r * 0.12, r * (crow ? 0.62 : 0.8))
+    ctx.closePath()
+    ctx.fillStyle = '#FF9F3A'
+    ctx.fill()
+    ctx.lineWidth = 2.5
+    ctx.stroke()
+    ctx.restore()
   }
 
   played(m) {

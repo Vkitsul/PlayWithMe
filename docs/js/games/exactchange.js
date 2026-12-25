@@ -2,7 +2,7 @@
 // the last coin back. First to pay the exact price scores; first to five.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, circle, disc, label, shine } from '../draw.js'
+import { C, PLAYER_COLOR, box, coin, disc, label } from '../draw.js'
 
 export const COINS = [1, 2, 5, 10, 20, 50], GOAL = 5
 
@@ -50,25 +50,12 @@ export class ExactChange extends Scene {
     })
   }
 
-  /** A coin with a milled edge; the small ones are copper. */
-  money(ctx, x, y, r, v, a) {
-    const gold = v >= 10
-    disc(ctx, x, y + r * 0.16, r, gold ? '#C98A1E' : '#8F5530', 3, false)
-    disc(ctx, x, y, r, gold ? '#FFC93D' : '#E0A060', 3, false)
-    circle(ctx, x, y, r * 0.76)
-    ctx.lineWidth = 1.8
-    ctx.strokeStyle = gold ? '#D99A1F' : '#A9683A'
-    ctx.stroke()
-    shine(ctx, x, y, r * 0.9)
-    label(ctx, String(v), x, y, r * 0.86, { angle: a, fill: C.ink, outline: null })
-  }
-
   draw(ctx) {
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl), sum = me.tray.reduce((s, c) => s + c.v, 0)
       COINS.forEach((v, k) => {
         const p = this.sp(this.coin(k).x, this.coin(k).y, pl)
-        this.money(ctx, p.x, p.y, 21 + (v >= 10 ? 3 : 0), v, a)
+        coin(ctx, p.x, p.y, 21 + (v >= 10 ? 3 : 0), v, a)
       })
       const tr = this.sp(this.W / 2, 190, pl)
       // A velvet tray with a brass rim; red when there is too much in it.
@@ -83,7 +70,7 @@ export class ExactChange extends Scene {
         ctx.save()
         ctx.translate(p.x, p.y)
         ctx.scale(1, u < 1 ? Math.max(0.15, Math.abs(Math.cos(u * Math.PI * 3))) : 1)
-        this.money(ctx, 0, 0, 18, c.v, a)
+        coin(ctx, 0, 0, 18, c.v, a)
         ctx.restore()
       })
       // What is for sale, with its price tag on a string.
