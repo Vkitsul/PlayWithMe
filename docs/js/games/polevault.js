@@ -20,7 +20,10 @@ export class PoleVault extends Scene {
     this.round()
   }
 
-  drawStatic(ctx) { this.ground(ctx, 'gym') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'gym')
+    this.hall(ctx, 116)
+  }
 
   round() {
     for (const me of this.p) if (!me.out) Object.assign(me, { phase: 'run', t0: this.time, v: 0, h: 0 })

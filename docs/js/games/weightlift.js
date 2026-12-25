@@ -17,7 +17,10 @@ export class Weightlift extends Scene {
 
   build() { this.p = PLAYERS.map(() => ({ k: 0, up: 0, held: -1, tilt: 0, spin: 0, flex: 0, flexV: 0, was: 0 })) }
 
-  drawStatic(ctx) { this.ground(ctx, 'gym') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'gym')
+    this.hall(ctx, 112)
+  }
 
   touchDown(id, x, y, pl) {
     const me = this.p[pl]

@@ -263,6 +263,26 @@ export class Scene {
     for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => scenery(ctx, -this.field.x - 6, this.w - this.field.x + 6, -this.H, -base, 0, sun))
   }
 
+  /** The wall of a sports hall behind each half of a game seen from the side: tall windows and climbing bars above local height `base`. */
+  hall(ctx, base) {
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
+      const half = this.w / 2 + 6, top = -this.H - 6, foot = -base, tall = foot - top - 74
+      box(ctx, -half, top, half * 2, foot - top, '#CDE6F3')
+      box(ctx, -half, foot - 34, half * 2, 34, '#8FBBD6')
+      box(ctx, -half, foot - 38, half * 2, 5, '#7FA9C4')
+      box(ctx, -half, foot - 3, half * 2, 4, C.ink)
+      for (const x of [-108, 0, 108]) {
+        box(ctx, x - 33, top + 22, 66, tall, '#EAF7FF', { stroke: '#7FA9C4', line: 4, r: 10 })
+        box(ctx, x - 2, top + 24, 4, tall - 4, '#7FA9C4')
+        for (const u of [1 / 3, 2 / 3]) box(ctx, x - 31, top + 22 + tall * u, 62, 4, '#7FA9C4')
+      }
+      for (const side of [-1, 1]) {
+        for (const x of [side * (half - 12), side * (half - 38)]) box(ctx, x - 3, top + 14, 6, foot - top - 18, '#A8713D')
+        for (let y = top + 24; y < foot - 8; y += 19) box(ctx, Math.min(side * (half - 12), side * (half - 38)), y, 26, 5, '#C98F55', { r: 2 })
+      }
+    })
+  }
+
   /** Goes over both players and keeps what is drawn for each one inside their own half. */
   *halves(ctx) {
     for (const pl of PLAYERS) {

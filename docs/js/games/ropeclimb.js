@@ -14,7 +14,10 @@ export class RopeClimb extends Scene {
 
   build() { this.p = PLAYERS.map(() => ({ h: 0, last: null, slip: -9 })) }
 
-  drawStatic(ctx) { this.ground(ctx, 'gym') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'gym')
+    this.hall(ctx, 34)
+  }
 
   touchDown(id, x, y, pl) {
     const me = this.p[pl]

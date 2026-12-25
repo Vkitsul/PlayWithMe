@@ -24,7 +24,10 @@ export class SpeedStack extends Scene {
 
   build() { this.p = PLAYERS.map(() => ({ step: 0, taps: 0, fumble: 0 })) }
 
-  drawStatic(ctx) { this.ground(ctx, 'gym') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'gym')
+    this.hall(ctx, 100)
+  }
 
   groupX(g) { return this.W * [0.2, 0.5, 0.8][g] }
 

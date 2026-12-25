@@ -37,7 +37,10 @@ export class HighJump extends Scene {
     this.done = false
   }
 
-  drawStatic(ctx) { this.ground(ctx, 'gym') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'gym')
+    this.hall(ctx, 90)
+  }
 
   xAt(t) { return X0 + ((BAR - X0 + 10) * Math.max(0, t)) / RUN }
 
