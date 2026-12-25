@@ -2,7 +2,7 @@
 // for a full load. Reeds slow you down. The same boats for both; most points in forty-five seconds.
 
 import { Scene, PLAYERS, buzz, leader, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, label, lilypad, seg } from '../draw.js'
 
 export const DURATION = 45, ROOM = 3, SPEED = 210
 const JETTY = { x: 189, y: 78, r: 46 }, REEDS = [{ x: 88, y: 178 }, { x: 290, y: 178 }, { x: 189, y: 268 }], REED = 36
@@ -63,7 +63,7 @@ export class PondRescue extends Scene {
       for (const k of [-26, 0, 26]) seg(ctx, j.x + k, j.y - 17, j.x + k, j.y + 17, '#8A5C35', 3)
       for (const r of REEDS) for (let k = 0; k < 9; k++) {
         const a = k * 2.4, d = 8 + (k % 3) * 11, p = this.sp(r.x + Math.cos(a) * d, r.y + Math.sin(a) * d, pl)
-        disc(ctx, p.x, p.y, 9, k % 2 ? '#4F9E5A' : '#6BBB6A', 2.5)
+        lilypad(ctx, p.x, p.y, 10, k)
       }
     }
   }

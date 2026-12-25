@@ -24,7 +24,34 @@ export class Sandcastle extends Scene {
 
   begin() { this.end = this.time + TIME }
 
-  drawStatic(ctx) { this.ground(ctx, 'desert') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'desert')
+    for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
+      // The seaside: sky with clouds and a sail far off, the sea, and the foam where it meets the beach.
+      const left = -this.field.x - 6, wide = this.w + 12, sea = -BASE - 74
+      box(ctx, left, -this.H, wide, this.H + sea, '#A9DDF7')
+      for (const [u, v] of [[0.14, 0.78], [0.55, 0.88], [0.86, 0.7]]) for (const [a, b, r] of [[-17, 3, 11], [0, -5, 16], [18, 3, 12], [0, 6, 10]]) disc(ctx, this.W * u + a, -this.H * v + b, r, '#FFFFFF', 0, false)
+      box(ctx, left, sea, wide, 58, '#3FA7E0')
+      box(ctx, left, sea, wide, 5, '#7CC8EE')
+      for (let k = 0; k < 14; k++) seg(ctx, left + 10 + ((k * 89) % wide), sea + 14 + ((k * 17) % 32), left + 26 + ((k * 89) % wide), sea + 14 + ((k * 17) % 32), 'rgba(255,255,255,0.5)', 3)
+      const x = this.W * 0.2
+      for (const [side, col] of [[-1, '#FFFFFF'], [1, '#FF8FA8']]) {
+        ctx.beginPath()
+        for (const [a, b] of [[side * 2, -30], [side * 2, -4], [side * 15, -4]]) ctx.lineTo(x + a, sea + 6 + b)
+        ctx.closePath()
+        ctx.fillStyle = col
+        ctx.fill()
+        ctx.lineWidth = 2.5
+        ctx.lineJoin = 'round'
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+      }
+      seg(ctx, x - 13, sea + 6, x + 13, sea + 6, C.ink, 8)
+      for (let u = left; u < left + wide; u += 22) disc(ctx, u, sea + 58, 13, '#FFFFFF', 0, false)
+      for (let u = left; u < left + wide; u += 22) disc(ctx, u + 9, sea + 66, 14, '#F8DFA6', 0, false)
+      box(ctx, left, sea + 64, wide, 24, '#F8DFA6')
+    })
+  }
 
   touchDown(id, x, y, pl) {
     const me = this.p[pl]
