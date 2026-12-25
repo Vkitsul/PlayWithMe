@@ -42,7 +42,32 @@ export class BearHunt extends TurnBoard {
   }
 
   piece(ctx, x, y, v, i) {
-    if (v === this.s.hunters) return super.piece(ctx, x, y, v, i)
+    if (v === this.s.hunters) {
+      super.piece(ctx, x, y, v, i)
+      // A hunter's felt hat with a feather.
+      const r = this.r
+      ctx.save()
+      ctx.translate(x, y)
+      ctx.rotate(this.angle(v))
+      seg(ctx, r * 0.45, -r * 0.95, r * 0.95, -r * 1.6, C.ink, 6.5)
+      seg(ctx, r * 0.45, -r * 0.95, r * 0.95, -r * 1.6, '#FFD75E', 3.5)
+      ctx.beginPath()
+      ctx.moveTo(-r * 0.6, -r * 0.62)
+      ctx.quadraticCurveTo(-r * 0.5, -r * 1.45, 0, -r * 1.25)
+      ctx.quadraticCurveTo(r * 0.5, -r * 1.45, r * 0.6, -r * 0.62)
+      ctx.closePath()
+      ctx.fillStyle = '#4F8A4A'
+      ctx.fill()
+      ctx.lineJoin = 'round'
+      ctx.lineWidth = 3
+      ctx.strokeStyle = C.ink
+      ctx.stroke()
+      ctx.beginPath()
+      ctx.ellipse(0, -r * 0.6, r * 0.95, r * 0.2, 0, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.stroke()
+      return ctx.restore()
+    }
     // The bear: bigger, with two round ears and a brown ring in its player's colour.
     const a = this.angle(v)
     for (const k of [-1, 1]) disc(ctx, x + Math.cos(a) * k * 18 + Math.sin(a) * 19, y - Math.cos(a) * 19, 9, '#A8713F', 4, false)
