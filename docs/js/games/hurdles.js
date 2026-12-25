@@ -2,7 +2,7 @@
 // stumble. Both run the same 100 meters with the same nine hurdles; first across the line wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, label, runner, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, fans, label, runner, seg } from '../draw.js'
 
 const RACE = 100, HURDLES = [14, 24, 34, 44, 54, 64, 74, 84, 92], PX = 34, GROUND = 215, RUNNER_X = 0.3
 const GAIN = 1.05, DRAG = 0.75, TOP = 11, JUMP = 8.6, G = 24, CLEAR = 0.85, PAD_Y = 70
@@ -24,7 +24,8 @@ export class Hurdles extends Scene {
   drawStatic(ctx) {
     this.ground(ctx, 'meadow')
     for (const pl of PLAYERS) this.local(ctx, pl, () => {
-      // A striped banner behind the track.
+      // The stand, with a striped banner in front of it.
+      box(ctx, -8, GROUND + 14, this.W + 16, this.H - GROUND - 46, '#5A6BB8', { stroke: C.ink, line: 4, r: 0 })
       for (let k = 0; k < 8; k++) box(ctx, (this.W * k) / 8, GROUND + 4, this.W / 8, 20, k % 2 ? '#5B6CE0' : '#FFF3DE', { stroke: C.ink, line: 3, r: 0 })
       box(ctx, -8, GROUND - 34, this.W + 16, 36, '#D9744F', { stroke: C.ink, line: 4, r: 0 })
       for (const [k, name] of ['L', 'JUMP', 'R'].entries()) {
@@ -42,7 +43,16 @@ export class Hurdles extends Scene {
   draw(ctx) {
     const t = this.time
     for (const pl of PLAYERS) {
-      const r = this.runners[pl]
+      const r = this.runners[pl], seats = [], wide = Math.ceil((this.W + 40) / 27) * 27
+      // The people in the stand slide by more slowly than the track, and jump up for the last metres.
+      for (let row = 0, y = GROUND + 38; y < this.H - 42; row++, y += 23) for (let k = 0; k < wide / 27; k++) seats.push([((((k + (row % 2) / 2) * 27 - r.d * PX * 0.35) % wide) + wide) % wide - 20, -y])
+      this.facing(ctx, 0, 0, pl, () => {
+        ctx.beginPath()
+        ctx.rect(-6, -this.H + 34, this.W + 12, this.H - GROUND - 60)
+        ctx.clip()
+        fans(ctx, seats, t, r.d > RACE * 0.75 ? 1 : 0.25)
+        box(ctx, -8, -this.H, this.W + 16, this.H - GROUND - 16, 'rgba(58,70,140,0.35)')
+      })
       // Lane marks slide by to show the speed; the finish line is a checkered strip.
       for (let m = Math.floor(r.d - 12); m < r.d + 16; m++) {
         if (m % 2) continue
@@ -91,8 +101,8 @@ export class Hurdles extends Scene {
         ctx.strokeStyle = C.ink
         ctx.stroke()
       }
-      const sp = this.sp(this.W - 50, GROUND + 112, pl)
-      label(ctx, `${Math.round(Math.max(0, RACE - r.d))} m`, sp.x, sp.y, 18, { angle: this.angle(pl), alpha: 0.85 })
+      const sp = this.sp(this.W / 2, GROUND - 56, pl)
+      label(ctx, `${Math.round(Math.max(0, RACE - r.d))} m to go`, sp.x, sp.y, 18, { angle: this.angle(pl), alpha: 0.85 })
     }
   }
 

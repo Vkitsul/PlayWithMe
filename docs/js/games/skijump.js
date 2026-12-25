@@ -2,7 +2,7 @@
 // you come down to land cleanly; miss it and you fall and lose distance. Three jumps each; longest total wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, label, runner, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, fir, label, runner, seg } from '../draw.js'
 
 export const JUMPS = 3, LIP = 0.45, SWEET = 50, FLIGHT = 1.6, LAND = 0.35
 
@@ -18,6 +18,16 @@ export class SkiJump extends Scene {
     this.ground(ctx, 'snow')
     const lip = this.W * LIP, top = this.slope(lip)
     for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
+      // Far peaks with snow on their tips, and firs along the run-out.
+      for (const [u, v, w] of [[0.98, 0.62, 120], [0.72, 0.5, 105], [0.5, 0.72, 110]]) for (const [part, col] of [[1, '#BFD8EE'], [0.32, '#FFFFFF']]) {
+        const x = this.W * u, y = this.H * v, h = (y - 50) * part
+        ctx.beginPath()
+        for (const [a, b] of [[-1, 1], [0, 0], [1, 1], [0.45, 0.82], [0.1, 1], [-0.4, 0.8]]) ctx.lineTo(x + a * w * part, -y + b * h)
+        ctx.closePath()
+        ctx.fillStyle = col
+        ctx.fill()
+      }
+      for (const [u, r] of [[0.66, 13], [0.73, 10], [0.83, 14], [0.97, 12]]) fir(ctx, this.W * u, -58, r)
       // The ramp on its trestle, dropping away behind the lip to a long run-out.
       ctx.beginPath()
       for (const [x, y] of [[8, 42], [8, this.slope(8)], [lip, top], [lip + 4, top - 14]]) ctx.lineTo(x, -y)
