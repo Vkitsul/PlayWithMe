@@ -90,11 +90,13 @@ export class BubbleWand extends Scene {
       if (me.r > 0) this.bubble(ctx, pl, this.W / 2, 130 + me.r, me.r, wobble(me.r, me.limit))
       if (me.gone) {
         const t = this.time - me.gone.at
-        if (t < 2) this.bubble(ctx, pl, this.W / 2 + Math.sin(t * 3) * 20, 130 + me.gone.r + t * 140, me.gone.r, 0)
+        if (t < 2) this.bubble(ctx, pl, this.W / 2 + Math.sin(t * 2.2) * 26, 130 + me.gone.r + 150 * (t - 0.25 * (1 - Math.exp(-t * 4))), me.gone.r, 0.35 * Math.exp(-t * 2))
       }
       if (this.time - me.popped < 0.3) {
         const c = this.sp(this.W / 2, 140, pl)
-        for (let k = 0; k < 8; k++) disc(ctx, c.x + Math.cos(k) * 40, c.y + Math.sin(k * 1.7) * 40, 4, '#BFE6FF', 0, false)
+        // The film tears into a ring of droplets that fly out and fall.
+        const f = (this.time - me.popped) / 0.3
+        for (let k = 0; k < 16; k++) { const u = k * 0.393, d = 34 + 46 * f; disc(ctx, c.x + Math.cos(u) * d, c.y + Math.sin(u) * d + f * f * 26 * (pl ? -1 : 1), (k % 3 + 2) * (1 - f * 0.7), k % 2 ? '#BFE6FF' : '#FFD0E4', 0, false) }
       }
       for (const [w, col] of [[11, C.ink], [5.5, C.yellow]]) { circle(ctx, ring.x, ring.y, 14); ctx.lineWidth = w; ctx.strokeStyle = col; ctx.stroke() }
       const t = this.sp(this.W / 2, 30, pl), left = Math.min(ROUNDS, me.round + 1)
@@ -104,17 +106,28 @@ export class BubbleWand extends Scene {
 
   /** A soap bubble with a rainbow sheen; `w` squashes it from side to side as it gets close to popping. */
   bubble(ctx, pl, lx, ly, r, w) {
-    const p = this.sp(lx, ly, pl), f = 1 + Math.sin(this.time * 22) * 0.09 * w
+    const p = this.sp(lx, ly, pl), t = this.time, soft = 0.012 + 0.05 * w
     ctx.save()
     ctx.translate(p.x, p.y)
-    ctx.scale(f, 2 - f)
     ctx.beginPath()
-    ctx.arc(0, 0, r, 0, Math.PI * 2)
-    ctx.fillStyle = 'rgba(191,230,255,0.25)'
+    // Its skin ripples in two waves that never quite line up.
+    for (let k = 0; k < 48; k++) {
+      const u = (k / 48) * Math.PI * 2, d = r * (1 + soft * (Math.sin(u * 2 + t * 9) + 0.6 * Math.sin(u * 3 - t * 13)))
+      ctx.lineTo(Math.cos(u) * d, Math.sin(u) * d)
+    }
+    ctx.closePath()
+    const film = ctx.createRadialGradient(-r * 0.25, -r * 0.3, r * 0.15, 0, 0, Math.max(1, r * 1.1))
+    for (const [at, col] of [[0, 'rgba(255,255,255,0.10)'], [0.55, 'rgba(191,230,255,0.22)'], [0.75, 'rgba(255,190,235,0.42)'], [0.88, 'rgba(255,240,150,0.45)'], [1, 'rgba(120,225,255,0.65)']]) film.addColorStop(at, col)
+    ctx.fillStyle = film
     ctx.fill()
     ctx.lineWidth = 3
-    ctx.strokeStyle = 'rgba(36,33,59,0.55)'
+    ctx.strokeStyle = 'rgba(36,33,59,0.6)'
     ctx.stroke()
+    // A window mirrored in it, bent by the curve.
+    ctx.beginPath()
+    ctx.ellipse(r * 0.42, r * 0.45, r * 0.12, r * 0.2, -0.8, 0, Math.PI * 2)
+    ctx.fillStyle = 'rgba(255,255,255,0.6)'
+    ctx.fill()
     ctx.beginPath()
     ctx.arc(0, 0, r * 0.82, Math.PI * 1.1, Math.PI * 1.45)
     ctx.strokeStyle = 'rgba(255,255,255,0.9)'

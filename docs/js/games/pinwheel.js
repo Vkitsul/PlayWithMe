@@ -3,7 +3,7 @@
 // fill the meter wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 
 export const FILL = 12, DECAY = 0.7, PUSH = 0.012, TOP = 12, BAND = 2.2, SHIFT = 4
 
@@ -52,6 +52,12 @@ export class Pinwheel extends Scene {
   draw(ctx) {
     const low = this.band()
     for (const pl of PLAYERS) {
+      // The harder it spins the more wind streams past.
+      const gust = Math.min(1, this.p[pl].spin / TOP)
+      if (gust > 0.05) for (let i = 0; i < 9; i++) {
+        const u = ((this.time * (0.5 + gust * 1.4) + i * 0.37) % 1.2) - 0.1, y = 165 + ((i * 53) % 150), q = this.sp(u * this.W, y + Math.sin(u * 7 + i) * 7, pl), e = this.sp(u * this.W + 20 + 40 * gust, y + Math.sin(u * 7 + i + 0.5) * 7, pl)
+        seg(ctx, q.x, q.y, e.x, e.y, `rgba(255,255,255,${0.2 + gust * 0.45})`, 3.5)
+      }
       const me = this.p[pl], a = this.angle(pl), c = this.sp(this.W / 2, 240, pl)
       // The speedometer: a bar with the green band on it.
       const g = this.sp(40, 110, pl), w = this.W - 80, x0 = Math.min(g.x, this.sp(this.W - 40, 110, pl).x)
@@ -62,12 +68,22 @@ export class Pinwheel extends Scene {
       disc(ctx, toX(Math.min(TOP, me.spin)), g.y, 11, on ? C.green : PLAYER_COLOR[pl], 3, false)
       // The pinwheel itself.
       const stick = this.sp(this.W / 2, 160, pl)
-      ctx.strokeStyle = C.ink
-      ctx.lineWidth = 6
+      seg(ctx, stick.x, stick.y, c.x, c.y, C.ink, 13)
+      seg(ctx, stick.x, stick.y, c.x, c.y, C.white, 7)
+      for (let k = 0; k < 5; k++) { const y = stick.y + ((c.y - stick.y) * (k + 0.2)) / 5; seg(ctx, c.x - 2, y, c.x + 2, y - 5, PLAYER_COLOR[pl], 4) }
+      // How far the meter has filled runs round the wheel.
       ctx.beginPath()
-      ctx.moveTo(stick.x, stick.y)
-      ctx.lineTo(c.x, c.y)
+      ctx.arc(c.x, c.y, 88, 0, Math.PI * 2)
+      ctx.lineWidth = 10
+      ctx.strokeStyle = 'rgba(36,33,59,0.22)'
       ctx.stroke()
+      if (me.fill) {
+        ctx.beginPath()
+        ctx.arc(c.x, c.y, 88, a - Math.PI / 2, a - Math.PI / 2 + Math.PI * 2 * Math.min(1, me.fill / FILL))
+        ctx.strokeStyle = on ? '#57E07A' : '#FFD75E'
+        ctx.stroke()
+      }
+      if (gust > 0.3) disc(ctx, c.x, c.y, 74, `rgba(255,255,255,${(gust - 0.3) * 0.35})`, 0, false)
       ctx.save()
       ctx.translate(c.x, c.y)
       ctx.rotate(me.turn * Math.PI * 2)
@@ -86,6 +102,17 @@ export class Pinwheel extends Scene {
         ctx.lineWidth = 4
         ctx.strokeStyle = C.ink
         ctx.stroke()
+        // The paper folded over to the middle: a lighter underside, and a glint along the edge.
+        ctx.beginPath()
+        ctx.moveTo(0, 0)
+        ctx.quadraticCurveTo(44, 20, 52, 50)
+        ctx.quadraticCurveTo(24, 34, 0, 0)
+        ctx.closePath()
+        ctx.fillStyle = 'rgba(255,255,255,0.55)'
+        ctx.fill()
+        ctx.lineWidth = 3
+        ctx.stroke()
+        seg(ctx, 30, -7, 58, -3, 'rgba(255,255,255,0.6)', 3.5)
       }
       ctx.restore()
       blob(ctx, c.x, c.y, 15, C.yellow, { angle: a, mood: me.spin > TOP * 0.75 ? 'wow' : 'happy' })

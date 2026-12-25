@@ -28,7 +28,23 @@ export class SockPairs extends Scene {
 
   fall(o) { return TOP - (this.t - o.t) * (125 + Math.min(70, o.t * 1.5)) }
 
-  drawStatic(ctx) { this.ground(ctx, 'garden') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'garden')
+    // The washing lines the socks blow off, sagging between their posts, pegs left behind.
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, this.H - 26, pl, () => {
+      const w = this.W / 2 - 18, sag = u => 14 * (1 - u * u)
+      for (const [lw, col] of [[6, C.ink], [2.6, '#FFFDF4']]) {
+        ctx.beginPath()
+        ctx.moveTo(-w, 0)
+        ctx.quadraticCurveTo(0, 28, w, 0)
+        ctx.lineWidth = lw
+        ctx.strokeStyle = col
+        ctx.stroke()
+      }
+      for (const e of [-1, 1]) box(ctx, e * w - 5, -14, 10, 34, '#A5693B', { stroke: C.ink, line: 3, r: 4 })
+      for (let k = -4; k <= 4; k++) box(ctx, k * w * 0.2 - 3, sag(k * 0.2) - 6, 6, 14, k % 2 ? '#F0C27A' : '#E39A52', { stroke: C.ink, line: 2, r: 2 })
+    })
+  }
 
   touchDown(id, x, y, pl) {
     this.p[pl].id = id
@@ -93,7 +109,7 @@ export class SockPairs extends Scene {
         const y = this.fall(o)
         if (o.t > this.t || me.got.has(i) || y < 60) return
         const p = this.sp(o.x, y, pl)
-        this.sock(ctx, p.x, p.y, o.k, a + Math.sin(this.t * 2 + i) * 0.25)
+        this.sock(ctx, p.x + Math.sin(this.t * 2 + i) * 5, p.y, o.k, a - Math.cos(this.t * 2 + i) * 0.4)
       })
       if (me.hold !== null) { const s = this.sp(me.x, 112, pl); this.sock(ctx, s.x, s.y, me.hold, a) }
       this.facing(ctx, me.x, 86, pl, () => {
