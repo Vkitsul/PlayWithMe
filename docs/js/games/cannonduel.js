@@ -2,7 +2,7 @@
 // the opposite way, further the longer you pulled, and the wind blows it sideways. Knock out all five of theirs first.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, seg, treetop } from '../draw.js'
 
 export const BLOCKS = 5, BLOCK_Y = 40, GUN_Y = 120, RANGE = 3.2, FLIGHT = 1.1, RELOAD = 1.2, WIND = 60, PULL = 220
 
@@ -22,7 +22,11 @@ export class CannonDuel extends Scene {
 
   gust() { return Math.round((Math.random() * 2 - 1) * WIND) }
 
-  drawStatic(ctx) { this.ground(ctx, 'meadow') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'meadow')
+    // Trees along both edges of the battlefield.
+    for (let k = 0; k < 12; k++) treetop(ctx, k % 2 ? 14 + (k % 3) * 9 : this.w - 14 - (k % 4) * 8, this.h * (0.27 + 0.042 * k), 15 + (k % 3) * 3)
+  }
 
   touchDown(id, x, y, pl) {
     const me = this.p[pl], l = this.lp(x, y, pl)

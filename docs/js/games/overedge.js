@@ -45,6 +45,7 @@ export class OverEdge extends Scene {
 
   drawStatic(ctx) {
     this.ground(ctx, 'courtyard')
+    this.vista(ctx, 56, false)
     for (const pl of PLAYERS) {
       const at = (x, y) => { const p = this.sp(x, y, pl); return [p.x, p.y] }
       for (const [w, col] of [[14, C.ink], [7, '#A86B3C']]) { seg(ctx, ...at(EDGE - 24, 42), ...at(EDGE - 24, TOP - 18), col, w); seg(ctx, ...at(26, 42), ...at(26, TOP - 18), col, w) }

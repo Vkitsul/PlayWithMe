@@ -21,7 +21,10 @@ export class ShotPut extends Scene {
 
   build() { this.p = PLAYERS.map(() => ({ phase: 'power', t0: 0, power: 0, deg: 0, throws: [], fly: null })) }
 
-  drawStatic(ctx) { this.ground(ctx, 'meadow') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'meadow')
+    this.vista(ctx, 100)
+  }
 
   touchDown(id, x, y, pl) {
     const me = this.p[pl]

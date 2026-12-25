@@ -95,6 +95,7 @@ export class FlyingDisc extends Scene {
   }
 
   draw(ctx) {
+    this.stands(ctx)
     const d = this.d, flying = this.holder === null
     for (const pl of PLAYERS) {
       const me = this.run[pl], l = this.lp(d.x, d.y, pl), mine = this.holder === pl, coming = flying && d.from !== pl

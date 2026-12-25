@@ -90,6 +90,7 @@ export class Javelin extends Scene {
 
   draw(ctx) {
     const top = this.H - 20, run = 76, lineY = 210, y = m => -(lineY + (m / 100) * (top - lineY)), cx = this.W / 2
+    this.stands(ctx)
     for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
       const me = this.p[pl], best = me.throws.length ? Math.max(...me.throws) : 0, theirs = Math.max(0, ...this.p[1 - pl].throws)
       // The sector opens from the line, a band for every twenty metres.

@@ -6,7 +6,7 @@
 
 import { World } from './physics.js'
 import { disposeScene } from './three-kit.js'
-import { C, FONT, PLAYER_COLOR, blinking, box, label, nextFrame, ribbon, scenery, wrapLines } from './draw.js'
+import { C, FONT, PLAYER_COLOR, blinking, box, fans, label, nextFrame, ribbon, scenery, wrapLines } from './draw.js'
 import { sfx } from './sound.js'
 import { store } from './store.js'
 import { drawAmbience } from './ambience.js'
@@ -280,6 +280,18 @@ export class Scene {
         for (const x of [side * (half - 12), side * (half - 38)]) box(ctx, x - 3, top + 14, 6, foot - top - 18, '#A8713D')
         for (let y = top + 24; y < foot - 8; y += 19) box(ctx, Math.min(side * (half - 12), side * (half - 38)), y, 26, 5, '#C98F55', { r: 2 })
       }
+    })
+  }
+
+  /** Spectators on benches along both long sides of a field; `glad` (0 to 1) says how wildly they bob. */
+  stands(ctx, glad = 0.25) {
+    for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
+      const seats = []
+      for (const x of [17 - this.field.x, this.w - this.field.x - 17]) {
+        box(ctx, x - 13, -this.H + 12, 26, this.H - 172, '#A8713D', { stroke: C.ink, line: 3, r: 8 })
+        for (let y = this.H - 28; y > 172; y -= 24) seats.push([x, -y])
+      }
+      fans(ctx, seats, this.time, glad)
     })
   }
 

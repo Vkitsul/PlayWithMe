@@ -68,6 +68,7 @@ export class Discus extends Scene {
 
   draw(ctx) {
     const c = this.centre, far = this.H - 20, y = m => c.y + 40 + (m / 75) * (far - c.y - 40)
+    this.stands(ctx)
     for (const pl of PLAYERS) this.facing(ctx, c.x, -0, pl, () => {
       const me = this.p[pl], best = me.throws.length ? Math.max(...me.throws) : 0, spin = me.id !== null ? me.phi : 0
       const wedge = (r, fill) => {
