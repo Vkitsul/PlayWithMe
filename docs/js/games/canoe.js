@@ -69,14 +69,48 @@ export class CanoeRace extends Scene {
       for (let i = 0; i < 9; i++) {
         const y = this.H - (((i * 47 + me.dist) % this.H) + this.H) % this.H, x = 30 + ((i * 97) % (this.W - 60))
         if (i % 3) seg(ctx, x, -y, x + 22, -y, 'rgba(255,255,255,0.4)', 3)
-        else disc(ctx, x, -y, 11, '#5DBB63', 2.5, false)
+        else {
+          // A lily pad with its notch, now and then a flower on it.
+          ctx.beginPath()
+          ctx.moveTo(x, -y)
+          ctx.arc(x, -y, 13, 0.4 + i, Math.PI * 2 - 0.3 + i)
+          ctx.closePath()
+          ctx.fillStyle = '#5DBB63'
+          ctx.fill()
+          ctx.lineWidth = 2.5
+          ctx.strokeStyle = C.ink
+          ctx.stroke()
+          if (i % 2) for (let k = 0; k < 5; k++) disc(ctx, x + Math.cos(k * 1.257) * 4, -y + Math.sin(k * 1.257) * 4, 3.4, k ? '#FFD0E4' : '#FFE3EF', 0, false)
+        }
+      }
+      // The two banks slide past: sand, stones and tufts of reed.
+      for (const e of [0, 1]) {
+        const at = e ? this.W : 0, inn = e ? -1 : 1
+        box(ctx, e ? this.W - 15 : 0, -this.H, 15, this.H, '#E7C68C')
+        seg(ctx, at + inn * 16, -this.H, at + inn * 16, 0, 'rgba(255,255,255,0.75)', 4)
+        for (let k = 0; k < 7; k++) {
+          const y = this.H + 40 - (((k * 71 + e * 33 - me.dist) % (this.H + 80)) + this.H + 80) % (this.H + 80), x = at + inn * 9
+          if (k % 2) disc(ctx, x, -(this.H - y), 7, '#A7ABB8', 2.5, false)
+          else for (const d of [-5, 0, 5]) seg(ctx, x + d * 0.6, -(this.H - y), x + d + inn * 3, -(this.H - y) - 17 + Math.abs(d), '#3FA053', 3.5)
+        }
       }
       for (const r of this.rocks) {
         const ly = BOAT + r.d - me.dist, x = cx + r.x * this.half
         if (ly < 10 || ly > top) continue
-        disc(ctx, x, -ly + 3, 27, 'rgba(255,255,255,0.6)', 0, false)
-        disc(ctx, x, -ly, 22, '#8A8FA0', 3.5)
-        disc(ctx, x - 7, -ly - 7, 6, '#B4B8C6', 0, false)
+        // White water breaks on the rock and trails away below it.
+        for (const s of [-1, 1]) seg(ctx, x + s * 20, -ly + 4, x + s * (27 + Math.sin(this.time * 6 + r.d) * 2), -ly + 34, 'rgba(255,255,255,0.65)', 5)
+        disc(ctx, x, -ly + 3, 27 + Math.sin(this.time * 5 + r.d), 'rgba(255,255,255,0.6)', 0, false)
+        ctx.beginPath()
+        for (let k = 0; k < 8; k++) ctx.lineTo(x + Math.cos(k * 0.785 + r.d) * (20 + ((k * 5) % 4)), -ly + Math.sin(k * 0.785 + r.d) * (20 + ((k * 5) % 4)))
+        ctx.closePath()
+        ctx.lineJoin = 'round'
+        ctx.fillStyle = '#8A8FA0'
+        ctx.fill()
+        ctx.lineWidth = 3.5
+        ctx.strokeStyle = C.ink
+        ctx.stroke()
+        disc(ctx, x - 5, -ly - 6, 9, '#B4B8C6', 0, false)
+        disc(ctx, x + 6, -ly + 3, 5, '#6FAE6A', 0, false)
       }
       const fy = BOAT + FINISH - me.dist
       if (fy > 10 && fy < top) chequers(ctx, cx, -fy, this.W - 40)

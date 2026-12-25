@@ -26,6 +26,16 @@ export class HammerThrow extends Scene {
   drawStatic(ctx) {
     this.ground(ctx, 'meadow')
     for (const pl of PLAYERS) {
+      // The landing sector mown in bands.
+      const o = this.sp(this.W / 2, MAN_Y, pl), up = this.angle(pl) - Math.PI / 2
+      for (const m of [80, 60, 40, 20]) {
+        ctx.beginPath()
+        ctx.moveTo(o.x, o.y)
+        ctx.arc(o.x, o.y, m * this.px, up - SECTOR, up + SECTOR)
+        ctx.closePath()
+        ctx.fillStyle = (m / 20) % 2 ? '#8ED36B' : '#A9E07C'
+        ctx.fill()
+      }
       for (const a of [-SECTOR, SECTOR]) {
         const p = this.out(a, 0, pl), q = this.out(a, MAX, pl)
         seg(ctx, p.x, p.y, q.x, q.y, 'rgba(255,255,255,0.85)', 4)

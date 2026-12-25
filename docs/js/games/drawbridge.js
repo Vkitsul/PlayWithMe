@@ -83,17 +83,26 @@ export class Drawbridge extends Scene {
         const p = at(MID, o.at), fade = Math.max(0, Math.min(1, (385 - o.at) / 40))
         ctx.save()
         ctx.globalAlpha = fade
-        box(ctx, p.x - 13, p.y - 20, 26, 40, '#B9783F', { stroke: C.ink, line: 4, r: 13 })
-        ctx.beginPath()
-        ctx.moveTo(p.x, p.y + up * 14)
-        ctx.lineTo(p.x - 15, p.y - up * 10)
-        ctx.lineTo(p.x + 15, p.y - up * 10)
-        ctx.closePath()
-        ctx.fillStyle = o.color
-        ctx.fill()
-        ctx.lineWidth = 3
-        ctx.strokeStyle = C.ink
-        ctx.stroke()
+        // A little sailing boat seen from above: wake, planked hull, a full sail across it.
+        ctx.translate(p.x, p.y)
+        ctx.rotate(up > 0 ? 0 : Math.PI)
+        ctx.rotate(Math.sin(this.time * 3 + o.at * 0.03) * 0.05)
+        for (const e of [-1, 1]) seg(ctx, e * 8, -20, e * 15, -33, 'rgba(255,255,255,0.7)', 3)
+        const shape = (path, fill) => {
+          ctx.beginPath()
+          path()
+          ctx.closePath()
+          ctx.fillStyle = fill
+          ctx.fill()
+          ctx.lineJoin = 'round'
+          ctx.lineWidth = 3.5
+          ctx.strokeStyle = C.ink
+          ctx.stroke()
+        }
+        shape(() => { ctx.moveTo(-11, -20); ctx.lineTo(11, -20); ctx.quadraticCurveTo(17, 4, 0, 25); ctx.quadraticCurveTo(-17, 4, -11, -20) }, '#B9783F')
+        seg(ctx, 0, -15, 0, 14, '#8A5230', 3)
+        shape(() => { ctx.moveTo(-20, -5); ctx.quadraticCurveTo(0, 17, 20, -5); ctx.quadraticCurveTo(0, 2, -20, -5) }, o.color)
+        seg(ctx, -9, 1.5, 9, 1.5, 'rgba(255,255,255,0.6)', 2.5)
         ctx.restore()
       }
       // The two leaves get shorter as they rise.

@@ -2,7 +2,7 @@
 // both, and they come faster and faster. The same thorns for both. The last one running takes the round; first to three.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, label, runner, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, runner, seg } from '../draw.js'
 
 export const GOAL = 3, FLOOR = 84, ROOF = 330, R = 17, FLIP = 820, WIDE = 34, HIGH = 88
 const AT = 78
@@ -80,6 +80,22 @@ export class CeilingRun extends Scene {
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl)
       this.local(ctx, pl, () => {
+        // The castle gallery going by: stones and lit windows further off than the floor, so they pass more slowly.
+        const far = this.gone * 0.35, tall = ROOF - FLOOR
+        box(ctx, 4, FLOOR, this.W - 8, tall, '#3B3166')
+        ctx.save()
+        ctx.beginPath()
+        ctx.rect(4, FLOOR, this.W - 8, tall)
+        ctx.clip()
+        for (let r = 0; r * 26 < tall; r++) for (let x = -60 - (far % 60) + (r % 2) * 30; x < this.W; x += 60) box(ctx, x + 2, FLOOR + r * 26 + 2, 56, 22, (r + Math.round((x + far) / 30)) % 5 ? '#443976' : '#4D4186', { r: 5 })
+        for (let x = 40 - (far % 170); x < this.W + 40; x += 170) {
+          const y = FLOOR + tall / 2, glow = 0.16 + Math.sin(this.time * 7 + x + far) * 0.04
+          disc(ctx, x, y, 44, `rgba(255,205,96,${glow})`, 0, false)
+          box(ctx, x - 13, y - 21, 26, 42, '#FFD873', { stroke: C.ink, line: 4, r: 13 })
+          seg(ctx, x, y - 19, x, y + 19, C.ink, 3)
+          seg(ctx, x - 11, y, x + 11, y, C.ink, 3)
+        }
+        ctx.restore()
         for (const y of [FLOOR - 14, ROOF]) box(ctx, 2, y, this.W - 4, 14, '#6B5BA8', { stroke: C.ink, line: 4, r: 5 })
         for (let x = 40 - (this.gone % 40); x < this.W - 6; x += 40) for (const y of [FLOOR - 10, ROOF + 4]) box(ctx, x, y, 4, 6, '#A99BE0')
         for (const th of this.thorns) {
@@ -112,7 +128,7 @@ export class CeilingRun extends Scene {
         }
       })
       const p = this.sp(AT, me.y, pl)
-      if (!me.out) runner(ctx, p.x, p.y, R - 2, PLAYER_COLOR[pl], { angle: a + (me.up ? Math.PI : 0), stride: this.gone * 0.08 })
+      if (!me.out) runner(ctx, p.x, p.y, R - 2, PLAYER_COLOR[pl], { angle: a + Math.PI * Math.max(0, Math.min(1, (me.y - FLOOR - R) / (ROOF - FLOOR - 2 * R))), stride: this.gone * 0.08 })
       const t = this.sp(this.W / 2, 44, pl)
       label(ctx, `You ${this.score[pl]} · them ${this.score[1 - pl]} · first to ${GOAL}`, t.x, t.y, 17, { angle: a })
     }
