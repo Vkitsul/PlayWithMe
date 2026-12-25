@@ -1,13 +1,14 @@
-// Quick Draw: wait for the signal, then tap first. Tapping too soon gives the point away. First to 3.
+// Quick Draw: wait for the signal, then tap first. Tapping too soon gives the point away. From the second round on, false
+// signals flash up that only look like TAP. First to 3.
 
 import { Scene, PLAYERS, other, buzz } from '../engine.js'
 import { C, PLAYER_COLOR, box, label } from '../draw.js'
 import { View3D, blob } from '../three-kit.js'
 
-const WIN = 3
+const WIN = 3, FAKES = ['TOP!', 'TIP!', 'NAP!', 'TAXI!', 'MAP!', 'TAPE!'], FAKE_TIME = 0.55
 
 export class QuickDraw extends Scene {
-  get hint() { return 'Wait for TAP! · then tap first · too soon loses the point' }
+  get hint() { return 'Wait for TAP! · then tap first · any other word is a trick' }
   get crowd() { return [[44, this.W]] }
 
   build() {
@@ -22,6 +23,13 @@ export class QuickDraw extends Scene {
   arm() {
     this.state = 'wait'
     this.goAt = this.time + 1.5 + Math.random() * 3
+    // No trick in the first round; later up to two, well before the real signal.
+    this.fakes = []
+    const n = this.score[0] + this.score[1] ? Math.floor(Math.random() * 3) : 0
+    for (let k = 0; k < n; k++) {
+      this.fakes.push({ at: this.goAt, word: FAKES[Math.floor(Math.random() * FAKES.length)] })
+      this.goAt += 1.2 + Math.random() * 1.2
+    }
   }
 
   // High noon in the desert.
@@ -65,7 +73,9 @@ export class QuickDraw extends Scene {
     for (const pl of PLAYERS) {
       const angle = this.angle(pl)
       const t = this.sp(this.W / 2, this.H * 0.62, pl)
-      if (this.state === 'wait') label(ctx, 'Wait for it…', t.x, t.y, 34, { angle, fill: 'rgba(255,255,255,0.8)' })
+      const fake = this.state === 'wait' && this.fakes.find(f => this.time >= f.at && this.time < f.at + FAKE_TIME)
+      if (fake) label(ctx, fake.word, t.x, t.y, 90, { angle, fill: '#FF9F43' })
+      else if (this.state === 'wait') label(ctx, 'Wait for it…', t.x, t.y, 34, { angle, fill: 'rgba(255,255,255,0.8)' })
       if (go) label(ctx, 'TAP!', t.x, t.y, 90, { angle, fill: C.yellow })
     }
     this.drawScore(ctx, this.score, this.H - 30, 26)

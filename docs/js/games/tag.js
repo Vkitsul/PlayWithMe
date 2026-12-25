@@ -1,18 +1,23 @@
 // Tag: one blob is "it" and chases the other round the bushes. Touch it to pass it on; the new "it" waits a moment
-// before giving chase. Whoever spent less time being "it" when the clock runs out wins.
+// before giving chase. Mud slows you down, and a lightning bolt on the halfway line makes you faster for a while.
+// Whoever spent less time being "it" when the clock runs out wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
 import { C, PLAYER_COLOR, circle, disc, label, runner } from '../draw.js'
 
-const ROUND = 60, R = 24, CHASE = 265, RUN = 235, WAIT = 1.2, STICK = 46
+const ROUND = 60, R = 24, CHASE = 265, RUN = 235, WAIT = 1.2, STICK = 46, MUD = 0.5, ZOOM = 1.4, ZOOM_TIME = 2.5, EVERY = 6
 
 export class Tag extends Scene {
-  get hint() { return 'Drag anywhere on your side to run · touch to pass on "it"' }
+  get hint() { return 'Drag anywhere on your side to run · touch to pass on "it" · bolts make you fast, mud slow' }
 
   build() {
     this.blobs = PLAYERS.map(pl => ({ ...this.sp(this.W / 2, 80, pl), vx: 0, vy: 0 }))
     // Bushes come in mirrored pairs so neither end is easier.
     this.bushes = PLAYERS.flatMap(pl => [{ ...this.sp(this.W * 0.27, this.H * 0.58, pl), r: 32 }, { ...this.sp(this.W * 0.76, this.H * 0.22, pl), r: 26 }])
+    this.mud = [{ x: this.w * 0.2, y: this.midY }, { x: this.w * 0.8, y: this.midY }]
+    this.bolt = null
+    this.boltIn = 3
+    this.zoom = [0, 0]
     this.it = Math.random() < 0.5 ? 0 : 1
     this.itTime = [0, 0]
     this.wait = 0
@@ -22,6 +27,10 @@ export class Tag extends Scene {
 
   drawStatic(ctx) {
     this.ground(ctx, 'meadow')
+    for (const m of this.mud) {
+      for (const [ink, col] of [[4, C.ink], [0, '#9A6B42']]) for (const [dx, dy, r] of [[-24, 3, 17], [-6, -7, 21], [14, 5, 22], [31, -3, 14]]) disc(ctx, m.x + dx, m.y + dy, r + ink, col, 0, false)
+      for (const [dx, dy, r] of [[-17, -2, 6], [7, 9, 8], [23, -6, 5], [2, -12, 4]]) disc(ctx, m.x + dx, m.y + dy, r, '#B98A5C', 0, false)
+    }
     for (const b of this.bushes) {
       // A round bush: leafy edge, lighter tufts and three flowers.
       for (const [ink, col] of [[4, C.ink], [0, '#3E9A4A']]) for (let k = 0; k < 9; k++) disc(ctx, b.x + Math.cos(k * 0.698) * b.r * 0.74, b.y + Math.sin(k * 0.698) * b.r * 0.74, b.r * 0.3 + ink, col, 0, false)
@@ -61,8 +70,21 @@ export class Tag extends Scene {
     this.itTime[this.it] += dt
     this.wait -= dt
     const f = this.field
+    if (!this.bolt && (this.boltIn -= dt) <= 0) this.bolt = { x: f.x + 40 + Math.random() * (f.w - 80), y: this.midY }
     for (const pl of PLAYERS) {
-      const b = this.blobs[pl], s = this.sticks[pl], top = pl === this.it ? CHASE : RUN
+      const b = this.blobs[pl], s = this.sticks[pl], muddy = this.inMud(b)
+      const top = (pl === this.it ? CHASE : RUN) * (muddy ? MUD : 1) * (this.zoom[pl] > 0 ? ZOOM : 1)
+      this.zoom[pl] -= dt
+      if (this.bolt && Math.hypot(b.x - this.bolt.x, b.y - this.bolt.y) < R + 14) {
+        this.spark(this.bolt.x, this.bolt.y, 8, C.yellow)
+        this.bolt = null
+        this.boltIn = EVERY
+        this.zoom[pl] = ZOOM_TIME
+        this.pop('Zoom!', { players: [pl], at: { x: this.W / 2, y: this.H * 0.45 }, size: 28, color: C.yellow, hold: 0.3 })
+        sfx('pop')
+        buzz(15)
+      }
+      if ((muddy || this.zoom[pl] > 0) && Math.hypot(b.vx, b.vy) > 40 && Math.random() < dt * 14) this.puff(b.x - b.vx * 0.08, b.y - b.vy * 0.08, muddy ? '#9A6B42' : C.yellow, 5, 1)
       let tx = 0, ty = 0
       if (s && !(pl === this.it && this.wait > 0)) {
         const d = Math.hypot(s.dx, s.dy)
@@ -105,8 +127,23 @@ export class Tag extends Scene {
     }
   }
 
+  inMud(b) { return this.mud.some(m => Math.hypot((b.x - m.x) / 46, (b.y - m.y) / 26) < 1) }
+
   draw(ctx) {
     const t = this.time
+    if (this.bolt) {
+      const { x, y } = this.bolt
+      disc(ctx, x, y, 17 + Math.sin(t * 6) * 1.5, C.blue, 3.5)
+      ctx.beginPath()
+      for (const [a, b] of [[3, -12], [-7, 2], [-1, 2], [-3, 12], [7, -3], [1, -3]]) ctx.lineTo(x + a, y + b)
+      ctx.closePath()
+      ctx.lineWidth = 4
+      ctx.lineJoin = 'round'
+      ctx.strokeStyle = C.ink
+      ctx.stroke()
+      ctx.fillStyle = C.yellow
+      ctx.fill()
+    }
     for (const pl of PLAYERS) {
       const s = this.sticks[pl]
       if (!s) continue
