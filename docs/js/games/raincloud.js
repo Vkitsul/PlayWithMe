@@ -41,6 +41,7 @@ export class RainCloud extends Scene {
 
   drawStatic(ctx) {
     this.ground(ctx, 'garden')
+    this.vista(ctx, 98, false)
     for (const pl of PLAYERS) { const p = this.sp(26, 92, pl); ctx.beginPath(); ctx.ellipse(p.x, p.y, 48, 34, 0, 0, 7); ctx.fillStyle = '#5FB9EE'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = C.ink; ctx.stroke(); for (const [r, y] of [[30, -4], [18, 5]]) { ctx.beginPath(); ctx.ellipse(p.x, p.y + y, r, r * 0.4, 0, 0.3, 2.6); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.stroke() } disc(ctx, p.x + (pl ? -26 : 26), p.y + 12, 8, '#5FA844', 3, false) }
   }
 

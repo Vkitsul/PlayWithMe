@@ -42,7 +42,10 @@ export class WreckingBall extends Scene {
     this.bits = PLAYERS.map(() => [])
   }
 
-  drawStatic(ctx) { this.ground(ctx, 'dojo') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'city')
+    this.vista(ctx, 52)
+  }
 
   touchDown(id, x, y, pl) { this.touchMove(id, x, y, pl) }
   touchMove(id, x, y, pl) { if (this.live && !this.over) this.p[pl].to = this.lp(x, y, pl).x }
@@ -72,8 +75,8 @@ export class WreckingBall extends Scene {
       this.local(ctx, pl, () => {
         // The site: packed earth, and two lattice masts that carry the rail.
         ctx.fillStyle = '#C9A26B'
-        ctx.fillRect(-20, -40, this.W + 40, 88)
-        seg(ctx, -20, 48, this.W + 20, 48, C.ink, 4)
+        ctx.fillRect(-this.field.x - 6, -40, this.w + 12, 88)
+        seg(ctx, -this.field.x - 6, 48, this.w - this.field.x + 6, 48, C.ink, 4)
         for (const x of [ENDS[0] - 22, ENDS[1] + 22]) {
           for (const d of [-8, 8]) for (const [w, col] of [[8, C.ink], [4, '#F2B632']]) seg(ctx, x + d, 50, x + d, RAIL + 8, col, w)
           for (let y = 62; y < RAIL - 10; y += 26) for (const s of [-1, 1]) seg(ctx, x - 7 * s, y, x + 7 * s, y + 24, '#D99A1E', 2.5)

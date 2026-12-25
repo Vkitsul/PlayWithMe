@@ -59,8 +59,8 @@ export class TollGate extends Scene {
     this.ground(ctx, 'city')
     for (const pl of PLAYERS) {
       const a = this.sp(0, ROAD + 38, pl), b = this.sp(this.W, ROAD - 38, pl)
-      box(ctx, Math.min(a.x, b.x) - 20, Math.min(a.y, b.y), this.W + 40, 76, '#6C7386', { stroke: C.ink, line: 5, r: 0 })
-      for (let x = 20; x < this.W; x += 48) seg(ctx, this.sp(x, ROAD - 30, pl).x, this.sp(x, ROAD - 30, pl).y, this.sp(x + 22, ROAD - 30, pl).x, this.sp(x, ROAD - 30, pl).y, '#E8EBF2', 3)
+      box(ctx, -6, Math.min(a.y, b.y), this.w + 12, 76, '#6C7386', { stroke: C.ink, line: 5, r: 0 })
+      for (let x = -28; x < this.W + 40; x += 48) seg(ctx, this.sp(x, ROAD - 30, pl).x, this.sp(x, ROAD - 30, pl).y, this.sp(x + 22, ROAD - 30, pl).x, this.sp(x, ROAD - 30, pl).y, '#E8EBF2', 3)
     }
   }
 
@@ -97,7 +97,7 @@ export class TollGate extends Scene {
       const me = this.p[pl], t = this.sp(this.W / 2, 26, pl), a = this.angle(pl)
       if (this.live || this.over) this.cars.forEach((c, k) => {
         const past = me.past[k], turned = past === 'off' ? s - c.at : 0, x = past === 'off' ? GATE - 26 - Math.min(24, turned * 0.1) : GATE + s - c.at, y = ROAD - turned * 1.1
-        if (x < -10 || x - c.len > this.W + 10 || y < 60) return
+        if (x < -this.field.x - 10 || x - c.len > this.w - this.field.x + 10 || y < 60) return
         // A car that is sent away swings its nose towards the player and drives off.
         this.facing(ctx, x, y, pl, () => {
           const u = Math.min(1, turned / 70), way = (u * u * (3 - 2 * u) * Math.PI) / 2, bob = Math.sin(this.time * 14 + k) * 0.7

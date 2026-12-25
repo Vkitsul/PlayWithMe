@@ -49,7 +49,7 @@ export class Crossroads extends Scene {
     for (const pl of PLAYERS) {
       const me = this.p[pl]
       for (const r of [0, 1]) while (me.next[r] < this.plan[r].length && this.plan[r][me.next[r]] <= now) {
-        me.cars.push({ road: r, s: 0, v: SPEED, col: PAINT[(me.next[r] + r * 2) % PAINT.length] })
+        me.cars.push({ road: r, s: r ? 0 : -20, v: SPEED, col: PAINT[(me.next[r] + r * 2) % PAINT.length] })
         me.next[r]++
       }
       const blocked = this.time - me.blocked < CLEAR
@@ -86,7 +86,7 @@ export class Crossroads extends Scene {
       for (const w of me.wrecks) { const f = Math.exp(-2.6 * dt); w.x += w.vx * dt; w.y += w.vy * dt; w.turn += w.w * dt; w.vx *= f; w.vy *= f; w.w *= f }
       me.wrecks = me.wrecks.filter(w => this.time - w.t < CLEAR)
       const before = me.cars.length
-      me.cars = me.cars.filter(c => c.s < (c.road ? this.H + 60 : this.W + 40))
+      me.cars = me.cars.filter(c => c.s < (c.road ? this.H + 60 : this.W + 60))
       me.through += before - me.cars.length
     }
     if (now >= TIME && !this.over) {
@@ -99,17 +99,17 @@ export class Crossroads extends Scene {
     for (const pl of this.halves(ctx)) {
       const me = this.p[pl], a = this.angle(pl)
       const h0 = this.sp(0, this.cy - 22, pl), h1 = this.sp(this.W, this.cy + 22, pl)
-      box(ctx, Math.min(h0.x, h1.x), Math.min(h0.y, h1.y), this.W, 44, '#5A5A6E', { r: 0 })
+      box(ctx, -6, Math.min(h0.y, h1.y), this.w + 12, 44, '#5A5A6E', { r: 0 })
       const v0 = this.sp(this.W / 2 - 22, 0, pl), v1 = this.sp(this.W / 2 + 22, this.H, pl)
-      box(ctx, Math.min(v0.x, v1.x), Math.min(v0.y, v1.y), 44, this.H, '#5A5A6E', { r: 0 })
+      box(ctx, Math.min(v0.x, v1.x), pl ? -6 : this.midY, 44, this.h - this.midY + 6, '#5A5A6E', { r: 0 })
       // Kerbs, lane marks and zebra crossings round the junction.
       this.facing(ctx, this.W / 2, this.cy, pl, () => {
-        const up = this.cy - this.H + 6, down = this.cy - 50
+        const up = this.cy - this.H + 6, down = this.cy + 60, wide = this.w / 2 + 6
         for (const side of [-1, 1]) {
           seg(ctx, side * 23, 24, side * 23, down, '#C9CDD8', 4)
           seg(ctx, side * 23, -24, side * 23, up, '#C9CDD8', 4)
-          for (const y of [-23, 23]) seg(ctx, side * 24, y, side * (this.W / 2), y, '#C9CDD8', 4)
-          for (let x = 46; x < this.W / 2 - 10; x += 26) seg(ctx, side * x, 0, side * (x + 11), 0, 'rgba(255,255,255,0.7)', 3)
+          for (const y of [-23, 23]) seg(ctx, side * 24, y, side * wide, y, '#C9CDD8', 4)
+          for (let x = 46; x < wide; x += 26) seg(ctx, side * x, 0, side * (x + 11), 0, 'rgba(255,255,255,0.7)', 3)
           for (const v of [-15, -5, 5, 15]) {
             seg(ctx, side * 28, v, side * 37, v, C.white, 5)
             seg(ctx, v, side * 28, v, side * 37, C.white, 5)
