@@ -48,9 +48,9 @@ export class CeilingRun extends Scene {
     const t = this.time - this.t0, go = speed(t) * dt
     this.gone += go
     for (const th of this.thorns) th.x -= go
-    this.thorns = this.thorns.filter(th => th.x > -WIDE)
+    this.thorns = this.thorns.filter(th => th.x > -this.field.x - WIDE - 8)
     const last = this.thorns.at(-1)
-    if (!last || last.x < this.W + 40) this.thorns.push({ x: (last?.x ?? this.W) + room(t), up: Math.random() < (last?.up ? 0.3 : 0.7) })
+    if (!last || last.x < this.W + 90) this.thorns.push({ x: (last?.x ?? this.W) + room(t), up: Math.random() < (last?.up ? 0.3 : 0.7) })
     for (const pl of PLAYERS) {
       const me = this.p[pl], to = me.up ? ROOF - R : FLOOR + R
       me.y += Math.max(-FLIP * dt, Math.min(FLIP * dt, to - me.y))
@@ -81,14 +81,14 @@ export class CeilingRun extends Scene {
       const me = this.p[pl], a = this.angle(pl)
       this.local(ctx, pl, () => {
         // The castle gallery going by: stones and lit windows further off than the floor, so they pass more slowly.
-        const far = this.gone * 0.35, tall = ROOF - FLOOR
-        box(ctx, 4, FLOOR, this.W - 8, tall, '#3B3166')
+        const far = this.gone * 0.35, tall = ROOF - FLOOR, left = -this.field.x - 6, wide = this.w + 12, right = left + wide
+        box(ctx, left, FLOOR, wide, tall, '#3B3166')
         ctx.save()
         ctx.beginPath()
-        ctx.rect(4, FLOOR, this.W - 8, tall)
+        ctx.rect(left, FLOOR, wide, tall)
         ctx.clip()
-        for (let r = 0; r * 26 < tall; r++) for (let x = -60 - (far % 60) + (r % 2) * 30; x < this.W; x += 60) box(ctx, x + 2, FLOOR + r * 26 + 2, 56, 22, (r + Math.round((x + far) / 30)) % 5 ? '#443976' : '#4D4186', { r: 5 })
-        for (let x = 40 - (far % 170); x < this.W + 40; x += 170) {
+        for (let r = 0; r * 26 < tall; r++) for (let x = -120 - (far % 60) + (r % 2) * 30; x < right; x += 60) box(ctx, x + 2, FLOOR + r * 26 + 2, 56, 22, (r + Math.round((x + far) / 30)) % 5 ? '#443976' : '#4D4186', { r: 5 })
+        for (let x = -40 - (far % 170); x < right + 40; x += 170) {
           const y = FLOOR + tall / 2, glow = 0.16 + Math.sin(this.time * 7 + x + far) * 0.04
           disc(ctx, x, y, 44, `rgba(255,205,96,${glow})`, 0, false)
           box(ctx, x - 13, y - 21, 26, 42, '#FFD873', { stroke: C.ink, line: 4, r: 13 })
@@ -96,10 +96,9 @@ export class CeilingRun extends Scene {
           seg(ctx, x - 11, y, x + 11, y, C.ink, 3)
         }
         ctx.restore()
-        for (const y of [FLOOR - 14, ROOF]) box(ctx, 2, y, this.W - 4, 14, '#6B5BA8', { stroke: C.ink, line: 4, r: 5 })
-        for (let x = 40 - (this.gone % 40); x < this.W - 6; x += 40) for (const y of [FLOOR - 10, ROOF + 4]) box(ctx, x, y, 4, 6, '#A99BE0')
+        for (const y of [FLOOR - 14, ROOF]) box(ctx, left, y, wide, 14, '#6B5BA8', { stroke: C.ink, line: 4, r: 5 })
+        for (let x = -40 - (this.gone % 40); x < right; x += 40) for (const y of [FLOOR - 10, ROOF + 4]) box(ctx, x, y, 4, 6, '#A99BE0')
         for (const th of this.thorns) {
-          if (th.x > this.W - WIDE) continue
           const base = th.up ? ROOF : FLOOR, s = th.up ? -1 : 1
           ctx.beginPath()
           ctx.moveTo(th.x, base)

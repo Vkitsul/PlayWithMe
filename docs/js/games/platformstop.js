@@ -63,7 +63,7 @@ export class PlatformStop extends Scene {
       // Only this player's strip of the line.
       const c = at(this.W / 2, RAIL + 34)
       ctx.beginPath()
-      ctx.roundRect(c.x - this.W / 2 + 4, c.y - 104, this.W - 8, 208, 18)
+      ctx.rect(-5, c.y - 104, this.w + 10, 208)
       ctx.fillStyle = '#BFE3F5'
       ctx.fill()
       ctx.clip()
@@ -73,9 +73,9 @@ export class PlatformStop extends Scene {
         disc(ctx, p.x, p.y, r, col, 0, false)
         if (r < 20) for (const d of [-17, 17]) disc(ctx, p.x + d, p.y + (pl ? -4 : 4), r * 0.7, col, 0, false)
       }
-      put(this.W / 2, RAIL - 44, this.W, 56, '#8CC56B')
+      put(this.W / 2, RAIL - 44, this.w + 60, 56, '#8CC56B')
       for (let k = Math.floor((me.x - 200) / 30); k * 30 < me.x + 300; k++) put(NOSE + k * 30 - me.x, RAIL - 22, 9, 20, '#8A6A4B', { r: 2 })
-      put(this.W / 2, RAIL - 18, this.W, 5, '#5B5870')
+      put(this.W / 2, RAIL - 18, this.w + 60, 5, '#5B5870')
       // Trees go by so that the speed can be seen.
       for (let k = Math.floor((me.x * 0.6 - 260) / 110); k * 110 < me.x * 0.6 + 320; k++) { const x = NOSE + k * 110 - me.x * 0.6, p = at(x, RAIL + 52), q = at(x, RAIL - 16); seg(ctx, q.x, q.y, p.x, p.y, C.ink, 12); seg(ctx, q.x, q.y, p.x, p.y, '#9A6B45', 6); disc(ctx, p.x, p.y, 21, '#6CB54A', 4, false) }
       for (const [i, s] of this.stops.entries()) {
@@ -113,6 +113,7 @@ export class PlatformStop extends Scene {
       }
       for (const s of me.smoke) { const u = (this.time - s.t) / 1.4, p = at(NOSE - 14 - (me.x - s.x) - u * 10, RAIL + 44 + u * 46); disc(ctx, p.x, p.y, 6 + u * 13, `rgba(255,255,255,${0.85 * (1 - u)})`, 0, false) }
       ctx.restore()
+      for (const e of [-104, 104]) seg(ctx, -5, c.y + e, this.w + 5, c.y + e, C.ink, 4)
       const due = this.stops[me.stop] - me.x, d = at(this.W / 2, 330), t = at(this.W / 2, 42)
       if (this.live) label(ctx, this.time < me.rest ? '' : `${Math.max(0, Math.round(due / 10))} m to the flag`, d.x, d.y, 23, { angle: a, fill: due < 320 ? '#FF8A7A' : C.yellow })
       label(ctx, `${me.n} of ${GOAL} stops · them ${this.p[1 - pl].n}`, t.x, t.y, 17, { angle: a })

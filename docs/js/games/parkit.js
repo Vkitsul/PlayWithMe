@@ -7,15 +7,17 @@ import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 
 export const CARS = 3, START = 380, WALL = 40, GAS = 260, BRAKE = 420, DRAG = 0.4, MISS = 200
 
-/** Where the line is for each car, in local y, the same for both players. */
-export const bays = (random = Math.random) => Array.from({ length: CARS }, () => 90 + random() * 120)
+/** Where the line is for each car, in local y, the same for both players; well short of where the cars set off. */
+export const bays = (random = Math.random, start = START) => Array.from({ length: CARS }, () => 90 + random() * Math.min(120, start - 195))
 
 export class ParkIt extends Scene {
   get hint() { return 'Hold to drive, let go to brake · stop the bumper on the yellow line · do not hit the wall' }
 
   build() {
-    this.lines = bays()
-    this.p = PLAYERS.map(() => ({ car: 0, y: START, v: 0, held: 0, moved: false, offs: [], wait: 0 }))
+    // The whole car waits in its own half, on a short screen too.
+    this.start = Math.min(START, this.H - 70)
+    this.lines = bays(Math.random, this.start)
+    this.p = PLAYERS.map(() => ({ car: 0, y: this.start, v: 0, held: 0, moved: false, offs: [], wait: 0 }))
   }
 
   drawStatic(ctx) {
@@ -46,7 +48,7 @@ export class ParkIt extends Scene {
     me.wait = this.time + 1.2
     this.pop(off >= MISS ? 'Crunch!' : `${Math.round(off)} cm`, { players: [pl], size: 30, color: off >= MISS ? '#FFB3BB' : off < 10 ? C.yellow : C.white, hold: 0.5 })
     sfx(off >= MISS ? 'boom' : off < 10 ? 'cheer' : 'pop')
-    this.after(1.2, () => { if (me.car < CARS) me.y = START })
+    this.after(1.2, () => { if (me.car < CARS) me.y = this.start })
     if (this.p.every(m => m.car >= CARS)) {
       const [a, b] = this.p.map(m => m.offs.reduce((s, v) => s + v, 0))
       this.after(1, () => this.finish(Math.abs(a - b) < 0.5 ? null : a < b ? 0 : 1))
