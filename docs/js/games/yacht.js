@@ -94,7 +94,7 @@ export class Yacht extends Scene {
         label(ctx, v !== null ? String(v) : maybe !== null ? String(maybe) : '', s.x, s.y, 15, { angle: a, fill: v !== null ? C.ink : '#B07A00', outline: null })
       })
       const t = this.sp(this.W / 2, 22, pl)
-      label(ctx, `Total ${total(card)} · them ${total(this.cards[1 - pl])}`, t.x, t.y, 15, { angle: a, fill: PLAYER_COLOR[pl] })
+      label(ctx, `Total ${total(card)} · them ${total(this.cards[1 - pl])}`, t.x, t.y, 15, { angle: a })
     }
     const turn = this.over ? -1 : this.turn
     this.drawTurnBar(ctx, turn)

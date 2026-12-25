@@ -755,3 +755,40 @@ export function fir(ctx, x, y, r) {
   }
   disc(ctx, x, y - r * 2.4, r * 0.22, '#FFFFFF', 0, false)
 }
+
+/** The lawn inside a closed track: mown in stripes, with trees wherever they stand `clear` of the middle of the road. */
+export function infield(ctx, pts, clear) {
+  const ys = pts.map(p => p.y), xs = pts.map(p => p.x), top = Math.min(...ys), left = Math.min(...xs), w = Math.max(...xs) - left, h = Math.max(...ys) - top
+  ctx.save()
+  ctx.beginPath()
+  for (const p of pts) ctx.lineTo(p.x, p.y)
+  ctx.closePath()
+  ctx.clip()
+  for (let k = 0; k * 32 < h; k++) box(ctx, left, top + k * 32, w, 33, k % 2 ? '#86CC62' : '#93D670')
+  ctx.restore()
+  const inside = (x, y) => pts.reduce((on, p, i) => { const q = pts.at(i - 1); return (p.y > y) !== (q.y > y) && x < ((q.x - p.x) * (y - p.y)) / (q.y - p.y) + p.x ? !on : on }, false)
+  for (let r = 0, k = 0; r * 44 < h; r++) for (let c = 0; c * 44 < w; c++, k++) {
+    const x = left + c * 44 + ((k * 29) % 17) + (r % 2) * 20, y = top + r * 44 + ((k * 41) % 19), size = 12 + ((k * 7) % 6)
+    if (k % 3 !== 2 && inside(x, y) && pts.every(p => Math.hypot(p.x - x, p.y - y) > clear + size)) treetop(ctx, x, y, size)
+  }
+}
+
+/** Sky, sun, clouds and rolling hills from `top` down to `base`, sliding by at their own pace as `shift` grows. */
+export function scenery(ctx, left, right, top, base, shift) {
+  const far = right - left + 80
+  box(ctx, left, top - 6, right - left, base - top + 6, '#A9DDF7')
+  disc(ctx, right - 62, top + 62, 22, '#FFE27A', 0, false)
+  for (let k = 0; k < 5; k++) {
+    const u = ((((k * 137 - shift * 0.08) % far) + far) % far) + left - 40, v = top + 44 + ((k * 67) % 120)
+    for (const [a, b, r] of [[-17, 3, 11], [0, -5, 16], [18, 3, 12]]) disc(ctx, u + a, v + b, r, '#FFFFFF', 0, false)
+    box(ctx, u - 27, v + 2, 56, 12, '#FFFFFF', { r: 6 })
+  }
+  for (const [slow, up, high, len, color] of [[0.09, 88, 34, 95, '#C3E9C0'], [0.2, 48, 24, 70, '#9BD98A'], [0.45, 28, 14, 40, '#7CC96C']]) {
+    ctx.beginPath()
+    ctx.moveTo(left, base)
+    for (let u = left; u <= right; u += 10) ctx.lineTo(u, base - up - Math.sin((u + shift * slow) / len) * high)
+    ctx.lineTo(right, base)
+    ctx.fillStyle = color
+    ctx.fill()
+  }
+}

@@ -117,7 +117,7 @@ export class PerfectToast extends Scene {
         put(this.t <= 0 ? 'Ready…' : tap === null ? 'Tap!' : this.told ? `${Math.round(Math.abs(tap - this.g.want) * 100)} % off` : 'Out!', 112, 88, 22, { fill: C.yellow })
         put('Like this', 282, 92, 18)
       }
-      label(ctx, `${this.score[pl]} of ${GOAL} · them ${this.score[1 - pl]}`, t.x, t.y, 17, { angle: a, fill: PLAYER_COLOR[pl], outline: C.white })
+      label(ctx, `${this.score[pl]} of ${GOAL} · them ${this.score[1 - pl]}`, t.x, t.y, 17, { angle: a })
     }
   }
 }

@@ -2,7 +2,7 @@
 // drawn as in Scopa (games/scopa.js); only the player whose turn it is sees their hand face up.
 
 import { PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, label } from '../draw.js'
+import { C, label } from '../draw.js'
 import { Scopa } from './scopa.js'
 import { card, suitOf, valueOf } from '../rules/scopa.js'
 import * as rules from '../rules/sevens.js'
@@ -76,7 +76,7 @@ export class Sevens extends Scopa {
         this.card(ctx, q.x, q.y, c, ang, mine || this.over, mine && legal.includes(c))
       })
       const t = this.sp(this.W / 2, 200, pl)
-      label(ctx, `${hand.length} cards left · them ${s.hands[1 - pl].length}`, t.x, t.y, 15, { angle: ang, fill: PLAYER_COLOR[pl] })
+      label(ctx, `${hand.length} cards left · them ${s.hands[1 - pl].length}`, t.x, t.y, 15, { angle: ang })
     }
     this.drawTurnBar(ctx, this.over || this.passing ? -1 : s.turn)
   }

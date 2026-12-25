@@ -3,7 +3,7 @@
 // bump each other. First round the lap wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label, seg, shine } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, infield, label, seg, shine } from '../draw.js'
 
 export const M = 160, HALF = 34, R = 12, FRICTION = 1.5, STOP = 10, MAX = 950
 
@@ -42,6 +42,7 @@ export class CapRace extends Scene {
 
   drawStatic(ctx) {
     this.ground(ctx, 'courtyard')
+    infield(ctx, this.track, HALF + 14)
     const loop = [...this.track, this.track[0]]
     // Kerbs in red and white round the tarmac, and a dashed line down the middle.
     for (const [w, c, dash] of [[2 * HALF + 22, C.ink, []], [2 * HALF + 14, C.white, []], [2 * HALF + 14, '#F0566B', [17, 17]], [2 * HALF + 2, C.ink, []], [2 * HALF - 2, '#6E7690', []], [2 * HALF - 16, '#7B849E', []], [3.5, 'rgba(255,255,255,0.7)', [12, 12]]]) {

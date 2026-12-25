@@ -3,7 +3,7 @@
 // free pass. Bank the pot to keep it, or keep guessing: one wrong guess loses the pot and the turn. First to 15.
 
 import { PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, label } from '../draw.js'
+import { C, label } from '../draw.js'
 import { Scopa } from './scopa.js'
 import { valueOf } from '../rules/scopa.js'
 
@@ -85,7 +85,7 @@ export class HigherLower extends Scopa {
         if (this.pot) this.button(ctx, `Bank ${this.pot}`, { x: this.W / 2, y: 90 }, pl, '#9BD37E', 140)
       }
       const t = this.sp(this.W / 2, 22, pl)
-      label(ctx, `${this.score[pl]} of ${GOAL} · them ${this.score[1 - pl]}`, t.x, t.y, 15, { angle: ang, fill: PLAYER_COLOR[pl] })
+      label(ctx, `${this.score[pl]} of ${GOAL} · them ${this.score[1 - pl]}`, t.x, t.y, 15, { angle: ang })
       if (pl === this.turn && this.pot) {
         const q = this.sp(this.W / 2, 220, pl)
         label(ctx, `Pot ${this.pot}`, q.x, q.y, 22, { angle: ang, fill: C.yellow })

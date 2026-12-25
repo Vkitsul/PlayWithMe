@@ -2,7 +2,7 @@
 // too fast and the car flies off the slot and has to start again from a standstill. First to five laps.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, infield, label } from '../draw.js'
 
 const LAPS = 5, TOP = 640, ACC = 430, BRAKE = 950, GRIP = 1300, LANE = 11, STEPS = 40, OFF = 1.2
 /** The track's corners as fractions of the field, run through a smooth closed curve. */
@@ -59,6 +59,7 @@ export class SlotCars extends Scene {
   drawStatic(ctx) {
     this.ground(ctx, 'city')
     const pts = this.track.pts
+    infield(ctx, pts, 38)
     const path = w => {
       ctx.beginPath()
       pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)))

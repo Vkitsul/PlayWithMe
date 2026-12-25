@@ -2,7 +2,7 @@
 // let go going up, or holding will slow you down. Same track for both of you. First to the end wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, disc, label, scenery, seg } from '../draw.js'
 
 export const LENGTH = 6000, PUSH = 400, DRAG = 0.35, SLOW = 60, FAST = 520, START = 150, RIDER_X = 120, GROUND = 150
 
@@ -45,15 +45,16 @@ export class PumpTrack extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
-      const me = this.p[pl], a = this.angle(pl)
+    for (const pl of this.halves(ctx)) {
+      const me = this.p[pl], a = this.angle(pl), x0 = -this.field.x - 10, x1 = this.w - this.field.x + 10
+      this.facing(ctx, 0, 0, pl, () => scenery(ctx, x0, x1, -this.H, -GROUND + 20, me.x))
       // The track, seen from the side, sliding past the rider.
       ctx.beginPath()
-      for (let lx = 0; lx <= this.W; lx += 6) {
+      for (let lx = x0; lx <= x1; lx += 6) {
         const p = this.sp(lx, GROUND + height(me.x - RIDER_X + lx), pl)
-        lx ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)
+        ctx.lineTo(p.x, p.y)
       }
-      const r = this.sp(this.W, 0, pl), l = this.sp(0, 0, pl)
+      const r = this.sp(x1, -30, pl), l = this.sp(x0, -30, pl)
       ctx.lineTo(r.x, r.y)
       ctx.lineTo(l.x, l.y)
       ctx.closePath()
@@ -64,7 +65,7 @@ export class PumpTrack extends Scene {
       ctx.stroke()
       // Grass along the top, and stones and tufts in the earth that slide by.
       ctx.beginPath()
-      for (let lx = 0; lx <= this.W; lx += 6) { const p = this.sp(lx, GROUND + height(me.x - RIDER_X + lx) - 5, pl); lx ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y) }
+      for (let lx = x0; lx <= x1; lx += 6) { const p = this.sp(lx, GROUND + height(me.x - RIDER_X + lx) - 5, pl); ctx.lineTo(p.x, p.y) }
       ctx.lineWidth = 7
       ctx.strokeStyle = '#7CC46B'
       ctx.stroke()
