@@ -94,15 +94,41 @@ export class LiarsDice extends Scene {
     for (const pl of PLAYERS) {
       const a = this.angle(pl), hand = sh ? sh.hands[pl] : s.hands[pl], open = sh || this.peek[pl] !== null
       // The cup, or the dice under it while held or shown.
-      const c = this.sp(this.W / 2, 260, pl)
       if (open) hand.forEach((v, k) => {
         const p = this.sp(this.W / 2 + (k - (hand.length - 1) / 2) * 44, 260, pl)
         const counts = sh && (v === sh.bid.face || v === 1)
         this.die(ctx, p.x, p.y, 36, v, a, counts ? '#FFE28A' : C.white)
       })
       else {
-        disc(ctx, c.x, c.y, 54, PLAYER_COLOR[pl], 4)
-        label(ctx, `${hand.length} dice · hold to peek`, c.x, c.y, 14, { angle: a })
+        // A leather cup upside down over the dice; it rattles when a new round is thrown.
+        if (this.thrown?.[0] !== s.hands) this.thrown = [s.hands, this.time]
+        const age = this.time - this.thrown[1], rock = age < 0.7 ? Math.sin(age * 45) * (0.7 - age) : 0
+        this.facing(ctx, this.W / 2, 268, pl, () => {
+          ctx.beginPath()
+          ctx.ellipse(5, 42, 66, 13, 0, 0, Math.PI * 2)
+          ctx.fillStyle = 'rgba(40,18,8,0.4)'
+          ctx.fill()
+          ctx.translate(rock * 14, 0)
+          ctx.rotate(rock * 0.2)
+          const cup = () => { ctx.beginPath(); ctx.moveTo(-56, 36); ctx.lineTo(-42, -40); ctx.quadraticCurveTo(0, -52, 42, -40); ctx.lineTo(56, 36); ctx.quadraticCurveTo(0, 52, -56, 36); ctx.closePath() }
+          cup()
+          ctx.fillStyle = PLAYER_COLOR[pl]
+          ctx.fill()
+          ctx.save()
+          ctx.clip()
+          box(ctx, 20, -60, 50, 120, 'rgba(36,33,59,0.18)')
+          box(ctx, -40, -34, 9, 60, 'rgba(255,255,255,0.3)', { r: 4 })
+          ctx.restore()
+          for (const [y, w, col, k] of [[-28, 43, '#FFE3A6', 3], [30, 52, C.yellow, 10]]) { ctx.beginPath(); ctx.moveTo(-w, y); ctx.quadraticCurveTo(0, y + 14, w, y); ctx.lineWidth = k; ctx.strokeStyle = col; ctx.setLineDash(k === 3 ? [7, 6] : []); ctx.stroke(); ctx.setLineDash([]) }
+          cup()
+          ctx.lineJoin = 'round'
+          ctx.lineWidth = 4.5
+          ctx.strokeStyle = C.ink
+          ctx.stroke()
+          this.die(ctx, 0, -14, 22, 5, 0)
+        })
+        const n = this.sp(this.W / 2, 258, pl)
+        label(ctx, `${hand.length} dice · hold`, n.x, n.y, 14, { angle: a })
       }
       const bidText = s.bid ? `Bid: ${s.bid.qty} × ${s.bid.face}${s.by === pl ? ' (yours)' : ''}` : 'No bid yet'
       const t = this.sp(this.W / 2, 330, pl)

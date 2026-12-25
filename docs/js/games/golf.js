@@ -3,7 +3,7 @@
 // Every card cleared scores, long runs score more, and clearing all seven columns pays for the deck left over.
 
 import { buzz, sfx } from '../engine.js'
-import { C, blob, box, label } from '../draw.js'
+import { C, blob, box, court, label } from '../draw.js'
 import { Solo, shuffle } from '../solo.js'
 
 const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']
@@ -150,7 +150,12 @@ export class GolfSolitaire extends Solo {
     const color = card.suit < 2 ? RED : C.ink
     label(ctx, RANKS[card.rank], x + 5, y + 12, card.rank === 9 ? 13 : 15, { fill: color, outline: null, align: 'left' })
     suit(ctx, card.suit, x + cw - 11, y + 12, 12, color)
-    suit(ctx, card.suit, x + cw / 2, y + ch * 0.62, cw * 0.55, color)
+    if (!'JQK'.includes(RANKS[card.rank])) return suit(ctx, card.suit, x + cw / 2, y + ch * 0.62, cw * 0.55, color)
+    ctx.save()
+    ctx.translate(x + cw / 2, y + ch * 0.64)
+    ctx.scale(cw / 50, cw / 50)
+    court(ctx, RANKS[card.rank], color === RED ? '#FF8A95' : '#8C9BE8')
+    ctx.restore()
   }
 
   draw(ctx) {

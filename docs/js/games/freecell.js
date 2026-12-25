@@ -3,7 +3,7 @@
 // fits best. Almost every deal can be won: play for time.
 
 import { buzz, sfx } from '../engine.js'
-import { C, box, label } from '../draw.js'
+import { C, box, court, label } from '../draw.js'
 import { Solo, shuffle } from '../solo.js'
 import { suit } from './golf.js'
 
@@ -171,7 +171,12 @@ export class FreeCell extends Solo {
     box(ctx, x, y, cw, ch, '#FFFDF7', { stroke: C.ink, line: 2.5, r: 6 })
     label(ctx, RANKS[card.rank], x + 3, y + 10, card.rank === 9 ? 11 : 13, { fill: color, outline: null, align: 'left' })
     suit(ctx, card.suit, x + cw - 9, y + 10, 10, color)
-    suit(ctx, card.suit, x + cw / 2, y + ch * 0.62, cw * 0.48, color)
+    if (!'JQK'.includes(RANKS[card.rank])) return suit(ctx, card.suit, x + cw / 2, y + ch * 0.62, cw * 0.48, color)
+    ctx.save()
+    ctx.translate(x + cw / 2, y + ch * 0.64)
+    ctx.scale(cw / 48, cw / 48)
+    court(ctx, RANKS[card.rank], color === RED ? '#FF8A95' : '#8C9BE8')
+    ctx.restore()
   }
 
   draw(ctx) {

@@ -2,11 +2,14 @@
 // you want; the take happens as soon as they add up. Only the player whose turn it is sees their cards face up.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, box, disc, label, seg } from '../draw.js'
+import { C, box, court, disc, label, seg } from '../draw.js'
 import * as rules from '../rules/scopa.js'
 
 const { suitOf, valueOf } = rules
 const CW = 50, CH = 72
+/** Where the marks of a one to a seven lie, and the color of each suit's court. */
+const MARKS = [[], [[0, 7]], [[0, -6], [0, 19]], [[0, -11], [0, 7], [0, 25]], [[-11, -4], [11, -4], [-11, 19], [11, 19]], [[-12, -5], [12, -5], [0, 8], [-12, 21], [12, 21]], [[-11, -8], [11, -8], [-11, 8], [11, 8], [-11, 24], [11, 24]], [[-13, -7], [13, -7], [0, 0], [-13, 9], [13, 9], [-13, 25], [13, 25]]]
+const COATS = ['#FFD75E', '#FF7A85', '#7FB2FF', '#8FD077']
 
 export class Scopa extends Scene {
   /** Cousins of the game bring their own rules and their own word for clearing the table. */
@@ -112,21 +115,55 @@ export class Scopa extends Scene {
     if (lift) ctx.translate(0, -12)
     box(ctx, -CW / 2, -CH / 2, CW, CH, up ? '#FFFDF7' : '#C94F4F', { stroke: lift ? '#FFC93D' : C.ink, line: lift ? 4 : 2.5, r: 7 })
     if (up) {
-      label(ctx, String(valueOf(c)), 0, -16, 24, { fill: C.ink, outline: null })
-      this.suit(ctx, suitOf(c), 0, 16)
-    } else label(ctx, '✿', 0, 0, 22, { fill: 'rgba(255,255,255,0.7)', outline: null })
+      // The number in the corner, then as many marks as it says; from eight on a page, a horse and a king.
+      const v = valueOf(c), k = suitOf(c), at = (x, y, s) => { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); this.suit(ctx, k, 0, 0); ctx.restore() }
+      label(ctx, String(v), v > 9 ? -13 : -16, -24, 19, { fill: C.ink, outline: null })
+      if (v > 7) {
+        at(15, -24, 0.75)
+        ctx.translate(0, 10)
+        court(ctx, 'JNK'[v - 8], COATS[k])
+      } else for (const [x, y] of MARKS[v]) at(x, y, (v === 1 ? 1.7 : v < 4 ? 0.95 : 0.8) * (k === 1 ? 0.8 : 1))
+    } else this.back(ctx, CW, CH, '✿')
     ctx.restore()
+  }
+
+  /** The back: a framed panel with a flower and a dotted border. */
+  back(ctx, w, h, mark) {
+    box(ctx, -w / 2 + 5, -h / 2 + 5, w - 10, h - 10, 'rgba(255,255,255,0.12)', { stroke: 'rgba(255,255,255,0.65)', line: 1.8, r: 5 })
+    for (const y of [-1, 1]) for (const x of [-1, 1]) disc(ctx, x * (w / 2 - 11), y * (h / 2 - 11), 2, 'rgba(255,255,255,0.65)', 0, false)
+    label(ctx, mark, 0, 0, 22, { fill: 'rgba(255,255,255,0.85)', outline: null })
   }
 
   /** Little suit marks: a gold coin, a red cup, a blue sword, a green club. */
   suit(ctx, k, x, y) {
-    if (k === 0) return disc(ctx, x, y, 9, '#FFC93D', 2, false)
-    if (k === 1) {
-      box(ctx, x - 9, y - 9, 18, 10, '#E0364F', { stroke: C.ink, line: 2, r: 4 })
-      return box(ctx, x - 2, y, 4, 9, '#E0364F', { stroke: C.ink, line: 1.5, r: 1 })
+    if (k === 0) {
+      disc(ctx, x, y, 9, '#FFC93D', 2, false)
+      return disc(ctx, x, y, 4.5, '#FFE9A0', 1.5, false)
     }
-    if (k === 2) return seg(ctx, x - 8, y + 9, x + 8, y - 9, '#3F7FE0', 5)
-    box(ctx, x - 4, y - 11, 8, 22, '#5FA35A', { stroke: C.ink, line: 2, r: 4 })
+    if (k === 1) {
+      box(ctx, x - 6, y + 6, 12, 4, '#E0364F', { stroke: C.ink, line: 1.5, r: 2 })
+      box(ctx, x - 2, y, 4, 7, '#E0364F', { stroke: C.ink, line: 1.5, r: 1 })
+      box(ctx, x - 9, y - 9, 18, 11, '#E0364F', { stroke: C.ink, line: 2, r: 4 })
+      return box(ctx, x - 6, y - 6.5, 3, 5, 'rgba(255,255,255,0.6)', { r: 1.5 })
+    }
+    if (k === 2) {
+      for (const [w, col] of [[7, C.ink], [3.5, '#7FB2FF']]) seg(ctx, x - 3, y + 4, x + 7, y - 9, col, w)
+      for (const [w, col] of [[6, C.ink], [3, C.yellow]]) { seg(ctx, x - 8, y + 1, x + 1, y + 8, col, w); seg(ctx, x - 4, y + 5, x - 7, y + 9, col, w) }
+      return
+    }
+    ctx.beginPath()
+    ctx.moveTo(x - 2.5, y + 11)
+    ctx.quadraticCurveTo(x - 8, y - 6, x - 4, y - 10)
+    ctx.quadraticCurveTo(x, y - 13, x + 4, y - 10)
+    ctx.quadraticCurveTo(x + 8, y - 6, x + 2.5, y + 11)
+    ctx.closePath()
+    ctx.fillStyle = '#6DB563'
+    ctx.fill()
+    ctx.lineJoin = 'round'
+    ctx.lineWidth = 2
+    ctx.strokeStyle = C.ink
+    ctx.stroke()
+    seg(ctx, x - 1.5, y - 6, x - 1, y + 1, '#B9E6A0', 2)
   }
 
   draw(ctx) {

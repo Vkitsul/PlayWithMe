@@ -2,7 +2,7 @@
 // Tap a card and it goes where it fits best; tap the deck to turn one. Three times through the deck.
 
 import { buzz, sfx } from '../engine.js'
-import { C, blob, box, label } from '../draw.js'
+import { C, blob, box, court, label } from '../draw.js'
 import { Solo, shuffle } from '../solo.js'
 import { suit } from './golf.js'
 
@@ -200,7 +200,12 @@ export class Klondike extends Solo {
     const color = red(card) ? RED : C.ink
     label(ctx, RANKS[card.rank], x + 4, y + 11, card.rank === 9 ? 12 : 14, { fill: color, outline: null, align: 'left' })
     suit(ctx, card.suit, x + this.cw - 10, y + 11, 11, color)
-    suit(ctx, card.suit, x + cw / 2, y + ch * 0.62, cw * 0.5, color)
+    if (!'JQK'.includes(RANKS[card.rank])) return suit(ctx, card.suit, x + cw / 2, y + ch * 0.62, cw * 0.5, color)
+    ctx.save()
+    ctx.translate(x + cw / 2, y + ch * 0.64)
+    ctx.scale(cw / 50, cw / 50)
+    court(ctx, RANKS[card.rank], color === RED ? '#FF8A95' : '#8C9BE8')
+    ctx.restore()
   }
 
   draw(ctx) {

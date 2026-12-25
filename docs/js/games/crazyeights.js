@@ -2,7 +2,8 @@
 // Your cards are face up only on your own turn.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, box, label } from '../draw.js'
+import { C, box, frenchFace, label } from '../draw.js'
+import { Scopa } from './scopa.js'
 import { SUITS, RANKS, EIGHT, deal, fits, draw, suit, rank } from '../rules/crazyeights.js'
 
 const RED = [1, 2]
@@ -91,9 +92,8 @@ export class CrazyEights extends Scene {
     box(ctx, -this.cw / 2, -32, this.cw, 64, up ? '#FFFDF7' : '#4FB4FF', { stroke: C.ink, line: 2.5, r: 7 })
     if (up) {
       const color = RED.includes(suit(n)) ? '#E0364F' : C.ink
-      label(ctx, RANKS[rank(n)], 0, -12, 18, { fill: color, outline: null })
-      label(ctx, SUITS[suit(n)], 0, 12, 20, { fill: color, outline: null })
-    } else label(ctx, '★', 0, 0, 20, { fill: 'rgba(255,255,255,0.7)', outline: null })
+      frenchFace(ctx, this.cw, 64, RANKS[rank(n)], SUITS[suit(n)], color)
+    } else Scopa.prototype.back(ctx, this.cw, 64, '★')
     ctx.restore()
   }
 

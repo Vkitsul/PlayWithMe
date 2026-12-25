@@ -579,3 +579,60 @@ export function chessman(ctx, t, color) {
   box(ctx, -14, 13, 28, 9, color, { stroke: C.ink, line: 3, r: 4.5 })
   ctx.restore()
 }
+
+/** The figure on a court card, about 34 tall round the origin: J a page in a feathered cap, N a rider's horse, Q and K crowned. */
+export function court(ctx, who, color) {
+  if (who === 'N') {
+    ctx.save()
+    ctx.scale(0.72, 0.72)
+    horse(ctx, color)
+    return ctx.restore()
+  }
+  // Shoulders in a striped coat, the face, and what is on the head.
+  ctx.beginPath()
+  ctx.moveTo(-15, 19)
+  ctx.quadraticCurveTo(-13, 6, 0, 6)
+  ctx.quadraticCurveTo(13, 6, 15, 19)
+  ctx.closePath()
+  ctx.fillStyle = who === 'K' ? '#B23A52' : who === 'Q' ? '#8A5CC9' : '#3E7D5C'
+  ctx.fill()
+  ctx.lineJoin = 'round'
+  ctx.lineWidth = 2.5
+  ctx.strokeStyle = C.ink
+  ctx.stroke()
+  seg(ctx, 0, 9, 0, 17, C.yellow, 3)
+  // A plain face: the blob's eyes would be all outline at this size.
+  disc(ctx, 0, 0, 10.5, color, 2.2, false)
+  for (const e of [-1, 1]) {
+    disc(ctx, e * 6.5, 3, 1.8, 'rgba(255,255,255,0.45)', 0, false)
+    disc(ctx, e * 3.6, 0.5, 1.7, C.ink, 0, false)
+  }
+  ctx.beginPath()
+  ctx.arc(0, 2.5, 3, 0.3, Math.PI - 0.3)
+  ctx.lineCap = 'round'
+  ctx.lineWidth = 1.7
+  ctx.stroke()
+  ctx.beginPath()
+  const hat = who === 'J' ? [[-11, -5], [-8, -13], [8, -13], [12, -5]] : who === 'Q' ? [[-9, -5], [-11, -16], [-5, -10], [0, -18], [5, -10], [11, -16], [9, -5]] : [[-10, -4], [-10, -16], [-5, -11], [0, -16], [5, -11], [10, -16], [10, -4]]
+  for (const [x, y] of hat) ctx.lineTo(x, y)
+  ctx.closePath()
+  ctx.fillStyle = who === 'J' ? '#4FB4FF' : C.yellow
+  ctx.fill()
+  ctx.lineWidth = 2.2
+  ctx.stroke()
+  if (who !== 'J') disc(ctx, 0, -8, 1.8, '#FF6B8A', 0, false)
+  else seg(ctx, 7, -12, 13, -19, '#FF6B8A', 3.5)
+}
+
+/** The face of a French card w by h, its middle at the origin: rank in the corner, then the suit or the court figure. */
+export function frenchFace(ctx, w, h, rank, suit, fill) {
+  const size = Math.min(19, w * 0.4)
+  label(ctx, rank, -w / 2 + size * (rank.length > 1 ? 0.72 : 0.56), -h / 2 + size * 0.68, size, { fill, outline: null })
+  if (!'JQK'.includes(rank)) return label(ctx, suit, w * 0.04, h * 0.13, w * 0.66, { fill, outline: null })
+  label(ctx, suit, w / 2 - size * 0.6, -h / 2 + size * 0.66, size * 0.85, { fill, outline: null })
+  ctx.save()
+  ctx.translate(0, h * 0.15)
+  ctx.scale(w / 46, w / 46)
+  court(ctx, rank, fill === C.ink ? '#8C9BE8' : '#FF8A95')
+  ctx.restore()
+}

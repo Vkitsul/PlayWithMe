@@ -1,8 +1,9 @@
 // Sixty-Six (rules in rules/sixtysix.js), on the scene of Briscola (games/briscola.js) with the French cards of Crazy Eights.
 
-import { C, box, label } from '../draw.js'
+import { C, box, frenchFace, label } from '../draw.js'
 import { RANKS, SUITS, rank, suit } from '../rules/crazyeights.js'
 import { Briscola } from './briscola.js'
+import { Scopa } from './scopa.js'
 import * as rules from '../rules/sixtysix.js'
 
 const CW = 50, CH = 72, red = k => k === 1 || k === 2
@@ -28,9 +29,8 @@ export class SixtySix extends Briscola {
     box(ctx, -CW / 2, -CH / 2, CW, CH, up ? '#FFFDF7' : '#37B26C', { stroke: lift ? '#FFC93D' : C.ink, line: lift ? 4 : 2.5, r: 7 })
     if (up) {
       const fill = red(suit(c)) ? '#E0364F' : C.ink
-      label(ctx, RANKS[rank(c)], 0, -15, 22, { fill, outline: null })
-      label(ctx, SUITS[suit(c)], 0, 14, 25, { fill, outline: null })
-    } else label(ctx, '★', 0, 0, 22, { fill: 'rgba(255,255,255,0.7)', outline: null })
+      frenchFace(ctx, CW, CH, RANKS[rank(c)], SUITS[suit(c)], fill)
+    } else Scopa.prototype.back(ctx, CW, CH, '★')
     ctx.restore()
   }
 

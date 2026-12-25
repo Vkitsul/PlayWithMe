@@ -74,7 +74,7 @@ export class Badminton extends Scene {
     const by = this.shot.by
     this.points[by]++
     sfx('thud')
-    this.pop(`${this.points[0]} – ${this.points[1]}`, { players: PLAYERS, size: 34, color: PLAYER_COLOR[by], hold: 0.4 })
+    this.pop(`${this.points[0]} – ${this.points[1]}`, { players: PLAYERS, size: 34, color: PLAYER_COLOR[by], hold: 0.4, at: { x: this.W / 2, y: this.H * 0.66 } })
     if (this.points[by] >= GOAL) return this.finish(by)
     this.serve(1 - by)
   }
