@@ -3,7 +3,7 @@
 // finish; first there wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, circle, disc, label, road, runner, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, circle, disc, fir, label, road, runner, seg } from '../draw.js'
 
 export const LEG = 1500, LOOP = 250, KICK = 34, MAXV = 230, GLIDE = 0.7, TARGETS = 5, HIT = 13, WOBBLE = 34
 
@@ -104,20 +104,7 @@ export class Biathlon extends Scene {
         const span = 92, lane = Math.floor((me.d * PX) / span)
         for (let i = -1; i < 5; i++) for (const s of [-1, 1]) {
           const y = at + 40 - (i * span - ((me.d * PX) % span)) - (s > 0 ? 44 : 0), x = s * (122 + (((lane + i) * 7) % 3) * 12)
-          seg(ctx, x, y, x, y + 10, C.ink, 9)
-          for (const [w, h] of [[22, 0], [17, -15], [11, -29]]) {
-            ctx.beginPath()
-            ctx.moveTo(x - w, y + h)
-            ctx.lineTo(x, y + h - 24)
-            ctx.lineTo(x + w, y + h)
-            ctx.closePath()
-            ctx.lineJoin = 'round'
-            ctx.fillStyle = h ? '#57B86A' : '#3F9A57'
-            ctx.fill()
-            ctx.lineWidth = 3
-            ctx.strokeStyle = C.ink
-            ctx.stroke()
-          }
+          fir(ctx, x, y, 20)
         }
         const ski = (who, x, y, r, col) => {
           const side = who.last === null ? 0 : who.last ? 1 : -1

@@ -3,7 +3,7 @@
 // and you are out. First over 100 metres wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, chequers, circle, label, road, runner } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, chequers, circle, fans, label, road, runner, seg } from '../draw.js'
 
 export const DIST = 100, STEP = 0.9, QUICK = 0.2, CARDS = 3
 
@@ -13,9 +13,18 @@ export const judge = (gap, same) => (gap < QUICK ? 'run' : same ? 'same' : 'step
 export class RaceWalk extends Scene {
   get hint() { return 'Tap left and right in turn to walk · faster than five steps a second is running: three warnings and you are out' }
 
-  build() { this.p = PLAYERS.map(() => ({ d: 0, last: -9, side: 0, cards: 0, shown: 0 })) }
+  build() { this.p = PLAYERS.map(() => ({ d: 0, last: -9, side: 0, cards: 0, warned: -9, shown: 0 })) }
 
-  drawStatic(ctx) { this.ground(ctx, 'city') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'city')
+    // Barriers along both sides of the course.
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
+      for (const x of [-116, 106]) for (let y = -384; y < -140; y += 42) {
+        box(ctx, x - 4, y, 8, 38, '#F4FBFF', { stroke: C.ink, line: 2.5, r: 3 })
+        for (const d of [6, 20]) box(ctx, x - 3, y + d, 6, 8, '#FF5A6B')
+      }
+    })
+  }
 
   touchDown(id, x, y, pl) {
     const me = this.p[pl]
@@ -24,6 +33,7 @@ export class RaceWalk extends Scene {
     me.last = this.time
     if (what === 'run') {
       me.cards++
+      me.warned = this.time
       sfx('thud')
       buzz(40)
       this.pop(me.cards >= CARDS ? 'Out for running!' : `Warning ${me.cards}: no running!`, { players: [pl], size: 26, color: '#FFB3BB', hold: 0.5 })
@@ -55,10 +65,23 @@ export class RaceWalk extends Scene {
           ctx.fillRect(x - w / 2 + 2, -150 - (210 * m) / DIST, w - 4, 3)
         }
         chequers(ctx, x, -150 - 210, w - 5)
-        runner(ctx, x, -150 - (210 * Math.min(who.shown, DIST)) / DIST, r, PLAYER_COLOR[col], { stride: (who.shown / STEP) * Math.PI, mood: who.cards ? 'sad' : 'happy' })
+        // The walker's waddle: hips swing to the side of the planted foot, and the body tips the other way.
+        const way = (who.shown / STEP) * Math.PI, sway = Math.sin(way)
+        runner(ctx, x + sway * r * 0.24, -150 - (210 * Math.min(who.shown, DIST)) / DIST, r, PLAYER_COLOR[col], { angle: sway * 0.2, stride: way, mood: who.cards ? 'sad' : 'happy' })
       }
-      // The warnings so far, as cards held up between the lanes.
-      for (let k = 0; k < CARDS; k++) box(ctx, 2 - 9, -300 + k * 34, 17, 25, k < me.cards ? '#FFC93D' : 'rgba(36,33,59,0.35)', { stroke: C.ink, line: 2.5, r: 4 })
+      const seats = []
+      for (let k = 0; k < 8; k++) seats.push([-134 - (k % 2) * 16, -376 + k * 30], [124 + (k % 2) * 16, -376 + k * 30])
+      fans(ctx, seats, t, me.shown / DIST, 11)
+      // The judge walks along between the lanes and holds up a card for every warning.
+      const jy = -168 - (190 * Math.min(me.shown, DIST)) / DIST, waved = Math.exp(-Math.max(0, t - me.warned) * 1.6)
+      for (let k = 0; k < CARDS; k++) box(ctx, -5, jy + 20 + k * 17, 13, 14, k < me.cards ? '#FFC93D' : 'rgba(36,33,59,0.35)', { stroke: C.ink, line: 2, r: 3 })
+      if (me.cards) {
+        seg(ctx, 9, jy, 14, jy - 18 - waved * 8, C.ink, 5)
+        box(ctx, 7, jy - 38 - waved * 14, 15, 20 + waved * 6, '#FFC93D', { stroke: C.ink, line: 2.5, r: 3 })
+      }
+      blob(ctx, 2, jy, 12, '#F4FBFF', { mood: waved > 0.2 ? 'sad' : 'happy' })
+      box(ctx, -10, jy - 13, 24, 5, C.ink, { r: 2 })
+      box(ctx, -5, jy - 19, 14, 8, C.ink, { r: 2 })
       // Which foot is next, and whether stepping now would already be running.
       for (const side of [-1, 1]) {
         const next = side !== me.side

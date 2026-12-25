@@ -3,7 +3,7 @@
 // wobbles. 500 metres; first over the line wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, chequers, circle, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, chequers, circle, disc, fans, label, seg } from '../draw.js'
 
 export const DIST = 500, BEST = 0.5, SPREAD = 0.22, KICK = 2.2, DRAG = 0.09, START = 0.4
 
@@ -53,6 +53,10 @@ export class SpeedSkating extends Scene {
       // The rink runs by: red and blue lines every five metres, a board with the distance every fifty.
       box(ctx, -122, -this.H - 20, 244, this.H + 40, '#FFFFFF', { stroke: C.ink, line: 4, r: 0 })
       box(ctx, -110, -this.H - 20, 220, this.H + 40, '#CFEBFB', {})
+      // Supporters behind the boards go by with the ice.
+      const seats = []
+      for (let k = Math.floor((me.d - foot / M) / 3); up(k * 3) > -top; k++) seats.push([-143 - (k & 1) * 20, up(k * 3)], [143 + (k & 1) * 20, up(k * 3)])
+      fans(ctx, seats, this.time, me.d > DIST - 60 ? 1 : 0.3, 11)
       for (let k = Math.floor((me.d - foot / M) / 5); up(k * 5) > -top; k++) {
         const y = up(k * 5)
         seg(ctx, -106, y, 106, y, k % 10 ? 'rgba(120,175,225,0.45)' : 'rgba(224,54,79,0.5)', k % 10 ? 2 : 5)

@@ -722,3 +722,36 @@ export function lilypad(ctx, x, y, r, k) {
   ctx.stroke()
   if (k % 2) for (let n = 0; n < 5; n++) disc(ctx, x + Math.cos(n * 1.257) * r * 0.3, y + Math.sin(n * 1.257) * r * 0.3, r * 0.26, n ? '#FFD0E4' : '#FFE3EF', 0, false)
 }
+
+export const FANS = ['#FF8FA8', '#FFC93D', '#7BD88F', '#6CC3F0', '#C9A3F5', '#FF9F6B']
+/** Spectators at the given spots, bobbing up and down; `glad` (0 to 1) says how wildly. */
+export function fans(ctx, spots, time, glad = 0.25, r = 9.5) {
+  spots.forEach(([x, y], k) => {
+    const v = y - Math.abs(Math.sin(time * 6 + k * 1.7)) * 5 * glad
+    disc(ctx, x, v, r, FANS[(k * 5 + Math.floor(k / 7)) % 6], 2.5, false)
+    for (const e of [-0.32, 0.32]) disc(ctx, x + e * r, v - r * 0.1, r * 0.16, C.ink, 0, false)
+  })
+}
+
+/** A snowy fir standing at (x, y), `r` being half its width. */
+export function fir(ctx, x, y, r) {
+  ctx.beginPath()
+  ctx.ellipse(x, y + r * 0.35, r, r * 0.35, 0, 0, Math.PI * 2)
+  ctx.fillStyle = 'rgba(60,90,130,0.25)'
+  ctx.fill()
+  seg(ctx, x, y, x, y + r * 0.3, C.ink, r * 0.55)
+  ctx.lineJoin = 'round'
+  for (const [w, h, fill] of [[1, 0, '#2F8A55'], [0.8, 0.62, '#3FA063'], [0.58, 1.2, '#57B86A']]) {
+    ctx.beginPath()
+    ctx.moveTo(x - r * w, y - r * h)
+    ctx.lineTo(x, y - r * (h + 1.25))
+    ctx.lineTo(x + r * w, y - r * h)
+    ctx.closePath()
+    ctx.fillStyle = fill
+    ctx.fill()
+    ctx.lineWidth = 3
+    ctx.strokeStyle = C.ink
+    ctx.stroke()
+  }
+  disc(ctx, x, y - r * 2.4, r * 0.22, '#FFFFFF', 0, false)
+}

@@ -3,7 +3,7 @@
 // both. First to the bottom wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, chequers, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, chequers, disc, fir, label, seg } from '../draw.js'
 
 export const FINISH = 6000, GRAVITY = 70, DRAG = 0.12, LEAN = 900, DAMP = 3, HALF = 70, SLED = 110, BANK = 9, KICK = 60, PAD = 26
 
@@ -71,15 +71,7 @@ export class Bobsled extends Scene {
       // Firs by the run.
       for (let k = Math.floor(from / 130); k * 130 < to; k++) {
         const side = k % 2 ? 1 : -1, x = at(k * 130) + side * (HALF + 58 + ((k * 37) % 5) * 7), y = up(k * 130)
-        for (const [s, c] of [[20, '#2F7D5B'], [14, '#3E9A70'], [8, '#F6FBFF']]) {
-          ctx.beginPath()
-          ctx.moveTo(x, y - 34 + (20 - s) * 0.2)
-          ctx.lineTo(x + s, y - 34 + s * 1.8)
-          ctx.lineTo(x - s, y - 34 + s * 1.8)
-          ctx.closePath()
-          ctx.fillStyle = c
-          ctx.fill()
-        }
+        fir(ctx, x, y, 17)
       }
       // The run: snow walls, blue banks and a pale floor, each a smooth ribbon along the winding.
       const ribbon = (w, color, dx = 0) => {

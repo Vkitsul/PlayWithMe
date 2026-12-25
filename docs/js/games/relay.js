@@ -3,7 +3,7 @@
 // home wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, chequers, label, road, runner, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, chequers, fans, label, road, runner, seg } from '../draw.js'
 
 export const LEGS = 4, LEG = 100, ZONE = 20, KICK = 0.5, DECAY = 0.45, MAXV = 11, DROP = 1.5, SWIPE = 50
 
@@ -15,7 +15,13 @@ export class Relay extends Scene {
 
   build() { this.p = PLAYERS.map(() => ({ leg: 0, d: 0, v: 0, wait: 0, swipe: null, done: false })) }
 
-  drawStatic(ctx) { this.ground(ctx, 'gym') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'gym')
+    // Benches for the supporters on both sides of the hall.
+    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
+      for (const x of [-138, 128]) box(ctx, x - 15, -this.H + 34, 30, this.H - 158, '#B5743F', { stroke: C.ink, line: 3, r: 7 })
+    })
+  }
 
   touchDown(id, x, y, pl) {
     const me = this.p[pl]
@@ -73,6 +79,9 @@ export class Relay extends Scene {
     const top = 78, len = this.H - 120, race = LEGS * LEG, at = m => top + (len * (m.leg * LEG + m.d)) / race
     for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
       const me = this.p[pl], zone = me.leg < LEGS - 1 && me.d > LEG - ZONE && !me.done
+      const seats = []
+      for (let y = 144; y < this.H - 42; y += 24) seats.push([-138, -y], [128, -y])
+      fans(ctx, seats, this.time, Math.min(1, me.v / MAXV), 10)
       for (const [x, w, r, who, col] of [[-62, 88, 19, me, pl], [62, 64, 13, this.p[1 - pl], 1 - pl]]) {
         road(ctx, x - w / 2, -top - len - 14, w, len + 30, '#D9744F', { lanes: 0 })
         for (let g = 1; g < LEGS; g++) {

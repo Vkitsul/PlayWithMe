@@ -3,10 +3,10 @@
 // the next bound; tapping too soon or too late is a stumble that ends the jump. Best of three jumps wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, circle, disc, label, runner, seg } from '../draw.js'
+import { C, FANS, PLAYER_COLOR, box, circle, disc, fans, label, runner, seg } from '../draw.js'
 
 export const TRIES = 3, BOARD = 90, PX = 16, RUN = 1.7, SPEED = 80, FOUL = 6, FLY = 0.55, WIN = 0.22, BASE = [5.6, 4.6, 5.8], LANE = 200
-const PIT = BOARD + 10 * PX, FANS = ['#FF8FA8', '#FFC93D', '#7BD88F', '#6CC3F0', '#C9A3F5', '#FF9F6B']
+const PIT = BOARD + 10 * PX
 
 /** How much of the next bound you keep for a tap `off` seconds from the landing (null: a stumble). */
 export const keep = off => (Math.abs(off) > WIN ? null : Math.min(1, 1 - 1.6 * (Math.abs(off) - 0.03)))
@@ -117,11 +117,9 @@ export class TripleJump extends Scene {
   draw(ctx) {
     for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
       const me = this.p[pl], t = this.time - me.t0, glad = me.phase === 'air' ? 1 : 0.25
-      for (let row = 0, y = LANE + 62; y < this.H - 6; row++, y += 24) for (let x = 12 + (row % 2) * 13, k = row * 3; x < this.W; x += 27, k++) {
-        const v = -y - Math.abs(Math.sin(this.time * 6 + k * 1.7)) * 5 * glad
-        disc(ctx, x, v, 9.5, FANS[(k * 5 + row) % FANS.length], 2.5, false)
-        for (const e of [-3, 3]) disc(ctx, x + e, v - 1, 1.5, C.ink, 0, false)
-      }
+      const seats = []
+      for (let row = 0, y = LANE + 62; y < this.H - 6; row++, y += 24) for (let x = 12 + (row % 2) * 13; x < this.W; x += 27) seats.push([x, -y])
+      fans(ctx, seats, this.time, glad)
       box(ctx, -8, -this.H + 8, this.W + 16, this.H - LANE - 62, 'rgba(58,70,140,0.32)')
       for (const x of me.dents) {
         ctx.beginPath()
