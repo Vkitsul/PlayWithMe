@@ -3,7 +3,7 @@
 // distance. First to five touches.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
 
 const GOAL = 5, CREEP = 34, RETREAT = 90, WIND = 0.16, THRUST = 0.12, REACH = 120, PARRY = 0.32, REST = 0.55, START = 150, R = 24
 const PADS = [['Back', 0.2], ['Parry', 0.5], ['Lunge', 0.8]]
@@ -27,7 +27,17 @@ export class Fencing extends Scene {
   drawStatic(ctx) {
     this.ground(ctx, 'dojo')
     const f = this.field
-    box(ctx, this.w / 2 - 48, f.y + 8, 96, f.h - 16, '#C9C2D6', { stroke: C.ink, line: 4, r: 14 })
+    // The strip: a mat of metal mesh on a wooden frame, tinted at each player's end.
+    box(ctx, this.w / 2 - 56, f.y + 12, 112, f.h - 16, 'rgba(36,33,59,0.25)', { r: 16 })
+    box(ctx, this.w / 2 - 56, f.y + 4, 112, f.h - 16, '#A9744A', { stroke: C.ink, line: 4, r: 16 })
+    box(ctx, this.w / 2 - 47, f.y + 12, 94, f.h - 32, '#D6D9E6', { r: 10 })
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(this.w / 2 - 47, f.y + 12, 94, f.h - 32)
+    ctx.clip()
+    for (let y = f.y - 80; y < f.y + f.h + 80; y += 16) for (const d of [-94, 94]) seg(ctx, this.w / 2 - 47, y, this.w / 2 + 47, y + d, 'rgba(90,96,130,0.22)', 2)
+    ctx.restore()
+    for (const pl of PLAYERS) this.local(ctx, pl, () => box(ctx, this.W / 2 - 47, 14, 94, 96, PLAYER_COLOR[pl] + '55', { r: 10 }))
     for (const pl of PLAYERS) for (const ly of [this.H - START, this.H - 2]) {
       const p = this.sp(this.W / 2, ly, pl)
       seg(ctx, p.x - 44, p.y, p.x + 44, p.y, 'rgba(36,33,59,0.5)', 3)
@@ -64,8 +74,8 @@ export class Fencing extends Scene {
       if (f.back !== false && !lunging) f.y = Math.max(40, f.y - RETREAT * dt)
       else if (!lunging) f.y += CREEP * dt
     }
-    // Never closer than body to body.
-    const over = 2 * R + 8 - this.gap
+    // Never closer than body to body, with room for a blade between the masks.
+    const over = 2 * R + 42 - this.gap
     if (over > 0) for (const f of this.fencers) f.y -= over / 2
     for (const pl of PLAYERS) {
       const f = this.fencers[pl], o = this.fencers[1 - pl], e = t - f.lunge
@@ -87,6 +97,9 @@ export class Fencing extends Scene {
     buzz(30)
     if (this.score[pl] >= GOAL) return this.finish(pl)
     this.pause = Infinity
+    this.lit = { pl, at: this.time }
+    const c = this.sp(this.W / 2, this.fencers[1 - pl].y + R, 1 - pl)
+    this.spark(c.x, c.y, 0.8)
     this.after(1.2, () => this.reset())
   }
 
@@ -98,11 +111,61 @@ export class Fencing extends Scene {
       const parrying = t - f.parry < PARRY
       const body = this.sp(this.W / 2, f.y + Math.max(0, ext) * 26, pl), dir = pl ? 1 : -1
       // The blade: pointing at the other fencer, swung across when parrying.
-      const len = 34 + Math.max(0, ext) * (REACH - 2 * R - 20)
-      const tipX = body.x + (parrying ? -dir * 26 : 8 * dir), tipY = body.y + dir * (R + len)
-      seg(ctx, body.x + 8 * dir, body.y + dir * R * 0.6, tipX, tipY, C.ink, 7)
-      seg(ctx, body.x + 8 * dir, body.y + dir * R * 0.6, tipX, tipY, '#E6E9F2', 4)
-      blob(ctx, body.x, body.y, R, PLAYER_COLOR[pl], { angle: this.angle(pl), blink: t % 3.2 > 3.1, look: this.sp(this.W / 2, this.H * 2, pl) })
+      const len = Math.min(34, this.gap - 2 * R - 4) + Math.max(0, ext) * (REACH - 2 * R - 20)
+      ctx.save()
+      ctx.translate(body.x, body.y)
+      ctx.rotate(this.angle(pl))
+      // Feet shuffle along the strip, and split wide apart in a lunge.
+      const step = Math.sin(f.y * 0.22) * 6, wide = Math.max(0, ext) * 16
+      for (const [x, y] of [[-13, 12 + step + wide], [13, 12 - step - wide * 1.6]]) { ctx.beginPath(); ctx.ellipse(x, y, 7, 11, 0, 0, Math.PI * 2); ctx.fillStyle = C.white; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = C.ink; ctx.stroke() }
+      // The foil from a gloved hand: it bows when it lands, and sweeps across in a parry.
+      const u = parrying ? Math.min(1, (t - f.parry) / 0.08) : 0, hx = 17 - u * 8, hy = -R * 0.72, tip = { x: hx - 5 - u * 38, y: -(R + len) + u * 12 }, bow = (this.lit?.pl === pl && t - this.lit.at < 0.5 ? 16 : 0) + ext * 5 + Math.sin(t * 9 + pl) * 1.5
+      for (const [w, col] of [[6.5, C.ink], [3, '#F2F5FB']]) {
+        ctx.beginPath()
+        ctx.moveTo(hx, hy)
+        ctx.quadraticCurveTo((hx + tip.x) / 2 + bow, (hy + tip.y) / 2, tip.x, tip.y)
+        ctx.lineCap = 'round'
+        ctx.lineWidth = w
+        ctx.strokeStyle = col
+        ctx.stroke()
+      }
+      disc(ctx, tip.x, tip.y, 3.6, C.yellow, 2, false)
+      if (u && t - f.parry < 0.2) {
+        ctx.beginPath()
+        ctx.arc(hx, hy, len + 8, -Math.PI * 0.78, -Math.PI * 0.5)
+        ctx.lineWidth = 10
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)'
+        ctx.stroke()
+      }
+      ctx.restore()
+      const sorry = this.lit && this.lit.pl !== pl && t - this.lit.at < 1.2
+      blob(ctx, body.x, body.y, R, PLAYER_COLOR[pl], { angle: this.angle(pl), mood: sorry ? 'sad' : 'happy', blink: t % 3.2 > 3.1, look: this.sp(this.W / 2, this.H * 2, pl) })
+      ctx.save()
+      ctx.translate(body.x, body.y)
+      ctx.rotate(this.angle(pl))
+      // The mask tipped up over the forehead, a white collar, the glove on the guard.
+      ctx.beginPath()
+      ctx.ellipse(0, -R * 0.78, R * 0.82, R * 0.42, 0, 0, Math.PI * 2)
+      ctx.fillStyle = '#4A4E6B'
+      ctx.fill()
+      ctx.lineWidth = 3
+      ctx.strokeStyle = C.ink
+      ctx.stroke()
+      for (const x of [-10, -3.5, 3.5, 10]) seg(ctx, x, -R * 1.05, x, -R * 0.52, 'rgba(220,226,240,0.6)', 1.6)
+      seg(ctx, -13, -R * 0.78, 13, -R * 0.78, 'rgba(220,226,240,0.6)', 1.6)
+      ctx.beginPath()
+      ctx.arc(0, 0, R - 2.5, Math.PI * 0.2, Math.PI * 0.8)
+      ctx.lineWidth = 6
+      ctx.strokeStyle = C.white
+      ctx.stroke()
+      disc(ctx, hx, hy, 8.5, '#C9CDDD', 2.5, false)
+      disc(ctx, hx, hy + 4, 6, C.white, 2.5, false)
+      ctx.restore()
+      // The scoring lamp beside the strip.
+      const on = this.lit?.pl === pl && t - this.lit.at < 1.2, lamp = this.sp(this.W / 2 + 80, this.H - 84, pl)
+      if (on) disc(ctx, lamp.x, lamp.y, 24, PLAYER_COLOR[pl] + '66', 0, false)
+      disc(ctx, lamp.x, lamp.y, 11, on ? PLAYER_COLOR[pl] : '#5B5670', 3.5, false)
+      disc(ctx, lamp.x - 3, lamp.y - 4, 3, 'rgba(255,255,255,0.7)', 0, false)
       const busy = t < f.rest
       PADS.forEach(([name], k) => {
         const b = this.pad(pl, k), on = k === 0 ? f.back !== false : !busy

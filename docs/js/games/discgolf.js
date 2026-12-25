@@ -54,6 +54,12 @@ export class DiscGolf extends Scene {
     }
   }
 
+  /** Leaves shaken out of the tree a disc has run into. */
+  leaves(tree, pl) {
+    const p = this.sp(tree.x, tree.y, pl)
+    this.puff(p.x, p.y, '#7CCB7F', 26, 9)
+  }
+
   tick(dt) {
     for (const pl of PLAYERS) {
       const me = this.g[pl], d = me.d
@@ -71,7 +77,7 @@ export class DiscGolf extends Scene {
       const tx = d.x - tree.x, ty = d.y - tree.y, td = Math.hypot(tx, ty)
       if (td < TREE + 6 && td > 0) {
         const nx = tx / td, ny = ty / td, dot = d.vx * nx + d.vy * ny
-        if (dot < 0) (d.vx = (d.vx - 2 * dot * nx) * 0.4), (d.vy = (d.vy - 2 * dot * ny) * 0.4), sfx('thud')
+        if (dot < 0) (me.shook = this.time), this.leaves(tree, pl), (d.vx = (d.vx - 2 * dot * nx) * 0.4), (d.vy = (d.vy - 2 * dot * ny) * 0.4), sfx('thud')
         d.x = tree.x + nx * (TREE + 6)
         d.y = tree.y + ny * (TREE + 6)
       }
@@ -98,7 +104,9 @@ export class DiscGolf extends Scene {
     for (const pl of PLAYERS) {
       const me = this.g[pl], a = this.angle(pl)
       if (me.hole < HOLES) {
-        const hole = this.course[me.hole], b = this.spotOf(hole.basket), t = this.spotOf(hole.tree), bp = this.sp(b.x, b.y, pl), tp = this.sp(t.x, t.y, pl)
+        const hole = this.course[me.hole], b = this.spotOf(hole.basket), t = this.spotOf(hole.tree), bp = this.sp(b.x, b.y, pl), tp = this.sp(t.x, t.y, pl), jolt = Math.exp(-(this.time - (me.shook ?? -9)) * 6) * Math.sin(this.time * 40) * 5
+        tp.x += jolt
+        disc(ctx, tp.x + 5 - jolt, tp.y + 9, TREE, 'rgba(10,40,30,0.35)', 0, false)
         // The tree from above, then the basket: a ring of chains round its pole, under a flag.
         for (let k = 0; k < 7; k++) disc(ctx, tp.x + Math.cos(k * 0.9) * TREE * 0.62, tp.y + Math.sin(k * 0.9) * TREE * 0.62, TREE * 0.48, '#3F8F4E', 3, false)
         disc(ctx, tp.x, tp.y, TREE * 0.74, '#57AE62', 0, false)
@@ -111,10 +119,27 @@ export class DiscGolf extends Scene {
           box(ctx, 1, -40, 22 + Math.sin(this.time * 5) * 2, 14, C.yellow, { stroke: C.ink, line: 2.5, r: 3 })
           label(ctx, `${me.hole + 1}`, 12, -33, 11, { fill: C.ink, outline: null, plate: false })
         })
+        // How a throw will bend, dotted from the disc: the wind-up before it is let go.
+        if (!me.d) {
+          let x = me.x, y = me.y
+          const go = Math.atan2(b.y - y, b.x - x), v = { x: Math.cos(go) * 420, y: Math.sin(go) * 420 }
+          for (let k = 0; k < 24; k++) {
+            const w = hole.fade * CURVE * 0.03, c = Math.cos(w), s2 = Math.sin(w), f = Math.exp(-FRICTION * 0.03)
+            ;[v.x, v.y] = [(v.x * c - v.y * s2) * f, (v.x * s2 + v.y * c) * f]
+            x += v.x * 0.03
+            y += v.y * 0.03
+            if (k % 3 === 2) { const q = this.sp(x, y, pl); disc(ctx, q.x, q.y, 4 - k * 0.1, 'rgba(255,255,255,0.7)', 0, false) }
+          }
+          me.trail = []
+        } else {
+          me.trail = [...(me.trail ?? []), { x: me.d.x, y: me.d.y }].slice(-14)
+          me.trail.forEach((q, k) => { const s = this.sp(q.x, q.y, pl); disc(ctx, s.x, s.y, 2 + k * 0.5, `rgba(255,255,255,${k * 0.035})`, 0, false) })
+        }
         const arrow = this.sp(this.W / 2, 110, pl)
         label(ctx, hole.fade > 0 ? 'Curves →' : '← Curves', arrow.x, arrow.y, 16, { angle: a, fill: C.white })
         const p = me.d ? this.sp(me.d.x, me.d.y, pl) : this.sp(me.x, me.y, pl)
         if (!me.d) this.facing(ctx, me.x, me.y, pl, () => runner(ctx, -24, 4, 14, PLAYER_COLOR[pl], { stride: 0.5, look: { x: b.x - me.x, y: me.y - b.y } }))
+        if (me.d) disc(ctx, p.x + 7, p.y + 12, 11, 'rgba(10,30,30,0.3)', 0, false)
         disc(ctx, p.x, p.y, 12, PLAYER_COLOR[pl], 3)
         ctx.save()
         ctx.translate(p.x, p.y)
