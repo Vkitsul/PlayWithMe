@@ -2,7 +2,7 @@
 // you have to be. The same roads for both. First to bring home fifteen pumpkins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, disc, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, scenery, seg } from '../draw.js'
 
 export const GOAL = 15, LOAD = 6, LONG = 62, TOP = 10
 /** The speed at which a bump of size 0, 1 or 2 can just be taken. */
@@ -86,11 +86,13 @@ export class PumpkinCart extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) {
+    for (const pl of this.halves(ctx)) {
+      const x0 = -this.field.x - 6, x1 = this.w - this.field.x + 6
+      this.facing(ctx, 0, 0, pl, () => scenery(ctx, x0, x1, -this.H, -ROAD + 20, this.p[pl].x * SCALE))
       const me = this.p[pl], a = this.angle(pl), way = this.way(me.n), px = m => CART + (m - me.x) * SCALE, up = m => ROAD + this.high(way, m)
       for (const [w, col, d] of [[26, '#8A5A34', -12], [5, C.ink, 2]]) {
         let last = null
-        for (let x = 4; x <= this.W - 4; x += 5) { const m = me.x + (x - CART) / SCALE, q = this.sp(x, up(m) + d, pl); if (last) seg(ctx, last.x, last.y, q.x, q.y, col, w); last = q }
+        for (let x = x0; x <= x1; x += 5) { const m = me.x + (x - CART) / SCALE, q = this.sp(x, up(m) + d, pl); if (last) seg(ctx, last.x, last.y, q.x, q.y, col, w); last = q }
       }
       for (const [at, size] of way) if (px(at) > 10 && px(at) < this.W - 10) {
         const s = this.sp(px(at), ROAD + 78, pl), f = this.sp(px(at), ROAD + 30 + size * 8, pl)

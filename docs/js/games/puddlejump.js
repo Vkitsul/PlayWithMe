@@ -2,7 +2,7 @@
 // socks and back to where you were. A long jump may skip a whole island. The same puddles for both. First past fifteen.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, chequers, circle, disc, label, runner, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, chequers, circle, disc, label, runner, scenery, seg } from '../draw.js'
 
 export const GOAL = 15, POWER = 250, MOST = 300, FLY = 0.38, WET = 0.9
 const AT = 70, LOW = 130
@@ -22,7 +22,7 @@ export class PuddleJump extends Scene {
     this.p = PLAYERS.map(() => ({ x: 0, on: 0, id: null, from: 0, fly: null, wet: -9 }))
   }
 
-  drawStatic(ctx) { this.ground(ctx, 'city') }
+  drawStatic(ctx) { this.ground(ctx, 'meadow') }
 
   touchDown(id, x, y, pl) {
     const me = this.p[pl]
@@ -64,18 +64,19 @@ export class PuddleJump extends Scene {
   }
 
   draw(ctx) {
-    for (const pl of PLAYERS) this.facing(ctx, 0, 0, pl, () => {
+    for (const pl of this.halves(ctx)) this.facing(ctx, 0, 0, pl, () => {
+      const left = -this.field.x - 6, right = this.w - this.field.x + 6
       const me = this.p[pl], them = this.p[1 - pl], k = me.fly ? (this.time - me.fly.at) / FLY : 0, wet = this.time - me.wet < WET, low = me.id !== null ? this.power(me) / MOST : 0
       // The world scrolls under the jumper.
       const cam = me.x - AT, up = Math.sin(Math.PI * Math.min(1, k)) * 70, W = this.W
+      scenery(ctx, left, right, -this.H, -LOW + 16, cam)
       ctx.save()
       ctx.beginPath()
-      ctx.roundRect(6, -LOW - 20, W - 12, LOW - 22, 14)
+      ctx.rect(left, -LOW - 20, right - left, LOW - 22)
       ctx.clip()
-      box(ctx, 6, -LOW + 12, W - 12, 80, '#4FB4FF', { r: 0 })
+      box(ctx, left, -LOW + 12, right - left, 80, '#4FB4FF', { r: 0 })
       ctx.beginPath()
-      ctx.moveTo(0, -LOW + 14)
-      for (let x = 0; x <= W; x += 14) ctx.lineTo(x, -LOW + 12 + Math.sin((x + cam) * 0.09 + this.time * 3) * 3)
+      for (let x = left; x <= right; x += 14) ctx.lineTo(x, -LOW + 12 + Math.sin((x + cam) * 0.09 + this.time * 3) * 3)
       ctx.lineWidth = 5
       ctx.strokeStyle = '#D6F0FF'
       ctx.stroke()
@@ -85,7 +86,7 @@ export class PuddleJump extends Scene {
       }
       this.land.forEach(([s, e], i) => {
         const x = s - cam, w = e - s
-        if (x > W + 10 || x + w < -10) return
+        if (x > right || x + w < left) return
         box(ctx, x, -LOW, w, 110, '#B57A4A', { stroke: C.ink, line: 4, r: 10 })
         box(ctx, x + 2, -LOW + 1, w - 4, 15, '#7BC86C', { r: 8 })
         for (const d of [0.3, 0.7]) disc(ctx, x + w * d, -LOW + 34 + d * 24, 4, '#8A5A34', 0, false)
@@ -93,7 +94,7 @@ export class PuddleJump extends Scene {
         else if (i) label(ctx, `${i}`, x + w / 2, -LOW + 36, 17)
       })
       ctx.restore()
-      box(ctx, 6, -LOW - 20, W - 12, LOW - 22, null, { stroke: C.ink, line: 4, r: 14 })
+      seg(ctx, left, -42, right, -42, C.ink, 4)
       const y = -(LOW + 21 - low * 9 + up - (wet ? 30 : 0))
       if (wet) for (let i = 0; i < 5; i++) {
         const t = (this.time - me.wet) / WET, d = (i - 2) * 15
