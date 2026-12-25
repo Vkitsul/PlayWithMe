@@ -2,7 +2,7 @@
 // easing off brings them back. Tuck in close behind the other rider and the air pulls you along. Three laps.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, label, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, infield, label, seg } from '../draw.js'
 
 export const LAPS = 3, PUSH = 260, CRUISE = 120, DRAG = 0.004, DRAFT = 0.5, WAKE = 70, BURN = 22, REST = 10
 
@@ -20,7 +20,10 @@ export class Velodrome extends Scene {
     this.p = PLAYERS.map(() => ({ s: 0, v: 0, legs: 100, held: 0 }))
   }
 
-  drawStatic(ctx) { this.ground(ctx, 'stage') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'stage')
+    infield(ctx, Array.from({ length: 60 }, (_, k) => this.pos((k / 60) * this.len, -36)), 12)
+  }
 
   /** Screen point at distance s round the track, `lane` px outward. */
   pos(s, lane = 0) {
@@ -61,7 +64,7 @@ export class Velodrome extends Scene {
 
   draw(ctx) {
     const { R, L } = this, cx = this.w / 2, cy = this.midY
-    // A banked wooden oval: boards, darker toward the top, painted lines and a green infield.
+    // A banked wooden oval: boards, darker toward the top, and painted lines.
     const oval = (r, w, col, dash = []) => {
       ctx.beginPath()
       ctx.moveTo(cx + r, cy + L / 2)
@@ -77,8 +80,6 @@ export class Velodrome extends Scene {
       ctx.setLineDash([])
     }
     oval(R, 76, C.ink)
-    ctx.fillStyle = '#5DB35F'
-    ctx.fill()
     oval(R, 68, '#C98A4B')
     oval(R - 8, 52, '#E2AE72')
     oval(R - 16, 36, '#EDC48D')

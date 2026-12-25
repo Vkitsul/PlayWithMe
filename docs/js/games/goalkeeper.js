@@ -4,15 +4,15 @@
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
 import { C, PLAYER_COLOR, box, circle, disc, label, runner, seg } from '../draw.js'
 
-export const SHOTS = 20, LINE = 70, GOAL = 300, SPEED = 480, REACH = 44
+export const SHOTS = 20, LINE = 70, GOAL = 300, SPEED = 480, REACH = 44, WEAVE = 10
 
-/** A shot: where it starts and ends across the pitch, how much it curls, and how long it flies. */
-export const shot = (k, random = Math.random) => ({ x0: 100 + random() * 180, x1: 189 + (random() - 0.5) * (GOAL - 30), bend: (random() - 0.5) * 160, dur: Math.max(0.75, 1.5 - k * 0.035) })
+/** A shot: where it starts and ends across the pitch, how much it curls, how much it weaves (only from the tenth on), and how long it flies. */
+export const shot = (k, random = Math.random) => ({ x0: 100 + random() * 180, x1: 189 + (random() - 0.5) * (GOAL - 30), bend: (random() - 0.5) * 160, weave: k < WEAVE ? 0 : (random() - 0.5) * 110, dur: Math.max(0.75, 1.5 - k * 0.035) })
 /** Where a shot is at fraction f of its flight, in local coordinates; it reaches the keeper's line at f = 1. */
-export const at = (s, f, top) => ({ x: s.x0 + (s.x1 - s.x0) * f + s.bend * Math.sin(Math.PI * f), y: top - (top - LINE) * f })
+export const at = (s, f, top) => ({ x: s.x0 + (s.x1 - s.x0) * f + s.bend * Math.sin(Math.PI * f) + (s.weave ?? 0) * Math.sin(2 * Math.PI * f), y: top - (top - LINE) * f })
 
 export class Goalkeeper extends Scene {
-  get hint() { return 'Drag to move your keeper · shots curl, so move early · twenty shots, most saves wins' }
+  get hint() { return 'Drag to move your keeper · shots curl, later ones weave · twenty shots, most saves wins' }
 
   build() {
     this.k = 0
@@ -103,7 +103,7 @@ export class Goalkeeper extends Scene {
           ctx.restore()
         }
       }
-      label(ctx, `Shot ${Math.min(this.k + 1, SHOTS)} of ${SHOTS} · saves ${this.saves[pl]} – ${this.saves[1 - pl]}`, 0, -122, 15)
+      label(ctx, `Shot ${Math.min(this.k + 1, SHOTS)} of ${SHOTS} · saves ${this.saves[pl]} – ${this.saves[1 - pl]}`, 0, 36 - this.H, 15)
     })
   }
 }
