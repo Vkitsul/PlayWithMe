@@ -27,7 +27,7 @@ export class HiddenSpots extends ClockTime {
 
   prompt(ctx, pl, a) {
     if (!this.live && !this.over) return
-    const { top, dice } = this.q, k = 40, n = dice.length, X = this.W / 2 - k * 0.7, base = 168, t = this.sp(this.W / 2, 378, pl)
+    const { top, dice } = this.q, n = dice.length, k = Math.min(62, 172 / (n + 0.4)), X = this.W / 2 - k * 0.35, base = 176, t = this.sp(this.W / 2, 378, pl)
     // A side spanned by u and v from a corner, with its spots.
     const side = (x, y, u, v, value, fill) => {
       const at = (p, q) => this.sp(x + u[0] * p + v[0] * q, y + u[1] * p + v[1] * q, pl)
@@ -40,7 +40,7 @@ export class HiddenSpots extends ClockTime {
       ctx.lineWidth = 3.5
       ctx.strokeStyle = C.ink
       ctx.stroke()
-      for (const d of DOTS[value]) { const s = at(0.23 + (d % 3) * 0.27, 0.23 + Math.floor(d / 3) * 0.27); circle(ctx, s.x, s.y, 4); ctx.fillStyle = value === 1 ? '#E0364F' : C.ink; ctx.fill() }
+      for (const d of DOTS[value]) { const s = at(0.23 + (d % 3) * 0.27, 0.23 + Math.floor(d / 3) * 0.27); circle(ctx, s.x, s.y, k * 0.09); ctx.fillStyle = value === 1 ? '#E0364F' : C.ink; ctx.fill() }
     }
     const deep = [k * 0.62, k * 0.4]
     dice.forEach(([front, right], i) => {

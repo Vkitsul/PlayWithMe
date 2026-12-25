@@ -12,7 +12,7 @@ export class Jaguar extends TurnBoard {
   get hint() { return 'Jaguar: step, or jump dogs to take them · dogs: keep close and shut it in · then swap · more dogs taken wins' }
 
   setup() {
-    this.k = (this.w - 100) / 4
+    this.k = Math.min((this.w - 100) / 4, (this.H - 134) / 3)
     this.r = 22
   }
 

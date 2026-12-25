@@ -2,7 +2,7 @@
 // boards for both; first through three.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, chessman, label } from '../draw.js'
 
 export const COLS = 4, ROWS = 3, BOARDS = 3
 const SIDE = 74, Y = 205, TINT = ['#3D8BFF', '#FF5A6B']
@@ -80,8 +80,13 @@ export class KnightSwap extends Scene {
         const v = me.at[i], g = goal[i], s = this.sp(q.x + (v === null ? 0 : 25), q.y + (v === null ? 0 : 25), pl)
         if (g !== null && v === null) label(ctx, '★', s.x, s.y, 42, { angle: a, fill: TINT[g] })
         if (v === null) continue
-        disc(ctx, p.x, p.y, 25, TINT[v], me.pick === i ? 6 : 4)
-        label(ctx, '♞', p.x, p.y, 33, { angle: a, outline: null })
+        ctx.save()
+        ctx.translate(p.x, p.y)
+        ctx.rotate(a)
+        ctx.scale(1.2, 1.2)
+        if (me.pick === i) ctx.translate(0, -4 + Math.sin(this.time * 8) * 2)
+        chessman(ctx, 'n', TINT[v])
+        ctx.restore()
         // The star it stands on peeps out at the corner.
         if (g !== null) label(ctx, '★', s.x, s.y, 22, { angle: a, fill: TINT[g], outline: g === v ? C.white : C.ink })
       }

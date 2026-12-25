@@ -532,3 +532,50 @@ export function fingers(ctx, color, n, u = 1) {
   for (const x of [-10, 0, 10]) seg(ctx, x, -6, x, 2, 'rgba(36,33,59,0.3)', 2.5)
   if (n < 5) seg(ctx, -22, 14, -6, 8, 'rgba(36,33,59,0.45)', 3)
 }
+
+const CHESSMEN = {
+  p: [[-7, 14], [-5, 0], [5, 0], [7, 14]],
+  r: [[-10, 14], [-8, -6], [-12, -8], [-12, -20], [-6, -20], [-6, -15], [-3, -15], [-3, -20], [3, -20], [3, -15], [6, -15], [6, -20], [12, -20], [12, -8], [8, -6], [10, 14]],
+  b: [[-8, 14], [-5, 3], [-10, -4], [-8, -13], [0, -22], [8, -13], [10, -4], [5, 3], [8, 14]],
+  q: [[-10, 14], [-14, -14], [-7, -4], [-6, -19], [0, -6], [6, -19], [7, -4], [14, -14], [10, 14]],
+  k: [[-9, 14], [-13, -4], [-10, -10], [-3, -10], [-3, -14], [-7, -14], [-7, -19], [-3, -19], [-3, -23], [3, -23], [3, -19], [7, -19], [7, -14], [3, -14], [3, -10], [10, -10], [13, -4], [9, 14]],
+  // The elephant's two tusks and the minister's domed cap, for the older game.
+  e: [[-8, 14], [-6, 0], [-13, -16], [-9, -20], [-3, -8], [3, -8], [9, -20], [13, -16], [6, 0], [8, 14]],
+  m: [[-9, 14], [-11, -2], [-8, -11], [0, -17], [8, -11], [11, -2], [9, 14]],
+}
+
+/** A standing chess piece, about 44 tall round the origin; `t` is its letter (k q r b n p, e and m for the older game). */
+export function chessman(ctx, t, color) {
+  ctx.save()
+  box(ctx, -15, 15, 32, 10, 'rgba(36,33,59,0.3)', { r: 5 })
+  if (t === 'n') {
+    ctx.translate(-1, -4)
+    ctx.scale(0.8, 0.8)
+    horse(ctx, color)
+    ctx.scale(1.25, 1.25)
+    ctx.translate(1, 4)
+  } else {
+    ctx.beginPath()
+    for (const [x, y] of CHESSMEN[t]) ctx.lineTo(x, y)
+    ctx.closePath()
+    ctx.lineJoin = 'round'
+    ctx.lineWidth = 6
+    ctx.strokeStyle = C.ink
+    ctx.stroke()
+    ctx.fillStyle = color
+    ctx.fill()
+    ctx.save()
+    ctx.clip()
+    box(ctx, 3, -24, 14, 40, 'rgba(36,33,59,0.16)')
+    seg(ctx, -5, 9, -4, -3, 'rgba(255,255,255,0.45)', 3)
+    ctx.restore()
+    if (t === 'p') disc(ctx, 0, -7, 8.5, color, 3)
+    if (t === 'q') for (const [x, y] of [[-14, -15], [-6, -20], [6, -20], [14, -15]]) disc(ctx, x, y, 3, C.yellow, 2, false)
+    if (t === 'b') { seg(ctx, 1, -9, 6, -14, C.ink, 2.5); disc(ctx, 0, -22, 2.8, C.yellow, 2, false) }
+    if (t === 'm') disc(ctx, 0, -18, 3, C.yellow, 2, false)
+    if (t === 'q' || t === 'k') seg(ctx, -8, 8, 8, 8, C.yellow, 3.5)
+    for (const e of [-1, 1]) disc(ctx, e * 3.4, t === 'p' ? -7 : t === 'b' ? -3 : 1, 1.7, C.ink, 0, false)
+  }
+  box(ctx, -14, 13, 28, 9, color, { stroke: C.ink, line: 3, r: 4.5 })
+  ctx.restore()
+}

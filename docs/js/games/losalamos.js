@@ -1,12 +1,11 @@
 // Los Alamos Chess (rules in rules/losalamos.js): chess on six by six squares without bishops.
 
-import { C, PLAYER_COLOR, box, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, chessman } from '../draw.js'
 import { TurnBoard } from './turnboard.js'
 import * as rules from '../rules/losalamos.js'
 
 const { N } = rules
 // The last character asks phones for the plain sign instead of a little picture.
-const SIGN = { k: '♚︎', q: '♛︎', r: '♜︎', n: '♞︎', p: '♟︎' }
 
 export class LosAlamos extends TurnBoard {
   get rules() { return rules }
@@ -28,8 +27,12 @@ export class LosAlamos extends TurnBoard {
   }
 
   piece(ctx, x, y, v) {
-    disc(ctx, x, y, this.r, PLAYER_COLOR[v.pl], 4)
-    label(ctx, SIGN[v.t], x, y, this.r * 1.5, { angle: this.angle(v.pl), fill: C.white, outline: null })
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate(this.angle(v.pl))
+    ctx.scale(this.k / 50, this.k / 50)
+    chessman(ctx, v.t, PLAYER_COLOR[v.pl])
+    ctx.restore()
   }
 
   played(m, pl, before) {

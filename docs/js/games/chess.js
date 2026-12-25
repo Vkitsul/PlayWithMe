@@ -1,12 +1,10 @@
 // Chess with full rules. Blue plays the bottom (moves first), Red the top. Pieces face their owner.
 
 import { PLAYERS, buzz } from '../engine.js'
-import { C, PLAYER_COLOR } from '../draw.js'
-import { puck, topSticker } from '../three-kit.js'
+import { C, PLAYER_COLOR, chessman } from '../draw.js'
 import { BoardScene } from './board.js'
 import * as rules from '../rules/chess.js'
 
-const GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟', e: '♝', m: '♛' }
 const PROMOS = ['q', 'r', 'b', 'n']
 
 export class Chess extends BoardScene {
@@ -33,22 +31,17 @@ export class Chess extends BoardScene {
     this.drawBoard(ctx, '#F4DDB4', '#B98A5E')
   }
 
-  makePiece(p) {
-    const pl = rules.colorOf(p), color = PLAYER_COLOR[pl]
-    const glyph = GLYPH[rules.typeOf(p)] + '\uFE0E'
-    // Taller pieces for the important ones, so the board reads at a glance.
-    const height = { k: 22, q: 20, r: 16, b: 16, n: 16, p: 12, e: 16, m: 16 }[rules.typeOf(p)]
-    const m = puck(color, this.cell * 0.4, height, topSticker(color, glyph, '#FFFFFF', '900 170px "Apple Symbols", "Segoe UI Symbol", serif'))
-    m.userData.yaw = this.angle(pl)
-    return m
-  }
-
   drawPiece(ctx, p, x, y, scale = 1) {
-    this.pieces3D(k => this.makePiece(k)).put(p, { x, y }, 0, scale)
+    const t = rules.typeOf(p), pl = rules.colorOf(p), k = (this.cell / 50) * scale * (t === 'p' ? 0.92 : 1)
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate(this.angle(pl))
+    ctx.scale(k, k)
+    chessman(ctx, t, PLAYER_COLOR[pl])
+    ctx.restore()
   }
 
   draw(ctx) {
-    this.pieces3D(k => this.makePiece(k)).begin()
     this.drawMarks(ctx)
     if (this.check && !this.over) {
       const k = this.center(rules.kingOf(this.state.board, this.turn))
@@ -56,10 +49,15 @@ export class Chess extends BoardScene {
       ctx.fillRect(k.x - this.cell / 2, k.y - this.cell / 2, this.cell, this.cell)
     }
     this.state.board.forEach((p, i) => {
-      if (!p) return
-      const c = this.animated(i)
-      this.drawPiece(ctx, p, c.x, c.y)
+      if (!p || i === this.anim?.to) return
+      const c = this.center(i)
+      this.drawPiece(ctx, p, c.x, c.y - (i === this.selected ? 4 + Math.sin(this.time * 8) * 2 : 0))
     })
+    // The moving piece goes over the others, lifted off the board.
+    if (this.anim) {
+      const i = this.anim.to, u = Math.min(1, (this.time - this.anim.t0) / 0.14), c = this.animated(i)
+      if (this.state.board[i]) this.drawPiece(ctx, this.state.board[i], c.x, c.y - Math.sin(u * Math.PI) * 12, 1 + Math.sin(u * Math.PI) * 0.15)
+    }
     for (const pl of PLAYERS) {
       // Pieces this player has captured, in a row in their info area.
       this.taken[pl].forEach((p, k) => {
@@ -73,7 +71,6 @@ export class Chess extends BoardScene {
         this.drawPiece(ctx, this.turn === 0 ? t.toUpperCase() : t, c.x, c.y, 1.15)
       })
     }
-    this.v3.draw(ctx)
     this.drawTurn(ctx, pl => {
       if (this.over) return null
       if (pl !== this.turn) return 'Waiting…'

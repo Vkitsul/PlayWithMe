@@ -5,8 +5,6 @@ import { C, PLAYER_COLOR, box, label, seg } from '../draw.js'
 import { TurnBoard } from './turnboard.js'
 import * as rules from '../rules/sos.js'
 
-const CELL = 64
-
 export class Sos extends TurnBoard {
   get rules() { return rules }
   get count() { return rules.N ** 2 }
@@ -14,18 +12,20 @@ export class Sos extends TurnBoard {
   get hint() { return 'Pick S or O, then tap a square · spell S-O-S in a row to score and write again' }
 
   setup() {
-    this.r = CELL / 3
+    // Room for the letter buttons between the sheet and the status line.
+    this.cell = Math.min(64, (this.H - 172) / 2.5)
+    this.r = this.cell / 3
     this.letter = ['S', 'S']
   }
 
-  spot(i) { return { x: this.w / 2 + ((i % rules.N) - 2) * CELL, y: this.midY + (Math.floor(i / rules.N) - 2) * CELL } }
+  spot(i) { return { x: this.w / 2 + ((i % rules.N) - 2) * this.cell, y: this.midY + (Math.floor(i / rules.N) - 2) * this.cell } }
 
   drawStatic(ctx) {
     this.tabletop(ctx, 'cafe')
-    const s = CELL * rules.N
+    const s = this.cell * rules.N
     box(ctx, this.w / 2 - s / 2 - 8, this.midY - s / 2 - 8, s + 16, s + 16, '#FFFDF3', { stroke: C.ink, line: 5, r: 12 })
     for (let k = 1; k < rules.N; k++) {
-      const d = k * CELL - s / 2
+      const d = k * this.cell - s / 2
       seg(ctx, this.w / 2 + d, this.midY - s / 2 + 4, this.w / 2 + d, this.midY + s / 2 - 4, '#A9C6E8', 3)
       seg(ctx, this.w / 2 - s / 2 + 4, this.midY + d, this.w / 2 + s / 2 - 4, this.midY + d, '#A9C6E8', 3)
     }
@@ -33,7 +33,7 @@ export class Sos extends TurnBoard {
 
   touchDown(id, x, y, pl) {
     const l = this.lp(x, y, pl)
-    if (Math.abs(l.y - 150) < 32) {
+    if (Math.abs(l.y - 126) < 28) {
       this.letter[pl] = l.x < this.W / 2 ? 'S' : 'O'
       return sfx('tick')
     }
@@ -64,9 +64,9 @@ export class Sos extends TurnBoard {
       ctx.globalAlpha = 1
     }
     for (const pl of PLAYERS) for (const [k, x] of [['S', -50], ['O', 50]]) {
-      const p = this.sp(this.W / 2 + x, 150, pl), on = this.letter[pl] === k
+      const p = this.sp(this.W / 2 + x, 126, pl), on = this.letter[pl] === k
       ctx.globalAlpha = pl === this.s.turn ? 1 : 0.45
-      box(ctx, p.x - 40, p.y - 26, 80, 52, on ? C.yellow : C.white, { stroke: C.ink, line: on ? 6 : 4, r: 14 })
+      box(ctx, p.x - 40, p.y - 24, 80, 48, on ? C.yellow : C.white, { stroke: C.ink, line: on ? 6 : 4, r: 14 })
       label(ctx, k, p.x, p.y, 28, { angle: this.angle(pl) })
       ctx.globalAlpha = 1
     }

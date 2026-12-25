@@ -2,11 +2,11 @@
 // goes. The wrong move costs three seconds. The same puzzles for both. First to four.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, circle, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, chessman, circle, label } from '../draw.js'
 import { apply, attacked, colorOf, inCheck, kingOf, legal, typeOf } from '../rules/chess.js'
 
 export const GOAL = 4
-const SIDE = 41, FREEZE = 3, GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' }
+const SIDE = 41, FREEZE = 3
 const WHITE = ['QR', 'QB', 'QN', 'RR', 'RB', 'RNB', 'QP', 'RRN', 'QRB']
 
 const mates = s => legal(s).filter(m => { const n = apply(s, m); return inCheck(n) && !legal(n).length })
@@ -79,15 +79,8 @@ export class MateInOne extends Scene {
           ctx.save()
           ctx.translate(p.x, p.y)
           ctx.rotate(a)
-          ctx.font = '900 34px "Apple Symbols", "Segoe UI Symbol", serif'
-          ctx.textAlign = 'center'
-          ctx.textBaseline = 'middle'
-          ctx.lineJoin = 'round'
-          ctx.lineWidth = 5
-          ctx.strokeStyle = colorOf(ch) ? '#E9E2F5' : C.ink
-          ctx.fillStyle = colorOf(ch) ? C.ink : C.white
-          ctx.strokeText(GLYPH[typeOf(ch)] + '︎', 0, 2)
-          ctx.fillText(GLYPH[typeOf(ch)] + '︎', 0, 2)
+          ctx.scale(0.76, 0.76)
+          chessman(ctx, typeOf(ch), colorOf(ch) ? '#77709A' : '#FFFDF7')
           ctx.restore()
         }
         if (me.pick !== null && moves.some(v => v.from === me.pick && v.to === i)) {

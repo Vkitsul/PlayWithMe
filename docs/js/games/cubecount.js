@@ -36,10 +36,20 @@ export class CubeCount extends ClockTime {
   drawStatic(ctx) { this.tabletop(ctx, 'room') }
 
   prompt(ctx, pl, a) {
-    const c = this.sp(this.W / 2, 290, pl), s = 30, dx = s * 0.87, dy = s * 0.5
+    const c = this.sp(this.W / 2, 258, pl), s = 40, dx = s * 0.87, dy = s * 0.5
     ctx.save()
     ctx.translate(c.x, c.y)
     ctx.rotate(a)
+    // The mat they stand on.
+    ctx.beginPath()
+    for (const [x, y] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) ctx.lineTo(x * dx * N * 1.08, s + y * dy * N * 1.08)
+    ctx.closePath()
+    ctx.lineJoin = 'round'
+    ctx.lineWidth = 4
+    ctx.strokeStyle = C.ink
+    ctx.stroke()
+    ctx.fillStyle = '#8FB4F0'
+    ctx.fill()
     // Back corner is (0, 0); draw from the back so nearer cubes cover farther ones.
     const order = []
     for (let r = 0; r < N; r++) for (let k = 0; k < N; k++) order.push([r, k])
@@ -52,7 +62,8 @@ export class CubeCount extends ClockTime {
         ctx.closePath()
         ctx.fillStyle = fill
         ctx.fill()
-        ctx.lineWidth = 2
+        ctx.lineJoin = 'round'
+        ctx.lineWidth = 3
         ctx.strokeStyle = C.ink
         ctx.stroke()
       }
