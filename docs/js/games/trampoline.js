@@ -3,7 +3,7 @@
 // A star hangs in the air: bounce up to it for extra points. Forty seconds; the most points wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, label, runner, seg } from '../draw.js'
+import { C, PLAYER_COLOR, label, runner, seg } from '../draw.js'
 
 export const TIME = 40, G = 900, MIN = 60, MAX = 320, BOOST = 1.25, LOSS = 0.85, WINDOW = 0.15, FLIP = 0.55, STUN = 1, STAR = 5
 
@@ -24,19 +24,7 @@ export class Trampoline extends Scene {
 
   drawStatic(ctx) {
     this.ground(ctx, 'gym')
-    for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
-      // The wall of the hall: tall windows, a dado and climbing bars.
-      const top = -this.H + 8, foot = -58, half = this.W / 2 - 8
-      box(ctx, -half, top, half * 2, foot - top, '#CDE6F3', { stroke: C.ink, line: 4, r: 8 })
-      box(ctx, -half + 2, foot - 34, half * 2 - 4, 32, '#8FBBD6')
-      for (const x of [-52, 46]) {
-        box(ctx, x - 34, top + 22, 68, this.H - 196, '#EAF7FF', { stroke: '#7FA9C4', line: 4, r: 10 })
-        seg(ctx, x, top + 24, x, top + this.H - 176, '#7FA9C4', 3)
-        seg(ctx, x - 32, top + 22 + (this.H - 196) / 2, x + 32, top + 22 + (this.H - 196) / 2, '#7FA9C4', 3)
-      }
-      for (const x of [-half + 14, -half + 54]) seg(ctx, x, top + 16, x, foot - 4, '#A8713D', 6)
-      for (let y = top + 28; y < foot - 10; y += 19) seg(ctx, -half + 14, y, -half + 54, y, '#C98F55', 5)
-    })
+    this.hall(ctx, 60)
   }
 
   /** A star hangs somewhere above; whoever bounces up to it takes it, and the next one hangs elsewhere. */

@@ -85,8 +85,8 @@ export class SpiderDrop extends Scene {
       // The web under the branch, and the thread the spider hangs by.
       for (let i = -3; i <= 3; i++) seg(ctx, mid, branch, mid + i * 30, branch + 62 - Math.abs(i) * 13, 'rgba(255,255,255,0.75)', 2)
       for (const r of [0.45, 0.75, 1]) for (let i = -3; i < 3; i++) seg(ctx, mid + i * 30 * r, branch + (62 - Math.abs(i) * 13) * r, mid + (i + 1) * 30 * r, branch + (62 - Math.abs(i + 1) * 13) * r, 'rgba(255,255,255,0.75)', 2)
-      box(ctx, -8, branch - 9, this.W + 16, 18, '#8A5A34', { stroke: C.ink, line: 4, r: 8 })
-      for (let k = 0; k < 9; k++) { ctx.beginPath(); ctx.ellipse(18 + k * 43, branch + 12 + (k % 2) * 5, 13, 7, 0.9 + (k % 3) * 0.5 + Math.sin(this.time * 1.4 + k) * 0.12, 0, Math.PI * 2); ctx.fillStyle = k % 2 ? '#6CC04A' : '#8AD45E'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = C.ink; ctx.stroke() }
+      box(ctx, -this.field.x - 6, branch - 9, this.w + 12, 18, '#8A5A34', { stroke: C.ink, line: 4, r: 0 })
+      for (let k = 0; k < 11; k++) { ctx.beginPath(); ctx.ellipse(-25 + k * 43, branch + 12 + (k % 2) * 5, 13, 7, 0.9 + (k % 3) * 0.5 + Math.sin(this.time * 1.4 + k) * 0.12, 0, Math.PI * 2); ctx.fillStyle = k % 2 ? '#6CC04A' : '#8AD45E'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = C.ink; ctx.stroke() }
       seg(ctx, mid, branch, cx, y, C.ink, 5)
       seg(ctx, mid, branch, cx, y, C.white, 2.5)
       for (const b of this.bugs) {

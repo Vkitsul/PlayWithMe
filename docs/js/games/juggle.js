@@ -31,7 +31,7 @@ export class JuggleOff extends Scene {
   drawStatic(ctx) {
     this.ground(ctx, 'stage')
     for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 60, pl, () => {
-      box(ctx, -this.W / 2 + 6, 0, this.W - 12, 12, '#E9B872', { stroke: C.ink, line: 3.5, r: 5 })
+      box(ctx, -this.w / 2 - 6, 0, this.w + 12, 12, '#E9B872', { stroke: C.ink, line: 3.5, r: 0 })
       for (let x = -this.W / 2 + 44; x < this.W / 2 - 20; x += 42) seg(ctx, x, 2, x, 10, 'rgba(36,33,59,0.3)', 2)
     })
   }

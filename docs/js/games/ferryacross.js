@@ -51,7 +51,24 @@ export class FerryAcross extends Scene {
     return s >= 0 ? { x: this.W / 2 + 20 + s * 72, y: 152 + me.boat * 98 } : { x, y: me.far.includes(w) ? 320 : 78 }
   }
 
-  drawStatic(ctx) { this.ground(ctx, 'meadow') }
+  drawStatic(ctx) {
+    this.ground(ctx, 'meadow')
+    // The river runs across the whole screen between two sandy banks.
+    for (const pl of PLAYERS) this.facing(ctx, 0, 201, pl, () => {
+      const left = -this.field.x - 6, right = this.w - this.field.x + 6
+      const band = (grow, col, line) => {
+        ctx.beginPath()
+        for (let x = left; x <= right + 12; x += 12) ctx.lineTo(x, -86 - grow + Math.sin(x * 0.045) * 4)
+        for (let x = right + 12; x >= left; x -= 12) ctx.lineTo(x, 86 + grow + Math.sin(x * 0.05 + 2) * 4)
+        ctx.closePath()
+        ctx.fillStyle = col
+        ctx.fill()
+        if (line) { ctx.lineWidth = 4; ctx.strokeStyle = line; ctx.stroke() }
+      }
+      band(11, '#F0D79A', C.ink)
+      band(0, '#4FB4E8', '#2F8FC0')
+    })
+  }
 
   touchDown(id, x, y, pl) {
     const me = this.p[pl], l = this.lp(x, y, pl), { who, seats } = this.all[me.k]
@@ -140,10 +157,9 @@ export class FerryAcross extends Scene {
 
   draw(ctx) {
     for (const pl of this.halves(ctx)) {
-      const me = this.p[pl], a = this.angle(pl), { who, seats } = this.all[me.k], m = this.sp(this.W / 2, 201, pl)
-      box(ctx, m.x - this.W / 2, m.y - 86, this.W, 172, '#4FB4E8', { stroke: '#2F8FC0', line: 5, r: 10 })
+      const me = this.p[pl], a = this.angle(pl), { who, seats } = this.all[me.k]
       // Waves run along the river, and the boat leaves a wake.
-      this.facing(ctx, 0, 201, pl, () => { for (let k = 0; k < 16; k++) { const x = ((k * 71 + this.time * 22) % (this.W + 40)) - 20, y = -72 + ((k * 37) % 146); seg(ctx, x, y, x + 16, y, 'rgba(255,255,255,0.4)', 3.5) } })
+      this.facing(ctx, 0, 201, pl, () => { for (let k = 0; k < 16; k++) { const x = ((k * 71 + this.time * 22) % (this.w + 40)) - 20 - this.field.x, y = -72 + ((k * 37) % 146); seg(ctx, x, y, x + 16, y, 'rgba(255,255,255,0.4)', 3.5) } })
       if (me.boat > 0 && me.boat < 1) this.facing(ctx, this.W / 2, 152 + me.boat * 98, pl, () => { for (const s of [-1, 1]) for (const k of [0, 1, 2]) seg(ctx, s * (66 + k * 14), (me.side ? 1 : -1) * (6 + k * 14), s * (74 + k * 14), (me.side ? 1 : -1) * (18 + k * 14), 'rgba(255,255,255,0.75)', 5) })
       const b = this.sp(this.W / 2 + (seats - 1) * 16, 152 + me.boat * 98, pl), w = 150 + (seats - 1) * 72
       box(ctx, b.x - w / 2, b.y - 32, w, 64, '#B98A5E', { stroke: C.ink, line: 5, r: 26 })
