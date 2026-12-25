@@ -28,6 +28,9 @@ export class BalloonFloat extends Solo {
 
   tick(dt) {
     const me = this.me, f = this.field
+    // It hangs in the air until the first touch.
+    this.off ||= this.held.size > 0
+    if (!this.off) return void (me.y += Math.sin(this.time * 3) * 14 * dt)
     me.vy += (this.held.size ? -LIFT : SINK) * dt
     me.vy = Math.max(-MAX, Math.min(MAX, me.vy))
     me.y += me.vy * dt
@@ -86,13 +89,15 @@ export class BalloonFloat extends Solo {
       this.branch(ctx, w.x, w.mid + w.gap / 2, this.h + 20, w.seed, false)
     }
     const me = this.me, tilt = me.vy / MAX * 0.15
+    this.lag = (this.lag ?? 0) + (Math.max(-1, Math.min(1, me.vy / MAX)) * 13 - (this.lag ?? 0)) * 0.09
     ctx.save()
     ctx.translate(me.x, me.y)
     ctx.rotate(tilt)
     if (!this.popped) {
       const colors = [C.red, C.yellow, '#6CCB5F', '#B98CFF']
       ;[[-18, -66], [16, -70], [-2, -84], [26, -50]].forEach(([dx, dy], i) => {
-        const sway = Math.sin(this.time * 3 + i) * 3
+        // The balloons are light and hang back: they lean the other way when the basket darts.
+        const sway = Math.sin(this.time * 3 + i) * 3 - this.lag * (0.9 + i * 0.12)
         ctx.beginPath()
         ctx.moveTo(0, -12)
         ctx.lineTo(dx + sway, dy + 14)
