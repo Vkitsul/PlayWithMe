@@ -1495,6 +1495,13 @@ console.log(`${listed.length} games, each with its cover`)
   assert.equal(bf.landing(Math.PI), 'cap', 'Bottle Flip: upside down lands on the cap')
   assert.equal(bf.landing(Math.PI / 2), 'fall', 'Bottle Flip: sideways falls')
   const bt = await import('../docs/js/games/bagtoss.js'), board = { x: 100, y: 300, w: 150, h: 250, hx: 100, hy: 350, hr: 25 }
+  {
+    const me = Object.assign(Object.create(bt.BagToss.prototype), { score: [1, 0] }), a = { pl: 0, x: 0, y: 0, vx: 100, vy: 0, turn: 0 }, b = { pl: 0, x: 15, y: 0, vx: 0, vy: 0, turn: 0, still: true, pts: 1 }
+    me.shove(a, b)
+    assert.ok(b.vx > a.vx && b.x - a.x >= 12 * 1.8 - 1e-9 && !b.still && Math.abs(a.vx + b.vx - 100) < 1e-9, 'a moving bag hands its push to the one it hits')
+    me.worth(b, 0)
+    assert.deepEqual(me.score, [0, 0], 'a bag pushed off the board loses its point')
+  }
   assert.deepEqual([bt.scoreAt({ x: 100, y: 350 }, board), bt.scoreAt({ x: 100, y: 250 }, board), bt.scoreAt({ x: 0, y: 0 }, board)], [3, 1, 0], 'Bag Toss: hole, board, grass')
   const tw = await import('../docs/js/games/towers.js')
   assert.ok(tw.fits([3, 1], 0) && !tw.fits([3, 1], 2) && tw.fits([], 3), 'Tower Race: only smaller discs go on top')

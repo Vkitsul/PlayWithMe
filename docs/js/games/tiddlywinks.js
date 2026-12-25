@@ -1,11 +1,11 @@
 // Tiddlywinks: pull back on one of your winks and let go to make it hop. Land it in the pot in the middle to score
-// and go again. Land on top of another wink to "squop" it: a wink with another on top cannot be played. A hop off the
+// and go again: a wink skips once more where it comes down, so a short one may still hop in. Land on top of another wink to "squop" it: a wink with another on top cannot be played. A hop off the
 // table sends the wink home. First to pot all four.
 
 import { Scene, PLAYERS, other, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, circle, disc, seg } from '../draw.js'
+import { C, PLAYER_COLOR, circle, disc, seg, shine } from '../draw.js'
 
-const WINKS = 4, R = 13, HOP = 0.5, PULL = 3.1, MAX_PULL = 130, TURNS = 25
+const WINKS = 4, R = 13, HOP = 0.5, SKIP = 0.14, PULL = 3.1, MAX_PULL = 130, TURNS = 25
 
 export class Tiddlywinks extends Scene {
   get countdown() { return false }
@@ -76,7 +76,8 @@ export class Tiddlywinks extends Scene {
     const dx = (t.x - a.w.x) * wob, dy = (t.y - a.w.y) * wob
     const to = { x: a.w.x + dx * Math.cos(ang) - dy * Math.sin(ang), y: a.w.y + dx * Math.sin(ang) + dy * Math.cos(ang) }
     a.w.under = null
-    this.hop = { w: a.w, from: { x: a.w.x, y: a.w.y }, to, t0: this.time }
+    const down = { x: a.w.x + (to.x - a.w.x) * (1 - SKIP), y: a.w.y + (to.y - a.w.y) * (1 - SKIP) }
+    this.hop = { w: a.w, from: { x: a.w.x, y: a.w.y }, to: down, then: to, t0: this.time, time: HOP, high: 60 }
     this.turns[this.turn]++
     sfx('tap')
     buzz(10)
@@ -85,10 +86,17 @@ export class Tiddlywinks extends Scene {
   tick() {
     const h = this.hop
     if (!h) return
-    const k = Math.min(1, (this.time - h.t0) / HOP)
+    const k = Math.min(1, (this.time - h.t0) / h.time)
     h.w.x = h.from.x + (h.to.x - h.from.x) * k
     h.w.y = h.from.y + (h.to.y - h.from.y) * k
     if (k < 1) return
+    // Down on bare felt it skips once more, low and short; in the pot or on another wink it stays.
+    const clear = Math.hypot(h.w.x - this.pot.x, h.w.y - this.pot.y) > this.pot.r + R && !this.winks.some(o => o !== h.w && !o.potted && Math.hypot(o.x - h.w.x, o.y - h.w.y) < R * 1.6)
+    if (h.then && clear) {
+      sfx('tick')
+      this.hop = { w: h.w, from: { ...h.to }, to: h.then, t0: this.time, time: 0.2, high: 13 }
+      return
+    }
     this.hop = null
     this.land(h.w)
   }
@@ -118,9 +126,12 @@ export class Tiddlywinks extends Scene {
       } else sfx('tick')
       const d = Math.hypot(w.x - this.pot.x, w.y - this.pot.y)
       if (!below && d < this.pot.r + R) {
-        const k = (this.pot.r + R + 2) / (d || 1)
-        w.x = this.pot.x + (w.x - this.pot.x) * k
-        w.y = this.pot.y + (w.y - this.pot.y) * k
+        // Clipped the rim: it glances off.
+        const k = (this.pot.r + R + 12) / (d || 1), p = this.pot
+        this.tween(w, 'x', p.x + (w.x - p.x) * k, 0.16)
+        this.tween(w, 'y', p.y + (w.y - p.y) * k, 0.16)
+        this.puff(w.x, w.y, C.white, 8, 4)
+        sfx('hit')
       }
     }
     const score = this.potted
@@ -133,17 +144,24 @@ export class Tiddlywinks extends Scene {
 
   draw(ctx) {
     const t = this.time, p = this.pot
-    disc(ctx, p.x, p.y, p.r + 8, '#C9C2D6', 4)
-    circle(ctx, p.x, p.y, p.r)
-    ctx.fillStyle = '#3A3456'
-    ctx.fill()
+    // The pot: a turned wooden cup, its rim catching the light and its wall falling away inside.
+    disc(ctx, p.x + 3, p.y + 9, p.r + 11, 'rgba(20,20,50,0.3)', 0, false)
+    disc(ctx, p.x, p.y, p.r + 10, '#C98B4F', 4, false)
+    ctx.beginPath()
+    ctx.arc(p.x, p.y, p.r + 5, Math.PI * 1.05, Math.PI * 1.75)
+    ctx.lineWidth = 4
+    ctx.lineCap = 'round'
+    ctx.strokeStyle = 'rgba(255,240,210,0.8)'
+    ctx.stroke()
+    disc(ctx, p.x, p.y, p.r, '#6B4226', 3, false)
+    disc(ctx, p.x, p.y + 4, p.r * 0.78, '#3A2433', 0, false)
     for (const w of this.winks) {
       if (w.potted) continue
       if (this.winks.some(o => o.under === w)) this.wink(ctx, w, 0)
     }
     for (const w of this.winks) {
       if (w.potted || this.winks.some(o => o.under === w)) continue
-      const h = this.hop?.w === w ? Math.sin(Math.min(1, (t - this.hop.t0) / HOP) * Math.PI) * 60 : 0
+      const h = this.hop?.w === w ? Math.sin(Math.min(1, (t - this.hop.t0) / this.hop.time) * Math.PI) * this.hop.high : 0
       this.wink(ctx, w, h)
     }
     // Potted winks peek over the rim.
@@ -174,15 +192,18 @@ export class Tiddlywinks extends Scene {
   }
 
   wink(ctx, w, lift) {
-    if (lift) {
-      circle(ctx, w.x, w.y + 4, R)
-      ctx.fillStyle = 'rgba(20,20,50,0.25)'
-      ctx.fill()
-    }
-    disc(ctx, w.x, w.y - lift, R * (1 + lift / 300), PLAYER_COLOR[w.pl], 3)
-    circle(ctx, w.x, w.y - lift, R * 0.5)
+    disc(ctx, w.x + lift * 0.1, w.y + 4 + lift * 0.1, R, 'rgba(20,20,50,0.28)', 0, false)
+    ctx.save()
+    ctx.translate(w.x, w.y - lift)
+    const s = 1 + lift / 200
+    // A counter turning head over heels while it is up.
+    ctx.scale(s, s * (lift ? 0.35 + 0.65 * Math.abs(Math.cos((this.time - this.hop.t0) * 13)) : 1))
+    disc(ctx, 0, 0, R, PLAYER_COLOR[w.pl], 3)
+    circle(ctx, 0, 0, R * 0.55)
     ctx.lineWidth = 2
-    ctx.strokeStyle = 'rgba(255,255,255,0.6)'
+    ctx.strokeStyle = 'rgba(255,255,255,0.7)'
     ctx.stroke()
+    shine(ctx, 0, 0, R)
+    ctx.restore()
   }
 }

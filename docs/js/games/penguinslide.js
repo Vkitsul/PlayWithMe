@@ -2,7 +2,7 @@
 // both, each a little longer. First through four.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, disc, label } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, seg } from '../draw.js'
 
 export const N = 7, MOVES = [3, 4, 5, 6]
 const CELL = 47, LOW = 62, WAYS = [[1, 0], [-1, 0], [0, 1], [0, -1]]
@@ -88,15 +88,84 @@ export class PenguinSlide extends Scene {
     })
   }
 
+  /** A boulder of ice and stone under a cap of snow. */
+  boulder(ctx, x, y, i) {
+    disc(ctx, x + 2, y + 7, 19, 'rgba(60,100,150,0.35)', 0, false)
+    ctx.beginPath()
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2 + i, r = 18 + ((i * 7 + k * 5) % 4)
+      ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r)
+    }
+    ctx.closePath()
+    ctx.lineJoin = 'round'
+    ctx.fillStyle = i % 2 ? '#7F8BA6' : '#8C97B2'
+    ctx.fill()
+    ctx.lineWidth = 3.5
+    ctx.strokeStyle = C.ink
+    ctx.stroke()
+    disc(ctx, x - 1, y - 7, 10, '#FFFFFF', 0, false)
+    disc(ctx, x + 8, y - 3, 5, '#FFFFFF', 0, false)
+    disc(ctx, x - 9, y - 1, 5, '#FFFFFF', 0, false)
+  }
+
+  /** The penguin, middle at the origin and up the page: a coat in its player's color, a white front, flippers and a beak. */
+  penguin(ctx, color, way) {
+    ctx.save()
+    if (way !== null) {
+      ctx.rotate(way)
+      ctx.scale(0.88, 1.2)
+      ctx.rotate(-way)
+    }
+    for (const e of [-1, 1]) {
+      ctx.save()
+      ctx.translate(e * 15, 2)
+      ctx.rotate(e * (way === null ? -0.35 + Math.sin(this.time * 5) * 0.08 : -1.15))
+      ctx.beginPath()
+      ctx.ellipse(0, 5, 5, 10, 0, 0, Math.PI * 2)
+      ctx.fillStyle = color
+      ctx.fill()
+      ctx.lineWidth = 3
+      ctx.strokeStyle = C.ink
+      ctx.stroke()
+      ctx.restore()
+      disc(ctx, e * 7, 17, 5, '#FFA531', 2.5, false)
+    }
+    disc(ctx, 0, 0, 18, color, 3.5)
+    ctx.beginPath()
+    ctx.ellipse(0, 6, 11.5, 10.5, 0, 0, Math.PI * 2)
+    for (const e of [-1, 1]) ctx.ellipse(e * 5, -4, 6, 7, 0, 0, Math.PI * 2)
+    ctx.fillStyle = '#FFFFFF'
+    ctx.fill()
+    for (const e of [-1, 1]) disc(ctx, e * 5.5, -4, 2.7, C.ink, 0, false)
+    ctx.beginPath()
+    ctx.moveTo(-4, 0)
+    ctx.lineTo(4, 0)
+    ctx.lineTo(0, 5.5)
+    ctx.closePath()
+    ctx.fillStyle = '#FFA531'
+    ctx.fill()
+    ctx.lineWidth = 2
+    ctx.stroke()
+    ctx.restore()
+  }
+
   draw(ctx) {
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl), r = this.rinks[me.k], m = this.sp(this.W / 2, LOW + (N * CELL) / 2, pl), s = N * CELL
-      box(ctx, m.x - s / 2 - 5, m.y - s / 2 - 5, s + 10, s + 10, '#CFEFFF', { stroke: C.ink, line: 5, r: 16 })
+      box(ctx, m.x - s / 2 - 9, m.y - s / 2 - 2, s + 18, s + 18, 'rgba(60,100,150,0.35)', { r: 20 })
+      box(ctx, m.x - s / 2 - 9, m.y - s / 2 - 9, s + 18, s + 18, '#FFFFFF', { stroke: C.ink, line: 4, r: 20 })
+      box(ctx, m.x - s / 2, m.y - s / 2, s, s, '#BFE6FB', { r: 12 })
+      ctx.save()
+      ctx.beginPath()
+      ctx.rect(m.x - s / 2, m.y - s / 2, s, s)
+      ctx.clip()
+      for (const [d, w] of [[-70, 26], [-28, 9], [66, 16]]) seg(ctx, m.x + d - 90, m.y + s / 2, m.x + d + 90, m.y - s / 2, 'rgba(255,255,255,0.45)', w)
+      ctx.restore()
       if (this.live || this.over) {
         for (let i = 0; i < N * N; i++) {
           const q = this.xy(i), p = this.sp(q.x, q.y, pl)
-          if (r.rocks.includes(i)) (disc(ctx, p.x, p.y, 19, '#8A93A8', 4), disc(ctx, p.x - 5, p.y - 5, 6, '#AEB6C8', 0, false))
-          else if ((i + Math.floor(i / N) * (N + 1)) % 2) box(ctx, p.x - CELL / 2 + 3, p.y - CELL / 2 + 3, CELL - 6, CELL - 6, 'rgba(255,255,255,0.5)', { r: 8 })
+          if (r.rocks.includes(i)) this.boulder(ctx, p.x, p.y, i)
+          else if ((i + Math.floor(i / N) * (N + 1)) % 2) box(ctx, p.x - CELL / 2 + 3, p.y - CELL / 2 + 3, CELL - 6, CELL - 6, 'rgba(255,255,255,0.4)', { r: 8 })
         }
         const q = this.xy(r.fish), f = this.sp(q.x, q.y, pl)
         ctx.save()
@@ -116,8 +185,15 @@ export class PenguinSlide extends Scene {
         disc(ctx, -8, -3, 2.5, C.ink, 0, false)
         ctx.restore()
       }
-      const p = this.sp(me.x, me.y, pl)
-      blob(ctx, p.x, p.y, 17, PLAYER_COLOR[pl], { angle: a })
+      // Sliding on its belly: stretched along the way it goes, snow flying off behind.
+      const dx = me.x - (me.px ?? me.x), dy = me.y - (me.py ?? me.y), slides = Math.hypot(dx, dy) > 0.4
+      if (slides) {
+        me.way = Math.atan2(dx, dy)
+        const b = this.sp(me.x - Math.sin(me.way) * 16, me.y - Math.cos(me.way) * 16, pl)
+        if (Math.random() < 0.5) this.puff(b.x, b.y, C.white, 7, 2)
+      }
+      Object.assign(me, { px: me.x, py: me.y })
+      this.facing(ctx, me.x, me.y, pl, () => this.penguin(ctx, PLAYER_COLOR[pl], slides ? me.way : null))
       const t = this.sp(this.W / 2, 28, pl)
       label(ctx, `Rink ${me.k + 1} of ${MOVES.length} · them ${this.p[1 - pl].k + 1}`, t.x, t.y, 17, { angle: a })
     }
