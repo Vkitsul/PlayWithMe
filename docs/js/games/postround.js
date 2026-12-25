@@ -114,6 +114,11 @@ export class PostRound extends Scene {
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl), at = i => this.sp(this.map[i].x, this.map[i].y, pl), t = this.sp(this.W / 2, 22, pl), u = this.sp(this.W / 2, 46, pl)
       if (on) {
+        // Footpaths join every house to its two nearest.
+        this.map.forEach((h, i) => {
+          const near = this.map.map((q, j) => ({ j, d: Math.hypot(q.x - h.x, q.y - h.y) })).filter(q => q.j !== i).sort((m, n) => m.d - n.d).slice(0, 2)
+          for (const { j, d } of near) for (let u = 0; u <= 1; u += 11 / d) { const q = this.sp(h.x + (this.map[j].x - h.x) * u, h.y + (this.map[j].y - h.y) * u, pl); disc(ctx, q.x, q.y, 4.5, 'rgba(240,214,150,0.75)', 0, false) }
+        })
         const way = me.end === null ? me.way : [...me.way, 0]
         for (const [w, col] of [[11, C.ink], [6, '#FFE3A6']]) way.slice(1).forEach((i, k) => { const p = at(way[k]), q = at(i); seg(ctx, p.x, p.y, q.x, q.y, col, w) })
         this.map.forEach((_, i) => {

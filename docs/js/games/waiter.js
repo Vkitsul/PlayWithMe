@@ -3,7 +3,7 @@
 // empty-handed you may run. First to five trays.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label, runner, seg } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, runner, seg } from '../draw.js'
 
 export const GOAL = 5, EDGE = 46, SPILL = 0.45, OOPS = 0.8
 const FOLLOW = 45, BRAKE = 13, LEAN = 0.02, SPRING = 36, CALM = 3.2
@@ -94,6 +94,11 @@ export class WobblyWaiter extends Scene {
   draw(ctx) {
     for (const pl of PLAYERS) {
       const me = this.p[pl], a = this.angle(pl), p = this.sp(me.x, 190, pl)
+      // The guest waiting at the table claps when a tray comes.
+      this.facing(ctx, this.W - EDGE - 60, 112, pl, () => {
+        const near = me.tray && me.x > this.W - 130
+        blob(ctx, 0, near ? -Math.abs(Math.sin(this.time * 10)) * 5 : 0, 17, ['#FFB84D', '#7BD88F', '#C79BFF', '#FF9EC4', '#7ED0F5'][me.score % 5], { mood: near ? 'happy' : this.time - me.oops < OOPS ? 'sad' : 'wow', look: { x: me.x - this.W + EDGE, y: -80 } })
+      })
       runner(ctx, p.x, p.y, 23, PLAYER_COLOR[pl], { angle: a, stride: me.x * 0.09, mood: this.time - me.oops < OOPS ? 'sad' : me.tray && Math.abs(me.lean) > SPILL * 0.6 ? 'wow' : 'happy' })
       this.facing(ctx, me.x, 190, pl, () => {
         // A bow tie, and broken glass after a spill.
@@ -114,7 +119,19 @@ export class WobblyWaiter extends Scene {
           ctx.translate(x, 0)
           ctx.rotate(me.lean)
           box(ctx, -8.5, -44, 17, 42, 'rgba(235,247,255,0.85)', { stroke: C.ink, line: 3, r: 4 })
-          box(ctx, -6.5, -32, 13, 28, near > 0.7 ? C.red : ['#FFC93D', '#7BD88F', '#FF9EC4'][i], { r: 3 })
+          // The drink stays level while its glass tips, and swings a little past it.
+          ctx.save()
+          ctx.beginPath()
+          ctx.roundRect(-6.5, -42, 13, 38, 3)
+          ctx.clip()
+          ctx.translate(0, -31)
+          ctx.rotate(-me.lean * 1.25 + Math.sin(this.time * 11 + i) * 0.07 * (0.3 + near))
+          ctx.fillStyle = near > 0.7 ? C.red : ['#FFC93D', '#7BD88F', '#FF9EC4'][i]
+          ctx.fillRect(-30, 0, 60, 60)
+          ctx.fillStyle = 'rgba(255,255,255,0.6)'
+          ctx.fillRect(-30, 0, 60, 3)
+          ctx.restore()
+          if (near > 0.75 && Math.random() < 0.2) { const q = this.sp(me.x + x + Math.sin(me.lean) * 46, 190 + 34 + 42, pl); this.puff(q.x, q.y, '#BFE6FF', 5, 1) }
           seg(ctx, 2, -20, 9, -56, C.ink, 5)
           seg(ctx, 2, -20, 9, -56, C.white, 2.5)
           ctx.restore()

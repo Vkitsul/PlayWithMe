@@ -3,7 +3,7 @@
 // 42 kilometres; first to finish wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, disc, label, road, runner } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, road, runner, treetop } from '../draw.js'
 
 export const DIST = 42, FAST = 1.35, CRUISE = 0.85, WALK = 0.4, BURN = 11, REST = 4, RECOVER = 8, BACK = 30, CUPS = [10, 20, 30, 40], CUP = 0.8, DRINK = 30
 
@@ -65,7 +65,7 @@ export class Marathon extends Scene {
       // The road runs by under the runner, with trees, kilometre signs and drink tables along it.
       for (let k = Math.floor(me.d) - 2; k < me.d + 4; k++) for (const side of [-1, 1]) {
         const y = -at - (k + (side > 0 ? 0.5 : 0) - me.d) * KM
-        disc(ctx, side * (158 + (k % 2) * 8), y, 19, '#57B86A', 3)
+        treetop(ctx, side * (158 + (k % 2) * 8), y, 20)
       }
       road(ctx, -88, -top - 20, 176, top, '#8C8798', { shift: me.d * KM })
       for (let k = Math.max(5, Math.floor((me.d - 2) / 5) * 5); k < me.d + 4; k += 5) {

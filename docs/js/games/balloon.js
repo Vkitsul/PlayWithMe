@@ -2,7 +2,7 @@
 // the bigger one that is still whole wins the round; close to the limit counts double. First to 6.
 
 import { Scene, PLAYERS, other, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, seg } from '../draw.js'
 import { THREE, View3D, ball, blob, block, puck, outline, toon } from '../three-kit.js'
 
 const WIN = 6, GROW = 0.27, CLOSE = 0.06, ROUND = 9
@@ -47,13 +47,8 @@ export class BalloonPump extends Scene {
       }
       for (const x of [26, this.W - 30]) {
         box(ctx, x - 4, 34, 8, 34, '#9C6A3B', { stroke: C.ink, line: 3, r: 3 })
-        ctx.beginPath()
-        ctx.arc(x, 84, 24, 0, Math.PI * 2)
-        ctx.fillStyle = '#4FAE57'
-        ctx.fill()
-        ctx.lineWidth = 4
-        ctx.strokeStyle = C.ink
-        ctx.stroke()
+        for (const [dx, dy, r] of [[-15, 76, 16], [15, 76, 16], [0, 92, 20]]) disc(ctx, x + dx, dy, r, '#4FAE57', 4, false)
+        for (const [dx, dy, r] of [[-14, 77, 12], [14, 77, 12], [0, 88, 18], [-6, 97, 6]]) disc(ctx, x + dx, dy, r, r === 6 ? '#8AD67F' : '#4FAE57', 0, false)
       }
       ctx.beginPath()
       ctx.moveTo(-14, this.H - 8)

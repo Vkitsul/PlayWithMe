@@ -700,3 +700,11 @@ export function hat(ctx, kind, r) {
     for (const [x, y] of [[0.68, -0.42], [0.74, 0.5]]) disc(ctx, e * x * r, y * r, r * 0.13, C.ink, 0, false)
   }
 }
+
+/** A tree seen from above: a ring of leaves, a lighter crown, its shadow on the ground. */
+export function treetop(ctx, x, y, r) {
+  disc(ctx, x + r * 0.16, y + r * 0.34, r, 'rgba(20,40,40,0.28)', 0, false)
+  for (let k = 0; k < 7; k++) disc(ctx, x + Math.cos(k * 0.9) * r * 0.62, y + Math.sin(k * 0.9) * r * 0.62, r * 0.48, '#3F8F4E', Math.max(2, r * 0.12), false)
+  disc(ctx, x, y, r * 0.74, '#57AE62', 0, false)
+  for (const [u, v] of [[-0.3, -0.23], [0.27, -0.35], [0.12, 0.3]]) disc(ctx, x + u * r, y + v * r, r * 0.15, '#7CCB7F', 0, false)
+}

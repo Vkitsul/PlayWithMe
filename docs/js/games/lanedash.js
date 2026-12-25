@@ -2,7 +2,7 @@
 // your half to change lanes and dodge the crates. Three bumps and you are out; the last runner left wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, label, road, runner, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, road, runner, seg, treetop } from '../draw.js'
 
 export const HEARTS = 3, START = 280, RAMP = 9, GAP = 240, SAFE = 1, RUN = 110
 
@@ -63,6 +63,16 @@ export class LaneDash extends Scene {
     for (const pl of PLAYERS) {
       const me = this.p[pl], top = this.H - 8, wide = this.laneX(1) - this.laneX(0)
       this.facing(ctx, this.W / 2, 0, pl, () => road(ctx, -wide * 1.5, -top, wide * 3, top - 48, '#7A7F92', { shift: this.dist, lanes: 2 }))
+      // The pavement on both sides: trees, lamps and hydrants go by.
+      for (let k = 0; k < 8; k++) {
+        const e = k % 2 ? 1 : -1, ly = 60 + ((((k * 97 - this.dist) % (top - 50)) + top - 50) % (top - 50)), x = this.W / 2 + e * (wide * 1.5 + 17)
+        if (ly < 74 || ly > top - 14) continue
+        this.facing(ctx, x, ly, pl, () => {
+          if (k % 3 === 0) treetop(ctx, 0, 0, 14)
+          else if (k % 3 === 1) { seg(ctx, 0, 10, 0, -12, C.ink, 6); seg(ctx, 0, 10, 0, -12, '#6E7390', 2.5); disc(ctx, 0, -15, 7, '#FFE27A', 2.5, false) }
+          else { box(ctx, -6, -6, 12, 16, '#E0364F', { stroke: C.ink, line: 2.5, r: 4 }); box(ctx, -10, -1, 20, 5, '#E0364F', { stroke: C.ink, line: 2, r: 2 }) }
+        })
+      }
       for (const r of this.road) {
         const ly = RUN + r.d - this.dist
         if (ly < 74 || ly > top - 26) continue
@@ -100,6 +110,8 @@ export class LaneDash extends Scene {
       const hurt = this.time - me.hurt < SAFE
       if (me.hearts && !(hurt && Math.floor(this.time * 10) % 2)) this.facing(ctx, this.laneX(me.x), RUN, pl, () => {
         ctx.rotate((me.lane - me.x) * 0.35)
+        // Puffs of dust at every other step.
+        if (Math.random() < 0.12) { const q = this.sp(this.laneX(me.x), RUN - 18, pl); this.puff(q.x, q.y, '#D9DCE8', 8, 1) }
         runner(ctx, 0, 0, 20, PLAYER_COLOR[pl], { stride: this.dist * 0.05, mood: hurt ? 'sad' : 'happy' })
       })
       const t = this.sp(this.W / 2, 30, pl)

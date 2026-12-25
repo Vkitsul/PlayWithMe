@@ -2,7 +2,7 @@
 // stand in the path. Play three holes on your own course; fewest throws in all wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, box, disc, label, runner, seg } from '../draw.js'
+import { C, PLAYER_COLOR, box, disc, label, runner, seg, treetop } from '../draw.js'
 
 export const HOLES = 3, MAX = 7, CATCH = 20, SLOW_IN = 450
 const FRICTION = 1.1, STOP = 25, CURVE = 0.35, TREE = 26
@@ -106,11 +106,8 @@ export class DiscGolf extends Scene {
       if (me.hole < HOLES) {
         const hole = this.course[me.hole], b = this.spotOf(hole.basket), t = this.spotOf(hole.tree), bp = this.sp(b.x, b.y, pl), tp = this.sp(t.x, t.y, pl), jolt = Math.exp(-(this.time - (me.shook ?? -9)) * 6) * Math.sin(this.time * 40) * 5
         tp.x += jolt
-        disc(ctx, tp.x + 5 - jolt, tp.y + 9, TREE, 'rgba(10,40,30,0.35)', 0, false)
-        // The tree from above, then the basket: a ring of chains round its pole, under a flag.
-        for (let k = 0; k < 7; k++) disc(ctx, tp.x + Math.cos(k * 0.9) * TREE * 0.62, tp.y + Math.sin(k * 0.9) * TREE * 0.62, TREE * 0.48, '#3F8F4E', 3, false)
-        disc(ctx, tp.x, tp.y, TREE * 0.74, '#57AE62', 0, false)
-        for (const [x, y] of [[-8, -6], [7, -9], [3, 8]]) disc(ctx, tp.x + x, tp.y + y, 4, '#7CCB7F', 0, false)
+        treetop(ctx, tp.x, tp.y, TREE)
+        // The basket: a ring of chains round its pole, under a flag.
         disc(ctx, bp.x, bp.y, CATCH + 3, '#8A8FA6', 3)
         disc(ctx, bp.x, bp.y, CATCH - 3, '#3C415E', 2.5, false)
         for (let k = 0; k < 10; k++) seg(ctx, bp.x + Math.cos(k * 0.628) * 5, bp.y + Math.sin(k * 0.628) * 5, bp.x + Math.cos(k * 0.628) * (CATCH - 4), bp.y + Math.sin(k * 0.628) * (CATCH - 4), '#DCE3EA', 2)
