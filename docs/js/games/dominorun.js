@@ -73,7 +73,7 @@ export class DominoRun extends Scene {
       const me = this.p[pl], a = this.angle(pl), l = this.sp(0, FLOOR, pl), r = this.sp(this.W, FLOOR, pl), { from, n } = falls(me.xs)
       this.facing(ctx, this.W / 2, FLOOR, pl, () => {
         // A wooden shelf.
-        box(ctx, -this.W / 2 + 4, -3, this.W - 8, 15, '#D99A5B', { stroke: C.ink, line: 3.5, r: 5 })
+        box(ctx, -this.w / 2 - 6, -3, this.w + 12, 15, '#D99A5B', { stroke: C.ink, line: 3.5, r: 0 })
         for (let k = 0; k < 7; k++) seg(ctx, -this.W / 2 + 24 + k * 52, 5, -this.W / 2 + 50 + k * 52, 6, 'rgba(138,82,48,0.5)', 2.5)
       })
       // The row that would fall now, marked on the shelf.
