@@ -112,12 +112,19 @@ export class Discus extends Scene {
         disc(ctx, x, q, r * 0.45, '#FFC93D', 0, false)
       }
       if (me.flight) {
-        const k = Math.min(1, (this.time - me.flight.t0) / 1.2), dist = (y(Math.max(me.flight.m, 8)) - c.y) * k, h = Math.sin(k * Math.PI)
+        const k = Math.min(1, (this.time - me.flight.t0) / 1.2), down = Math.max(0, (k - 0.8) / 0.2), dist = (y(Math.max(me.flight.m, 8)) - c.y) * (down ? 0.9 + 0.1 * (1 - (1 - down) ** 2) : (k / 0.8) * 0.9), h = down ? Math.sin(Math.min(1, down * 1.6) * Math.PI) * 0.12 : Math.sin((k / 0.8) * Math.PI)
         const x = Math.cos(me.flight.heading) * dist, q = -c.y - Math.sin(me.flight.heading) * dist
         circle(ctx, x + h * 10, q + h * 20, 8)
         ctx.fillStyle = 'rgba(36,33,59,0.28)'
         ctx.fill()
-        plate(x, q, 10 + h * 5)
+        // The last stretch it skims along the grass, tearing up a few blades.
+        if (down > 0 && down < 0.8 && Math.random() < 0.5) { const g = this.sp(c.x + x, -q, pl); this.puff(g.x, g.y, '#5DB35F', 7, 1) }
+        ctx.save()
+        ctx.translate(x, q)
+        ctx.rotate(this.time * 9 * (1 - down))
+        ctx.scale(1, 1 - Math.abs(Math.sin(this.time * 16)) * 0.22 * (1 - down))
+        plate(0, 0, 10 + h * 5)
+        ctx.restore()
       } else if (me.throws.length < THROWS) plate(hx, hy, 10)
       const turns = Math.abs(me.spun) / (Math.PI * 2)
       label(ctx, me.throws.length >= THROWS ? `Best ${best.toFixed(1)} m` : me.id !== null ? `${turns.toFixed(1)} turns · ${Math.round(Math.abs(me.w) * PER)} m pace` : `Throw ${me.throws.length + 1} of ${THROWS} · best ${best.toFixed(1)} m`, 0, -28, 15)

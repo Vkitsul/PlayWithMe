@@ -84,7 +84,13 @@ export class PoleVault extends Scene {
       for (let x = 24; x < px - 40; x += 40) seg(ctx, x, floor + 12, x + 20, floor + 12, 'rgba(255,255,255,0.6)', 3)
       box(ctx, px + 6, floor - 22, this.W - px - 18, 26, '#5B6CE0', { stroke: C.ink, line: 4, r: 8 })
       for (const [w, col] of [[9, C.ink], [4, C.white]]) seg(ctx, px, floor, px, bar - 18, col, w)
-      for (const [w, col] of [[12, C.ink], [6, '#FF5A6B']]) seg(ctx, px - 22, bar, px + 22, bar, col, w)
+      // Touched on the way over, the bar drops off its pegs, end over end.
+      const off = !me.clear && (me.phase === 'air' || me.phase === 'done') ? Math.max(0, t - 0.6) : 0, low = Math.min(floor - 6, bar + off * off * 620)
+      ctx.save()
+      ctx.translate(px + off * 16, low)
+      ctx.rotate(low < floor - 6 ? off * 5 : 0.2 * Math.sign(off))
+      for (const [w, col] of [[12, C.ink], [6, '#FF5A6B']]) seg(ctx, -22, 0, 22, 0, col, w)
+      ctx.restore()
       let x = 30, y = base
       if (me.phase === 'run') x = 30 + (px - 110) * Math.min(1, t / RUN) ** 1.3
       else if (me.phase === 'plant') x = px - 80
@@ -92,7 +98,12 @@ export class PoleVault extends Scene {
         const f = Math.min(1, t / 1.1)
         x = px - 80 + 110 * f
         y = base + Math.sin(f * Math.PI) * me.h * k
-      } else x = px + 40
+      } else {
+        x = px + 40
+        // Two soft bounces on the mat.
+        const down = Math.max(0, t - 1.1)
+        y = base + 12 + Math.abs(Math.sin(down * 9)) * 26 * Math.exp(-down * 4)
+      }
       // The pole: carried level on the run, its tip in the box to push off, let go at the top.
       const foot = [px - 26, floor], hand = [x + 12, -y - 18], flying = me.phase === 'air' && t / 1.1 < 0.55, pole = me.phase === 'run' ? [[x - 34, -y - 10], [x + 84, -y - 24]] : me.phase === 'plant' || flying ? [foot, hand] : null
       if (pole && !me.out) for (const [w, col] of [[9, C.ink], [4, C.yellow]]) {

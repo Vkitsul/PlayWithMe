@@ -121,7 +121,21 @@ export class Javelin extends Scene {
         circle(ctx, cx + 20 + h * 10, sy + h * 22, 5)
         ctx.fillStyle = 'rgba(36,33,59,0.3)'
         ctx.fill()
-        this.spear(ctx, cx + 14, sy, 0, 0.8 + h * 0.4)
+        // It comes down point first and stays in the turf, shaking.
+        const stuck = this.time - me.flight.t0 - 1.3
+        if (stuck > 0) {
+          ctx.beginPath()
+          ctx.ellipse(cx + 14, sy - 20, 9, 4, 0, 0, Math.PI * 2)
+          ctx.fillStyle = '#8A5A33'
+          ctx.fill()
+          if (stuck < 0.12) { const q = this.sp(cx + 14, -sy + 20, pl); this.puff(q.x, q.y, '#8A5A33', 9, 1) }
+          ctx.save()
+          ctx.translate(cx + 14, sy - 20)
+          ctx.rotate(Math.sin(stuck * 60) * 0.16 * Math.exp(-stuck * 7))
+          ctx.translate(-cx - 14, -sy + 20)
+          this.spear(ctx, cx + 14, sy, 0, 0.8)
+          ctx.restore()
+        } else this.spear(ctx, cx + 14, sy, 0, 0.8 + h * 0.4)
       } else if (me.throws.length < THROWS) {
         this.spear(ctx, cx + 24, ay, 0, 0.8)
         // The angle dial, with the best part of it in green, fills while the press is held.
