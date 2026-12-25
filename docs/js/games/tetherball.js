@@ -1,5 +1,6 @@
 // Tetherball: a ball on a rope swings round the pole in the middle. Tap the ball when it swings through your half to
-// knock it your way: Blue winds it one way, Red the other. Wind the rope all the way round the pole to win.
+// knock it your way: Blue winds it one way, Red the other. The nearer it is to straight in front of you, the harder the
+// knock. Wind the rope all the way round the pole to win.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
 import { C, PLAYER_COLOR, box, disc, label, runner, seg } from '../draw.js'
@@ -7,14 +8,17 @@ import { C, PLAYER_COLOR, box, disc, label, runner, seg } from '../draw.js'
 export const WIN = 4 * 2 * Math.PI, ROPE = 170, WRAP = 4.2, PUSH = 3.6, MAXSPIN = 7, COOL = 0.35, TIME = 60
 const DRAG = 0.25
 
-/** One step of the spin: a push of `dir` (+1 Blue, -1 Red, 0 none) and drag. */
+/** How hard a knock is with the ball `off` (0 to 1) away from straight in front: 1.35 in front, 0.7 at the side. */
+export const power = off => 1.35 - 0.65 * off
+
+/** One step of the spin: a push of `dir` (+1 Blue, -1 Red, 0 none; more or less than 1 for a harder or softer knock) and drag. */
 export function spin(w, dir, dt) {
-  if (dir) w = Math.max(-MAXSPIN, Math.min(MAXSPIN, (Math.sign(w) === dir ? w : 0) + dir * PUSH))
+  if (dir) w = Math.max(-MAXSPIN, Math.min(MAXSPIN, (Math.sign(w) === Math.sign(dir) ? w : 0) + dir * PUSH))
   return w * Math.exp(-DRAG * dt)
 }
 
 export class Tetherball extends Scene {
-  get hint() { return 'Tap the ball when it swings through your half · Blue winds it one way, Red the other · wind it round to win' }
+  get hint() { return 'Tap the ball in your half, best right in front of you · Blue winds it one way, Red the other · wind it round to win' }
 
   build() {
     this.ang = Math.PI / 2
@@ -52,9 +56,12 @@ export class Tetherball extends Scene {
     const b = this.ball(), mine = (b.y > this.midY) === (pl === 0)
     if (!mine || Math.hypot(b.x - x, b.y - y) > 56) return
     this.cool[pl] = this.time + COOL
-    this.w0 = spin(this.w0, pl ? -1 : 1, 0)
-    sfx('hit')
-    buzz(10)
+    const off = Math.abs(b.x - this.w / 2) / this.rope
+    this.w0 = spin(this.w0, (pl ? -1 : 1) * power(off), 0)
+    this.spark(b.x, b.y, 0.9 - 0.6 * off, off < 0.35 ? C.yellow : C.white)
+    if (off < 0.35) this.pop('Smash!', { players: [pl], size: 26, color: C.yellow, hold: 0.15 })
+    sfx(off < 0.35 ? 'big' : 'hit')
+    buzz(off < 0.35 ? 20 : 10)
   }
 
   tick(dt) {
