@@ -9,6 +9,7 @@ const { LANES, LEN } = rules
 export class Northcott extends TurnBoard {
   get rules() { return rules }
   get count() { return LANES * LEN }
+  get wears() { return 'chef' }
   get hint() { return 'Slide a piece along its lane, never past the other · leave them no move' }
 
   setup() {

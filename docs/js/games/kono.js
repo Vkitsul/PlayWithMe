@@ -9,10 +9,11 @@ const { N } = rules
 export class FiveFieldKono extends TurnBoard {
   get rules() { return rules }
   get count() { return N * N }
+  get wears() { return 'band' }
   get hint() { return 'Step diagonally · fill the spots where their pieces started' }
 
   setup() {
-    this.g = Math.min((this.W - 50) / (N - 1), (this.field.h - 260) / (N - 1))
+    this.g = Math.min((this.W - 98) / 4, (this.field.h - 260) / (N - 1))
     this.r = this.g * 0.3
   }
 

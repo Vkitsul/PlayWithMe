@@ -7,6 +7,7 @@ import * as rules from '../rules/shisima.js'
 export class Shisima extends TurnBoard {
   get rules() { return rules }
   get count() { return 9 }
+  get wears() { return 'bug' }
   get hint() { return 'Step along a line to the next empty point · three in a row through the middle wins' }
 
   setup() {

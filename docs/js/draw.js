@@ -649,3 +649,54 @@ export function coin(ctx, x, y, r, v, angle = 0) {
   shine(ctx, x, y, r * 0.9)
   label(ctx, String(v), x, y, r * 0.86, { angle, fill: C.ink, outline: null })
 }
+
+const outlined = (ctx, fill, line) => {
+  ctx.lineJoin = ctx.lineCap = 'round'
+  ctx.fillStyle = fill
+  ctx.fill()
+  ctx.lineWidth = line
+  ctx.strokeStyle = C.ink
+  ctx.stroke()
+}
+
+/** What a blob of radius r wears, drawn over it with its middle at the origin: cone, gat, band, bobble, chef, straw or bug. */
+export function hat(ctx, kind, r) {
+  const w = Math.max(1.8, r * 0.12), rim = (y, rx, ry, fill) => { ctx.beginPath(); ctx.ellipse(0, y * r, rx * r, ry * r, 0, 0, Math.PI * 2); outlined(ctx, fill, w) }
+  const poly = (pts, fill) => { ctx.beginPath(); for (const [x, y] of pts) ctx.lineTo(x * r, y * r); ctx.closePath(); outlined(ctx, fill, w) }
+  if (kind === 'cone') {
+    poly([[-1.15, -0.5], [0, -1.5], [1.15, -0.5]], '#E9C77A')
+    for (const x of [-0.5, 0, 0.5]) seg(ctx, 0, -1.4 * r, x * r, -0.56 * r, 'rgba(120,80,30,0.45)', w * 0.7)
+  } else if (kind === 'gat') {
+    rim(-0.62, 1.2, 0.24, '#3B3654')
+    poly([[-0.45, -0.66], [-0.36, -1.42], [0.36, -1.42], [0.45, -0.66]], '#3B3654')
+    seg(ctx, -0.4 * r, -0.82 * r, 0.4 * r, -0.82 * r, C.yellow, w)
+  } else if (kind === 'band') {
+    for (const k of [-0.25, 0.15]) poly([[0.8, -0.5], [1.5, -0.7 + k], [1.4, -0.42 + k]], '#FFFDF4')
+    box(ctx, -r * 0.93, -r * 0.68, r * 1.86, r * 0.3, '#FFFDF4', { stroke: C.ink, line: w, r: r * 0.12 })
+    disc(ctx, 0, -r * 0.53, r * 0.12, '#FFC93D', 0, false)
+  } else if (kind === 'bobble') {
+    ctx.beginPath()
+    ctx.arc(0, -r * 0.42, r * 0.86, Math.PI, 0)
+    ctx.closePath()
+    outlined(ctx, '#FFD75E', w)
+    for (const x of [-0.42, 0, 0.42]) seg(ctx, x * r, -0.55 * r, x * r * 0.7, -1.05 * r, 'rgba(180,110,20,0.5)', w)
+    box(ctx, -r, -r * 0.62, r * 2, r * 0.32, C.white, { stroke: C.ink, line: w, r: r * 0.15 })
+    disc(ctx, 0, -r * 1.36, r * 0.28, C.white, w, false)
+  } else if (kind === 'chef') {
+    for (const [x, y] of [[-0.42, -1.2], [0.42, -1.2], [0, -1.4]]) disc(ctx, x * r, y * r, r * 0.42, C.white, w, false)
+    box(ctx, -r * 0.6, -r * 1.15, r * 1.2, r * 0.6, C.white, { stroke: C.ink, line: w, r: r * 0.1 })
+    box(ctx, -r * 0.5, -r * 1.3, r, r * 0.35, C.white)
+  } else if (kind === 'straw') {
+    rim(-0.58, 1.2, 0.3, '#F2D27A')
+    ctx.beginPath()
+    ctx.arc(0, -r * 0.66, r * 0.58, Math.PI, 0)
+    ctx.closePath()
+    outlined(ctx, '#F2D27A', w)
+    box(ctx, -r * 0.58, -r * 0.86, r * 1.16, r * 0.2, '#E8415C')
+  } else if (kind === 'bug') for (const e of [-1, 1]) {
+    seg(ctx, e * r * 0.3, -r * 0.88, e * r * 0.5, -r * 1.4, C.ink, w)
+    disc(ctx, e * r * 0.5, -r * 1.42, r * 0.14, C.ink, 0, false)
+    for (const y of [-0.15, 0.3, 0.7]) seg(ctx, e * r * Math.sqrt(1 - y * y), y * r, e * r * 1.4, (y + 0.18) * r, C.ink, w)
+    for (const [x, y] of [[0.68, -0.42], [0.74, 0.5]]) disc(ctx, e * x * r, y * r, r * 0.13, C.ink, 0, false)
+  }
+}

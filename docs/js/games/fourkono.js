@@ -9,6 +9,7 @@ const { N } = rules
 export class FourFieldKono extends TurnBoard {
   get rules() { return rules }
   get count() { return N * N }
+  get wears() { return 'gat' }
   get hint() { return 'Step to a free point · take by jumping over one of your own onto an enemy · no move and you lose' }
 
   setup() {

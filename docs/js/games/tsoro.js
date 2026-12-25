@@ -8,6 +8,7 @@ export class Tsoro extends TurnBoard {
   get rules() { return rules }
   get count() { return 7 }
   get oneTap() { return true }
+  get wears() { return 'straw' }
   get hint() { return 'Place your three, then step or jump over one piece · three in a line wins' }
 
   setup() {

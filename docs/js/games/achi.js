@@ -7,6 +7,7 @@ import * as rules from '../rules/achi.js'
 export class Achi extends TurnBoard {
   get rules() { return rules }
   get count() { return rules.N }
+  get wears() { return 'bug' }
   get hint() { return 'Place four pieces, then slide along the lines · three in a row wins' }
 
   setup() {

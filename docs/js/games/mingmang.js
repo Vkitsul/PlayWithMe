@@ -9,6 +9,7 @@ const { N } = rules
 export class MingMang extends TurnBoard {
   get rules() { return rules }
   get count() { return N * N }
+  get wears() { return 'bobble' }
   get hint() { return 'Move like a rook · trap their pieces between two of yours to turn them your color' }
 
   setup() {

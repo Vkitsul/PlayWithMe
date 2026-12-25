@@ -8,6 +8,7 @@ export class PongHauKi extends TurnBoard {
   get rules() { return rules }
   get count() { return 5 }
   get oneTap() { return true }
+  get wears() { return 'cone' }
   get hint() { return 'Tap a piece to slide it to the empty point · leave them no move' }
 
   setup() {

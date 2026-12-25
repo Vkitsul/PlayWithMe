@@ -3,7 +3,7 @@
 // A game says where its spots are (spot(i)), how many there are (count), and draws its own board.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, circle, label } from '../draw.js'
+import { C, PLAYER_COLOR, blob, circle, hat, label } from '../draw.js'
 
 const STEP = 0.24
 
@@ -123,7 +123,16 @@ export class TurnBoard extends Scene {
   /** A player's piece; games with other pieces override it. `v` is the board value. */
   piece(ctx, x, y, v, i) {
     blob(ctx, x, y, this.r, PLAYER_COLOR[v], { angle: this.angle(v), blink: (this.time + i * 0.37) % 4 > 3.88 })
+    if (!this.wears) return
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate(this.angle(v))
+    hat(ctx, this.wears, this.r)
+    ctx.restore()
   }
+
+  /** The costume of the pieces, one of the kinds `hat` draws. */
+  get wears() { return null }
 
   /** Text under each player's turn line. */
   status() { return null }
