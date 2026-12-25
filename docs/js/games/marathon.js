@@ -3,7 +3,7 @@
 // 42 kilometres; first to finish wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR, blob, box, disc, label, road, runner, treetop } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, label, road, runner, seg, treetop } from '../draw.js'
 
 export const DIST = 42, FAST = 1.35, CRUISE = 0.85, WALK = 0.4, BURN = 11, REST = 4, RECOVER = 8, BACK = 30, CUPS = [10, 20, 30, 40], CUP = 0.8, DRINK = 30
 
@@ -58,16 +58,18 @@ export class Marathon extends Scene {
     const KM = 70, top = this.H - 10, at = 168
     for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
       const me = this.p[pl], them = this.p[1 - pl]
+      // The road runs from edge to edge; only what passes along it stops short of the bars.
+      road(ctx, -88, -this.H, 176, this.H + 60, '#8C8798', { shift: me.d * KM })
+      seg(ctx, -88, -this.H, 88, -this.H, C.ink, 6)
       ctx.save()
       ctx.beginPath()
       ctx.rect(-this.W / 2, -top, this.W, top - 122)
       ctx.clip()
-      // The road runs by under the runner, with trees, kilometre signs and drink tables along it.
+      // Trees, kilometre signs and drink tables go by.
       for (let k = Math.floor(me.d) - 2; k < me.d + 4; k++) for (const side of [-1, 1]) {
         const y = -at - (k + (side > 0 ? 0.5 : 0) - me.d) * KM
         treetop(ctx, side * (158 + (k % 2) * 8), y, 20)
       }
-      road(ctx, -88, -top - 20, 176, top, '#8C8798', { shift: me.d * KM })
       for (let k = Math.max(5, Math.floor((me.d - 2) / 5) * 5); k < me.d + 4; k += 5) {
         const y = -at - (k - me.d) * KM
         box(ctx, -146, y - 14, 50, 28, '#FFFDF7', { stroke: C.ink, line: 3, r: 6 })

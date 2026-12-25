@@ -96,11 +96,12 @@ export class Biathlon extends Scene {
       } else {
         // The trail runs by between the fir trees, the opponent a little way off if close.
         const at = -150, PX = 0.55, gap = (them.d - me.d) * PX
+        road(ctx, -84, -this.H, 168, this.H + 60, '#DDEFFC', { shift: me.d * PX, line: 'rgba(120,170,220,0.5)', lanes: 3 })
+        seg(ctx, -84, -this.H, 84, -this.H, C.ink, 6)
         ctx.save()
         ctx.beginPath()
         ctx.rect(-this.W / 2, -top, this.W, top - 92)
         ctx.clip()
-        road(ctx, -84, -top - 20, 168, top, '#DDEFFC', { shift: me.d * PX, line: 'rgba(120,170,220,0.5)', lanes: 3 })
         const span = 92, lane = Math.floor((me.d * PX) / span)
         for (let i = -1; i < 5; i++) for (const s of [-1, 1]) {
           const y = at + 40 - (i * span - ((me.d * PX) % span)) - (s > 0 ? 44 : 0), x = s * (122 + (((lane + i) * 7) % 3) * 12)
