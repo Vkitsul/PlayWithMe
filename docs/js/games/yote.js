@@ -1,6 +1,6 @@
 // Yote (rules in rules/yote.js): place, step or jump to capture; every capture takes one more piece of your choice.
 
-import { C, PLAYER_COLOR, box, circle } from '../draw.js'
+import { C, PLAYER_COLOR, box, circle, disc } from '../draw.js'
 import { TurnBoard } from './turnboard.js'
 import * as rules from '../rules/yote.js'
 
@@ -24,9 +24,9 @@ export class Yote extends TurnBoard {
     box(ctx, a.x - k / 2 - 8, a.y - k / 2 - 8, COLS * k + 16, ROWS * k + 16, '#C98B4F', { stroke: C.ink, line: 5, r: 14 })
     for (let i = 0; i < ROWS * COLS; i++) {
       const p = this.spot(i)
-      circle(ctx, p.x, p.y, k * 0.36)
-      ctx.fillStyle = '#A86E3A'
-      ctx.fill()
+      // Holes scooped in the sand: dark at the back, a lit rim in front.
+      disc(ctx, p.x, p.y, k * 0.41, '#8A5230', 2.5, false)
+      disc(ctx, p.x, p.y + 4, k * 0.33, '#B47A44', 0, false)
     }
   }
 

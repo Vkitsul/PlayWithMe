@@ -22,6 +22,8 @@ export class MirrorClock extends ClockTime {
 
   drawStatic(ctx) { this.ground(ctx, 'haunted') }
 
+  get numbered() { return false }
+
   prompt(ctx, pl, a) {
     const m = this.sp(this.W / 2, 272, pl)
     box(ctx, m.x - 112, m.y - 108, 224, 216, '#F0B73E', { stroke: C.ink, line: 5, r: 30 })

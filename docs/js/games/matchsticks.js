@@ -24,15 +24,21 @@ export class MatchNumbers extends ClockTime {
 
   prompt(ctx, pl, a) {
     const m = this.sp(this.W / 2, 260, pl), t = this.sp(this.W / 2, 366, pl), k = 25
-    box(ctx, m.x - 158, m.y - 76, 316, 152, '#6B8F71', { stroke: C.ink, line: 5, r: 16 })
+    // The lid of a matchbox, striking strip along one side.
+    box(ctx, m.x - 158, m.y - 68, 316, 156, 'rgba(60,30,14,0.35)', { r: 14 })
+    box(ctx, m.x - 158, m.y - 76, 316, 156, '#3E6FA8', { stroke: C.ink, line: 5, r: 14 })
+    box(ctx, m.x - 150, m.y - 68, 300, 140, '#2F5A8C', { r: 9 })
+    for (const e of [-1, 1]) box(ctx, m.x + e * 153 - 5, m.y - 72, 10, 148, '#8A5230', { r: 4 })
     if (!this.live && !this.over) return
     DIGITS.forEach((d, n) => {
       const x = this.W / 2 + ((n % 5) - 2) * 59 - k / 2, y = n < 5 ? 268 : 199;
       [...d].forEach((v, i) => {
         if (v !== '1') return
         const [p, q] = ENDS[i].map(([u, w]) => [x + u * k, y + w * k]), g = [(q[0] - p[0]) * 0.14, (q[1] - p[1]) * 0.14], s = this.sp(p[0] + g[0], p[1] + g[1], pl), e = this.sp(q[0] - g[0], q[1] - g[1], pl)
-        seg(ctx, s.x, s.y, e.x, e.y, '#F3D9A8', 4.5)
-        disc(ctx, e.x, e.y, 3.6, '#E0364F', 0, false)
+        seg(ctx, s.x, s.y + 2, e.x, e.y + 2, 'rgba(10,20,50,0.5)', 6)
+        seg(ctx, s.x, s.y, e.x, e.y, '#F6DDA8', 4.5)
+        disc(ctx, e.x, e.y, 4.3, '#FF5A4F', 0, false)
+        disc(ctx, e.x - 1, e.y - 1.2, 1.4, 'rgba(255,255,255,0.8)', 0, false)
       })
     })
     label(ctx, `Which takes ${this.q.many} matches?`, t.x, t.y, 22, { angle: a, fill: C.yellow })

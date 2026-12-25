@@ -1,6 +1,6 @@
 // United Lands (rules in rules/unitedlands.js): fewest separate lands, on an island of six-sided fields.
 
-import { C, PLAYER_COLOR } from '../draw.js'
+import { C, PLAYER_COLOR, disc } from '../draw.js'
 import { TurnBoard } from './turnboard.js'
 import * as rules from '../rules/unitedlands.js'
 
@@ -42,6 +42,12 @@ export class UnitedLands extends TurnBoard {
 
   draw(ctx) {
     this.s.board.forEach((v, i) => { if (v >= 0) this.six(ctx, this.spot(i), this.s1 * 0.95, PLAYER_COLOR[v], 2.5) })
+    // Woods on the free fields; they are cleared when somebody settles.
+    this.s.board.forEach((v, i) => {
+      if (v >= 0) return
+      const p = this.spot(i), k = this.s1
+      for (const [u, w] of [[-0.38, 0.3], [0.36, 0.34], [0.02, -0.42]].slice(0, 1 + (i * 7) % 3)) { disc(ctx, p.x + u * k, p.y + w * k, k * 0.2, i % 2 ? '#5DB35F' : '#4FA353', 2, false); disc(ctx, p.x + u * k - k * 0.06, p.y + w * k - k * 0.06, k * 0.06, 'rgba(255,255,255,0.45)', 0, false) }
+    })
     super.draw(ctx)
   }
 

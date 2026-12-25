@@ -134,10 +134,25 @@ export class ClockTime extends Scene {
     }
   }
 
+  /** False where the numbers would give the game away. */
+  get numbered() { return true }
+
   /** A clock face showing h:m at local (x, ly) with radius r, twelve towards the middle. */
   clock(ctx, pl, a, { h, m }, x, ly, r) {
     const c = this.sp(x, ly, pl)
-    disc(ctx, c.x, c.y, r, '#FFFDF7', 4)
+    // An alarm clock: two bells, feet, a colored rim, and the four numbers that matter.
+    this.facing(ctx, x, ly, pl, () => {
+      for (const e of [-1, 1]) {
+        seg(ctx, e * r * 0.55, r * 0.85, e * r * 0.8, r * 1.14, C.ink, 7)
+        ctx.save()
+        ctx.rotate(e * 0.62)
+        disc(ctx, 0, -r * 1.1, r * 0.26, '#FFC93D', 3.5, false)
+        ctx.restore()
+      }
+      disc(ctx, 0, 0, r * 1.12, PLAYER_COLOR[pl], 4)
+      disc(ctx, 0, 0, r * 0.98, '#FFFDF7', 3, false)
+      if (this.numbered) for (const [n, u, v] of [['12', 0, -1], ['3', 1, 0], ['6', 0, 1], ['9', -1, 0]]) label(ctx, n, u * r * 0.68, v * r * 0.68, r * 0.24, { fill: C.ink, outline: null })
+    })
     for (let k = 0; k < 12; k++) {
       // Hour marks, rotated with the player so twelve is at the top of their view.
       const ang = a - Math.PI / 2 + (k / 12) * Math.PI * 2

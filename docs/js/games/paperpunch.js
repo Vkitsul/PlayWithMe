@@ -1,7 +1,7 @@
 // Paper Punch: a sheet is folded, once or twice, and then punched. Tap every hole there will be when it is opened again. A
 // wrong square stops you for a moment. Scene from Quarter Turn. First to five.
 
-import { C, box, circle, seg } from '../draw.js'
+import { C, box, disc, seg } from '../draw.js'
 import { N, QuarterTurn } from './quarterturn.js'
 
 const CELL = 24, TOP = 370
@@ -32,14 +32,20 @@ export class PaperPunch extends QuarterTurn {
     const q = this.q, at = (c, r) => this.sp(this.W / 2 + (c - N / 2) * CELL, TOP - r * CELL, pl)
     const line = (a, b, col, w) => seg(ctx, a.x, a.y, b.x, b.y, col, w)
     const a = at(0, 0), b = at(N, N)
-    box(ctx, Math.min(a.x, b.x), Math.min(a.y, b.y), N * CELL, N * CELL, 'rgba(36,33,59,0.25)', { r: 4 })
+    // Where the sheet lay before it was folded, then the folded paper standing off the table.
+    ctx.setLineDash([6, 6])
+    box(ctx, Math.min(a.x, b.x), Math.min(a.y, b.y), N * CELL, N * CELL, 'rgba(36,33,59,0.2)', { stroke: 'rgba(255,253,244,0.7)', line: 2.5, r: 4 })
+    ctx.setLineDash([])
+    for (const [grow, fill, down] of [[4, 'rgba(36,33,59,0.35)', 7], [3, C.ink, 0]]) for (const i of q.on) {
+      const p = at((i % N) + 0.5, Math.floor(i / N) + 0.5)
+      box(ctx, p.x - CELL / 2 - grow, p.y - CELL / 2 - grow + down, CELL + grow * 2, CELL + grow * 2, fill)
+    }
     for (const i of q.on) {
       const p = at((i % N) + 0.5, Math.floor(i / N) + 0.5)
       box(ctx, p.x - CELL / 2 - 0.5, p.y - CELL / 2 - 0.5, CELL + 1, CELL + 1, C.cream)
       if (!q.holes.includes(i)) continue
-      circle(ctx, p.x, p.y, 7)
-      ctx.fillStyle = C.ink
-      ctx.fill()
+      disc(ctx, p.x, p.y, 7.5, '#6B4226', 2.5, false)
+      disc(ctx, p.x, p.y + 2, 5, '#A5693B', 0, false)
     }
     if (q.folds.includes('side')) line(at(N / 2, 0), at(N / 2, N), '#FF7A2F', 4)
     if (q.folds.includes('up')) line(at(0, N / 2), at(N, N / 2), '#FF7A2F', 4)

@@ -38,8 +38,11 @@ export class BarChart extends ClockTime {
       label(ctx, `${v}`, n.x, n.y, 13, { angle: a, fill: C.ink, outline: null })
     }
     this.q.bars.forEach(({ k, n }, i) => {
-      const x = 105 + i * 62, p = this.sp(x, BASE + (n * STEP) / 2, pl), f = this.sp(x, BASE - 16, pl)
-      box(ctx, p.x - 19, p.y - (n * STEP) / 2, 38, n * STEP, COLOR[k], { stroke: C.ink, line: 3.5, r: 5 })
+      const x = 105 + i * 62, f = this.sp(x, BASE - 16, pl)
+      // The bar grows up as the question comes in, lit down one side.
+      const u = Math.min(1, this.age * 2.2 - i * 0.15), tall = Math.max(0.05, 1 - (1 - Math.max(0, u)) ** 3) * n * STEP, foot = this.sp(x, BASE, pl), up = pl ? 0 : -tall
+      box(ctx, foot.x - 19, foot.y + up, 38, tall, COLOR[k], { stroke: C.ink, line: 3.5, r: 5 })
+      if (tall > 12) box(ctx, foot.x - 14, foot.y + up + 5, 6, tall - 10, 'rgba(255,255,255,0.4)', { r: 3 })
       label(ctx, FRUIT[k], f.x, f.y, 21, { angle: a, outline: null })
     })
     label(ctx, this.q.text, t.x, t.y, 23, { angle: a, fill: C.yellow })
