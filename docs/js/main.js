@@ -245,7 +245,7 @@ const SECTIONS = [
     game('Snorkel', 'Dive deep, mind your breath', '#16A085', 'snorkel', 'Snorkel', true),
     game('Night Owl', 'Find it with your torch', '#3B3F8C', 'nightowl', 'NightOwl', true),
     game('Sandcastle', 'Drip it tall, not too wet', '#E9C27A', 'sandcastle', 'Sandcastle', true),
-    game('Hook a Duck', 'Drop ahead of the duck', '#FFC93D', 'hookaduck', 'HookADuck', true),
+    game('Hook a Duck', 'Aim ahead of the duck', '#FFC93D', 'hookaduck', 'HookADuck', true),
     game('Splat the Rat', 'Splat it on the mat', '#8A7F8E', 'splattherat', 'SplatTheRat', true),
     game('Bubble Wand', 'Blow big, don’t pop', '#5BC0EB', 'bubblewand', 'BubbleWand', true),
     game('Paper Boat', 'Steer round the rocks', '#3E8BFF', 'paperboat', 'PaperBoat', true),

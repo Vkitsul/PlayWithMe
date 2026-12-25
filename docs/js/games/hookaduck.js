@@ -1,4 +1,4 @@
-// Hook a Duck: ducks bob along a stream in front of you; tap to drop your hook and catch one by its ring. The hook
+// Hook a Duck: ducks bob along a stream in front of you; tap where to drop your hook and catch one by its ring. The hook
 // takes a moment to come down, so drop it ahead of the duck. Plain ducks score 1, golden ducks 3. Both of you get the
 // same ducks at the same moments. Most points in 40 seconds wins.
 
@@ -18,12 +18,12 @@ export function ducks(random = Math.random) {
 export const duckX = (d, time) => (time < d.t ? null : -30 + d.v * (time - d.t))
 
 export class HookADuck extends Scene {
-  get hint() { return 'Tap to drop the hook ahead of a duck · golden ducks score 3 · most points in 40 s' }
+  get hint() { return 'Tap where the hook should drop, ahead of a duck · golden ducks score 3 · most points in 40 s' }
 
   build() {
     this.list = ducks()
     this.end = Infinity
-    this.p = PLAYERS.map(() => ({ score: 0, got: new Set(), drop: null, lift: 0, hooked: null }))
+    this.p = PLAYERS.map(() => ({ score: 0, x: this.W / 2, got: new Set(), drop: null, lift: 0, hooked: null }))
   }
 
   // The ducks and the clock start at GO, not during the countdown.
@@ -37,6 +37,7 @@ export class HookADuck extends Scene {
   touchDown(id, x, y, pl) {
     const me = this.p[pl]
     if (!this.live || this.over || me.drop !== null || this.time < me.lift) return
+    me.x = Math.max(24, Math.min(this.W - 24, this.lp(x, y, pl).x))
     me.drop = this.time
     sfx('tick')
   }
@@ -46,7 +47,7 @@ export class HookADuck extends Scene {
       const me = this.p[pl]
       if (me.drop === null || this.time - me.drop < DROP) continue
       me.drop = null
-      const d = this.list.find(d => !me.got.has(d.id) && Math.abs(duckX(d, this.time) - this.W / 2) < CATCH)
+      const d = this.list.find(d => !me.got.has(d.id) && Math.abs(duckX(d, this.time) - me.x) < CATCH)
       me.lift = this.time + LIFT
       if (!d) {
         sfx('splash')
@@ -90,9 +91,9 @@ export class HookADuck extends Scene {
       }
       // The hook: down while dropping, up with the duck on it while lifting.
       const down = me.drop !== null ? Math.min(1, (this.time - me.drop) / DROP) : this.time < me.lift ? (me.lift - this.time) / LIFT : 0
-      const hy = TOP - (TOP - LANE - 18) * down, top = this.sp(this.W / 2, TOP + 50, pl), hook = this.sp(this.W / 2, hy, pl)
+      const hy = TOP - (TOP - LANE - 18) * down, top = this.sp(me.x, TOP + 50, pl), hook = this.sp(me.x, hy, pl)
       seg(ctx, top.x, top.y, hook.x, hook.y, C.ink, 3)
-      this.facing(ctx, this.W / 2, hy, pl, () => {
+      this.facing(ctx, me.x, hy, pl, () => {
         // The rod's float and the hook under it.
         for (const [w, col] of [[8, C.ink], [3.5, '#DCE3EA']]) {
           ctx.beginPath()
@@ -107,7 +108,7 @@ export class HookADuck extends Scene {
         disc(ctx, 0, -4, 8, C.white, 3, false)
         box(ctx, -8, -5, 16, 8, PLAYER_COLOR[pl], { stroke: C.ink, line: 2.5, r: 4 })
       })
-      if (me.hooked && this.time < me.lift) this.duck(ctx, pl, this.W / 2, hy - 22, me.hooked.gold)
+      if (me.hooked && this.time < me.lift) this.duck(ctx, pl, me.x, hy - 22, me.hooked.gold)
       const t = this.sp(this.W / 2, 30, pl), left = Math.max(0, Math.min(TIME, this.end - this.time))
       label(ctx, `Points ${me.score} · them ${this.p[1 - pl].score} · ${Math.ceil(left)} s`, t.x, t.y, 17, { angle: a })
     }

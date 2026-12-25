@@ -1,5 +1,6 @@
 // Spin Darts: a log spins in the middle. Take turns tapping to throw a dart into it from your side. Hit a dart
-// already stuck in the log and you lose. The log speeds up and turns around as it fills.
+// already stuck in the log and you lose. The log speeds up and turns around as it fills, and with six darts in it
+// it starts to turn by fits and starts.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
 import { C, PLAYER_COLOR, blob, circle, disc, runner, seg } from '../draw.js'
@@ -39,7 +40,7 @@ export class SpinDarts extends Scene {
   }
 
   tick(dt) {
-    this.spin += this.speed * dt
+    this.spin += this.speed * dt * (this.darts.length < 6 ? 1 : 1 + 0.6 * Math.sin(this.time * 2.2))
     const f = this.flying
     if (!f || this.time - f.t0 < FLY) return
     this.flying = null

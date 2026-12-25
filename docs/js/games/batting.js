@@ -1,18 +1,21 @@
 // Batting: the same ten pitches come to both. Tap to swing as the ball reaches the plate. Right on time is a home run
-// (4), a little off is a hit (1), more off is a strike. Slow pitches and fast ones are mixed; most runs wins.
+// (4), a little off is a hit (1), more off is a strike. Slow pitches and fast ones are mixed with change-ups, which set
+// off fast and slow down on the way. The last pitch counts double; most runs wins.
 
 import { Scene, PLAYERS, buzz, sfx } from '../engine.js'
 import { C, PLAYER_COLOR, box, circle, disc, label, runner, seg } from '../draw.js'
 
 export const PITCHES = 10, HOMER = 0.045, HIT = 0.11, GAP = 1.6, PLATE = 70, MOUND = 340
 
-/** The pitches: how long each takes to reach the plate, and a little sideways curve. */
-export const pitches = (random = Math.random) => Array.from({ length: PITCHES }, () => ({ time: 0.45 + random() * 0.55, curve: (random() - 0.5) * 80 }))
+/** The pitches: how long each takes to reach the plate, a little sideways curve, and whether it is a change-up. */
+export const pitches = (random = Math.random) => Array.from({ length: PITCHES }, () => ({ time: 0.45 + random() * 0.55, curve: (random() - 0.5) * 80, change: random() < 0.3 }))
+/** How far along its way a pitch is, from 0 at the mound to 1 at the plate, `u` of its time after it left. */
+export const along = (p, u) => (p.change && u < 1 ? u * (1.7 - 0.7 * u) : u)
 /** Runs for a swing `off` seconds from the ball reaching the plate. */
 export const runs = off => (Math.abs(off) < HOMER ? 4 : Math.abs(off) < HIT ? 1 : 0)
 
 export class Batting extends Scene {
-  get hint() { return 'Tap to swing as the ball reaches the plate · right on time is a home run · ten pitches, most runs wins' }
+  get hint() { return 'Tap to swing as the ball reaches the plate · right on time is a home run · the last pitch counts double' }
 
   build() {
     this.list = pitches()
@@ -26,11 +29,11 @@ export class Batting extends Scene {
     if (!this.live || this.over || me.t0 === null || me.swung !== null || this.time < me.t0) return
     const off = this.time - me.t0 - this.list[me.k].time
     me.swung = off
-    const r = runs(off)
-    me.runs += r
+    const r = runs(off), worth = me.k === PITCHES - 1 ? 2 * r : r
+    me.runs += worth
     me.log.push(r)
     if (r) {
-      me.lap = { n: r, t0: this.time }
+      me.lap = { n: worth, t0: this.time }
       const at = this.sp(this.W / 2, PLATE, pl)
       this.spark(at.x, at.y, r / 4)
       if (r === 4) this.shake(6)
@@ -64,6 +67,7 @@ export class Batting extends Scene {
   }
 
   draw(ctx) {
+    this.stands(ctx)
     for (const pl of PLAYERS) this.facing(ctx, this.W / 2, 0, pl, () => {
       const me = this.p[pl], since = me.t0 === null ? -1 : this.time - me.t0, p = this.list[Math.min(me.k, PITCHES - 1)], swing = me.swung !== null && me.swung !== 9 ? Math.min(1, (since - p.time - me.swung) / 0.16) : 0
       // The infield: grass diamond, sandy corners, white bases.
@@ -92,7 +96,7 @@ export class Batting extends Scene {
       for (const [w, col] of [[13, C.ink], [8, '#E8B36B']]) seg(ctx, 8, 0, 46, 0, col, w)
       ctx.restore()
       if (me.k < PITCHES && since >= 0) {
-        const hit = me.swung !== null && me.swung !== 9 ? runs(me.swung) : 0, f = since / p.time, gone = me.swung === null ? 0 : since - p.time - me.swung
+        const hit = me.swung !== null && me.swung !== 9 ? runs(me.swung) : 0, f = along(p, since / p.time), gone = me.swung === null ? 0 : since - p.time - me.swung
         if (hit) disc(ctx, me.swung * 900 + me.swung * gone * 900, -PLATE - gone * (hit === 4 ? 900 : 420), 8 + gone * 14, C.white, 2.5)
         else if (f < 1.5) disc(ctx, Math.sin(Math.min(f, 1) * Math.PI) * p.curve * 0.5, -(MOUND - 60 + (PLATE - MOUND + 60) * f), 8, C.white, 2.5)
       }
@@ -115,7 +119,7 @@ export class Batting extends Scene {
         ctx.strokeStyle = C.ink
         ctx.stroke()
       }
-      label(ctx, `Pitch ${Math.min(PITCHES, me.k + 1)} of ${PITCHES} · ${me.runs} runs · them ${this.p[1 - pl].runs}`, 0, -20, 15)
+      label(ctx, `${me.k >= PITCHES - 1 ? 'Last pitch, double' : `Pitch ${me.k + 1} of ${PITCHES}`} · ${me.runs} runs · them ${this.p[1 - pl].runs}`, 0, -20, 15)
     })
   }
 }
