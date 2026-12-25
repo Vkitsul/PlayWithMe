@@ -2,7 +2,7 @@
 // left with the sour square loses the round. First to 3.
 
 import { Scene, PLAYERS, other, buzz, sfx } from '../engine.js'
-import { C, PLAYER_COLOR } from '../draw.js'
+import { C, PLAYER_COLOR, seg } from '../draw.js'
 import { THREE, View3D, Pieces, block, toon, outline } from '../three-kit.js'
 import * as rules from '../rules/chocolate.js'
 
@@ -77,6 +77,22 @@ export class ChocoBite extends Scene {
     const v = (this.v3 ??= this.build3D()), t = this.time, b = this.bar, size = Math.round(this.cell)
     this.tray3.scale.set(b.cols * this.cell + 16, 5, b.rows.length * this.cell + 16)
     v.at(this.tray3, { x: this.w / 2, y: this.midY }, 2.5)
+    // The bar lies on its silver foil, cut in zigzags at both ends.
+    const fw = b.cols * this.cell / 2 + 26, fh = b.rows.length * this.cell / 2 + 22, foil = (dx, dy) => { ctx.beginPath(); for (const e of [-1, 1]) for (let k = 0; k <= 16; k++) ctx.lineTo(this.w / 2 + dx + e * (fw + (k % 2 ? 6 : 0)), this.midY + dy + e * (-fh + (k * fh) / 8)); ctx.closePath() }
+    foil(2, 8)
+    ctx.fillStyle = 'rgba(36,33,59,0.3)'
+    ctx.fill()
+    foil(0, 0)
+    ctx.fillStyle = '#DCE2EE'
+    ctx.fill()
+    ctx.lineJoin = 'round'
+    ctx.lineWidth = 3.5
+    ctx.strokeStyle = C.ink
+    ctx.stroke()
+    ctx.save()
+    ctx.clip()
+    for (let k = -8; k < 9; k++) seg(ctx, this.w / 2 + k * 41 - 60, this.midY - fh, this.w / 2 + k * 41 + 60, this.midY + fh, k % 2 ? 'rgba(255,255,255,0.7)' : 'rgba(120,130,160,0.2)', 7)
+    ctx.restore()
     const aimed = this.aim ? new Set(rules.bitten(b, ...this.aim).map(q => q.join())) : new Set()
     this.pool3.begin()
     const put = (c, r, p, y) => {

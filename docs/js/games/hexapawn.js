@@ -1,6 +1,6 @@
 // Hexapawn (rules in rules/hexapawn.js): three pawns each on a 3 by 3 board. Reach the far row or leave them stuck.
 
-import { C, box } from '../draw.js'
+import { C, PLAYER_COLOR, box, chessman } from '../draw.js'
 import { TurnBoard } from './turnboard.js'
 import * as rules from '../rules/hexapawn.js'
 
@@ -27,6 +27,16 @@ export class Hexapawn extends TurnBoard {
       const p = this.spot(i), dark = (Math.floor(i / N) + (i % N)) % 2
       box(ctx, p.x - k / 2 + 3, p.y - k / 2 + 3, k - 6, k - 6, dark ? '#C98B4F' : '#F2D9AE', { r: 8 })
     }
+  }
+
+  piece(ctx, x, y, v) {
+    const k = this.r / 21
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate(this.angle(v))
+    ctx.scale(k, k)
+    chessman(ctx, 'p', PLAYER_COLOR[v])
+    ctx.restore()
   }
 
   status(pl) { return pl === this.s.turn ? 'Forward, or take on a diagonal' : null }

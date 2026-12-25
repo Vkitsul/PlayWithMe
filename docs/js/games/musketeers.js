@@ -1,6 +1,6 @@
 // Three Musketeers (rules in rules/musketeers.js): three musketeers against twenty-two guards on a 5 by 5 board.
 
-import { C, PLAYER_COLOR, blob, box, disc } from '../draw.js'
+import { C, PLAYER_COLOR, blob, box, disc, seg } from '../draw.js'
 import { TurnBoard } from './turnboard.js'
 import * as rules from '../rules/musketeers.js'
 
@@ -30,7 +30,38 @@ export class Musketeers extends TurnBoard {
   }
 
   piece(ctx, x, y, v, i) {
-    if (v !== this.s.musk) return disc(ctx, x, y, this.r * 0.85, PLAYER_COLOR[v], 2.5)
+    if (v !== this.s.musk) {
+      // A guard in an iron helmet with a plume, standing with a halberd.
+      const r = this.r
+      ctx.save()
+      ctx.translate(x, y)
+      ctx.rotate(this.angle(v))
+      seg(ctx, r * 1.05, -r * 1.1, r * 1.05, r * 1.1, C.ink, 6)
+      seg(ctx, r * 1.05, -r * 1.1, r * 1.05, r * 1.1, '#A5693B', 2.8)
+      ctx.beginPath()
+      for (const [u, w] of [[1.05, -1.6], [1.45, -0.95], [1.05, -0.7], [0.75, -0.95]]) ctx.lineTo(u * r, w * r)
+      ctx.closePath()
+      ctx.lineJoin = 'round'
+      ctx.fillStyle = '#CFD3E2'
+      ctx.fill()
+      ctx.lineWidth = 2.2
+      ctx.strokeStyle = C.ink
+      ctx.stroke()
+      ctx.restore()
+      blob(ctx, x, y, r * 0.88, PLAYER_COLOR[v], { angle: this.angle(v), blink: (this.time + i * 0.37) % 4 > 3.88 })
+      ctx.save()
+      ctx.translate(x, y)
+      ctx.rotate(this.angle(v))
+      seg(ctx, 0, -r * 0.95, -r * 0.3, -r * 1.4, '#FFD75E', 5)
+      ctx.beginPath()
+      ctx.arc(0, -r * 0.38, r * 0.72, Math.PI, 0)
+      ctx.closePath()
+      ctx.fillStyle = '#A9AFC4'
+      ctx.fill()
+      ctx.stroke()
+      box(ctx, -r * 0.98, -r * 0.46, r * 1.96, r * 0.2, '#CFD3E2', { stroke: C.ink, line: 2, r: 3 })
+      return ctx.restore()
+    }
     // A musketeer: bigger, with a feathered hat.
     blob(ctx, x, y, this.r * 1.3, PLAYER_COLOR[v], { angle: this.angle(v), blink: (this.time + i * 0.37) % 4 > 3.88 })
     const up = v ? 1 : -1
